@@ -51,6 +51,9 @@ test('Nordtest NH₄-N boshidan oxirigacha: chegaralar + qo\'yilgan PT jadvali �
   setChecked('[data-td-rw="control_series"]', false);
   setChecked('[data-td-rw="control_limits"]', true);
   const pt = $('input[name="td-bias"][value="pt"]'); pt.checked = true; fire(pt, 'change');
+  // P23: yangi hisobda standart — ISO 11352:2025; bu misol Nordtest TR 537 dan, shuning uchun u aniq tanlanadi
+  assert.equal($('#td-standard').value, 'ISO 11352:2025');
+  const std = $('#td-standard'); std.value = 'NT TR 537 ed.4'; fire(std, 'change');
   setValue('#td-unit', 'µg/L');
   click('[data-td-act="next"]');
   assert.equal($('[aria-current="step"]').dataset.tdStep, '2');

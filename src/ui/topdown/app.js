@@ -8,7 +8,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import { evaluate } from '../../engine/index.js';
 import * as Interp from '../../templates/interpreter.js';
-import { defaults, buildSpec, RW_SOURCES } from './build.js';
+import { defaults, buildSpec, migrateState, RW_SOURCES } from './build.js';
 import { stepsHTML, step1HTML, step2HTML, navHTML, additionalHTML, countHTML } from './view.js';
 
 const STORE_KEY = 'uc_topdown_v1'; // faqat sifat nazorati / validatsiya ma'lumoti (shaxsiy ma'lumot yo'q)
@@ -24,7 +24,7 @@ let last = null; // { result }
 function load() {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
-    if (raw) state = { ...defaults(), ...JSON.parse(raw) };
+    if (raw) state = migrateState(JSON.parse(raw));   // P23: eski holatda standart tanlovi yo'q → avvalgi hisob saqlanadi
     if (!Array.isArray(state.rwSources)) state.rwSources = defaults().rwSources;
     if (!Array.isArray(state.additional)) state.additional = [];
     if (!Array.isArray(state.covers)) state.covers = [];
@@ -128,7 +128,7 @@ function onInput(e) {
   if (d.tdFlag) {
     state[d.tdFlag] = !!el.checked;
     save();
-    if (d.tdFlag === 'empirical') render();
+    if (d.tdFlag === 'empirical' || d.tdFlag === 'biasCorrected') render();
     return;
   }
   const key = d.tdField;
@@ -136,7 +136,7 @@ function onInput(e) {
   if (el.type === 'radio' && !el.checked) return;
   state[key] = el.value;
   save();
-  if (e.type === 'change' && ['basis', 'bias', 'scale', 'refMethod'].includes(key)) render();
+  if (e.type === 'change' && ['basis', 'bias', 'scale', 'refMethod', 'standard', 'srStandard'].includes(key)) render();
   const wrap = el.closest && el.closest('.td-paste');
   const cnt = wrap && wrap.querySelector('[data-td-count-wrap]');
   if (cnt) cnt.innerHTML = countHTML(state, key, ctx());
