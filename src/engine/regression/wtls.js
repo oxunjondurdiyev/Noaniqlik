@@ -3,12 +3,14 @@
    (weighted total least squares / errors-in-variables), iterativ.
 
    ISO 28037:2026 7-band (stimul va javob noaniqligi, kovariatsiyasiz; ISO/TS 28037:2010 bekor qilingan).
+   BU FAYL — AVVALGI YAQINLASHUV (`uncertaintyMethod` yo'q yoki 'ts2010-approx'; ISO 28037:2026 Annex G.2 — egasi
+   ko'rsatmasi bo'yicha; eski hisoblar natijasi o'zgarmasligi uchun saqlangan va TAHRIRLANMAYDI). GUM ga mos yechim
+   (§7.2.1, Annex F) — gdr.js (P23b; D-24 shu bilan yopilgan).
    Standart matni repoda yo'q (litsenziya). Misol E.3.2 bilan solishtiruv (tests/fixtures/iso28037-2026/E.3.2.json):
-     a, b, χ²_obs — MOS;  u(a), u(b), u(a, b) — MOS EMAS (≈ 1 % kichik) → D-24 (tests/cases/DISCREPANCIES.md), todo-test.
+     a, b, χ²_obs — MOS;  u(a), u(b), u(a, b) — MOS EMAS (≈ 1 % kichik) — "ts2010" qatorlari regression-baseline.
      Sababi (sonli tekshiruv): 2026-nashr qiymatlari baholovchining kiritilgan (x_i, y_i) bo'yicha aniq yakobiani bilan
      noaniqlikning tarqalish qonuniga (J·V·Jᵀ) mos keladi; quyidagi York formulasi tuzatilgan nuqtalardagi vaznli
-     yig'indilardan foydalanadi (x-noaniqliklari kichik bo'lganda ikkalasi yaqinlashadi). Algoritm egasi qarorisiz
-     o'zgartirilmaydi; egasi qarori (2026-11-29): GUM ga mos 7-band algoritmi — P23b.
+     yig'indilardan foydalanadi (x-noaniqliklari kichik bo'lganda ikkalasi yaqinlashadi).
    Algoritm ochiq adabiyotdan:
      D. York, N. M. Evensen, M. López Martínez, J. De Basabe Delgado,
      "Unified equations for the slope, intercept, and standard errors of the best straight line",
