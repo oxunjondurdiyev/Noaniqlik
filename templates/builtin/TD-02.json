@@ -1,7 +1,7 @@
 {
   "schemaVersion": "uc-template/1",
   "id": "TD-02",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "DRAFT",
   "domain": "TESTING",
   "section": "food_chem",
@@ -13,16 +13,16 @@
     "en": "Moisture in food (oven-drying method): empirical measurand, s_R + method parameters"
   },
   "description": {
-    "uz": "Namlik quritish usuli bilan belgilanadi (usul bias'i ta'rif bo'yicha 0). Noaniqlik: standart usuldagi s_R (laboratoriya s_r tekshiruvi bilan) va quritish harorati hamda vaqti bardoshliligi hissalari.",
-    "ru": "Влажность определяется методом высушивания (смещение метода по определению равно 0). Неопределённость: s_R стандартного метода (с проверкой s_r лаборатории) и вклады устойчивости к температуре и времени сушки.",
-    "en": "Moisture is defined by the drying method (method bias is zero by definition). Uncertainty: s_R of the standard method (with a check of the laboratory s_r) and robustness contributions of drying temperature and time."
+    "uz": "Namlik quritish usuli bilan belgilanadi (usul bias'i ta'rif bo'yicha 0). Noaniqlik: standart usuldagi s_R (ISO 21748:2017 §10, Formula (14)) va quritish harorati hamda vaqti bardoshliligi hissalari.",
+    "ru": "Влажность определяется методом высушивания (смещение метода по определению равно 0). Неопределённость: s_R стандартного метода (ISO 21748:2017 §10, Formula (14)) и вклады устойчивости к температуре и времени сушки.",
+    "en": "Moisture is defined by the drying method (method bias is zero by definition). Uncertainty: s_R of the standard method (ISO 21748:2017 §10, Formula (14)) and robustness contributions of drying temperature and time."
   },
   "standards": [],
   "labCount": null,
   "sourceNote": {
-    "uz": "P09 shabloni (DRAFT). Usul: EURACHEM/CITAC QUAM:2012 §7.6, §7.9 (pp. 17–22) va Example A6 (pp. 81–86, empirik usul, s_R + quritish sharti). Barcha raqamli maydonlar bo'sh — laboratoriya o'z sifat nazorati va validatsiya ma'lumotlarini kiritadi.",
-    "ru": "Шаблон P09 (DRAFT). Метод: EURACHEM/CITAC QUAM:2012 §7.6, §7.9 (с. 17–22) и пример A6 (с. 81–86, эмпирический метод, s_R + условия сушки). Все числовые поля пусты — лаборатория вводит собственные данные контроля качества и валидации.",
-    "en": "P09 template (DRAFT). Method: EURACHEM/CITAC QUAM:2012 §7.6, §7.9 (pp. 17–22) and Example A6 (pp. 81–86, empirical method, s_R + drying conditions). All numeric fields are empty — the laboratory enters its own quality control and validation data."
+    "uz": "P09 shabloni (DRAFT). Usul: EURACHEM/CITAC QUAM:2012 §7.6, §7.9 (pp. 17–22) va Example A6 (pp. 81–86, empirik usul, s_R + quritish sharti). Hisob: ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1 (v0.2.0 — matn yangilandi, hisob o'zgarmagan). Barcha raqamli maydonlar bo'sh — laboratoriya o'z sifat nazorati va validatsiya ma'lumotlarini kiritadi.",
+    "ru": "Шаблон P09 (DRAFT). Метод: EURACHEM/CITAC QUAM:2012 §7.6, §7.9 (с. 17–22) и пример A6 (с. 81–86, эмпирический метод, s_R + условия сушки). Расчёт: ISO 21748:2017 §10, Formula (14)–(15); раздел 11, Table 1 (v0.2.0 — обновлён текст, расчёт не изменён). Все числовые поля пусты — лаборатория вводит собственные данные контроля качества и валидации.",
+    "en": "P09 template (DRAFT). Method: EURACHEM/CITAC QUAM:2012 §7.6, §7.9 (pp. 17–22) and Example A6 (pp. 81–86, empirical method, s_R + drying conditions). Calculation: ISO 21748:2017 §10, Formula (14)–(15); Clause 11, Table 1 (v0.2.0 — text updated, calculation unchanged). All numeric fields are empty — the laboratory enters its own quality control and validation data."
   },
   "ref": "docs/TEMPLATE_GUIDE.md#10-top_down-rejimi-p09",
   "measurand": {
@@ -92,9 +92,9 @@
       }
     ],
     "hint": {
-      "uz": "s_R va s_r — standart usulning o'zida yoki hamkorlik sinovi hisobotida berilgan qiymatlar (R va r berilgan bo'lsa: s = chegara / 2,8). Usul bias'i qo'shilmaydi (X12).",
-      "ru": "s_R и s_r — значения из самого стандартного метода или отчёта о совместном испытании (если даны R и r: s = предел / 2,8). Смещение метода не добавляется (X12).",
-      "en": "s_R and s_r are the values given in the standard method or in the collaborative study report (if R and r are given: s = limit / 2.8). No method bias is added (X12)."
+      "uz": "s_R va s_r — standart usulning o'zida yoki hamkorlik sinovi hisobotida berilgan qiymatlar (R va r berilgan bo'lsa: s = chegara / 2,8). Hisob — ISO 21748:2017 §10, Formula (14)–(15) va 11-band, Table 1: n_r — rutinada o'rtachasi olinadigan takrorlar soni (bo'sh — 1); p — tadqiqotdagi laboratoriyalar soni va n — tadqiqotda har bir laboratoriyadagi takrorlar soni (faqat bias tuzatmasi qo'llangan bo'lsa, u(δ̂) uchun). Usul bias'i qo'shilmaydi (X12).",
+      "ru": "s_R и s_r — значения из самого стандартного метода или отчёта о совместном испытании (если даны R и r: s = предел / 2,8). Расчёт — ISO 21748:2017 §10, Formula (14)–(15) и раздел 11, Table 1: n_r — число повторов, усредняемых в рутинной работе (пусто — 1); p — число лабораторий в исследовании и n — число повторов в каждой лаборатории в исследовании (только если применена поправка на смещение, для u(δ̂)). Смещение метода не добавляется (X12).",
+      "en": "s_R and s_r are the values given in the standard method or in the collaborative study report (if R and r are given: s = limit / 2.8). Calculation — ISO 21748:2017 §10, Formula (14)–(15) and Clause 11, Table 1: n_r is the number of replicates averaged in routine use (empty — 1); p is the number of laboratories in the study and n the number of replicates per laboratory in the study (only when a bias correction was applied, for u(δ̂)). No method bias is added (X12)."
     }
   },
   "openQuestions": [
@@ -111,9 +111,9 @@
       "id": "Q2",
       "owner": "lab+owner",
       "text": {
-        "uz": "⚠ Standart usulda s_R berilmagan bo'lsa, asos sifatida laboratoriyaning o'z u(R_w) qiymati olinadi (1-qadamda «O'z laboratoriyamiz ma'lumoti»); laboratoriya s_r tekshiruvi (ISO 21748) — tekshirilmagan (unverified).",
-        "ru": "⚠ Если в стандартном методе s_R не приведено, за основу берётся собственное u(R_w) лаборатории (на шаге 1 — «Данные своей лаборатории»); проверка s_r лаборатории (ISO 21748) не проверена (unverified).",
-        "en": "⚠ If the standard method gives no s_R, the laboratory's own u(R_w) is used as the basis (step 1 — own laboratory data); the laboratory s_r check (ISO 21748) is unverified."
+        "uz": "⚠ Standart usulda s_R berilmagan bo'lsa, asos sifatida laboratoriyaning o'z u(R_w) qiymati olinadi (1-qadamda «O'z laboratoriyamiz ma'lumoti»). ISO 21748:2017 bo'yicha u = s_R (misol C.1) tekshirilgan; u(δ̂) (Formula (15)) va n_r > 1 (11-band, Table 1) uchun standartda raqamli misol yo'q — natijada belgilanadi.",
+        "ru": "⚠ Если в стандартном методе s_R не приведено, за основу берётся собственное u(R_w) лаборатории (на шаге 1 — «Данные своей лаборатории»). По ISO 21748:2017 проверено u = s_R (пример C.1); для u(δ̂) (Formula (15)) и n_r > 1 (раздел 11, Table 1) числового примера в стандарте нет — в результате ставится отметка.",
+        "en": "⚠ If the standard method gives no s_R, the laboratory's own u(R_w) is used as the basis (step 1 — own laboratory data). For ISO 21748:2017, u = s_R (example C.1) is verified; for u(δ̂) (Formula (15)) and n_r > 1 (Clause 11, Table 1) the standard gives no numerical example — the result is marked accordingly."
       }
     }
   ],
