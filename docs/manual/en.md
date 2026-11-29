@@ -253,7 +253,7 @@ On the **Regression** tab, the x and y values are entered in the **Calibration p
 | Method | Status |
 |---|---|
 | OLS and predictions | verified (JCGM 100:2008 H.3; QUAM:2012 A5, E.4) |
-| WLS, GLS, WTLS | unverified — the source is not in the repository |
+| WLS, GLS, WTLS | WLS — verified (ISO 28037:2026 E.2.2); WTLS — a, b, χ² agree, u(a), u(b) differ (ISO 28037:2026 E.3.2) — unverified; GLS — unverified |
 | Polynomial of degree 2 and 3 | unverified |
 
 When an unverified method is used, the report carries a mark.
@@ -303,7 +303,7 @@ Rules:
 - If a factor is counted twice, a warning appears; it is also visible in the printed report.
 - If a bias is entered for an empirical measurand, the program asks by which method the reference value was obtained.
 
-The parts that rely on ISO 21748 (check of the laboratory s_r, adjustment of s_R) are unverified: the standard is not in the repository.
+A new calculation selects the standard: **ISO 11352:2025** (default; for PT u(C_ref,i) = 1.25·s_R/√n, minimum-data warnings) or **Nordtest TR 537 ed. 4**; based on s_R — **ISO 21748:2017** (mean of n_r replicates, u(δ̂)). The standard applied and the formula numbers are stated in the report; previously saved calculations do not change. Unverified parts: u(δ̂) and n_r > 1 (no numerical example in the source), the laboratory s_r check and the adjustment of s_R in the previous method.
 
 ### 7.1. Example: ammonium nitrogen (NH₄-N) in water
 
@@ -417,7 +417,7 @@ Tests are added to a validation set (**Add a test**):
 | F-test (two variances) | verified — NIST §1.3.5.9 |
 | Recovery t-test | verified — QUAM:2012 A4 |
 | Linearity (regression) | OLS — verified (section 6) |
-| Cochran C test | unverified — ISO 5725-2 is not in the repository |
+| Cochran C test | unverified — comparison with ISO 5725-2:2025 Table 5 is pending |
 | LOD / LOQ | unverified |
 
 **The program does not delete values by itself.** The Grubbs test only points out a suspect value. To **Exclude** it from the calculation is the user's decision: a comment of at least 10 characters is required, only the laboratory administrator can do it, and the action is written to the audit trail. A repeated Grubbs test is not run automatically.
@@ -504,7 +504,7 @@ The most important limitations (the full list is in the [known limitations](../v
 
 - **ISO/IEC 17025:2017** — the text is not in the repository; references to it and the list of report details are unverified.
 - **BETA mode:** microbiology (ISO 19036) — not confirmed against a source example. In the medical laboratory mode the parts without a source example (proportional bias correction, weighted pooling, counting) are flagged in the result.
-- **Unverified methods:** WLS, GLS, WTLS and polynomial in regression; the parts of top-down that rely on ISO 21748; the log-normal distribution; PT score formulas and limits (ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
+- **Unverified methods:** GLS, WTLS (parameter uncertainties) and polynomial in regression; the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; PT score formulas and limits (ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
 - **Implicit model:** no Monte Carlo method; no entry form on the main screen.
 - **Smallest coverage region** — for two outputs only.
 - **Monte Carlo:** bit-level reproducibility only within the same JS engine version; with n_dig = 2 and δ/5 a calculation often reaches the M limit (with a warning).

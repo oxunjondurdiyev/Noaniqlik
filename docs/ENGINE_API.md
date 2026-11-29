@@ -46,7 +46,9 @@ Brauzer UI uchun moslik qatlami: `src/js/calc.js` (`<script type="module">`) P00
 | `topdown/rw.js` | u(R_w): nazorat namunasi qatori, dublikatlar, nazorat chegaralari, tayyor s / CV | Nordtest TR 537 §5, Appendix 5–6 |
 | `topdown/bias.js` | u(bias): CRM, PT raundlari, recovery (RMS) | Nordtest TR 537 §6, Appendix 4 |
 | `topdown/recovery.js` | R_m, u(R_m), t-test, tuzatilgan / tuzatilmagan | QUAM:2012 A4; §7.7.8–7.7.9, §7.16 |
-| `topdown/reproducibility.js` | s_R asosida; laboratoriya s_r tekshiruvi, u(δ̂) | QUAM:2012 §7.6, A6; Nordtest §7; ISO 21748 (repoda yo'q — unverified) |
+| `topdown/reproducibility.js` | s_R asosida (avvalgi yo'l); laboratoriya s_r tekshiruvi, u(δ̂) | QUAM:2012 §7.6, A6; Nordtest §7; ISO 21748:2017 Formula (15) (u(μ̂) = 0) — manba misolisiz, unverified |
+| `topdown/iso21748.js` (P23) | `standard: 'ISO 21748:2017'`: s_L² + s_r²/n_r + u²(δ̂) + Σc²u²(x) | ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1; misol C.1 |
+| `topdown/standards.js` (P23) | standart tanlovi, ISO 11352:2025 chegaralari (1,25; 20; 6; 6) | ISO 11352:2025 §8.2, §8.3.2, §8.3.3 |
 | `topdown/level.js` | u(x) = √(s₀² + (x·s₁)²), s₀ va s₁ ni aniqlash | QUAM:2012 E.5.2.1 Eq. [1], E.5.5.2 |
 | `sampling/index.js` | `evaluateSampling` — dublikat usuli, klassik va robust ichma-ich ANOVA, U′, ᶠU (P10), §9.1 | EURACHEM/CITAC UfS:2019 §9.4–9.5, A1, A2 |
 | `qualitative/index.js` | `evaluateQualitative` — 2×2 jadval, SS, SP, LR, posterior, Wilson va Clopper–Pearson (P10), §9.2 | EURACHEM/CITAC AQA:2021 §3.2, §4.2–4.4 |
@@ -258,8 +260,8 @@ Kalibrlash egri chizig'i y = a + b·θ [+ c·θ² + d·θ³], θ = x − x_ref. 
 |---|---|---|
 | OLS | Σ(y_i − ŷ_i)² | JCGM 100:2008 H.3.2, Eq. (H.13a)–(H.13g) |
 | WLS | Σ(y_i − ŷ_i)²/u²(y_i) | EURACHEM/CITAC QUAM:2012 E.4.3, Eq. (E3.4) |
-| GLS | (y − Ap)ᵀV⁻¹(y − Ap) | Aitken (1935); ISO/TS 28037 §10 pullik — **unverified** |
-| WTLS | ΣW_i(y_i − a − bθ_i)², W_i = 1/[u²(y_i) + b²u²(x_i)] (iterativ) | York et al., Am. J. Phys. 72 (2004) 367, Eq. (13); Krystek & Anton (2007); ISO/TS 28037 §7 pullik — **unverified** |
+| GLS | (y − Ap)ᵀV⁻¹(y − Ap) | Aitken (1935); ISO 28037:2026 8-band — misolsiz, **unverified** |
+| WTLS | ΣW_i(y_i − a − bθ_i)², W_i = 1/[u²(y_i) + b²u²(x_i)] (iterativ) | York et al., Am. J. Phys. 72 (2004) 367, Eq. (13); Krystek & Anton (2007); ISO 28037:2026 7-band, misol E.3.2: a, b, χ² — mos; u(a), u(b), u(a, b) — **D-24** (unverified) |
 
 **Kovariatsiya asosi** (`covarianceBasis`, hisobotda yoziladi):
 
@@ -280,6 +282,8 @@ Kalibrlash egri chizig'i y = a + b·θ [+ c·θ² + d·θ³], θ = x − x_ref. 
 
 Testlar: `tests/cases/jcgm100/jcgm100-h3.json`, `tests/cases/quam/quam-a5-calibration.json` (verified), `tests/cases/regression/york-pearson-wtls.json` (unverified), `tests/engine/regression.test.js`, `tests/engine/regression-wtls.test.js`.
 
+**P23 — to'g'ri baholashda x₀ noaniqligi.** `predict` elementi son yoki `{ x, ux }`: `ux` berilsa u²(y₀) = gᵀ·V·g + (dY/dx)²·u²(x₀), natijaga `ux` va `components: { x0, calibration }` qo'shiladi (ISO 28037:2026 §10.3; misol E.3.2 — 10.3.2). `ux` yo'q — natija avvalgidek. Misollar: `tests/fixtures/iso28037-2026/E.2.2.json` (WLS + teskari baholash — verified), `E.3.2.json` (WTLS — a, b, χ² mos; u(a), u(b), u(a, b) — D-24).
+
 ## 8. TOP_DOWN rejimi: `uc-topdown/1` (P09)
 
 Validatsiya va sifat nazorati ma'lumotlaridan noaniqlik. `evaluate(spec)` yoki `evaluateTopDown(spec)`. Natija **yaxlitlanmaydi** (hisobot bo'limi — `src/js/report.js::topdownSection`).
@@ -298,7 +302,9 @@ Validatsiya va sifat nazorati ma'lumotlaridan noaniqlik. `evaluate(spec)` yoki `
  * @property {{components:RwComponent[], covers?:string[]}} [rw]        // NORDTEST, QUAM_RECOVERY
  * @property {BiasSpec} [bias]                           // NORDTEST
  * @property {{mean?,s?,n?,values?:number[],correction?:'applied'|'not_applied',P?:number,referenceMethod?:'same'|'other'}} [recovery]   // QUAM_RECOVERY
+ * @property {'ISO 11352:2025'|'NT TR 537 ed.4'|'ISO 21748:2017'} [standard]   // P23: NORDTEST — birinchi ikkitasi; REPRODUCIBILITY — 'ISO 21748:2017'. Yo'q — avvalgi hisob
  * @property {{sR?,R?,sr?,r?,relative?|unit?,covers?:string[],pLabs?,nRep?}} [reproducibility]   // REPRODUCIBILITY (R, r — chegaralar: s = chegara/2,8)
+ *           standard: 'ISO 21748:2017' da: {s_R, s_r?, n_r?=1, biasCorrected?, p?, n?, u_mu?, extras?:{c,u,id?,name?}[], relative?|unit?, covers?}
  * @property {{s?,n?,values?,relative?|unit?,P?,adjust?:boolean}} [labRepeatability]   // unverified
  * @property {{include?:boolean,uDelta?,relative?|unit?,referenceMethod?:'same'|'other'}} [methodBias]   // unverified
  * @property {{s0:{value,unit}, s1:{value,relative:true}} | {points:{x,u}[], unit}} [levelModel]   // LEVEL_DEPENDENT
@@ -309,7 +315,7 @@ Validatsiya va sifat nazorati ma'lumotlaridan noaniqlik. `evaluate(spec)` yoki `
  *   control_series  { values[], unit | relative:true }          u = s (mutlaq) yoki F·s/x̄ (nisbiy)
  *   duplicates      { pairs[[x1,x2]…], unit, relativeMethod? }  s = √(Σd²/(2n)); nisbiy: 'per_pair' | 'pooled_over_mean'
  *   control_limits  { limit, sigmas=2, unit | relative:true }   u = limit / sigmas
- *   stated          { s, n?, unit | relative:true }             tayyor s yoki CV
+ *   stated          { s, n?, unit | relative:true }             tayyor s yoki CV (P23: nisbiy baholashda { s, mean, unit } → CV = s/x̄)
  * BiasSpec: { type:'crm'|'pt'|'recovery', relative:true | unit, referenceMethod?:'same'|'other', … }   // referenceByMethod: true — 'same' ning eski ko'rinishi
  *   crm      items[{ bias | (certified, mean), uRef | (certified, U, k=2), sBias, n }]
  *   pt       rounds[{ bias | (assigned, result), uRef | (U, k=2) | (sR, nLab) }], robust?, uRef?
@@ -343,7 +349,9 @@ Validatsiya va sifat nazorati ma'lumotlaridan noaniqlik. `evaluate(spec)` yoki `
 | `NORDTEST` | u_c = √(u(R_w)² + u(bias)²); u(bias) = √(RMS_bias² + u(C_ref)²); bitta CRM: √(bias² + (s_bias/√n)² + u(C_ref)²) | Nordtest TR 537 ed. 4 §3.2 (p. 10), §5 (pp. 15–18), §6 (pp. 19–23), Appendix 4–6 | **verified** |
 | `QUAM_RECOVERY` | R_m, u(R_m) = s/√n; t = \|1 − R_m\|/u(R_m) ≥ t_crit(n − 1; 95 %) → ahamiyatli; tuzatish qo'llansa hissa u(R_m)/R_m va y/R_m, qo'llanmasa u(R_m) | QUAM:2012 Example A4 (pp. 65–68); §7.7.8–7.7.9, §7.16 | **verified** |
 | `REPRODUCIBILITY` | u_c = √(s_R² + Σu_i²); s_R = R/2,8 | QUAM:2012 §7.6 (p. 18), Example A6 (pp. 84–86); Nordtest §7 (pp. 24–25) | **verified** |
-| ↳ laboratoriya s_r tekshiruvi (χ²), s_R′² = s_R² − s_r² + s_lab², u(δ̂) = √((s_R² − (1 − 1/n)s_r²)/p) | | ISO 21748 (pullik, repoda yo'q) | **unverified** (`topdown_unverified`) |
+| ↳ laboratoriya s_r tekshiruvi (χ²), s_R′² = s_R² − s_r² + s_lab², u(δ̂) = √((s_R² − (1 − 1/n)s_r²)/p) | | avvalgi yo'l; ISO 21748:2017 §7.3 bilan solishtirilmagan, misol yo'q | **unverified** (`topdown_unverified`) |
+| `NORDTEST` + `standard: 'ISO 11352:2025'` (P23) | PT: u(C_ref,i) = 1,25·s_R,i/√n_p,i; u(C_ref) — o'rtacha; u_b = √(D_rms² + u(C_ref)²); CRM — Formula (4)–(6); ogohlantirishlar `rw_n_lt_20`, `crm_runs_lt_6`, `pt_samples_lt_6` | ISO 11352:2025 §8.2, §8.3.2, §8.3.3; misollar C.1, C.2 | **verified** |
+| `REPRODUCIBILITY` + `standard: 'ISO 21748:2017'` (P23) | u² = s_L² + s_r²/n_r + u²(δ̂)·[biasCorrected] + Σc_i²u²(x_i); u(δ̂) = √[(s_R² − (1 − 1/n)s_r²)/p + u²(μ̂)]; s_R < s_r → `invalid_precision` | ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1; misol C.1 | u = s_R — **verified**; u(δ̂), n_r > 1, `extras` — manba misolisiz (`topdown_no_source_example`) |
 | `LEVEL_DEPENDENT` | u(x) = √(s₀² + (x·s₁)²); s₀ = √c, s₁ = √m (u² = m·x² + c) | QUAM:2012 E.5.2.1 Eq. [1] (p. 117), E.5.5.2 (p. 119) | formula manbadan; manbada raqamli misol yo'q |
 
 **Gibrid** (`additional[]`): har qanday yondashuvga asos **qamramagan** omillar qo'shiladi — tayyor `u` yoki `|sensitivity|·uParam` (QUAM Table A6.3, Note 4). Har bir hissada `category` (`TOPDOWN_CATEGORIES`).
@@ -809,7 +817,7 @@ Bitta test xatosi qolganlarini to'xtatmaydi. Test turlari (`VALIDATION_TESTS`):
 | `type` | Kirish | Natija | Manba |
 |---|---|---|---|
 | `grubbs` | `values`, `side`: `two` \| `max` \| `min`, `alpha` (0,05), `excluded` | `G`, `critical`, `outlier`, `index`, `flaggedIndex`, `value`, `excluded` | NIST §1.3.5.17.1 (verified) |
-| `cochran` | `groups` (teng hajm; qatorlar yoki `{sd, n}`), `alpha`, `excluded` | `C`, `critical`, `flaggedIndex`, `unverified: true` | ISO 5725-2 (unverified) |
+| `cochran` | `groups` (teng hajm; qatorlar yoki `{sd, n}`), `alpha`, `excluded` | `C`, `critical`, `flaggedIndex`, `unverified: true` | ISO 5725-2:2025 §8.3.4, Table 5 (unverified — jadval bilan solishtiruv egasida) |
 | `anova` | `groups` (qatorlar yoki `{mean, sd, n}`) | `ss`, `df`, `ms`, `F`, `p`, `critical`, `sr`, `sb2`, `sb`, `sI`, `n0`, `negative`, `nu.sr`, `nu.sI` (Welch–Satterthwaite, loyiha qarori R-26 #7; s_b² < 0 → N − k), `nuSIRule` | NIST §7.4.3, §2.4.4 (verified); n₀ (teng emas) — unverified |
 | `ttest` | `a`, `b` (qatorlar yoki `{mean, sd, n}`), `equalVariance` (true), `tail`, `alpha` | `T`, `df`, `sp`, `critical`, `p`, `reject` | NIST §1.3.5.3 (verified) |
 | `ftest` | `a`, `b`, `tail`, `alpha` | `F`, `df1`, `df2`, `lower`, `upper`, `p`, `reject` | NIST §1.3.5.9 (verified) |
