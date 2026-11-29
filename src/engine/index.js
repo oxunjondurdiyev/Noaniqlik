@@ -37,6 +37,9 @@ export { toNum, isBlank, pairKey } from './util.js';
 export {
   evaluateRegression, REGRESSION_FORMAT, REGRESSION_METHODS, REGRESSION_WARNINGS, PARAM_NAMES,
   fitPolynomial, fitWtls, predict, inversePredict, uRangeFunction, uRangeAt, URANGE_MODES,
+  // P23b: x₀ / y₀ baholash (ISO 28037:2026 §10.2, §10.3) va GUM ga mos x–y regressiya (§7.2.1, Annex F)
+  fitGdr, GDR_MAX_ITER, GDR_TOL, GDR_COND_LIMIT, evaluateAt, EVALUATION_MODES, EVALUATION_REFS, EVALUATION_ERRORS,
+  UNCERTAINTY_METHODS, DEFAULT_UNCERTAINTY_METHOD, UNCERTAINTY_METHOD_REF,
   chi2Cdf, chi2Quantile, gammaP,
 } from './regression/index.js';
 // P09: top-down va empirik kattaliklar (format 'uc-topdown/1')
