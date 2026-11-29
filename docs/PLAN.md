@@ -372,12 +372,16 @@ P02 ── P01 ── P03 ─┬─ P04 ─┬─ P08 ── P09 ── P10 ─�
 
 | Band | Nima qilindi | Holat |
 |---|---|---|
-| x₀ ± U — regressiya ekrani va hisobot | `spec.evaluation` (`regression/evaluation.js`): teskari baholash (ISO 28037:2026 §10.2, Formula (9)–(10)) va to'g'ri baholash (§10.3, Formula (10)–(11)); natija kartasi, byudjet (a, b, kovariatsiya, y₀ / x₀ ulushi), ν = N − 2 (OLS) / ∞ qoidasi; `chi2_failed`, `x0_extrapolation`, `b_zero`; 3 tilda | bajarildi |
+| x₀ ± U — regressiya ekrani va hisobot | `spec.evaluation` (`regression/evaluation.js`): teskari baholash (ISO 28037:2026 §10.2, Formula (9)–(10)) va to'g'ri baholash (§10.3, Formula (10)–(11)); natija kartasi, byudjet (a, b, kovariatsiya, y₀ / x₀ ulushi), ν — guruhlangan Welch–Satterthwaite (yagona qoida); `chi2_failed`, `x0_extrapolation`, `b_zero`; 3 tilda | bajarildi |
 | ISO 28037:2026 7-band (GUM ga mos) | `uncertaintyMethod: 'gum-consistent'` (`regression/gdr.js`, §7.2.1, Annex F); maydon yo'q — `'ts2010-approx'` (avvalgi natija); E.3.2 — verified | bajarildi |
 | TD-02 shabloni | matn yangilandi (ISO 21748:2017 §10 Formula (14)–(15), 11-band Table 1; n_r, p, n izohi), versiya 0.1.0 → 0.2.0, DRAFT; hisob o'zgarmagan | bajarildi |
 | ISO 28037 9-band da'vosi | repo bo'ylab qidirildi: UI, i18n, hisobot, README, qo'llanmada "qo'llab-quvvatlanadi" degan da'vo **topilmadi**; `fit.js` izohi aniqlashtirildi; 9-band — kelajakdagi bosqich | bajarildi |
 
-**Qolganlar (kelajakdagi bosqichlar):** ISO 11352:2025 Annex A va target control chart'lar; ISO 28037:2026 9-band (to'liq kovariatsiya); saqlangan hisoblar uchun alohida ekran (P22-2, 2-savol); polinom (2-, 3-daraja) uchun x₀ ± U kartasi (hozir faqat to'g'ri chiziq — polinomda mavjud bashorat jadvallari).
+**Qolganlar (kelajakdagi bosqichlar):** ISO 11352:2025 Annex A va target control chart'lar; ISO 28037:2026 9-band (to'liq kovariatsiya); saqlangan hisoblar uchun alohida ekran (P22-2, 2-savol); polinom (2-, 3-daraja) uchun x₀ ± U kartasi (hozir faqat to'g'ri chiziq — polinomda mavjud bashorat jadvallari); x₀ ± u(x₀) ni GUM modeliga kirish kattaligi sifatida uzatish.
 
-**Egasiga savollar (javob kutilmoqda):** (1) regressiya natijasi (x₀ ± U) Model qadamidagi asosiy natija kartasida ham ko'rinsinmi, yoki faqat regressiya yorlig'ida (hozir — faqat regressiya yorlig'i va uning hisobotida)? (2) OLS da p ta takror bo'lganda ν = N − 2 qo'llandi (taklif bo'yicha); laboratoriya sozlamasi sifatida boshqa qoida kerakmi?
+**Egasi javoblari (2026-11-29):** (1) x₀ ± U — faqat regressiya yorlig'i va hisobotda qoladi. (2) ν uchun **bitta qoida** — Welch–Satterthwaite, komponentlar guruhlab (JCGM 100:2008 G.4.1): regressiya bloki u²_reg = c(a)²u²(a) + c(b)²u²(b) + 2c(a)c(b)u(a, b) — bitta komponent, ν_reg = N − 2 (OLS, s_{y/x} qoldiqlardan) yoki ∞ (WLS / x–y regressiya); u(y₀) = s_{y/x}/√p — o'sha blok bilan bitta dispersiya bahosi (umumiy ν = N − 2, QUAM:2012 E.4); mustaqil u(y₀) — ν_y0 = p − 1 (o'z takrorlaridan) yoki ∞ (B tur); k = t_P(⌊ν_eff⌋), hammasi ∞ → k = 2. Karta va jadval bitta funksiyadan; laboratoriya sozlamasi qo'shilmaydi.
+
+**Keyingi bosqich (egasi qarori 2026-11-29):** x₀ ± u(x₀) ni GUM modeliga kirish kattaligi sifatida uzatish (QUAM:2012 misollaridagi kabi: grafikdan topilgan konsentratsiya → suyultirish modeli) — rejalashtirilgan.
+
+**Savollar (tarix):** (1) regressiya natijasi (x₀ ± U) Model qadamidagi asosiy natija kartasida ham ko'rinsinmi, yoki faqat regressiya yorlig'ida (hozir — faqat regressiya yorlig'i va uning hisobotida)? (2) OLS da p ta takror bo'lganda ν = N − 2 qo'llandi (taklif bo'yicha); laboratoriya sozlamasi sifatida boshqa qoida kerakmi?
 

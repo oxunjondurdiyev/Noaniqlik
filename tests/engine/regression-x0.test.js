@@ -115,3 +115,61 @@ test('x_ref siljishi natijani o\'zgartirmaydi', () => {
   const a = ev(E22.input).evaluation, b = ev(s).evaluation;
   assert.ok(Math.abs(a.x0 - b.x0) < 1e-12 && Math.abs(a.u / b.u - 1) < 1e-10);
 });
+
+/* ── ν uchun YAGONA qoida (egasi qarori 2026-11-29): Welch–Satterthwaite, komponentlar guruhlab (JCGM 100:2008 G.4.1);
+      karta (evaluation) va jadval (inverse / predictions) bitta funksiyadan — k farq qilmaydi ── */
+const sameAsTable = (spec, ev, inv) => {
+  const r = E.evaluate({ ...spec, evaluation: ev, inverse: [inv] });
+  const q = r.evaluation, t = r.inverse[0];
+  assert.equal(q.nu, t.nu); assert.equal(q.k, t.k); assert.equal(q.U, t.U); assert.equal(q.x0, t.x0); assert.equal(q.u, t.u);
+  return r;
+};
+
+test('(a) QUAM A5: u(y₀) = s/√p — regressiya bloki bilan bitta dispersiya bahosi: ν = N − 2; k jadvaldagi (mavjud keys) bilan aynan bir xil', () => {
+  const base = clone(A5.modelSpec), N = base.points.length;
+  const fit = ev(base), y0 = fit.params[0].value + fit.params[1].value * 0.26;
+  const r = sameAsTable(base, { mode: 'inverse', y0, p: 2 }, { y0, p: 2 }), q = r.evaluation;
+  assert.equal(q.nu, N - 2); assert.equal(q.nuBasis, 'regression_df');
+  assert.equal(q.k, E.coverage(0.9545, N - 2, 'floor').k);
+  assert.deepEqual(q.nuComponents.map(c => [c.id, c.nu]), [['regression', N - 2]]);       // y₀ alohida komponent emas
+  assert.equal(q.k, ev({ ...base, inverse: [{ y0, p: 2 }] }).inverse[0].k);               // mavjud keys yo'li
+});
+
+test('(b) u(y₀) mustaqil, p = 3: ikki komponentli W–S — ν_eff = u⁴/(u_reg⁴/(N − 2) + u_y0⁴/(p − 1)); k = t(⌊ν_eff⌋)', () => {
+  const base = clone(A5.modelSpec), N = base.points.length;
+  const fit = ev(base), y0 = fit.params[0].value + fit.params[1].value * 0.26;
+  const readings = [y0 - 0.002, y0, y0 + 0.002], uy0 = 0.002 / Math.sqrt(3);
+  const r = sameAsTable(base, { mode: 'inverse', y0: readings, uy0 }, { y0: readings, uy0 }), q = r.evaluation;
+  assert.equal(q.p, 3); assert.equal(q.uy0Source, 'given'); assert.equal(q.nuBasis, 'welch');
+  const [a, b] = r.params, ca = -1 / b.value, cb = -(q.y0 - a.value) / b.value ** 2, cy = 1 / b.value;
+  const reg = ca * ca * a.u ** 2 + cb * cb * b.u ** 2 + 2 * ca * cb * r.covariance[0][1];   // BITTA komponent (kovariatsiya hadi bilan)
+  const obs = cy * cy * uy0 * uy0;
+  const nuEff = (reg + obs) ** 2 / (reg ** 2 / (N - 2) + obs ** 2 / 2);
+  assert.ok(Math.abs(q.nu / nuEff - 1) < 1e-10, `${q.nu} ${nuEff}`);
+  assert.ok(q.nu > 2 && q.nu < N - 2 + 2);
+  assert.equal(q.k, E.coverage(0.9545, q.nu, 'floor').k);
+  assert.deepEqual(q.nuComponents.map(c => [c.id, c.nu]), [['regression', N - 2], ['y0', 2]]);
+  assert.ok(Math.abs(q.nuComponents[0].u2 / reg - 1) < 1e-10 && Math.abs(q.nuComponents[1].u2 / obs - 1) < 1e-10);
+  // bitta o'qish (p = 1) va mustaqil u(y₀) — B tur: ν_y0 = ∞
+  const one = sameAsTable(base, { mode: 'inverse', y0, uy0 }, { y0, uy0 }).evaluation;
+  assert.deepEqual(one.nuComponents.map(c => c.nu), [N - 2, Infinity]);
+  assert.ok(one.nu > N - 2);
+});
+
+test('(c) WLS + B tur u(y₀): barcha komponentlar ν = ∞ → k = 2 (normal kvantil); karta = jadval', () => {
+  const s = clone(E22.input); delete s.evaluation; delete s.inverse;
+  const q = sameAsTable(s, { mode: 'inverse', y0: 3.5, uy0: 0.005 }, { y0: 3.5, uy0: 0.005 }).evaluation;
+  assert.equal(q.nu, Infinity); assert.equal(q.nuBasis, 'infinite');
+  assert.equal(q.k.toFixed(4), '2.0000');
+  assert.deepEqual(q.nuComponents.map(c => c.nu), [Infinity, Infinity]);
+});
+
+test('to\'g\'ri baholash: karta = jadval (predictions); u(x₀) — B tur (ν = ∞): OLS da ν_eff ≥ N − 2', () => {
+  const base = clone(A5.modelSpec), N = base.points.length;
+  const r = E.evaluate({ ...base, evaluation: { mode: 'forward', x0: 0.4, ux0: 0.01 }, predict: [{ x: 0.4, ux: 0.01 }] });
+  const q = r.evaluation, t = r.predictions[0];
+  assert.equal(q.nu, t.nu); assert.equal(q.k, t.k); assert.equal(q.U, t.U);
+  assert.ok(q.nu >= N - 2 && isFinite(q.nu));
+  const plain = E.evaluate({ ...base, evaluation: { mode: 'forward', x0: 0.4 }, predict: [0.4] });
+  assert.equal(plain.evaluation.nu, N - 2); assert.equal(plain.evaluation.k, plain.predictions[0].k);
+});
