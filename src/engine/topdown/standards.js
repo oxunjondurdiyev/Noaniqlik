@@ -14,7 +14,7 @@ export const TOPDOWN_STANDARDS = Object.freeze({
   REPRODUCIBILITY: Object.freeze([STD_ISO_21748]),
 });
 /** YANGI hisoblar uchun standart qiymat (faqat UI qo'yadi; dvigatel maydon yo'q bo'lsa hech narsani faraz qilmaydi).
-    Egasi tasdig'ini kutadi — P23, 1-savol. */
+    Egasi tasdiqladi (2026-11-29); 'NT TR 537 ed.4' — tanlov sifatida qoladi. */
 export const DEFAULT_TOPDOWN_STANDARD = STD_ISO_11352;
 
 /** Ref: ISO 11352:2025 §8.3.3, Formula (8): u(C_ref,i) = 1,25·s_R,i/√n_p,i (provayder noaniqlik bermagan, konsensus qiymat). */

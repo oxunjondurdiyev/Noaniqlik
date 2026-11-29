@@ -8,7 +8,7 @@
      Sababi (sonli tekshiruv): 2026-nashr qiymatlari baholovchining kiritilgan (x_i, y_i) bo'yicha aniq yakobiani bilan
      noaniqlikning tarqalish qonuniga (J·V·Jᵀ) mos keladi; quyidagi York formulasi tuzatilgan nuqtalardagi vaznli
      yig'indilardan foydalanadi (x-noaniqliklari kichik bo'lganda ikkalasi yaqinlashadi). Algoritm egasi qarorisiz
-     o'zgartirilmaydi (P23, 3-savol → P23b).
+     o'zgartirilmaydi; egasi qarori (2026-11-29): GUM ga mos 7-band algoritmi — P23b.
    Algoritm ochiq adabiyotdan:
      D. York, N. M. Evensen, M. López Martínez, J. De Basabe Delgado,
      "Unified equations for the slope, intercept, and standard errors of the best straight line",
