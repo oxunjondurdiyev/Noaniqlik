@@ -187,7 +187,7 @@ Manba: egasi 2026-11-26 da Standartlar institutidan olgan rasmiy nusxalar. **Sta
 - **Sabab (sonli tekshiruv, `tests/engine/regression-iso28037.test.js`):** manba qiymatlari WTLS baholovchisining **kiritilgan** (x_i, y_i) bo'yicha yakobiani bilan noaniqlikning tarqalish qonuniga (J·V·Jᵀ, JCGM 100 §5 / JCGM 102 §6.3) 4 o'nlik xonagacha mos keladi. Dvigateldagi York et al. (2004) Eq. (13) standart xatolari **tuzatilgan** nuqtalardagi vaznli yig'indilardan hisoblanadi — x-noaniqliklari kichik bo'lganda ikkalasi yaqinlashadi (P23 topshirig'idagi "TS dagi yechimlar x-noaniqliklari kichik bo'lganda yaroqli" izohiga mos). Baholarning o'zi (a, b) va χ² bir xil.
 - **Qilinmagan (ataylab):** tolerans kengaytirilmadi; `wtls.js` algoritmi o'zgartirilmadi (mavjud `york-pearson-wtls` va P08 natijalari o'zgarardi). Fixture'da 4 qator `discrepancy: "D-24"` → todo-test.
 - **Ta'sir:** WTLS da parametr noaniqliklari va ulardan hosil bo'ladigan u (bashorat) bu misolda ≈ 1 % kichik (konservativ EMAS). `regression_method_unverified` belgisi WTLS da qoladi.
-- **Egasiga savol (P23, 3-savol):** 2026-nashrdagi GUM ga mos yechimni alohida bosqichda (P23b) yozamizmi — va u standart bo'ladimi (WTLS natijalari o'zgaradi → versiya) yoki York formulasi "ilova usuli" sifatida qoladimi?
+- **Egasi qarori (2026-11-29):** GUM ga mos 7-band algoritmi **P23b** da yoziladi; ungacha todo. Savol (tarix): 2026-nashrdagi GUM ga mos yechimni alohida bosqichda (P23b) yozamizmi — va u standart bo'ladimi (WTLS natijalari o'zgaradi → versiya) yoki York formulasi "ilova usuli" sifatida qoladimi?
 
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 

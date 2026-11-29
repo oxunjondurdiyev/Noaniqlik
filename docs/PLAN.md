@@ -239,7 +239,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P20** | Audit (21.11.2026) bo'yicha P0 tuzatishlar — pastda | **bajarildi (2026-11-21)** |
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | rejalashtirilgan |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
-| **P23b** | ISO 28037:2026 7-banddagi GUM ga mos yechim (D-24) — egasi qaroridan keyin | taklif (egasi javobini kutadi) |
+| **P23b** | ISO 28037:2026 7-banddagi GUM ga mos yechim (D-24) — egasi qarori 2026-11-29 | rejalashtirilgan |
 | **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 bajarildi (2026-11-21) |
 
 Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16) endi **P21** deb o'qiladi. P16b (MCM gistogrammasi) va `'unsafe-inline'` xavfsizlik PR'i — raqamsiz, avvalgidek.
@@ -357,10 +357,12 @@ P02 ── P01 ── P03 ─┬─ P04 ─┬─ P08 ── P09 ── P10 ─�
 |---|---|---|
 | ISO 11352:2025 Annex A — diapazonni absolyut / nisbiy qismlarga ajratish, o'tish nuqtasi | ISO 11352:2025 Annex A | rejalashtirilgan |
 | Target control chart'lar | ISO 11352:2025 | rejalashtirilgan |
-| **P23b** — ISO 28037:2026 7-band: GUM ga mos yechim (u(a), u(b), u(a, b)); 9-band (to'liq kovariatsiya) | ISO 28037:2026 7-, 9-band; D-24 | egasi qarorini kutadi (3-savol) |
+| **P23b** — ISO 28037:2026 7-band: GUM ga mos yechim (u(a), u(b), u(a, b)); 9-band (to'liq kovariatsiya) | ISO 28037:2026 7-, 9-band; D-24 | rejalashtirilgan (egasi qarori 2026-11-29) |
 | Regressiya ekranida u(x₀) kiritish maydoni (`predict[].ux`) | ISO 28037:2026 §10.3 | rejalashtirilgan |
 | ISO 21748:2017 §7.3 — laboratoriya s_r tekshiruvi mezonini matn bilan solishtirish | ISO 21748:2017 §7.3.1–7.3.2 | egasidan mezon kerak |
 | Juft Grubbs testi; kritik qiymatlarni Table 5–6 bilan solishtirish natijasi | ISO 5725-2:2025 §8.3.4–8.3.5 | egasi solishtiradi |
 
-**Egasiga savollar (javob kutilmoqda):** (1) yangi top-down hisoblar uchun standart qiymat `ISO 11352:2025` bo'lsinmi (hozir shunday, `DEFAULT_TOPDOWN_STANDARD`) yoki `NT TR 537 ed.4`? (2) kelajakda audit mavjud verified natijani o'zgartiradigan farq topsa — tuzatib major versiya, yoki "legacy" rejim? (P23 da bunday farq topilmadi — hamma tuzatish yangi `standard` maydoni ortida.) (3) D-24: 2026-nashrdagi GUM ga mos algoritmni P23b da yozamizmi?
+**Egasi javoblari (2026-11-29):** (1) yangi top-down hisoblar uchun standart — **ISO 11352:2025**; `NT TR 537 ed.4` tanlov sifatida qoladi. (2) Mavjud verified natijani o'zgartiradigan farq topilsa — eski xatti-harakat **"legacy" rejim** sifatida saqlanadi, yangi hisoblar yangi formulada; major versiya kerak emas. (3) D-24 — ISO 28037:2026 7-banddagi GUM ga mos algoritm **P23b** da yoziladi (ungacha `wtls.js` o'zgarmaydi, WTLS `unverified`, 4 ta todo-test qoladi).
+
+**Savollar (tarix):** (1) yangi top-down hisoblar uchun standart qiymat `ISO 11352:2025` bo'lsinmi (hozir shunday, `DEFAULT_TOPDOWN_STANDARD`) yoki `NT TR 537 ed.4`? (2) kelajakda audit mavjud verified natijani o'zgartiradigan farq topsa — tuzatib major versiya, yoki "legacy" rejim? (P23 da bunday farq topilmadi — hamma tuzatish yangi `standard` maydoni ortida.) (3) D-24: 2026-nashrdagi GUM ga mos algoritmni P23b da yozamizmi?
 
