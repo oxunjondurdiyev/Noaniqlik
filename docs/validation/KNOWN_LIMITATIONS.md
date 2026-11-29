@@ -69,7 +69,7 @@
 
 | ID | Cheklov | Turi | Manba | Foydalanuvchiga ta'siri |
 |---|---|---|---|---|
-| KL-050 | WTLS: ISO 28037:2026 E.3.2 da a, b, χ² mos, lekin u(a), u(b), u(a, b) ≈ 1 % kichik — **D-24** (todo-test, egasi qarorini kutadi). GLS (8-band), to'liq kovariatsiya (9-band — yo'q), 2- / 3-darajali polinom — manba misolisiz. WLS — ISO 28037:2026 E.2.2 bilan tekshirilgan (P23) | unverified | `CLAUDE.md` (P08); RISKS R-19; VALIDATION_MATRIX §7 | natijada `regression_method_unverified` belgisi |
+| KL-050 | x–y regressiya (WTLS): GUM ga mos usul (`gum-consistent`, ISO 28037:2026 §7.2.1, Annex F) — E.3.2 bilan tekshirilgan (P23b, D-24 yopildi). **Avvalgi yaqinlashuv** (`ts2010-approx`; eski saqlangan hisoblarda) u(a), u(b), u(a, b) ni E.3.2 da ≈ 1 % kichik beradi — unverified belgisi bilan. GLS (8-band), 2- / 3-darajali polinom — manba misolisiz. **9-band (x va y ning to'liq kovariatsiyasi) dasturda yo'q** — rejalashtirilgan. WLS — E.2.2 bilan tekshirilgan | unverified | `CLAUDE.md` (P08); RISKS R-19; VALIDATION_MATRIX §7 | natijada `regression_method_unverified` belgisi |
 | KL-051 | "U — diapazon" ILAC P14:09/2020 matni bilan solishtirilmagan | unverified | `CLAUDE.md` (P08); RISKS R-19 | hisobotda belgi |
 | KL-052 | χ² testi (P = 0,95; ν = m − n): χ²_obs va 95 % kvantil ISO 28037:2026 E.2.2, E.3.2 bilan mos (P23); standartning rad etilgandagi harakat qoidasi matn bilan solishtirilmagan | qisman tekshirilgan | VALIDATION_MATRIX §7 | — |
 | KL-053 | Loyiha qarorlari: kovariatsiya asosi (χ² yiqilganda aposterior asosga avtomatik o'tilmaydi); teskari bashoratda \|b\| ≤ u(b) → xato, \|b\| < 3u(b) → ogohlantirish; m < n_param + 1 — xato; "U — diapazon" `linear` | tasdiq kutadi | RISKS R-19 | — |

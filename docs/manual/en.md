@@ -253,7 +253,7 @@ On the **Regression** tab, the x and y values are entered in the **Calibration p
 | Method | Status |
 |---|---|
 | OLS and predictions | verified (JCGM 100:2008 H.3; QUAM:2012 A5, E.4) |
-| WLS, GLS, WTLS | WLS — verified (ISO 28037:2026 E.2.2); WTLS — a, b, χ² agree, u(a), u(b) differ (ISO 28037:2026 E.3.2) — unverified; GLS — unverified |
+| WLS, GLS, WTLS | WLS — verified (ISO 28037:2026 E.2.2); GUM-consistent WTLS (default for new calculations) — verified (ISO 28037:2026 E.3.2); the previous WTLS approximation (old calculations) and GLS — unverified. Result card **x₀ ± U** (inverse evaluation) or **y₀ ± U** (forward evaluation) — ISO 28037:2026 §10.2, §10.3; for OLS ν = N − 2 |
 | Polynomial of degree 2 and 3 | unverified |
 
 When an unverified method is used, the report carries a mark.
@@ -504,7 +504,7 @@ The most important limitations (the full list is in the [known limitations](../v
 
 - **ISO/IEC 17025:2017** — the text is not in the repository; references to it and the list of report details are unverified.
 - **BETA mode:** microbiology (ISO 19036) — not confirmed against a source example. In the medical laboratory mode the parts without a source example (proportional bias correction, weighted pooling, counting) are flagged in the result.
-- **Unverified methods:** GLS, WTLS (parameter uncertainties) and polynomial in regression; the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; PT score formulas and limits (ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
+- **Unverified methods:** GLS, the previous WTLS approximation and polynomial in regression (full covariance of x and y — ISO 28037:2026 Clause 9 — is not available); the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; PT score formulas and limits (ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
 - **Implicit model:** no Monte Carlo method; no entry form on the main screen.
 - **Smallest coverage region** — for two outputs only.
 - **Monte Carlo:** bit-level reproducibility only within the same JS engine version; with n_dig = 2 and δ/5 a calculation often reaches the M limit (with a warning).
