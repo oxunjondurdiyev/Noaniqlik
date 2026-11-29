@@ -899,7 +899,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <table class="${cls}" data-td-bias="1"><thead><tr><th>#</th><th>bias${tdScaleUnit(r)}</th><th>u(C_ref)${tdScaleUnit(r)}</th></tr></thead>
         <tbody>${b.items.map(it => `<tr><td>${escHtml(it.id)}</td><td class="num">${tdNum(it.bias)}</td><td class="num">${tdNum(it.uRef)}</td></tr>`).join('')}</tbody></table>
       <p class="rg-line">${single ? `bias = ${tdNum(b.rms)}; s_bias/√n = ${tdNum(b.sMean)}` : `RMS_bias = ${tdNum(b.rms)} (N = ${b.n})`}; u(C_ref) = ${tdNum(b.uRef)};
-        <strong>u(bias) = ${tdNum(b.u)}${tdScaleUnit(r)}</strong> — <span class="mono">${single ? '√(bias² + (s_bias/√n)² + u(C_ref)²)' : '√(RMS_bias² + u(C_ref)²)'}</span></p>`;
+        <strong>u(bias) = ${tdNum(b.u)}${tdScaleUnit(r)}</strong> — <span class="mono">${single ? '√(bias² + (s_bias/√n)² + u(C_ref)²)' : '√(RMS_bias² + u(C_ref)²)'}</span></p>
+      ${b.refs && b.refs.length ? `<p class="rg-line text-xs text-muted" data-td-bias-refs="1">${escHtml(b.refs.join('; '))}${b.type === 'pt' ? ' — ' + i18n.t('td_pt_iso_factor') : ''}</p>` : ''}`;
   }
   function tdRecovery(r) {
     const c = r.recovery;
@@ -916,7 +917,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (!p) return '';
     const l = p.lab;
     return `<h4 class="rg-h">${i18n.t('td_sr_title')}</h4>
-      <p class="rg-line" data-td-sr="1">s_R = ${tdNum(p.sR)}${tdScaleUnit(r)}${p.sr !== null ? `; s_r = ${tdNum(p.sr)}${tdScaleUnit(r)}` : ''}${p.sRUsed !== p.sR ? `; s_R′ = ${tdNum(p.sRUsed)}${tdScaleUnit(r)}` : ''}</p>
+      <p class="rg-line" data-td-sr="1">s_R = ${tdNum(p.sR)}${tdScaleUnit(r)}${p.sr !== null ? `; s_r = ${tdNum(p.sr)}${tdScaleUnit(r)}` : ''}${p.sRUsed !== p.sR ? `; ${p.nR === undefined ? 's_R′' : 'ŝ_R'} = ${tdNum(p.sRUsed)}${tdScaleUnit(r)}` : ''}</p>
+      ${p.nR === undefined ? '' : `<p class="rg-line" data-td-iso21748="1"><span class="mono">u²(y) = s_L² + s_r²/n_r + u²(δ̂) + Σc_i²u²(x_i)</span>; n_r = ${escHtml(String(p.nR))}${p.sL2 !== null ? `; s_L² = s_R² − s_r² = ${tdNum(p.sL2)}` : ''}${
+        p.uDelta !== null ? `; <span data-td-udelta="1">u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] = ${tdNum(p.uDelta)}${tdScaleUnit(r)} (p = ${escHtml(String(p.p))}, n = ${escHtml(String(p.n))}, u(μ̂) = ${tdNum(p.uMu)})</span>` : `; ${i18n.t('td_bias_not_corrected')}`}</p>`}
       ${l ? `<p class="rg-line" data-td-labcheck="${l.pass ? 'pass' : 'fail'}"><strong>${i18n.t('td_lab_check')}:</strong> s_lab = ${tdNum(l.s)} (n = ${escHtml(String(l.n))}); s_lab/s_r = ${tdNum(l.ratio, 3)};
         χ² = ${tdNum(l.chi2, 4)} ${l.pass ? '≤' : '&gt;'} ${tdNum(l.chi2Crit, 4)} <span class="badge ${l.pass ? 'badge-green' : 'badge-orange'}">${i18n.t(l.pass ? 'td_lab_pass' : 'td_lab_fail')}</span>
         <span class="badge badge-orange">unverified</span></p>` : ''}`;
@@ -963,6 +966,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         r.kSuggested !== null ? `; <span data-td-ksuggested="1">${i18n.t('td_k_suggested').replace('{P}', pct(r.P)).replace('{nu}', String(Math.max(1, Math.floor(r.nuEff))))} = ${r.kSuggested.toFixed(2)}</span> — ${i18n.t('td_k_unchanged')}` : ''}</p>
       <p class="rg-line"><strong>${i18n.t('td_scale')}:</strong> <span data-td-scale="${escHtml(r.scale)}">${i18n.t('td_scale_' + r.scale)}${tdScaleUnit(r) ? ' (' + escHtml(r.unit) + ')' : ''}</span>;
         u_c = ${tdNum(r.uc)}${tdScaleUnit(r)}; U = k·u_c = ${tdNum(r.U)}${tdScaleUnit(r)}${r.y === null && r.scale === 'relative' ? `. ${i18n.t('td_no_y')}` : ''}</p>
+      ${r.standard ? `<p class="rg-line" data-td-standard="${escHtml(r.standard)}"><strong>${i18n.t('td_standard_applied')}:</strong> ${escHtml(r.standard)}${
+        r.standardRefs && r.standardRefs.length ? `; ${i18n.t('td_formulas')}: ${escHtml(r.standardRefs.join('; '))}` : ''}</p>` : ''}
       ${r.isEmpiricalMeasurand ? `<p class="rg-line" data-td-empirical="1">ⓘ ${i18n.t('td_empirical_note')}</p>` : ''}
       ${tdBudget(r, cls)}
       ${tdRw(r, cls)}${tdBias(r, cls)}${tdRecovery(r)}${tdRepro(r)}${tdLevel(r)}

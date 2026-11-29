@@ -19,14 +19,14 @@ export const PARAM_NAMES = ['a', 'b', 'c', 'd'];
 
 /* Ogohlantirishlar: { code, severity, ref } — P05 da linter qoidalariga ko'chiriladi. */
 export const REGRESSION_WARNINGS = {
-  regression_chi2_fail: { severity: 'warning', ref: 'χ² testi (P = 0,95), ν = m − n; ISO/TS 28037:2010 §6.3 (repoda yo\'q, tekshirilmagan); kvantil — Abramowitz & Stegun 26.4' },
+  regression_chi2_fail: { severity: 'warning', ref: 'χ² testi (P = 0,95), ν = m − n; ISO 28037:2026 6-band (misol E.2.2), 7-band (misol E.3.2); kvantil — Abramowitz & Stegun 26.4' },
   regression_chi2_na: { severity: 'info', ref: 'JCGM 100:2008 H.3.2 Eq. (H.13f) — s² qoldiqlardan; H.3.3 — rasmiy test ko\'rilmagan' },
   regression_posterior_scale: { severity: 'info', ref: 'EURACHEM/CITAC QUAM:2012 E.4.3 Eq. (E3.4) — S² = Σw(y − y_f)²/(n − 2)' },
   regression_slope_weak: { severity: 'warning', ref: 'JCGM 100:2008 H.3.3 (qiyalik o\'z standart noaniqligidan 3 baravardan katta bo\'lishi)' },
   regression_extrapolation: { severity: 'warning', ref: 'JCGM 100:2008 H.3.4 (kalibrlangan diapazondan tashqarida bashorat)' },
   regression_ux_ignored: { severity: 'warning', ref: 'EURACHEM/CITAC QUAM:2012 E.4.4 Eq. (E3.7), E.4.8' },
   regression_uy_unequal: { severity: 'warning', ref: 'EURACHEM/CITAC QUAM:2012 E.4.1 (weighted or un-weighted least squares)' },
-  regression_method_unverified: { severity: 'info', ref: 'CLAUDE.md — manba docs/references/ da yo\'q (York et al. 2004; Aitken 1935; ISO/TS 28037 pullik)' },
+  regression_method_unverified: { severity: 'info', ref: 'York et al. 2004; Aitken 1935. ISO 28037:2026: WTLS — a, b va χ² misol E.3.2 (7-band) bilan mos, u(a), u(b), u(a, b) — farq D-24 (tekshirilmagan); GLS (8-band) — misolsiz' },
   regression_inverse_failed: { severity: 'warning', ref: 'EURACHEM/CITAC QUAM:2012 E.4.3 Eq. (E3.3)' },
   urange_unverified: { severity: 'info', ref: 'ILAC P14:09/2020 — PDF repoda yo\'q (tekshirilmagan)' },
   urange_shifted: { severity: 'info', ref: 'loyiha qoidasi: U(X_j) ≥ U_j (ILAC P14:09/2020 — tekshirilmagan)' },
@@ -147,7 +147,10 @@ export function evaluateRegression(spec) {
   const opt = { P: settings.P, nuRule: settings.nuRule || DEFAULT_NU_RULE };
 
   // ── Bashoratlar ─────────────────────────────────────────
-  const predictions = (spec.predict || []).map(q => predict(core, num(typeof q === 'object' && q !== null ? q.x : q), opt));
+  // P23: predict[] elementi { x, ux } — x₀ ning noaniqligi (ISO 28037:2026 §10.3); ux yo'q — avvalgidek
+  const predictions = (spec.predict || []).map(q => (typeof q === 'object' && q !== null
+    ? predict(core, num(q.x), isBlank(q.ux) ? opt : { ...opt, ux: num(q.ux) })
+    : predict(core, num(q), opt)));
   const inverse = (spec.inverse || []).map(q => inversePredict(core, q || {}, opt));
   if ([...predictions, ...inverse].some(r => r.extrapolated)) warn('regression_extrapolation');
   inverse.forEach((r, i) => { if (r.error) warn('regression_inverse_failed', { value: `${i + 1}: ${r.error}` }); });

@@ -44,6 +44,9 @@ export {
   evaluateTopDown, TOPDOWN_FORMAT, TOPDOWN_APPROACHES, TOPDOWN_CATEGORIES, TOPDOWN_WARNINGS, TOPDOWN_ERRORS, APPROACH_REF,
   evaluateRw, duplicateSd, evaluateBias, evaluateRecovery, evaluateReproducibility, levelUncertainty, fitLevelModel,
   makeContext, REFERENCE_METHODS, NU_EFF_WARN_BELOW, RW_TYPES, DUPLICATE_RELATIVE_METHODS, BIAS_TYPES, RECOVERY_CORRECTIONS, ROBUST_SD_FACTOR, MIN_PT_ROUNDS, LIMIT_FACTOR,
+  // P23: standart tanlovi (ISO 11352:2025 / NT TR 537 ed.4 / ISO 21748:2017)
+  evaluateIso21748, ISO21748_REFS, STANDARD_APPROACH_REF, TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748,
+  ISO11352_PT_FACTOR, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES,
 } from './topdown/index.js';
 // P10: maxsus rejimlar — namuna olish, sifatli testlar, mikrobiologiya (beta), tibbiy laboratoriya (beta)
 export {

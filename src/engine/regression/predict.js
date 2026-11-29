@@ -37,21 +37,36 @@ function welch(parts) {
  * Ref: JCGM 100:2008 §5.2.2 Eq. (13)/(16) va H.3.4 Eq. (H.15):
  *      u_c²[b(t)] = u²(y1) + (t − t0)²·u²(y2) + 2(t − t0)·u(y1)·u(y2)·r(y1, y2)
  *      (umumiy holda gᵀ·V·g, g = (1, θ, θ², …)). ν = n − 2 (H.3.4) — aposterior asosda.
+ * P23 — x₀ ning o'z noaniqligi u(x₀) berilsa (opt.ux): u²(y₀) = gᵀ·V·g + (dY/dx)²·u²(x₀)
+ *      (to'g'ri chiziqda: u²(a) + x₀²·u²(b) + 2·x₀·u(a, b) + b²·u²(x₀)).
+ *      Ref: ISO 28037:2026 §10.3 (to'g'ri baholash; misol — E.3.2 / 10.3.2); JCGM 100:2008 §5.2.2 Eq. (13).
+ *      opt.ux berilmasa natija avvalgidek (yangi maydonlar qo'shilmaydi).
  * @param {object} fit  { p, cov, degree, xRef, nu, xRange }
  * @param {number} x
- * @param {{P?:number, nuRule?:string}} [opt]
+ * @param {{P?:number, nuRule?:string, ux?:number}} [opt]
  */
 export function predict(fit, x, opt = {}) {
   const theta = x - fit.xRef;
   if (!isFinite(theta)) return { x, error: 'regression_bad_data' };
   const g = basis(theta, fit.degree);
   const y = polyval(fit.p, theta);
-  const u2 = quad(g, fit.cov);
+  const calSq = quad(g, fit.cov);
+  const hasUx = opt.ux !== undefined && opt.ux !== null && opt.ux !== '';
+  let u2 = calSq, extra = {};
+  if (hasUx) {
+    const ux = Number(opt.ux);
+    if (!(ux >= 0) || !isFinite(ux)) return { x, error: 'regression_bad_data', detail: 'ux' };
+    const slope = polyder(fit.p, theta);
+    const xSq = slope * slope * ux * ux;
+    u2 = calSq + xSq;
+    extra = { ux, components: { x0: Math.sqrt(xSq), calibration: Math.sqrt(Math.max(calSq, 0)) } };
+  }
   const u = Math.sqrt(Math.max(u2, 0));
   const cov = coverage(opt.P, fit.nu, opt.nuRule);
   return {
     x, y, u, nu: fit.nu, k: cov.k, U: cov.k * u,
     extrapolated: x < fit.xRange[0] || x > fit.xRange[1],
+    ...extra,
   };
 }
 
@@ -87,7 +102,8 @@ function rootsIn(p, y0, lo, hi) {
  *      Eq. (E3.5) (vaznsiz, y₀ — p o'lchash o'rtachasi): var(x_pred) = S²/b1²·[1/p + 1/n + (x_pred − x̄)²/Sxx]
  *      (Example A5 dagi c₀ formulasi) — Eq. (E3.3) ga u²(y₀) = S²/p qo'yilganda aynan shu chiqadi.
  *      Noaniqlikning tarqalish qonuni: JCGM 100:2008 §5.2.2 Eq. (13); regressiya parametrlari
- *      kovariatsiyasidan foydalanish — H.3.4.
+ *      kovariatsiyasidan foydalanish — H.3.4. ISO 28037:2026 §10.2 (teskari baholash) — misol E.2.2 bilan
+ *      tekshirilgan (tests/fixtures/iso28037-2026/E.2.2.json).
  * Polinom: f(θ₀) = y₀ sonli yechiladi (kalibrlash diapazonida yagona ildiz), u²(x̂₀) = [u²(y₀) + gᵀVg]/f′(θ₀)².
  * @param {object} fit  { p, cov, degree, xRef, nu, s2, basis, commonUy, xRange }
  * @param {{y0:number|number[], p?:number, uy0?:number, nuY0?:number}} q

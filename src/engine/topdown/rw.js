@@ -82,7 +82,14 @@ function component(c, i, ctx) {
   }
 
   // stated: tayyor s yoki CV
-  const s = stated(c, c.s, ctx, `${where}.s`);
+  // P23: nisbiy baholashda mutlaq s va o'rtacha (mean) berilsa — CV = s/x̄ (oraliq yaxlitlashsiz; ISO 11352:2025 §8.2,
+  // misol C.2: s = 0,352 mg/l, ρ̄ = 8,03 mg/l → 4,38 %). mean yo'q — avvalgidek (shkala mos bo'lishi shart).
+  let s;
+  if (ctx.relative && has(c.mean) && declaredScale(c, where) === 'absolute') {
+    const m = num(c.mean, `${where}.mean`);
+    if (!(m !== 0)) fail('topdown_zero_mean', where);
+    s = ctx.F * num(c.s, `${where}.s`) / Math.abs(m);
+  } else s = stated(c, c.s, ctx, `${where}.s`);
   if (!(s >= 0)) fail('topdown_bad_data', `${where}.s`);
   const n = has(c.n) ? num(c.n, `${where}.n`) : null;
   // P12: erkinlik darajasi to'g'ridan-to'g'ri berilishi mumkin (validatsiyadan s_I — Welch–Satterthwaite, R-26 #7);
