@@ -146,3 +146,31 @@ test('TD-04 (AAS): kalibrlash R_w ichida — R-01 dagi u(c₀) qo\'shilsa X11', 
   assert.equal(r.error, undefined);
   assert.ok(r.warnings.some(w => w.rule === 'X11' && /u\(c0\)/.test(w.value)));
 });
+
+/* ── P23b: TD-02 matni yangilandi (ISO 21748:2017), versiya 0.1.0 → 0.2.0; hisob o'zgarmagan ── */
+test('P23b: TD-02 v0.2.0 — DRAFT; matnda ISO 21748:2017 §10 Formula (14)–(15), 11-band Table 1, n_r / p / n izohi; "tekshirilmagan" izohi yo\'q', () => {
+  const t = byId['TD-02'];
+  assert.equal(t.version, '0.2.0'); assert.equal(t.status, 'DRAFT');
+  for (const lang of ['uz', 'ru', 'en']) {
+    const hint = t.topDown.hint[lang], q2 = t.openQuestions.find(q => q.id === 'Q2').text[lang];
+    assert.match(hint, /ISO 21748:2017 §10, Formula \(14\)–\(15\)/, lang);
+    assert.match(hint, /Table 1/, lang);
+    assert.ok(hint.includes('n_r') && /(^|[\s;])p (—|is)/.test(hint) && /(^|[\s;])n (—|the)/.test(hint), `${lang}: n_r, p, n izohi`);
+    assert.ok(!/\(ISO 21748\)\s*(—|не проверена|is unverified)/.test(q2), lang);     // avvalgi "ISO 21748 — tekshirilmagan" izohi
+    assert.match(q2, /ISO 21748:2017/, lang);
+  }
+  assert.equal(T.validateTemplate ? T.validateTemplate(t).valid : true, true);
+});
+
+test('P23b: TD-02 — usta holati va natija v0.1.0 dagidek (bit darajasida): matn o\'zgarishi hisobga ta\'sir qilmaydi', () => {
+  const b = T.buildTopDownState(byId['TD-02'], { lang: 'en' });
+  // v0.1.0 da olingan holat (P23b dan oldin qayd etilgan)
+  assert.deepEqual(b.state, { step: 1, basis: 'sR', rwSources: [], bias: 'none', scale: 'absolute', unit: '% m/m', empirical: true, covers: [],
+    additional: [{ name: 'Robustness to drying temperature', category: 'temperature', u: '' }, { name: 'Drying time / constant-mass criterion', category: 'time', u: '' }] });
+  assert.equal(b.meta.version, '0.2.0');
+  const st = { ...B.defaults(), ...b.state, sR: '0.29', additional: b.state.additional.map((a, i) => ({ ...a, u: i === 0 ? '0.05' : '0.115' })) };
+  // eski saqlangan holat (srStandard yo'q) va yangi hisob (ISO 21748:2017, n_r = 1) — bir xil son: √(0,29² + 0,05² + 0,115²)
+  const fresh = E.evaluate(B.buildSpec(st).spec), old = E.evaluate(B.buildSpec(B.migrateState({ ...b.state, sR: '0.29', additional: st.additional })).spec);
+  assert.equal(fresh.uc, old.uc);
+  assert.equal(fresh.uc, Math.sqrt(0.29 ** 2 + 0.05 ** 2 + 0.115 ** 2));
+});
