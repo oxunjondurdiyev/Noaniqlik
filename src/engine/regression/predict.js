@@ -52,7 +52,7 @@ export function predict(fit, x, opt = {}) {
   const y = polyval(fit.p, theta);
   const calSq = quad(g, fit.cov);
   const hasUx = opt.ux !== undefined && opt.ux !== null && opt.ux !== '';
-  let u2 = calSq, extra = {};
+  let u2 = calSq, extra = {}, nu = fit.nu;
   if (hasUx) {
     const ux = Number(opt.ux);
     if (!(ux >= 0) || !isFinite(ux)) return { x, error: 'regression_bad_data', detail: 'ux' };
@@ -60,14 +60,21 @@ export function predict(fit, x, opt = {}) {
     const xSq = slope * slope * ux * ux;
     u2 = calSq + xSq;
     extra = { ux, components: { x0: Math.sqrt(xSq), calibration: Math.sqrt(Math.max(calSq, 0)) } };
+    // P23b (egasi qarori 2026-11-29): ν — Welch–Satterthwaite, guruhlab: regressiya bloki (ν_reg) + x₀ (B tur, ν = ∞)
+    nu = welch([{ u2: calSq, nu: fit.nu }, { u2: xSq, nu: Infinity }]);
   }
   const u = Math.sqrt(Math.max(u2, 0));
-  const cov = coverage(opt.P, fit.nu, opt.nuRule);
+  const cov = coverage(opt.P, nu, opt.nuRule);
   return {
-    x, y, u, nu: fit.nu, k: cov.k, U: cov.k * u,
+    x, y, u, nu, k: cov.k, U: cov.k * u,
     extrapolated: x < fit.xRange[0] || x > fit.xRange[1],
     ...extra,
   };
+}
+
+/** Mustaqil berilgan u(y₀) ning erkinlik darajasi: nuY0 aniq berilsa — o'sha; aks holda p − 1 (p > 1) yoki ∞ (B tur). */
+export function nuOfY0(q, p) {
+  return q.nuY0 !== undefined && q.nuY0 !== null && q.nuY0 !== '' ? Number(q.nuY0) : (p > 1 ? p - 1 : Infinity);
 }
 
 /** f(θ) = y₀ ning [lo, hi] dagi ildizlari (ishora almashishi bo'yicha, ikkiga bo'lish) */
@@ -123,7 +130,9 @@ export function inversePredict(fit, q, opt = {}) {
     const v = Number(q.uy0);
     if (!(v >= 0) || !isFinite(v)) return { ...out, error: 'regression_bad_data', detail: 'uy0' };
     uy0sq = v * v; uy0Source = 'given';
-    nuY0 = q.nuY0 !== undefined && q.nuY0 !== null && q.nuY0 !== '' ? Number(q.nuY0) : Infinity;
+    // P23b (egasi qarori 2026-11-29): mustaqil berilgan u(y₀) — ν_y0 = p − 1 (o'z takrorlaridan, p > 1) yoki ∞ (B tur, p = 1);
+    // nuY0 aniq berilsa — o'sha. Ref: JCGM 100:2008 G.4.1
+    nuY0 = nuOfY0(q, p);
   } else if (fit.basis === 'posterior' && fit.unweighted) {
     uy0sq = fit.s2 / p; uy0Source = 'residual'; nuY0 = fit.nu;
   } else if (fit.commonUy) {
@@ -155,8 +164,11 @@ export function inversePredict(fit, q, opt = {}) {
   const obsSq = uy0sq / (slope * slope);              // y₀ hissasi
   const u2 = calSq + obsSq;
   const u = Math.sqrt(Math.max(u2, 0));
-  // ν: u(y₀) qoldiq dispersiyasidan olingan bo'lsa ikkala had bir xil s ga proporsional → ν = m − n (JCGM 100 H.3.4);
-  // aks holda Welch–Satterthwaite (G.4.1).
+  // ν — YAGONA qoida (karta va jadval uchun; egasi qarori 2026-11-29), Welch–Satterthwaite, komponentlar guruhlab (JCGM 100:2008 G.4.1):
+  //   regressiya bloki u²_reg = c(a)²u²(a) + c(b)²u²(b) + 2c(a)c(b)u(a, b) — BITTA komponent (a, b, u(a, b) bitta s_{y/x} dan;
+  //   kovariatsiya hadi manfiy bo'lishi mumkin): ν_reg = N − 2 (aposterior asos) yoki ∞ (kiritilgan noaniqliklar);
+  //   u(y₀) = s_{y/x}/√p — alohida komponent emas (o'sha dispersiya bahosi): umumiy ν = N − 2 (QUAM:2012 E.4; JCGM 100 H.3.4);
+  //   u(y₀) mustaqil — alohida komponent: ν_y0 = p − 1 yoki ∞.
   const nu = uy0Source === 'residual' ? fit.nu
     : welch([{ u2: calSq, nu: fit.nu }, { u2: obsSq, nu: nuY0 }]);
   const cov = coverage(opt.P, nu, opt.nuRule);

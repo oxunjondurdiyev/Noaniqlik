@@ -1628,7 +1628,7 @@
   ],
   "status": "verified",
   "evidence": "E.2.2: x₀ = 3,4650, u(x₀) = 0,0056; QUAM A5 — mavjud teskari bashorat bilan bit darajasida; E.3.2 (10.3.2): y₀ = 236,05, u(y₀) = 1,4",
-  "note": "ν = N − 2 qoidasi — loyiha qoidasi (egasi javobini kutadi, R-34)",
+  "note": "ν — guruhlangan Welch–Satterthwaite, yagona qoida (egasi qarori 2026-11-29, R-34); karta = jadval (test)",
   "codeNote": "`evaluation.js::evaluateAt`"
  },
  "REQ-REG-019": {

@@ -784,7 +784,10 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   }
   /* P23b: bitta natija — x₀ ± U (teskari baholash) yoki y₀ ± U (to'g'ri baholash): natija kartasi + byudjet.
      Yaxlitlash faqat shu yerda (rgPair → rounding.js: U — 2 qiymatli raqam, qiymat — U xonasigacha). */
-  function rgEvalNuText(q) { return i18n.t('rg_eval_nu_' + q.nuBasis); }
+  function rgEvalNuText(q) {
+    const parts = (q.nuComponents || []).map(c => `ν(${i18n.t('rg_eval_nuc_' + c.id)}) = ${rgNu(c.nu)}`).join('; ');
+    return `${i18n.t('rg_eval_nu_' + q.nuBasis)}${q.nuBasis === 'welch' && parts ? ` ${parts}; ν_eff = ${rgNu(q.nu)}.` : ''}`;
+  }
   function rgEvaluation(r, cls) {
     const q = r.evaluation;
     if (!q) return '';
