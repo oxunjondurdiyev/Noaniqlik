@@ -188,6 +188,7 @@
 > | Fayl | Vazifasi (P09) |
 > |---|---|
 > | `src/engine/topdown/*` | `index.js` (`evaluateTopDown`, format `uc-topdown/1`, X11 / X12), `scale.js` (nisbiy / mutlaq nazorati), `rw.js` (u(R_w)), `bias.js` (CRM / PT / recovery), `recovery.js` (QUAM R_m, t-test), `reproducibility.js` (s_R; ISO 21748 qismi — unverified), `level.js` (u(x) = √(s₀² + (x·s₁)²)). `evaluate()` formatga qarab uzatadi |
+> | `src/engine/topdown/standards.js`, `iso21748.js` (P23) | standart tanlovi (`standard`): ISO 11352:2025 / NT TR 537 ed.4 / ISO 21748:2017; ISO 21748:2017 Formula (14)–(15), n_r |
 > | `src/ui/topdown/build.js`, `view.js` | usta holati → `uc-topdown/1`; qo'yilgan jadval matnini o'qish; qadamlar HTML'i (sof, Node'da test qilinadi) |
 > | `src/ui/topdown/app.js` | "Top-down" yorlig'i — usta kontrolleri (ES modul, `window.UCTopDown`); holat — `localStorage` `uc_topdown_v1` (faqat sifat nazorati ma'lumoti) |
 > | `src/js/report.js` | `Results.topdownSection`, `printTopdown` — top-down hisobot bo'limi (P05 gacha shu yerda) |
