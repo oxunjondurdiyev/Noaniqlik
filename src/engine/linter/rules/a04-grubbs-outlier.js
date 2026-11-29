@@ -1,6 +1,6 @@
 /* A4 — kuzatuvlar qatorida Grubbs mezoni bo'yicha chetga chiquvchi qiymat (info).
    G = max|x_i − x̄| / s;  G_crit(n, α) = ((n − 1)/√n)·√(t²/(n − 2 + t²)),  t = t_{α/(2n); n−2} (ikki tomonlama test).
-   Ref: ISO 5725-2 §7.3.4 (Grubbs testi) — pullik, repoda yo'q → UNVERIFIED; formula — Grubbs (1969),
+   Ref: ISO 5725-2:2025 §8.3.5, Table 6 (Grubbs testi) — repoda yo'q, jadval bilan solishtiruv egasida → UNVERIFIED; formula — Grubbs (1969),
    Technometrics 11(1), 1–21 (repoda yo'q). Shuning uchun faqat info: qiymat AVTOMATIK CHIQARILMAYDI, hisob o'zgarmaydi;
    sababi aniqlanmagan qiymatni chiqarib tashlash mumkin emas. α = 0,05 — loyiha qarori (THRESHOLDS.grubbsAlpha).
    ↑/↓ rejimida (ikki xil o'rtacha) va s = 0 da qo'llanmaydi. */
@@ -31,7 +31,7 @@ export function grubbsStatistic(values) {
 const rule = {
   id: 'A4',
   severity: 'info',
-  ref: 'ISO 5725-2 §7.3.4 (unverified)',
+  ref: 'ISO 5725-2:2025 §8.3.5, Table 6 (unverified)',
   unverified: true,
   modes: ['GUM'],
   codes: { grubbs_outlier: {} },

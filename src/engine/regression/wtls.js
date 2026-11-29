@@ -2,7 +2,14 @@
    REGRESSION/WTLS.JS — to'g'ri chiziq y = a + b·θ, x va y ikkalasida ham noaniqlik
    (weighted total least squares / errors-in-variables), iterativ.
 
-   ISO/TS 28037:2010 §7 pullik va repoda yo'q. Algoritm ochiq adabiyotdan:
+   ISO 28037:2026 7-band (stimul va javob noaniqligi, kovariatsiyasiz; ISO/TS 28037:2010 bekor qilingan).
+   Standart matni repoda yo'q (litsenziya). Misol E.3.2 bilan solishtiruv (tests/fixtures/iso28037-2026/E.3.2.json):
+     a, b, χ²_obs — MOS;  u(a), u(b), u(a, b) — MOS EMAS (≈ 1 % kichik) → D-24 (tests/cases/DISCREPANCIES.md), todo-test.
+     Sababi (sonli tekshiruv): 2026-nashr qiymatlari baholovchining kiritilgan (x_i, y_i) bo'yicha aniq yakobiani bilan
+     noaniqlikning tarqalish qonuniga (J·V·Jᵀ) mos keladi; quyidagi York formulasi tuzatilgan nuqtalardagi vaznli
+     yig'indilardan foydalanadi (x-noaniqliklari kichik bo'lganda ikkalasi yaqinlashadi). Algoritm egasi qarorisiz
+     o'zgartirilmaydi (P23, 3-savol → P23b).
+   Algoritm ochiq adabiyotdan:
      D. York, N. M. Evensen, M. López Martínez, J. De Basabe Delgado,
      "Unified equations for the slope, intercept, and standard errors of the best straight line",
      Am. J. Phys. 72 (2004) 367–375, Eq. (13) — qiyalik iteratsiyasi va standart xatolar

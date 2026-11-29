@@ -4,9 +4,12 @@
      u_c = s_R (+ qamralmagan omillar)        — QUAM:2012 §7.6.1–7.6.3 (p. 18), Example A6 (pp. 84–86);
                                                  Nordtest TR 537 ed. 4 §7 (pp. 24–25)
      s_R = R / 2,8;  s_r = r / 2,8            — Nordtest TR 537 ed. 4 §7.1 (p. 24), Appendix 3 (p. 39)
-   TEKSHIRILMAGAN qism (ISO 21748 pullik, repoda yo'q — natijada `unverified` belgisi):
-     laboratoriya s_r ni χ² testi bilan tekshirish; s_R ni laboratoriya s_r bilan moslash
-     (s_R'² = s_R² − s_r² + s_lab²); u(δ̂) = √((s_R² − (1 − 1/n)·s_r²)/p).
+   Bu fayl — AVVALGI yo'l (`spec.standard` yo'q). ISO 21748:2017 bo'yicha hisob (Formula (14)–(15), n_r) — iso21748.js (P23).
+   TEKSHIRILMAGAN qism (manba misoli yo'q — natijada `unverified` belgisi; P23 auditi — DISCREPANCIES.md D-P23, A6–A8):
+     laboratoriya s_r ni χ² testi bilan tekshirish (ISO 21748:2017 §7.3 — matn bilan solishtirilmagan);
+     s_R ni laboratoriya s_r bilan moslash (s_R'² = s_R² − s_r² + s_lab²);
+     u(δ̂) = √((s_R² − (1 − 1/n)·s_r²)/p) — ISO 21748:2017 Formula (15) ning u(μ̂) = 0 holati
+     (pLabs = p — laboratoriyalar soni, nRep = n — tadqiqotdagi takrorlar; rutinadagi n_r bu yo'lda yo'q).
 ═══════════════════════════════════════════════════════════════ */
 import { fail, num, has, declaredScale, stated, toContextUnit, mean, stdev } from './scale.js';
 import { chi2Quantile } from '../regression/chi2.js';
@@ -74,7 +77,7 @@ export function evaluateReproducibility(rep, lab, methodBias, ctx) {
     else if (has(rep.pLabs) && has(rep.nRep) && sr !== null) {
       const p = num(rep.pLabs, 'reproducibility.pLabs'), n = num(rep.nRep, 'reproducibility.nRep');
       if (!(p >= 1) || !(n >= 1)) fail('topdown_bad_data', 'reproducibility.pLabs/nRep');
-      // u(δ̂) = √((s_R² − (1 − 1/n)·s_r²)/p). TEKSHIRILMAGAN (ISO 21748).
+      // u(δ̂) = √((s_R² − (1 − 1/n)·s_r²)/p) — ISO 21748:2017 §10, Formula (15), u(μ̂) = 0. Manba misolisiz (unverified).
       uDelta = Math.sqrt(Math.max(sR * sR - (1 - 1 / n) * sr * sr, 0) / p);
     } else fail('topdown_bad_data', 'methodBias');
     if (!(uDelta >= 0)) fail('topdown_bad_data', 'methodBias.uDelta');

@@ -24,8 +24,8 @@ export const VALIDATION_ERRORS = Object.freeze(['validation_bad_spec', 'validati
 export const VALIDATION_FINDINGS = Object.freeze({
   grubbs_flagged: { severity: 'warning', ref: 'NIST/SEMATECH e-Handbook §1.3.5.17.1 — qiymat belgilandi, o\'chirilmadi' },
   grubbs_multiple: { severity: 'info', ref: 'NIST/SEMATECH e-Handbook §1.3.5.17.1 — Grubbs faqat bitta chetga chiquvchi uchun; takror test — foydalanuvchi harakati' },
-  cochran_unverified: { severity: 'info', ref: 'ISO 5725-2:2019 §7.3.3 (unverified)', unverified: true },
-  cochran_flagged: { severity: 'warning', ref: 'ISO 5725-2:2019 §7.3.3 (unverified)', unverified: true },
+  cochran_unverified: { severity: 'info', ref: 'ISO 5725-2:2025 §8.3.4, Table 5 (unverified)', unverified: true },
+  cochran_flagged: { severity: 'warning', ref: 'ISO 5725-2:2025 §8.3.4, Table 5 (unverified)', unverified: true },
   anova_negative_component: { severity: 'info', ref: 'NIST/SEMATECH e-Handbook §2.4.4.2; loyiha qarori R-26 #2 (s_b = 0)' },
   anova_unbalanced_n0: { severity: 'info', ref: 'n₀ = (N − Σn_i²/N)/(k − 1) — manba repoda yo\'q (unverified)', unverified: true },
   lod_unverified: { severity: 'info', ref: 'Eurachem Fitness for Purpose (2014) §6.2 (unverified)', unverified: true },
