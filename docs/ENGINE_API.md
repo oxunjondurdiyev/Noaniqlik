@@ -261,7 +261,7 @@ Kalibrlash egri chizig'i y = a + b·θ [+ c·θ² + d·θ³], θ = x − x_ref. 
 | OLS | Σ(y_i − ŷ_i)² | JCGM 100:2008 H.3.2, Eq. (H.13a)–(H.13g) |
 | WLS | Σ(y_i − ŷ_i)²/u²(y_i) | EURACHEM/CITAC QUAM:2012 E.4.3, Eq. (E3.4) |
 | GLS | (y − Ap)ᵀV⁻¹(y − Ap) | Aitken (1935); ISO 28037:2026 8-band — misolsiz, **unverified** |
-| WTLS | ΣW_i(y_i − a − bθ_i)², W_i = 1/[u²(y_i) + b²u²(x_i)] (iterativ) | York et al., Am. J. Phys. 72 (2004) 367, Eq. (13); Krystek & Anton (2007); ISO 28037:2026 7-band, misol E.3.2: a, b, χ² — mos; u(a), u(b), u(a, b) — **D-24** (unverified) |
+| WTLS | ΣW_i(y_i − a − bθ_i)², W_i = 1/[u²(y_i) + b²u²(x_i)] (iterativ) | `uncertaintyMethod: 'gum-consistent'` — ISO 28037:2026 §7.2.1, Annex F, misol E.3.2 — **verified** (P23b); maydon yo'q / `'ts2010-approx'` — York et al., Am. J. Phys. 72 (2004) 367, Eq. (13) (ISO 28037:2026 Annex G.2): E.3.2 da noaniqliklar ≈ 1 % kichik — **unverified** |
 
 **Kovariatsiya asosi** (`covarianceBasis`, hisobotda yoziladi):
 
@@ -281,6 +281,10 @@ Kalibrlash egri chizig'i y = a + b·θ [+ c·θ² + d·θ³], θ = x − x_ref. 
 **"U — diapazon"** (`uRangeFunction(points, mode)`): `linear` — (|X_j|, U_j) bo'yicha OLS chizig'i, barcha nuqtalarda U(X_j) ≥ U_j bo'ladigan qilib yuqoriga surilgan; `max` — U = max U_j. Diapazondan tashqarida qiymat berilmaydi. **Unverified** (ILAC P14 PDF repoda yo'q) — natijada `unverified: true` va hisobotda belgi.
 
 Testlar: `tests/cases/jcgm100/jcgm100-h3.json`, `tests/cases/quam/quam-a5-calibration.json` (verified), `tests/cases/regression/york-pearson-wtls.json` (unverified), `tests/engine/regression.test.js`, `tests/engine/regression-wtls.test.js`.
+
+**P23b — bitta natija: x₀ ± U / y₀ ± U (`evaluation`).** `spec.evaluation = { mode: 'inverse', y0: number | number[], uy0?, p? }` yoki `{ mode: 'forward', x0, ux0? }` → `result.evaluation = { mode, ref, value, u, nu, nuBasis: 'regression_df' | 'infinite', k, U, P, budget: [{ id: 'a' | 'b' | 'cov' | 'y0' | 'x0', c, u, term, share }], extrapolated, x0, y0, uy0?, uy0Source?, p?, ux0? }` yoki `{ mode, error, detail? }` (`b_zero`, `evaluation_bad_mode`, `evaluation_degree`, `regression_need_uy0`, `regression_slope_zero`, `regression_bad_data`). Teskari: x₀ = (y₀ − a)/b, u²(x₀) = c(a)²u²(a) + c(b)²u²(b) + 2c(a)c(b)u(a, b) + c(y)²u²(y₀) (ISO 28037:2026 §10.2, Formula (9)–(10)); to'g'ri: y₀ = a + b·x₀ (§10.3, Formula (10)–(11)). x₀ va u — mavjud `inverse` / `predict` bilan bit darajasida bir xil. ν: kovariatsiya asosi `posterior` → N − 2 (k = t_P(ν), floor), `prior` → ∞. Ogohlantirishlar (`warnings[]`): `chi2_failed` (§10.2 NOTE 4), `x0_extrapolation` (project-rule). Faqat `degree = 1`. Funksiya: `evaluateAt(fit, ev, opt)`.
+
+**P23b — x–y regressiyada kovariatsiya usuli (`uncertaintyMethod`, faqat `method: 'WTLS'`).** `'gum-consistent'` — `fitGdr` (ISO 28037:2026 §7.1.3, §7.2.1; Annex F): natijada `uncertaintyMethod`, `uncertaintyRef`, `wtls.cond` (cond₁(C_q)); `ill_conditioned` — cond > `GDR_COND_LIMIT` (10⁸, §9.2.1.2); u(y_i) > 0 shart. `'ts2010-approx'` yoki **maydon yo'q** — avvalgi yaqinlashuv (`fitWtls`, natija o'zgarmagan; maydon yo'q bo'lsa natijaga yangi maydon qo'shilmaydi). Konstantalar: `UNCERTAINTY_METHODS`, `DEFAULT_UNCERTAINTY_METHOD` (yangi hisoblar uchun — UI qo'yadi), `GDR_MAX_ITER`, `GDR_TOL`. Misol E.3.2 — verified (D-24 yopildi).
 
 **P23 — to'g'ri baholashda x₀ noaniqligi.** `predict` elementi son yoki `{ x, ux }`: `ux` berilsa u²(y₀) = gᵀ·V·g + (dY/dx)²·u²(x₀), natijaga `ux` va `components: { x0, calibration }` qo'shiladi (ISO 28037:2026 §10.3; misol E.3.2 — 10.3.2). `ux` yo'q — natija avvalgidek. Misollar: `tests/fixtures/iso28037-2026/E.2.2.json` (WLS + teskari baholash — verified), `E.3.2.json` (WTLS — a, b, χ² mos; u(a), u(b), u(a, b) — D-24).
 

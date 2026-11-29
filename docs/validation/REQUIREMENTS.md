@@ -150,14 +150,18 @@
 | REQ-REG-007 | WLS (QUAM Eq. E3.4) | Matritsa §7 |
 | REQ-REG-008 | Polinom 2-, 3-daraja (ISO/TS 28038 — pullik) | Matritsa §7 |
 | REQ-REG-009 | GLS, y_i kovariatsiyasi (ISO 28037:2026 8-band — misolsiz; Aitken 1935) | Matritsa §7 |
-| REQ-REG-010 | WTLS, u(x_i) va u(y_i) (York et al. 2004; ISO 28037:2026 7-band — a, b, χ² mos, u(a), u(b), u(a, b) — D-24) | Matritsa §7 |
+| REQ-REG-010 | WTLS avvalgi yaqinlashuvi, u(x_i) va u(y_i) (York et al. 2004; ISO 28037:2026 Annex G.2) — `uncertaintyMethod` yo'q hisoblar; GUM ga mos usul — REQ-REG-020 | Matritsa §7 |
 | REQ-REG-011 | Model yaroqliligi: χ² testi, P = 0,95 | Matritsa §7 |
 | REQ-REG-012 | Chekka holatlar: aniq xato kodi | Matritsa §7 |
 | REQ-REG-013 | "U — diapazon" (ILAC P14:09/2020) | Matritsa §7 |
 | REQ-REG-014 | Bir o'lchamli GUM natijalari o'zgarmagan | Matritsa §7 |
 | REQ-REG-015 | REGRESSION shabloni | Matritsa §7 |
 | REQ-REG-016 | ISO 28037:2026 E.2.2 (6-band, WLS; 10.2 — teskari baholash): a = −0,00755, b = 1,01228, u(a, b) = −5,51·10⁻⁷, χ²_obs = 2,581; x₀ = 3,4650, u(x₀) = 0,0056 N·m | P23 topshirig'i §4 (A9) |
-| REQ-REG-017 | ISO 28037:2026 E.3.2 (7-band; 10.3 — to'g'ri baholash, u(x₀) bilan): a = −3,4964, b = 244,4391, χ²_obs = 2,839; y₀ = 236,05, u(y₀) = 1,4 pmol/mol (kovariatsiyasiz — noto'g'ri 16,6) | P23 topshirig'i §4 (A9) |
+| REQ-REG-017 | ISO 28037:2026 E.3.2 (7-band; 10.3 — to'g'ri baholash, u(x₀) bilan): a = −3,4964, b = 244,4391, χ²_obs = 2,839; y₀ = 236,05, u(y₀) = 1,4 pmol/mol (kovariatsiyasiz — kamida 10 marta katta) | P23 topshirig'i §4 (A9) |
+| REQ-REG-018 | x₀ ± U / y₀ ± U (`evaluation`): teskari baholash (ISO 28037:2026 §10.2, Formula (9)–(10)) va to'g'ri baholash (§10.3, Formula (10)–(11)); kovariatsiya har doim kiradi; byudjet; OLS da u(y₀) = s_{y/x}/√p ≡ QUAM:2012 E.4 (bit darajasida); ν = N − 2 (qoldiqlardan) / ∞ | P23b topshirig'i §1 |
+| REQ-REG-019 | `chi2_failed` (§10.2 NOTE 4), `x0_extrapolation` (loyiha qoidasi), `b_zero` (§10.2 NOTE 3 — aniq xato) | P23b topshirig'i §1.5 |
+| REQ-REG-020 | x–y regressiya, GUM ga mos kovariatsiya (`uncertaintyMethod: 'gum-consistent'`; ISO 28037:2026 §7.2.1, Annex F): E.3.2 — u(a) = 11,7272; u(b) = 12,1996; u(a, b) = −142,8465; r = −0,9985; maydon yo'q ≡ `'ts2010-approx'` (avvalgi natija o'zgarmagan); `ill_conditioned` | P23b topshirig'i §2 |
+| REQ-REG-021 | Regressiya ekrani va hisoboti: natija kartasi x₀ = (… ± U) (k, P, ν), rejim tanlovi, kovariatsiya usuli; eski saqlangan hisobda bo'lim bo'sh, xato yo'q; uch tilda | P23b topshirig'i §1.6–1.8 |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 

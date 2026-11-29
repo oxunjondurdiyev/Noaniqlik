@@ -1527,7 +1527,7 @@
   ],
   "status": "unverified",
   "evidence": "u(x) = 0 → WLS (1e-12); tarqalish qonuni bilan sonli taqqoslash (2 %); x ↔ y simmetriyasi; `york-pearson-wtls` (a, b 5·10⁻⁹)",
-  "note": "unverified — ISO 28037:2026 E.3.2: a, b, χ² mos; u(a), u(b), u(a, b) — D-24",
+  "note": "unverified — avvalgi yaqinlashuv (E.3.2 da noaniqliklar ≈ 1 % kichik; regression-baseline); GUM ga mos usul — REQ-REG-020",
   "codeNote": "`wtls.js::fitWtls`"
  },
  "REQ-REG-011": {
@@ -1607,16 +1607,68 @@
  },
  "REQ-REG-017": {
   "code": [
-   "src/engine/regression/wtls.js::fitWtls",
+   "src/engine/regression/gdr.js::fitGdr",
    "src/engine/regression/predict.js::predict"
   ],
   "tests": [
+   "tests/engine/regression-iso28037.test.js",
+   "tests/engine/regression-iso28037-clause7.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.3.2.json` (gum-consistent): a, b, u(a), u(b), u(a, b), r, χ², y₀, u(y₀) — mos (D-24 yopildi, P23b)",
+  "codeNote": "`gdr.js::fitGdr`, `predict.js::predict` (`ux`)"
+ },
+ "REQ-REG-018": {
+  "code": [
+   "src/engine/regression/evaluation.js::evaluateAt"
+  ],
+  "tests": [
+   "tests/engine/regression-x0.test.js",
    "tests/engine/regression-iso28037.test.js"
   ],
-  "status": "verified-discrepancy",
-  "evidence": "`tests/fixtures/iso28037-2026/E.3.2.json`: a, b, χ², y₀, u(y₀) — mos",
-  "note": "D-24: u(a), u(b), u(a, b), r(a, b) — dvigatel ≈ 1 % kichik (todo-test; egasi qarorini kutadi)",
-  "codeNote": "`wtls.js::fitWtls`, `predict.js::predict` (`ux`)"
+  "status": "verified",
+  "evidence": "E.2.2: x₀ = 3,4650, u(x₀) = 0,0056; QUAM A5 — mavjud teskari bashorat bilan bit darajasida; E.3.2 (10.3.2): y₀ = 236,05, u(y₀) = 1,4",
+  "note": "ν = N − 2 qoidasi — loyiha qoidasi (egasi javobini kutadi, R-34)",
+  "codeNote": "`evaluation.js::evaluateAt`"
+ },
+ "REQ-REG-019": {
+  "code": [
+   "src/engine/regression/evaluation.js::evaluateAt",
+   "src/engine/regression/index.js::evaluateRegression"
+  ],
+  "tests": [
+   "tests/engine/regression-x0.test.js",
+   "tests/ui/regression.test.js",
+   "tests/i18n.test.js"
+  ],
+  "status": "verified",
+  "evidence": "har bir kod uchun ijobiy va salbiy test; matnlar uch tilda",
+  "codeNote": "`regression/index.js`, `evaluation.js`"
+ },
+ "REQ-REG-020": {
+  "code": [
+   "src/engine/regression/gdr.js::fitGdr"
+  ],
+  "tests": [
+   "tests/engine/regression-iso28037-clause7.test.js",
+   "tests/engine/regression-iso28037.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.3.2.json` (\"gum\" — barcha qatorlar oxirgi xonaning ½ birligida); sonli J·V·Jᵀ bilan 10⁻⁶; baseline (\"ts2010\") o'zgarmagan",
+  "codeNote": "`gdr.js::fitGdr`"
+ },
+ "REQ-REG-021": {
+  "code": [
+   "src/ui/regression/app.js::migrateState",
+   "src/report/sections.js"
+  ],
+  "tests": [
+   "tests/ui/regression-app.test.js",
+   "tests/ui/regression.test.js"
+  ],
+  "status": "verified",
+  "evidence": "jsdom: rejim almashtirish, karta, eski holat; hisobot uch tilda; `test:screens` (Chromium) — regressiya ekrani",
+  "codeNote": "`ui/regression/app.js`, `report/sections.js::rgEvaluation`"
  },
  "REQ-TDN-001": {
   "code": [
@@ -3946,11 +3998,13 @@
  "REQ-SRC-015": {
   "code": [],
   "tests": [
-   "tests/engine/regression-iso28037.test.js"
+   "tests/engine/regression-iso28037.test.js",
+   "tests/engine/regression-iso28037-clause7.test.js",
+   "tests/engine/regression-x0.test.js"
   ],
-  "status": "verified-discrepancy",
-  "evidence": "`tests/fixtures/iso28037-2026/E.2.2.json`, `E.3.2.json`",
-  "note": "D-24 (E.3.2: u(a), u(b), u(a, b)); ISO/TS 28038 (polinom) — manba yo'q"
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.2.2.json`, `E.3.2.json` — to'liq mos (D-24 yopildi)",
+  "note": "ISO/TS 28038 (polinom) — manba yo'q; 9-band — dasturda yo'q"
  },
  "REQ-SRC-016": {
   "code": [],
