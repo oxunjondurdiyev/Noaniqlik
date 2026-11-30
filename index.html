@@ -583,6 +583,7 @@
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.790A9 9 0 1 1 11.210 3 7 7 0 0 0 21 12.790z"/></symbol>
       <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
       <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+      <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
     </defs>
   </svg>
@@ -772,19 +773,25 @@
 
       <!-- TAB: RESULTS -->
       <div class="tab-panel" id="tab-results">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title" data-i18n="results_title">Uncertainty Budget</h2>
-            <p class="panel-sub text-muted" data-i18n="results_sub">Combined and expanded uncertainty per ISO/IEC 17025:2017</p>
-          </div>
-          <!-- P05b: hisobot shakli va rekvizitlari (src/ui/report/app.js) -->
-          <div class="report-bar" data-report-bar="1"></div>
-          <!-- P05b: eksport / import (src/ui/io/app.js); #results-content dan tashqarida — u qayta chiziladi -->
-          <div class="panel-actions io-bar" data-io-bar="gum">
-            <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="gum" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
-            <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="gum" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
-            <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="gum" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
-            <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+        <!-- P22-3: sarlavha bir qator — "Natija" + "Ko'proq" menyusi (src/ui/results/menu.js). Eksport / import tugmalari
+             (data-io-act — src/ui/io/app.js) menyu ichida; hisobot shakli va rekvizitlar — #rs-report-dialog da.
+             "Hisobot" ga o'tish — qadamning yagona asosiy tugmasi (pastki panel / telefonda suzuvchi tugma). -->
+        <div class="panel-header results-header">
+          <h2 class="panel-title" data-i18n="rs_title">Result</h2>
+          <div class="more-menu" data-more-menu="results">
+            <button type="button" class="btn btn-outline more-btn" id="btn-results-more" aria-haspopup="menu" aria-expanded="false" aria-controls="results-more-menu">
+              <span data-i18n="rs_more">More</span><svg class="ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+            </button>
+            <div class="more-list io-menu" id="results-more-menu" role="menu" aria-labelledby="btn-results-more" data-io-bar="gum" hidden>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="gum" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="gum" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="gum" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+              <div class="more-sep" role="separator"></div>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-rs-more="points" data-i18n="rs_more_points">Calibration points</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-rs-more="report-form" data-i18n="rs_more_report">Report form and requisites</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-rs-more="settings" data-i18n="rs_more_settings">Calculation settings</button>
+            </div>
           </div>
         </div>
 
@@ -877,6 +884,18 @@
       </div>
       <ul class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Results" data-i18n-aria="sh_search_results"></ul>
       <p class="cmdk-empty" id="cmdk-empty" hidden data-i18n="sh_search_empty">Nothing found</p>
+    </div>
+  </div>
+
+  <!-- P22-3: hisobot shakli va rekvizitlar ("Ko'proq" menyusidan) — mazmunni src/ui/report/app.js chizadi ([data-report-bar]) -->
+  <div class="cmdk confirm" id="rs-report-dialog" hidden>
+    <div class="cmdk-backdrop" data-rs-dialog-close="1"></div>
+    <div class="cmdk-panel confirm-panel" role="dialog" aria-modal="true" aria-labelledby="rs-report-dialog-title">
+      <h2 class="confirm-title" id="rs-report-dialog-title" data-i18n="rs_more_report">Report form and requisites</h2>
+      <div class="report-bar" data-report-bar="1"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="rs-report-dialog-close" data-rs-dialog-close="1" data-i18n="rs_close">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1023,6 +1042,7 @@
 <script src="src/js/typeB.js"></script>
 <script src="src/js/points.js"></script>
 <script src="src/js/report.js"></script>
+<script src="src/ui/results/menu.js"></script>
 <script src="src/js/app.js"></script>
 <script type="module" src="src/ui/build/app.js"></script>
 <script type="module" src="src/ui/findings/app.js"></script>

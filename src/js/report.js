@@ -203,6 +203,26 @@ const Results = (() => {
 
   /* k qaysi ν bilan va qaysi qoida bo'yicha olingani (GUM G.4.1 Note 1; CLAUDE.md: qoida hisobotda yoziladi) */
   /* ─── Points panel (multi-point calibration) ───── */
+  /* P22-3: jadval natija kartasidan KEYIN, "Kalibrlash nuqtalari" ochiladigan bo'limida (standart holatda yopiq; ochiq / yopiq
+     holati qayta chizishda saqlanadi). Nuqta tanlash, saqlash va o'chirish mantiqi o'zgarmagan. */
+  let pointsOpen = false;
+  function pointsSection(forceOpen) {
+    const n = (appState.get('points') || []).length;
+    return `<details class="results-details points-section" data-points-section="${forceOpen ? 'forced' : '1'}"${pointsOpen || forceOpen ? ' open' : ''}>
+        <summary><span>${escHtml(i18n.t('rs_points_section'))}</span>${n ? ` <span class="badge" data-points-count="${n}">${n}</span>` : ''}</summary>
+        ${renderPoints()}
+      </details>`;
+  }
+  /** "Ko'proq" menyusi va holat chizig'idagi nuqta nishoni: bo'limni ochadi va unga o'tadi */
+  function openPoints() {
+    pointsOpen = true;
+    const d = document.querySelector('#results-content [data-points-section]');
+    if (!d) return;
+    d.open = true;
+    if (d.scrollIntoView) d.scrollIntoView({ block: 'start' });
+    const s = d.querySelector('summary');
+    if (s) s.focus();
+  }
   function renderPoints() {
     const st = appState.get();
     const pts = st.points || [];
@@ -214,9 +234,7 @@ const Results = (() => {
 
     return `
       <div class="model-card points-card">
-        <div class="model-card-title">${i18n.t('pt_title')}
-          <span class="text-muted text-xs">${cur ? i18n.t('pt_editing') + ': ' + escHtml(cur.label) : i18n.t('pt_new_hint')}</span>
-        </div>
+        <div class="points-hint text-muted text-xs">${cur ? i18n.t('pt_editing') + ': ' + escHtml(cur.label) : i18n.t('pt_new_hint')}</div>
         <div class="points-actions">
           <input type="text" id="pt-label" value="${escHtml(cur ? cur.label : '')}" placeholder="${escHtml(i18n.t('pt_label_ph'))}" autocomplete="off" />
           <button class="btn btn-primary btn-sm" id="btn-pt-save" ${current() ? '' : 'disabled'}>${i18n.t(cur ? 'pt_update' : 'pt_save')}</button>
@@ -292,6 +310,9 @@ const Results = (() => {
       if (res && res.error) showToast(i18n.t('toast_need_data'), 'error');
       else showToast(i18n.t('pt_saved'), 'success');
     });
+    const sect = el.querySelector('[data-points-section]');
+    if (sect && sect.dataset.pointsSection !== 'forced') sect.addEventListener('toggle', () => { pointsOpen = sect.open; });   // natijasiz holatda majburan ochiq — tanlov sifatida eslab qolinmaydi
+    el.querySelectorAll('[data-open-points]').forEach(b => b.addEventListener('click', openPoints));
     const btnNew = el.querySelector('#btn-pt-new');
     if (btnNew) btnNew.addEventListener('click', () => { Points.startNew(); switchTab('data'); });
     el.querySelectorAll('[data-pt-load]').forEach(b => b.addEventListener('click', () => Points.load(b.dataset.ptLoad)));
@@ -326,7 +347,7 @@ const Results = (() => {
     if (!r) {
       const vector = vectorPoints().length > 0;            // P07b: vektor nuqtalar saqlangan — yangi nuqta kiritilmoqda
       el.innerHTML = (vector ? `<div class="page-header-row"><button class="btn btn-outline btn-sm" id="btn-print-mv">${i18n.t('btn_report')}</button></div>` + renderVectorPoints()
-        : (pts.length ? renderPoints() : '')) + `
+        : (pts.length ? pointsSection(true) : '')) + `
         <div class="empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5">
             <circle cx="12" cy="12" r="10"/>
@@ -340,33 +361,40 @@ const Results = (() => {
 
     const mc = lastMC && !lastMC.error ? lastMC : null;
     const seg = (view, key) => `<button type="button" role="tab" class="seg-btn${budgetView === view ? ' active' : ''}" data-budget-view="${view}" aria-selected="${budgetView === view}">${escHtml(i18n.t(key))}</button>`;
-    // P16: asosiy natija kartasi + tasma, KPI plitkalari, byudjet (Jadval / Pareto), o'ng panel (topilmalar, sozlamalar, MCM)
+    const fnd = findingsHtml(r, { scope: 'gum', spec: appState.get(), showEmpty: true });   // topilma yo'q — bir qatorli "Topilma yo'q" (blok saqlanadi)
+    // P22-3 tartibi (yuqoridan pastga): 1) natija kartasi + holat chizig'i (MCM, shablon, izohlar, nuqta raqami) va "Kalibrlash
+    // nuqtalari" bo'limi; 2) muvofiqlik bayonoti; 3) topilmalar; 4) KPI; 5) byudjet; 6) kirish kattaliklari va batafsil hisob.
+    // O'ng panel (≥ 1180 px; torroq ekranda pastda): sozlamalar va MCM. Topilmalar faqat asosiy ustunda.
     el.innerHTML = `
-      ${renderPoints()}
       <div class="results-layout">
         <div class="results-main">
-          ${sec().heroCard(r, { mc })}
-          ${renderMcmStatus(r)}
-          ${templateNotice()}
-          ${notesHtml(r)}
-          ${sec().kpiTiles(r)}
-          ${renderConformity(r)}
-          <div class="seg" role="tablist" aria-label="${escHtml(i18n.t('rs_views'))}" data-budget-seg="1">${seg('table', 'rs_view_table')}${seg('pareto', 'rs_view_pareto')}</div>
-          <div data-budget-panel="table"${budgetView === 'table' ? '' : ' hidden'}>${renderBudget(r)}</div>
-          <div data-budget-panel="pareto"${budgetView === 'pareto' ? '' : ' hidden'}>
-            <div class="section-title">${i18n.t('results_title')}</div>
-            <div class="budget-table-wrap">${sec().budgetPareto(r)}</div>
+          <div class="hero-block" data-results-block="hero">
+            ${sec().heroCard(r, { mc })}
+            ${statusLine(r)}
           </div>
-          ${renderInputs(r)}
-          <details class="results-details">
-            <summary>${escHtml(i18n.t('rs_details'))}</summary>
-            ${renderCorrelation(r)}
-            ${renderSteps(r)}
-            ${renderVerify(r)}
-          </details>
+          ${pointsSection()}
+          <div class="results-block" data-results-block="conformity">${renderConformity(r)}</div>
+          <div class="results-block results-card" data-results-block="findings">${fnd}</div>
+          <div class="results-block" data-results-block="kpi">${sec().kpiTiles(r)}</div>
+          <div class="results-block results-budget" data-results-block="budget">
+            <div class="seg" role="tablist" aria-label="${escHtml(i18n.t('rs_views'))}" data-budget-seg="1">${seg('table', 'rs_view_table')}${seg('pareto', 'rs_view_pareto')}</div>
+            <div data-budget-panel="table"${budgetView === 'table' ? '' : ' hidden'}>${renderBudget(r)}</div>
+            <div data-budget-panel="pareto"${budgetView === 'pareto' ? '' : ' hidden'}>
+              <div class="section-title">${i18n.t('results_title')}</div>
+              <div class="budget-table-wrap">${sec().budgetPareto(r)}</div>
+            </div>
+          </div>
+          <div class="results-block" data-results-block="inputs">
+            ${renderInputs(r)}
+            <details class="results-details">
+              <summary>${escHtml(i18n.t('rs_details'))}</summary>
+              ${renderCorrelation(r)}
+              ${renderSteps(r)}
+              ${renderVerify(r)}
+            </details>
+          </div>
         </div>
-        <aside class="results-side" aria-label="${escHtml(i18n.t('rs_side'))}">
-          <div class="side-card" data-side="findings">${findingsHtml(r, { scope: 'gum', spec: appState.get(), showEmpty: true })}</div>
+        <aside class="results-side" aria-label="${escHtml(i18n.t('rs_side2'))}">
           <div class="side-card" data-side="settings">
             <div class="section-title">${escHtml(i18n.t('rs_side_settings'))}</div>
             ${marksHtml(r, { mc })}
@@ -376,6 +404,8 @@ const Results = (() => {
         </aside>
       </div>
     `;
+    compactFindings(el);
+    bindStatus(el);
     bindPoints(el);
     bindModelKind(el);
     bindDecision(el);
@@ -383,6 +413,81 @@ const Results = (() => {
     bindBudgetView(el);
     const mr = el.querySelector('[data-mcm-run]');
     if (mr) mr.addEventListener('click', () => startMc({ auto: true }));
+  }
+
+  /* ─── P22-3: natija kartasi ostidagi bir qatorli holat chizig'i ───────────
+     Qisqa nishonlar: joriy nuqta ("Nuqta 2 / 5"), MCM holati (P20), shablon belgisi, izohlar. Nishon — tugma
+     (aria-expanded): bosilganda to'liq matn (avvalgi bloklar — o'zgarmagan HTML) ochiladi. Hech narsa olib tashlanmagan:
+     MCM "ishga tushirish" kerak bo'lsa va AI_DRAFT shablonda ("RASMIY EMAS") to'liq matn standart holatda OCHIQ. */
+  const statusOpen = {};          // { mcm|template|notes: true|false } — foydalanuvchi tanlovi (yo'q bo'lsa — standart)
+  function statusLine(r) {
+    const st = appState.get();
+    const pts = st.points || [];
+    const chips = [], panels = [];
+    const idx = pts.findIndex(p => p.id === st.currentPoint);
+    if (pts.length) {
+      const txt = idx >= 0 ? i18n.t('rs_point_of').replace('{i}', String(idx + 1)).replace('{n}', String(pts.length))
+        : i18n.t('rs_point_new').replace('{n}', String(pts.length));
+      chips.push(`<button type="button" class="status-chip" data-status-chip="point" data-open-points="1">${escHtml(txt)}</button>`);
+    }
+    const add = (key, label, cls, html, openByDefault) => {
+      if (!html) return;
+      const open = statusOpen[key] !== undefined ? statusOpen[key] : !!openByDefault;
+      chips.push(`<button type="button" class="status-chip${cls ? ' ' + cls : ''}" data-status-chip="${key}" aria-expanded="${open}" aria-controls="status-panel-${key}">${label}</button>`);
+      panels.push(`<div class="status-panel" id="status-panel-${key}" data-status-panel="${key}"${open ? '' : ' hidden'}>${html}</div>`);
+    };
+    if (r.mcm && r.mcm.required) {
+      const state = mcJob ? 'running' : Calc.mcmState(r, mcFor(r));
+      const missing = !mcJob && Calc.mcmMissing(r, mcFor(r));
+      add('mcm', `MCM: ${escHtml(i18n.t('mcm_state_' + state))}`, state === 'validated' ? 'status-ok' : state === 'running' ? 'status-run' : 'status-warn', renderMcmStatus(r), missing);
+    }
+    const meta = st.template;
+    const tpl = templateNotice();
+    if (meta && tpl) {
+      add('template', `${escHtml(i18n.t('rs_chip_template'))}: ${escHtml(String(meta.id || ''))}${meta.status ? ' (' + escHtml(String(meta.status)) + ')' : ''}`,
+        meta.status !== 'APPROVED' || meta.demo ? 'status-warn' : '', tpl, meta.status === 'AI_DRAFT');
+    }
+    const notes = notesHtml(r);
+    if (notes) add('notes', `ⓘ ${escHtml(i18n.t('rs_chip_notes'))}: ${(r.notes || []).length + (r.implicit ? 1 : 0)}`, '', notes, false);
+    if (!chips.length) return '';
+    return `<div class="hero-status" data-hero-status="1">${chips.join('')}</div>${panels.join('')}`;
+  }
+  function bindStatus(el) {
+    el.querySelectorAll('[data-status-chip][aria-controls]').forEach(b => b.addEventListener('click', () => {
+      const key = b.dataset.statusChip, panel = el.querySelector(`[data-status-panel="${key}"]`);
+      if (!panel) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+      statusOpen[key] = open;
+    }));
+  }
+
+  /* ─── P22-3: topilmalar — qisqa ro'yxat ───────────
+     Blok mazmuni o'zgarmagan (src/report/findings.js — ekran va bosma uchun bitta quruvchi; hech bir topilma yashirilmaydi).
+     Ekranda har bir topilmaning "Nima uchun", "Qanday tuzatish" va "asoslab qabul qilish" qismi ochiladigan <details> ga
+     ko'chiriladi (tugunlar ko'chiriladi — matn qayta yozilmaydi). Qabul qilinmagan `error` va ochilgan topilma — ochiq holda. */
+  const findingsOpen = new Set();
+  function compactFindings(el) {
+    el.querySelectorAll('[data-results-block="findings"] .finding').forEach(f => {
+      const parts = [...f.children].filter(c => c.classList.contains('finding-why') || c.classList.contains('finding-fix') || c.classList.contains('finding-accept'));
+      if (!parts.length) return;
+      const id = f.dataset.findingId || '';
+      const labels = [];
+      if (parts.some(c => c.classList.contains('finding-why'))) labels.push(i18n.t('fnd_why'));
+      if (parts.some(c => c.classList.contains('finding-fix'))) labels.push(i18n.t('fnd_fix'));
+      if (!labels.length) labels.push(i18n.t('fnd_accept'));
+      const d = document.createElement('details');
+      d.className = 'finding-more';
+      d.dataset.findingMore = id;
+      const s = document.createElement('summary');
+      s.textContent = labels.join(' · ');
+      d.appendChild(s);
+      f.insertBefore(d, parts[0]);
+      parts.forEach(c => d.appendChild(c));
+      d.open = findingsOpen.has(id) || (f.dataset.findingSeverity === 'error' && !f.classList.contains('finding-is-accepted'));
+      d.addEventListener('toggle', () => { if (d.open) findingsOpen.add(id); else findingsOpen.delete(id); });
+    });
   }
 
   /* P16: byudjet ko'rinishi (Jadval / Pareto) — faqat ko'rinish almashadi, qayta hisob yo'q */
@@ -394,8 +499,10 @@ const Results = (() => {
       el.querySelectorAll('[data-budget-panel]').forEach(p => { p.hidden = p.dataset.budgetPanel !== budgetView; });
     }));
     const go = el.querySelector('[data-goto-settings]');
-    if (go) go.addEventListener('click', () => { switchTab('typeb'); const s = document.getElementById('typeb-settings'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); });
+    if (go) go.addEventListener('click', gotoSettings);
   }
+  /** Hisob sozlamalari (B tur qadamidagi sozlamalar bo'limi) — o'ng paneldagi tugma va "Ko'proq" menyusi */
+  function gotoSettings() { switchTab('typeb'); const s = document.getElementById('typeb-settings'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); }
 
   /* ── Monte-Karlo paneli (P06) ─────────────────────────────────────
      Hisob Web Worker'da (window.UCMonteCarlo — src/ui/mc/); worker bo'lmasa asosiy oqimda bo'laklab. Progress va
@@ -795,7 +902,7 @@ const Results = (() => {
 
   const escHtml = window.escHtml;
 
-  return { init, render, printReport, preview, renderReportTab, currentMC, regressionSection, printRegression, topdownSection, printTopdown, specialSection, printSpecial, printPT, printValidation, findingsOf, findingsHtml, statusOf };
+  return { init, render, openPoints, gotoSettings, printReport, preview, renderReportTab, currentMC, regressionSection, printRegression, topdownSection, printTopdown, specialSection, printSpecial, printPT, printValidation, findingsOf, findingsHtml, statusOf };
 
 
 })();
