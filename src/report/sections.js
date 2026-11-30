@@ -782,6 +782,55 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
             <td class="num"><strong>(${rgPair(q.x0, q.U).text})${rgUnit(r.units.x)}</strong>${q.extrapolated ? ` <span class="badge badge-orange">${i18n.t('rg_extrap')}</span>` : ''}${
               !(q.U > 0) ? ` <span class="badge badge-red">⚠ ${escHtml(i18n.t('w_zero_u'))}</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
   }
+  /* P23b: bitta natija — x₀ ± U (teskari baholash) yoki y₀ ± U (to'g'ri baholash): natija kartasi + byudjet.
+     Yaxlitlash faqat shu yerda (rgPair → rounding.js: U — 2 qiymatli raqam, qiymat — U xonasigacha). */
+  function rgEvalNuText(q) {
+    const parts = (q.nuComponents || []).map(c => `ν(${i18n.t('rg_eval_nuc_' + c.id)}) = ${rgNu(c.nu)}`).join('; ');
+    return `${i18n.t('rg_eval_nu_' + q.nuBasis)}${q.nuBasis === 'welch' && parts ? ` ${parts}; ν_eff = ${rgNu(q.nu)}.` : ''}`;
+  }
+  function rgEvaluation(r, cls) {
+    const q = r.evaluation;
+    if (!q) return '';
+    const head = `<h4 class="rg-h">${i18n.t('rg_eval_title')}: ${q.mode ? i18n.t('rg_eval_' + q.mode) : ''}</h4>`;
+    if (q.error) return `${head}<div class="warn-box" data-rg-eval-error="${escHtml(q.error)}">⚠ ${rgErrText(q.error, q.detail)}</div>`;
+    const inv = q.mode === 'inverse';
+    const unit = rgUnit(inv ? r.units.x : r.units.y), inUnit = rgUnit(inv ? r.units.y : r.units.x);
+    const pair = rgPair(q.value, q.U);
+    const sym = inv ? 'x₀' : 'y₀';
+    const [a, b] = r.params;
+    const c = r.chi2;
+    const srcKey = { given: 'rg_uy0_given', residual: 'rg_uy0_residual', common: 'rg_uy0_common' };
+    const input = inv
+      ? `y₀ = ${Calc.fmtSci(q.y0, 6)}${inUnit}${q.p > 1 ? ` (${i18n.t('rg_eval_readings').replace('{p}', String(q.p))})` : ''}; u(y₀) = ${Calc.fmtSci(q.uy0, 3)}${inUnit} <span class="text-muted">(${i18n.t(srcKey[q.uy0Source])})</span>`
+      : `x₀ = ${Calc.fmtSci(q.x0, 6)}${inUnit}; u(x₀) = ${Calc.fmtSci(q.ux0, 3)}${inUnit}`;
+    const cal = q.budget.filter(x => x.id === 'a' || x.id === 'b' || x.id === 'cov').reduce((s, x) => s + x.share, 0);
+    return `${head}
+      <div class="card rg-eval" data-rg-eval="${escHtml(q.mode)}">
+        <p class="rg-line rg-eval-result" data-rg-eval-result="1"><strong>${sym} = (${pair.text})${unit}</strong>
+          <span data-rg-eval-k="1">(k = ${q.k.toFixed(2)}, P = ${pct(q.P)} %, ν = ${rgNu(q.nu)})</span>${
+          !(q.U > 0) ? ` <span class="badge badge-red">⚠ ${escHtml(i18n.t('w_zero_u'))}</span>` : ''}${
+          q.extrapolated ? ` <span class="badge badge-orange">${i18n.t('rg_extrap')}</span>` : ''}</p>
+        <p class="rg-line text-sm" data-rg-eval-params="1">a = ${rgPair(a.value, a.u).v}; b = ${rgPair(b.value, b.u).v}; u(a) = ${Calc.fmtSci(a.u, 3)}; u(b) = ${Calc.fmtSci(b.u, 3)};
+          u(a, b) = ${Calc.fmtSci(r.covariance[0][1], 3)}; r(a, b) = ${r.correlation[0][1].toFixed(4)}${
+          c.applicable ? `; ${i18n.t('rg_chi2_obs')} = ${Calc.fmtSci(c.obs, 4)} / ${Calc.fmtSci(c.crit, 4)} (ν = ${c.nu})` : ''}</p>
+      </div>
+      <p class="rg-line"><strong>${i18n.t('rg_eval_input')}:</strong> ${input}</p>
+      <p class="rg-line"><strong>${i18n.t('rg_eval_formula')}:</strong> <span class="mono">${inv
+        ? 'x₀ = (y₀ − a)/b; u²(x₀) = c(a)²u²(a) + c(b)²u²(b) + 2c(a)c(b)u(a, b) + c(y)²u²(y₀)'
+        : 'y₀ = a + b·x₀; u²(y₀) = u²(a) + x₀²u²(b) + 2x₀u(a, b) + b²u²(x₀)'}</span> — <span data-rg-eval-ref="1">${escHtml(q.ref)}</span></p>
+      <table class="${cls}" data-rg-eval-budget="1"><thead><tr><th>${i18n.t('rg_eval_col_comp')}</th><th>c</th><th>u</th><th>${i18n.t('rg_eval_col_term')}</th><th>${i18n.t('rg_eval_col_share')}</th></tr></thead>
+        <tbody>${q.budget.map(x => `<tr data-rg-eval-row="${escHtml(x.id)}"><td>${i18n.t('rg_eval_comp_' + x.id)}</td><td class="num">${x.c === null ? '—' : Calc.fmtSci(x.c, 4)}</td>
+          <td class="num">${x.u === null ? '—' : Calc.fmtSci(x.u, 3)}</td><td class="num">${Calc.fmtSci(x.term, 3)}</td><td class="num">${x.share.toFixed(1)}</td></tr>`).join('')}
+          <tr class="td-total"><td>${i18n.t('rg_eval_cal_total')}</td><td></td><td></td><td></td><td class="num">${cal.toFixed(1)}</td></tr>
+          <tr class="td-total"><td><strong>u(${sym})</strong></td><td></td><td class="num"><strong>${Calc.fmtSci(q.u, 3)}</strong></td><td class="num">${Calc.fmtSci(q.u * q.u, 3)}</td><td class="num">100.0</td></tr></tbody></table>
+      <p class="rg-line text-muted" data-rg-eval-nu="${escHtml(q.nuBasis)}">${rgEvalNuText(q)} ${i18n.t('rg_eval_cov_always')}</p>`;
+  }
+  function rgUncertaintyMethod(r) {
+    if (r.method !== 'WTLS') return '';
+    const m = r.uncertaintyMethod || 'ts2010-approx';
+    return `<p class="rg-line" data-rg-um="${escHtml(m)}"><strong>${i18n.t('rg_um')}:</strong> ${i18n.t('rg_um_' + m.replace(/-.*/, ''))} — ${escHtml(m === 'gum-consistent' ? 'ISO 28037:2026 §7.2.1, Annex F' : 'ISO 28037:2026 Annex G.2')}${
+      r.wtls && isFinite(r.wtls.cond) ? `; cond₁(C_q) = ${r.wtls.cond.toExponential(1)}` : ''}</p>`;
+  }
   function rgPredict(r, cls) {
     if (!r.predictions || !r.predictions.length) return '';
     return `<h4 class="rg-h">${i18n.t('rg_predict_res')}</h4>
@@ -827,12 +876,15 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       ? `${i18n.t('rg_s')} = ${Calc.fmtSci(r.s, 4)}${rgUnit(r.units.y)}`
       : `${i18n.t('rg_s_rel')} = ${Calc.fmtSci(r.s, 4)}`;
     const anyPred = (r.inverse && r.inverse.length) || (r.predictions && r.predictions.length);
-    return `<div class="rg-report" data-rg-report="1">
+    // P23b: ekranda har bir jadval gorizontal surilish konteynerida (tor ekranda sahifa surilmaydi); bosmada — o'zgarmagan
+    const wrap = html => (opt.print ? html : html.replace(/<table class="data-table/g, '<div class="table-scroll"><table class="data-table').replace(/<\/table>/g, '</table></div>'));
+    return wrap(`<div class="rg-report" data-rg-report="1">
       <div class="${opt.print ? 'print-section' : 'rg-section-title'}">${i18n.t('rg_report_section')}</div>
       ${rgWarnings(r, opt)}
       <p class="rg-line"><strong>${i18n.t('rg_method')}:</strong> <span data-rg-method="${escHtml(r.method)}">${i18n.t('rg_m_' + r.method)}</span>;
         <strong>${i18n.t('rg_degree')}:</strong> ${i18n.t('rg_deg_' + r.degree)}${r.xRef ? `; x₀ = ${escHtml(String(r.xRef))}${rgUnit(r.units.x)}` : ''}</p>
       <p class="rg-line">${i18n.t('rg_points_n')} = ${r.m}; ${i18n.t('rg_nu')} = ${r.nu}; ${sLine}${r.wtls ? `; ${i18n.t('rg_wtls_iter')}: ${r.wtls.iterations}` : ''}</p>
+      ${rgUncertaintyMethod(r)}
       <p class="rg-line"><strong>${i18n.t('rg_equation')}:</strong> <span class="mono" data-rg-equation="1">${rgEquation(r)}</span></p>
       <h4 class="rg-h">${i18n.t('rg_params')}</h4>
       <table class="${cls}" data-rg-params="1"><thead><tr><th>${i18n.t('rg_param')}</th><th>${i18n.t('rg_value')}</th><th>${i18n.t('rg_std_u')}</th><th>${i18n.t('rg_rel_u')}</th></tr></thead>
@@ -844,13 +896,14 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       ${rgMatrix(r, cls, r.correlation, 'r')}
       ${rgChi2(r)}
       ${opt.plots || ''}
+      ${rgEvaluation(r, cls)}
       ${rgInverse(r, cls)}
       ${rgPredict(r, cls)}
       ${anyPred ? `<p class="rg-line text-muted">${i18n.t('rg_k_note').replace('{P}', pct(r.P)).replace('{rule}', i18n.t('nu_rule_' + (r.nuRule || 'floor')))}</p>` : ''}
       ${rgURange(r, cls)}
       ${opt.residualTable ? rgResiduals(r, cls) : ''}
       <p class="rg-line text-muted text-xs">${i18n.t('rg_ref_line')}: ${i18n.t('rg_ref_text')}. ${i18n.t('rg_engine')}: ${escHtml(r.engineVersion)}</p>
-    </div>`;
+    </div>`);
   }
 
   /** Faqat regressiya hisoboti (regressiya yorlig'idagi "Chop etish"). meta — shablon belgilari (DRAFT, demo). */
@@ -899,7 +952,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <table class="${cls}" data-td-bias="1"><thead><tr><th>#</th><th>bias${tdScaleUnit(r)}</th><th>u(C_ref)${tdScaleUnit(r)}</th></tr></thead>
         <tbody>${b.items.map(it => `<tr><td>${escHtml(it.id)}</td><td class="num">${tdNum(it.bias)}</td><td class="num">${tdNum(it.uRef)}</td></tr>`).join('')}</tbody></table>
       <p class="rg-line">${single ? `bias = ${tdNum(b.rms)}; s_bias/√n = ${tdNum(b.sMean)}` : `RMS_bias = ${tdNum(b.rms)} (N = ${b.n})`}; u(C_ref) = ${tdNum(b.uRef)};
-        <strong>u(bias) = ${tdNum(b.u)}${tdScaleUnit(r)}</strong> — <span class="mono">${single ? '√(bias² + (s_bias/√n)² + u(C_ref)²)' : '√(RMS_bias² + u(C_ref)²)'}</span></p>`;
+        <strong>u(bias) = ${tdNum(b.u)}${tdScaleUnit(r)}</strong> — <span class="mono">${single ? '√(bias² + (s_bias/√n)² + u(C_ref)²)' : '√(RMS_bias² + u(C_ref)²)'}</span></p>
+      ${b.refs && b.refs.length ? `<p class="rg-line text-xs text-muted" data-td-bias-refs="1">${escHtml(b.refs.join('; '))}${b.type === 'pt' ? ' — ' + i18n.t('td_pt_iso_factor') : ''}</p>` : ''}`;
   }
   function tdRecovery(r) {
     const c = r.recovery;
@@ -916,7 +970,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (!p) return '';
     const l = p.lab;
     return `<h4 class="rg-h">${i18n.t('td_sr_title')}</h4>
-      <p class="rg-line" data-td-sr="1">s_R = ${tdNum(p.sR)}${tdScaleUnit(r)}${p.sr !== null ? `; s_r = ${tdNum(p.sr)}${tdScaleUnit(r)}` : ''}${p.sRUsed !== p.sR ? `; s_R′ = ${tdNum(p.sRUsed)}${tdScaleUnit(r)}` : ''}</p>
+      <p class="rg-line" data-td-sr="1">s_R = ${tdNum(p.sR)}${tdScaleUnit(r)}${p.sr !== null ? `; s_r = ${tdNum(p.sr)}${tdScaleUnit(r)}` : ''}${p.sRUsed !== p.sR ? `; ${p.nR === undefined ? 's_R′' : 'ŝ_R'} = ${tdNum(p.sRUsed)}${tdScaleUnit(r)}` : ''}</p>
+      ${p.nR === undefined ? '' : `<p class="rg-line" data-td-iso21748="1"><span class="mono">u²(y) = s_L² + s_r²/n_r + u²(δ̂) + Σc_i²u²(x_i)</span>; n_r = ${escHtml(String(p.nR))}${p.sL2 !== null ? `; s_L² = s_R² − s_r² = ${tdNum(p.sL2)}` : ''}${
+        p.uDelta !== null ? `; <span data-td-udelta="1">u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] = ${tdNum(p.uDelta)}${tdScaleUnit(r)} (p = ${escHtml(String(p.p))}, n = ${escHtml(String(p.n))}, u(μ̂) = ${tdNum(p.uMu)})</span>` : `; ${i18n.t('td_bias_not_corrected')}`}</p>`}
       ${l ? `<p class="rg-line" data-td-labcheck="${l.pass ? 'pass' : 'fail'}"><strong>${i18n.t('td_lab_check')}:</strong> s_lab = ${tdNum(l.s)} (n = ${escHtml(String(l.n))}); s_lab/s_r = ${tdNum(l.ratio, 3)};
         χ² = ${tdNum(l.chi2, 4)} ${l.pass ? '≤' : '&gt;'} ${tdNum(l.chi2Crit, 4)} <span class="badge ${l.pass ? 'badge-green' : 'badge-orange'}">${i18n.t(l.pass ? 'td_lab_pass' : 'td_lab_fail')}</span>
         <span class="badge badge-orange">unverified</span></p>` : ''}`;
@@ -963,6 +1019,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         r.kSuggested !== null ? `; <span data-td-ksuggested="1">${i18n.t('td_k_suggested').replace('{P}', pct(r.P)).replace('{nu}', String(Math.max(1, Math.floor(r.nuEff))))} = ${r.kSuggested.toFixed(2)}</span> — ${i18n.t('td_k_unchanged')}` : ''}</p>
       <p class="rg-line"><strong>${i18n.t('td_scale')}:</strong> <span data-td-scale="${escHtml(r.scale)}">${i18n.t('td_scale_' + r.scale)}${tdScaleUnit(r) ? ' (' + escHtml(r.unit) + ')' : ''}</span>;
         u_c = ${tdNum(r.uc)}${tdScaleUnit(r)}; U = k·u_c = ${tdNum(r.U)}${tdScaleUnit(r)}${r.y === null && r.scale === 'relative' ? `. ${i18n.t('td_no_y')}` : ''}</p>
+      ${r.standard ? `<p class="rg-line" data-td-standard="${escHtml(r.standard)}"><strong>${i18n.t('td_standard_applied')}:</strong> ${escHtml(r.standard)}${
+        r.standardRefs && r.standardRefs.length ? `; ${i18n.t('td_formulas')}: ${escHtml(r.standardRefs.join('; '))}` : ''}</p>` : ''}
       ${r.isEmpiricalMeasurand ? `<p class="rg-line" data-td-empirical="1">ⓘ ${i18n.t('td_empirical_note')}</p>` : ''}
       ${tdBudget(r, cls)}
       ${tdRw(r, cls)}${tdBias(r, cls)}${tdRecovery(r)}${tdRepro(r)}${tdLevel(r)}
@@ -1253,6 +1311,6 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
 
   return {
     decisionLines, decisionCell, decisionOf, verdictBadge,
-    unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcOf, multivariateSection, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
+    unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcOf, multivariateSection, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgEvaluation, rgUncertaintyMethod, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
   };
 }

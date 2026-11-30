@@ -37,9 +37,20 @@
    2.12.0 — P18 (M9, ISO/TS 20914:2019): medical/index.js — daraja qo'llanish oralig'i, takrorlanuvchanlik rejimi, lotlar bo'yicha
            pooled u_Rw (A.8), bir xil tizimlar (A.4), davrlar (A.7), u_bias CRM dan (C.5), log₁₀ shkala (A.10), ruxsat etilgan
            noaniqlik (§5.2), sanoq (§6.10); `medical_unverified` va `unverified: true` olib tashlandi (G1–G11 fixture'lari).
-           uc-medical/1 dan boshqa rejimlar natijalari 2.11.0 bilan bit darajasida bir xil (91 / 91). 
-   2.13.0 — P22-2 (audit 21.11.2026, UX-03): method-advisor.js — usul maslahatchisi suggestMethod(state, result)
+           uc-medical/1 dan boshqa rejimlar natijalari 2.11.0 bilan bit darajasida bir xil (91 / 91).
+   2.13.0 — P23 (standartlar yangilanishi): topdown — `standard` maydoni: 'ISO 11352:2025' (PT: 1,25·s_R/√n_p — Formula (8);
+           minimal ma'lumot ogohlantirishlari §8.2, §8.3.2, §8.3.3), 'NT TR 537 ed.4', 'ISO 21748:2017' (iso21748.js —
+           Formula (14)–(15), n_r — 11-band, Table 1; `invalid_precision`); CRM xom qiymatlari (`items[].values`), mutlaq s +
+           o'rtacha; regressiya — to'g'ri baholashda u(x₀) (`predict[].ux`, ISO 28037:2026 §10.3). Havolalar: ISO 28037:2026,
+           ISO 5725-2:2025. YANGI IMKONIYAT: `standard` maydoni yo'q hisoblar va mavjud 91 misolning sonlari 2.12.0 bilan
+           bit darajasida bir xil (bitta misolda faqat `ref` matni: ISO/TS 28037 → ISO 28037:2026).
+   2.14.0 — P23b: regressiya — `evaluation` (x₀ ± U teskari baholash, y₀ ± U to'g'ri baholash; ISO 28037:2026 §10.2, §10.3:
+           byudjet, ν = N − 2 / ∞ qoidasi, ogohlantirishlar chi2_failed, x0_extrapolation; xato b_zero) — regression/evaluation.js;
+           x–y regressiyada `uncertaintyMethod: 'gum-consistent' | 'ts2010-approx'` — GUM ga mos kovariatsiya (§7.2.1, Annex F;
+           regression/gdr.js; ill_conditioned). YANGI IMKONIYAT: maydonlar yo'q hisoblar va mavjud 91 misol 2.13.0 bilan
+           bit darajasida bir xil (maydon yo'q ≡ 'ts2010-approx' — egasi qarori 2026-11-29, "legacy").
+   2.15.0 — P22-2 (audit 21.11.2026, UX-03): method-advisor.js — usul maslahatchisi suggestMethod(state, result)
            (yangi ommaviy API: FAQAT TAVSIYA — evaluate() ni chaqirmaydi, natijaga tegmaydi; yangi son chegara yo'q,
-           MC tavsiyasi result.mcm dan). HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.12.0 bilan bit darajasida bir xil.
+           MC tavsiyasi result.mcm dan). HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.14.0 bilan bit darajasida bir xil.
 */
-export const ENGINE_VERSION = '2.13.0';
+export const ENGINE_VERSION = '2.15.0';

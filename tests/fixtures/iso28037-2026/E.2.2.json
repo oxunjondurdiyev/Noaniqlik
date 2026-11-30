@@ -1,0 +1,147 @@
+{
+ "id": "ISO28037-E.2.2",
+ "source": "ISO 28037:2026",
+ "clause": "E.2.2 (6-band; 10.2)",
+ "formula": "6-band — faqat javob noaniqligi (WLS); 10.2 — teskari baholash",
+ "title": "To'g'ri chiziq, x aniq, u(y_i) har xil; teskari baholash y₀ = 3,5000 N·m",
+ "status": "verified",
+ "transcribed": "owner, 2026-11-26",
+ "note": "x, y, u(y) — N·m. Egasi oddiy WLS bilan qayta hisoblagan (2026-11-26) — ko'rsatilgan xonalarda mos.",
+ "input": {
+  "format": "uc-regression/1",
+  "method": "WLS",
+  "model": {
+   "degree": 1
+  },
+  "units": {
+   "x": "N·m",
+   "y": "N·m"
+  },
+  "points": [
+   {
+    "x": 0.101,
+    "y": 0.095,
+    "uy": 0.0022
+   },
+   {
+    "x": 0.201,
+    "y": 0.1966,
+    "uy": 0.0021
+   },
+   {
+    "x": 0.305,
+    "y": 0.3016,
+    "uy": 0.0017
+   },
+   {
+    "x": 0.501,
+    "y": 0.4983,
+    "uy": 0.0017
+   },
+   {
+    "x": 1.001,
+    "y": 1.0083,
+    "uy": 0.004
+   },
+   {
+    "x": 3,
+    "y": 3.0266,
+    "uy": 0.0033
+   },
+   {
+    "x": 4.001,
+    "y": 4.0466,
+    "uy": 0.0049
+   },
+   {
+    "x": 5.007,
+    "y": 5.0666,
+    "uy": 0.0219
+   }
+  ],
+  "inverse": [
+   {
+    "y0": 3.5,
+    "uy0": 0.005
+   }
+  ],
+  "evaluation": {
+   "mode": "inverse",
+   "y0": 3.5,
+   "uy0": 0.005
+  }
+ },
+ "expected": [
+  {
+   "path": "params.0.value",
+   "value": -0.00755,
+   "tol": 0.000005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "params.1.value",
+   "value": 1.01228,
+   "tol": 0.000005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "params.0.u",
+   "value": 0.00106,
+   "tol": 0.000005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "params.1.u",
+   "value": 0.00092,
+   "tol": 0.000005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "covariance.0.1",
+   "value": -5.51e-7,
+   "tol": 5e-10,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "chi2.obs",
+   "value": 2.581,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "chi2.nu",
+   "value": 6,
+   "tol": 0
+  },
+  {
+   "path": "chi2.crit",
+   "value": 12.592,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (95 % kvantil)"
+  },
+  {
+   "path": "inverse.0.x0",
+   "value": 3.465,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "inverse.0.u",
+   "value": 0.0056,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "evaluation.x0",
+   "value": 3.465,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (10.2, Formula (9))"
+  },
+  {
+   "path": "evaluation.u",
+   "value": 0.0056,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (10.2, Formula (10))"
+  }
+ ]
+}

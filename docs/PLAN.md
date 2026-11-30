@@ -238,7 +238,9 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P19** | M8 — mikrobiologiya, ISO 19036 (loyiha hujjatidagi "P17" prompti); hozirgi holat — BETA, KL-079 | rejalashtirilgan |
 | **P20** | Audit (21.11.2026) bo'yicha P0 tuzatishlar — pastda | **bajarildi (2026-11-21)** |
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | rejalashtirilgan |
-| **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27) bajarildi |
+| **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
+| **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
+| **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0) bajarildi |
 
 Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16) endi **P21** deb o'qiladi. P16b (MCM gistogrammasi) va `'unsafe-inline'` xavfsizlik PR'i — raqamsiz, avvalgidek.
 
@@ -261,7 +263,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 | Bosqich | Mazmun | Holat |
 |---|---|---|
 | **P22-1** | Yagona "Yangi hisob" oqimi (UX-01, UX-02, UX-04): sozlash oynasi yo'q, P — formuladan, N — jadvaldan, namunalar katalogda, 5 qadam, har qadamda bitta asosiy tugma | **bajarildi (2026-11-21)** — egasi sinovini kutadi |
-| **P22-2** | Menyu (3 guruh, 9 band) va usul maslahatchisi `src/engine/method-advisor.js` (UX-03); usul tanlovi Model qadamida; "Validatsiya hisoboti" — sozlamalar oynasida | **bajarildi (2026-11-27, ENGINE 2.13.0 — hisob o'zgarmagan)** — chetlanishlar va savollar bo'yicha egasi qarorlari 2026-11-27 (R-32); egasi sinovini kutadi |
+| **P22-2** | Menyu (3 guruh, 9 band) va usul maslahatchisi `src/engine/method-advisor.js` (UX-03); usul tanlovi Model qadamida; "Validatsiya hisoboti" — sozlamalar oynasida | **bajarildi (2026-11-27; P23 / P23b dan keyin yangi asosga moslandi 2026-11-30 — ENGINE 2.15.0, hisob o'zgarmagan)** — chetlanishlar va savollar bo'yicha egasi qarorlari 2026-11-27 (R-32); egasi sinovini kutadi |
 | P22-3 | Natija ekrani (UX-06, UX-07): karta birinchi ekranda, topilmalar, byudjet, "Ko'proq" menyusi | rejalashtirilgan |
 | P22-4 | B tur ixcham jadval (UX-13), birliklar | rejalashtirilgan |
 | P22-5 | Shablonlar katalogi (UX-12): qobiq ichida, filtrlar, o'qiladigan formulalar | rejalashtirilgan |
@@ -342,3 +344,47 @@ P02 ── P01 ── P03 ─┬─ P04 ─┬─ P08 ── P09 ── P10 ─�
 |---|---|
 | 23.11.2026 | **M9: `half_up`** — U oddiy yaxlitlash bilan 2 ta qiymatli raqamgacha (ISO/TS 20914 §5.4, Option B); `up` (ILAC P14) — sozlama; y — U xonasigacha, round half away from zero (o'zgarmagan); bayonot hisobotda. M8 (P19) uchun ham shu qoida. |
 | 23.11.2026 | M9 test misollarining yagona manbasi — egasi bergan ISO/TS 20914:2019 Annex A / C qiymatlari; PDF repoga joylanmaydi; qiymat / tolerans o'zgartirilmaydi. |
+
+## P23 — Standartlar yangilanishi: ISO 11352:2025, ISO 21748:2017, ISO 28037:2026, ISO 5725-2:2025
+
+> **Holat: bajarildi (2026-11-29, ENGINE_VERSION 2.13.0).** Manba — egasi 2026-11-26 da olgan litsenziyalangan nusxalar (repoda saqlanmaydi). Audit jadvali (A1–A10), D-24 va kritik qiymatlar ilovasi — `tests/cases/DISCREPANCIES.md` (D-P23); qarorlar va qoldiq — `docs/RISKS.md` R-33.
+
+- **M5 (ISO 11352:2025):** `standard: 'ISO 11352:2025' | 'NT TR 537 ed.4'` (maydon yo'q — avvalgi hisob); PT: 1,25·s_R/√n_p (Formula (8)); ogohlantirishlar `rw_n_lt_20`, `crm_runs_lt_6`, `pt_samples_lt_6`; misollar C.1, C.2 — verified.
+- **M6 (ISO 21748:2017):** `standard: 'ISO 21748:2017'` — Formula (14)–(15), n_r (11-band, Table 1), `invalid_precision`; misol C.1 — verified; u(δ̂), n_r > 1 — manba misolisiz.
+- **M7 (ISO 28037:2026):** havolalar yangilandi; E.2.2 — verified; E.3.2 — a, b, χ², to'g'ri baholash (u(x₀) bilan) mos, u(a), u(b), u(a, b) — **D-24** (todo).
+- **ISO 5725-2:2025:** faqat havolalar; kritik qiymatlar jadvali egasiga chiqarildi (solishtiruv kutilmoqda).
+
+**Keyingi bosqichlarga (doiradan tashqari):**
+
+| Ish | Manba | Holat |
+|---|---|---|
+| ISO 11352:2025 Annex A — diapazonni absolyut / nisbiy qismlarga ajratish, o'tish nuqtasi | ISO 11352:2025 Annex A | rejalashtirilgan |
+| Target control chart'lar | ISO 11352:2025 | rejalashtirilgan |
+| ISO 28037:2026 9-band — x va y ning to'liq kovariatsiyasi (dasturda yo'q) | ISO 28037:2026 9-band | rejalashtirilgan |
+| ~~Regressiya ekranida u(x₀) kiritish maydoni~~ | ISO 28037:2026 §10.3 | bajarildi (P23b) |
+| ISO 21748:2017 §7.3 — laboratoriya s_r tekshiruvi mezonini matn bilan solishtirish | ISO 21748:2017 §7.3.1–7.3.2 | egasidan mezon kerak |
+| Juft Grubbs testi; kritik qiymatlarni Table 5–6 bilan solishtirish natijasi | ISO 5725-2:2025 §8.3.4–8.3.5 | egasi solishtiradi |
+
+**Egasi javoblari (2026-11-29):** (1) yangi top-down hisoblar uchun standart — **ISO 11352:2025**; `NT TR 537 ed.4` tanlov sifatida qoladi. (2) Mavjud verified natijani o'zgartiradigan farq topilsa — eski xatti-harakat **"legacy" rejim** sifatida saqlanadi, yangi hisoblar yangi formulada; major versiya kerak emas. (3) D-24 — ISO 28037:2026 7-banddagi GUM ga mos algoritm **P23b** da yoziladi (ungacha `wtls.js` o'zgarmaydi, WTLS `unverified`, 4 ta todo-test qoladi).
+
+**Savollar (tarix):** (1) yangi top-down hisoblar uchun standart qiymat `ISO 11352:2025` bo'lsinmi (hozir shunday, `DEFAULT_TOPDOWN_STANDARD`) yoki `NT TR 537 ed.4`? (2) kelajakda audit mavjud verified natijani o'zgartiradigan farq topsa — tuzatib major versiya, yoki "legacy" rejim? (P23 da bunday farq topilmadi — hamma tuzatish yangi `standard` maydoni ortida.) (3) D-24: 2026-nashrdagi GUM ga mos algoritmni P23b da yozamizmi?
+
+## P23b — Regressiya: x₀ ± U, ISO 28037:2026 7-band (GUM ga mos), TD-02, 9-band da'vosi
+
+> **Holat: bajarildi (2026-11-29, ENGINE_VERSION 2.14.0).** P23 dan qolgan to'rt band shu bosqichda yopildi. D-24 — yopildi (`tests/cases/DISCREPANCIES.md`); qarorlar va qoldiq — `docs/RISKS.md` R-34.
+
+| Band | Nima qilindi | Holat |
+|---|---|---|
+| x₀ ± U — regressiya ekrani va hisobot | `spec.evaluation` (`regression/evaluation.js`): teskari baholash (ISO 28037:2026 §10.2, Formula (9)–(10)) va to'g'ri baholash (§10.3, Formula (10)–(11)); natija kartasi, byudjet (a, b, kovariatsiya, y₀ / x₀ ulushi), ν — guruhlangan Welch–Satterthwaite (yagona qoida); `chi2_failed`, `x0_extrapolation`, `b_zero`; 3 tilda | bajarildi |
+| ISO 28037:2026 7-band (GUM ga mos) | `uncertaintyMethod: 'gum-consistent'` (`regression/gdr.js`, §7.2.1, Annex F); maydon yo'q — `'ts2010-approx'` (avvalgi natija); E.3.2 — verified | bajarildi |
+| TD-02 shabloni | matn yangilandi (ISO 21748:2017 §10 Formula (14)–(15), 11-band Table 1; n_r, p, n izohi), versiya 0.1.0 → 0.2.0, DRAFT; hisob o'zgarmagan | bajarildi |
+| ISO 28037 9-band da'vosi | repo bo'ylab qidirildi: UI, i18n, hisobot, README, qo'llanmada "qo'llab-quvvatlanadi" degan da'vo **topilmadi**; `fit.js` izohi aniqlashtirildi; 9-band — kelajakdagi bosqich | bajarildi |
+
+**Qolganlar (kelajakdagi bosqichlar):** ISO 11352:2025 Annex A va target control chart'lar; ISO 28037:2026 9-band (to'liq kovariatsiya); saqlangan hisoblar uchun alohida ekran (P22-2, 2-savol); polinom (2-, 3-daraja) uchun x₀ ± U kartasi (hozir faqat to'g'ri chiziq — polinomda mavjud bashorat jadvallari); x₀ ± u(x₀) ni GUM modeliga kirish kattaligi sifatida uzatish.
+
+**Egasi javoblari (2026-11-29):** (1) x₀ ± U — faqat regressiya yorlig'i va hisobotda qoladi. (2) ν uchun **bitta qoida** — Welch–Satterthwaite, komponentlar guruhlab (JCGM 100:2008 G.4.1): regressiya bloki u²_reg = c(a)²u²(a) + c(b)²u²(b) + 2c(a)c(b)u(a, b) — bitta komponent, ν_reg = N − 2 (OLS, s_{y/x} qoldiqlardan) yoki ∞ (WLS / x–y regressiya); u(y₀) = s_{y/x}/√p — o'sha blok bilan bitta dispersiya bahosi (umumiy ν = N − 2, QUAM:2012 E.4); mustaqil u(y₀) — ν_y0 = p − 1 (o'z takrorlaridan) yoki ∞ (B tur); k = t_P(⌊ν_eff⌋), hammasi ∞ → k = 2. Karta va jadval bitta funksiyadan; laboratoriya sozlamasi qo'shilmaydi.
+
+**Keyingi bosqich (egasi qarori 2026-11-29):** x₀ ± u(x₀) ni GUM modeliga kirish kattaligi sifatida uzatish (QUAM:2012 misollaridagi kabi: grafikdan topilgan konsentratsiya → suyultirish modeli) — rejalashtirilgan.
+
+**Savollar (tarix):** (1) regressiya natijasi (x₀ ± U) Model qadamidagi asosiy natija kartasida ham ko'rinsinmi, yoki faqat regressiya yorlig'ida (hozir — faqat regressiya yorlig'i va uning hisobotida)? (2) OLS da p ta takror bo'lganda ν = N − 2 qo'llandi (taklif bo'yicha); laboratoriya sozlamasi sifatida boshqa qoida kerakmi?
+

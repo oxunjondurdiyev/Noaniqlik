@@ -47,7 +47,8 @@ const comma = v => String(v).replace('.', ',');
 test('Nordtest NH₄-N: nazorat chegaralari + Excel\'dan qo\'yilgan PT jadvali (o\'nlik vergul, sarlavha) → manba natijasi', () => {
   const rounds = NH4.modelSpec.bias.rounds;
   const pt = 'Bias %\tsR %\tLabs\r\n' + rounds.map(r => `${comma(r.bias)}\t${r.sR}\t${r.nLab}`).join('\r\n');
-  const { spec, bad } = B.buildSpec(st({ rwSources: ['control_limits'], limit: '3,34', sigmas: '2', bias: 'pt', ptRows: pt }));
+  // P23: manba Nordtest TR 537 — ustada shu standart tanlanadi (yangi hisoblarning standart qiymati — ISO 11352:2025)
+  const { spec, bad } = B.buildSpec(st({ standard: 'NT TR 537 ed.4', rwSources: ['control_limits'], limit: '3,34', sigmas: '2', bias: 'pt', ptRows: pt }));
   assert.deepEqual(bad, []);
   assert.equal(spec.approach, 'NORDTEST');
   assert.equal(spec.bias.rounds.length, 6);
@@ -163,7 +164,9 @@ test('2-qadam: tanlangan ma\'lumot turiga mos maydonlar; qator sanog\'i; gibrid 
   const w = loadReport('uz'), ctx = ctxOf(w);
   const d = frag(w, V.step2HTML(st({ rwSources: ['control_series', 'duplicates'], bias: 'pt', dupPairs: '1\t2\nx\ty\n3\t4',
     additional: [{ name: 'Namuna olish', category: 'sampling', u: '1,5' }] }), ctx));
-  assert.deepEqual([...d.querySelectorAll('[data-td-input]')].map(e => e.dataset.tdInput), ['control_series', 'duplicates', 'pt', 'additional', 'measurement']);
+  // P23: ISO 11352:2025 (yangi hisob) — nazorat qatori uchun "dastlabki baho" belgisi; PT da 1,25 izohi (robust belgisi o'rniga)
+  assert.deepEqual([...d.querySelectorAll('[data-td-input]')].map(e => e.dataset.tdInput), ['preliminary', 'control_series', 'duplicates', 'pt', 'additional', 'measurement']);
+  assert.ok(d.querySelector('[data-td-pt-factor]') && !d.querySelector('[data-td-flag="ptRobust"]'));
   assert.match(d.querySelector('[data-td-count="dupPairs"]').textContent, /2/);
   assert.equal(d.querySelectorAll('[data-td-additional] tbody tr').length, 1);
   assert.equal(d.querySelector('[data-td-add-key="category"]').value, 'sampling');
@@ -380,4 +383,78 @@ test('hisobot: ν_eff ko\'rsatiladi; ν_eff < 30 → t_P(⌊ν_eff⌋) taklifi, 
   assert.equal(inf.querySelector('[data-td-ksuggested]'), null);
   const k3 = frag(w, w.Results.topdownSection(E.evaluate({ ...A6.modelSpec, settings: { k: 3 } })));
   assert.equal(k3.querySelector('[data-td-kline]').textContent, 'k = 3');   // "P ≈ 95 %" faqat k = 2 uchun
+});
+
+/* ── P23: standart tanlovi (ISO 11352:2025 / NT TR 537 ed.4 / ISO 21748:2017) ── */
+
+test('P23: yangi hisob — ISO 11352:2025; eski saqlangan holat (maydon yo\'q) — standart yozilmaydi, natija avvalgidek', () => {
+  const rounds = NH4.modelSpec.bias.rounds;
+  const pt = rounds.map(r => `${r.bias}\t${r.sR}\t${r.nLab}`).join('\n');
+  const data = { rwSources: ['control_limits'], limit: '3.34', sigmas: '2', bias: 'pt', ptRows: pt };
+  assert.equal(B.defaults().standard, 'ISO 11352:2025');
+  const fresh = B.buildSpec(st(data)).spec;
+  assert.equal(fresh.standard, 'ISO 11352:2025');
+  // P23 dan oldin saqlangan holat: standard / srStandard maydonlari yo'q
+  const old = B.migrateState({ ...data, basis: 'within', scale: 'relative' });
+  assert.equal(old.standard, ''); assert.equal(old.srStandard, '');
+  const legacy = B.buildSpec(old).spec;
+  assert.ok(!('standard' in legacy));
+  const a = E.evaluate(legacy), ref = E.evaluate(NH4.modelSpec), iso = E.evaluate(fresh);
+  assert.equal(a.uc, ref.uc);                                   // bit darajasida avvalgi natija
+  assert.ok(iso.uc > a.uc);                                     // ISO 11352:2025 — 1,25 ko'paytuvchi (Formula (8))
+  assert.equal(iso.standard, 'ISO 11352:2025');
+  // yangi saqlangan holat tanlovni saqlaydi
+  assert.equal(B.migrateState({ standard: 'NT TR 537 ed.4', srStandard: '' }).standard, 'NT TR 537 ed.4');
+});
+
+test('P23: ISO rejimida "robust" belgisi yuborilmaydi; "dastlabki baho" — rw.preliminary; recovery_quam da standart yo\'q', () => {
+  const iso = B.buildSpec(st({ bias: 'pt', ptRows: '1\t5\t20', ptRobust: true, rwPreliminary: true, qcValues: '1 2 3' })).spec;
+  assert.ok(!('robust' in iso.bias)); assert.equal(iso.rw.preliminary, true);
+  const nt = B.buildSpec(st({ standard: 'NT TR 537 ed.4', bias: 'pt', ptRows: '1\t5\t20', ptRobust: true, rwPreliminary: true, qcValues: '1 2 3' })).spec;
+  assert.equal(nt.bias.robust, true); assert.ok(!('preliminary' in nt.rw));
+  const quam = B.buildSpec(st({ bias: 'recovery_quam', qcValues: '1 2 3', quamValues: '0.9 0.95 1' })).spec;
+  assert.equal(quam.approach, 'QUAM_RECOVERY'); assert.ok(!('standard' in quam));
+});
+
+test('P23: s_R asosida — ISO 21748:2017 maydonlari (s_R, s_r, n_r, p, n, u_mu, biasCorrected); avvalgi usul — eski maydonlar', () => {
+  const base = { basis: 'sR', scale: 'absolute', unit: 'g/km', sR: '0,28', sr: '0,22' };
+  const a = B.buildSpec(st(base));
+  assert.deepEqual(a.bad, []);
+  assert.equal(a.spec.standard, 'ISO 21748:2017');
+  assert.deepEqual(a.spec.reproducibility, { covers: [], s_R: 0.28, s_r: 0.22, n_r: undefined, unit: 'g/km' });
+  assert.equal(E.evaluate(a.spec).uc, 0.28);                    // ISO 21748:2017 C.1
+  const b = B.buildSpec(st({ ...base, nR: '2', biasCorrected: true, pLabs: '12', nStudy: '3', uMu: '0,05' })).spec;
+  assert.deepEqual([b.reproducibility.n_r, b.reproducibility.p, b.reproducibility.n, b.reproducibility.u_mu, b.reproducibility.biasCorrected], [2, 12, 3, 0.05, true]);
+  assert.equal(E.evaluate(b).error, undefined);
+  const noMu = E.evaluate(B.buildSpec(st({ ...base, biasCorrected: true, pLabs: '12', nStudy: '3' })).spec);
+  assert.equal(noMu.error, 'topdown_bad_data');                 // u(μ̂) bo'sh — 0 deb olinmaydi
+  const old = B.buildSpec(st({ ...base, srStandard: '', labS: '0,2', labN: '10' })).spec;
+  assert.ok(!('standard' in old)); assert.equal(old.reproducibility.sR, 0.28); assert.ok(old.labRepeatability);
+  assert.equal(E.evaluate(B.buildSpec(st({ ...base, sR: '0,2' })).spec).error, 'invalid_precision');
+});
+
+test('P23: ustada standart tanlovi va ISO 21748 maydonlari ko\'rinadi; hisobotda qo\'llangan standart va formula raqamlari', () => {
+  const w = loadReport('uz'), ctx = ctxOf(w);
+  const s1 = frag(w, V.step1HTML(st({ bias: 'pt' }), ctx));
+  assert.deepEqual([...s1.querySelectorAll('#td-standard option')].map(o => o.value), ['ISO 11352:2025', 'NT TR 537 ed.4']);
+  assert.equal(s1.querySelector('#td-standard').value, 'ISO 11352:2025');
+  assert.equal(frag(w, V.step1HTML(B.migrateState({ bias: 'pt' }), ctx)).querySelector('#td-standard').value, 'NT TR 537 ed.4');   // eski holat
+  assert.equal(frag(w, V.step1HTML(st({ bias: 'recovery_quam' }), ctx)).querySelector('#td-standard'), null);
+  const sr = frag(w, V.step2HTML(st({ basis: 'sR', scale: 'absolute', unit: 'g/km', biasCorrected: true }), ctx));
+  for (const id of ['td-srStandard', 'td-nR', 'td-pLabs', 'td-nStudy', 'td-uMu']) assert.ok(sr.querySelector('#' + id), id);
+  assert.equal(sr.querySelector('#td-labS'), null);
+  const legacy = frag(w, V.step2HTML(st({ basis: 'sR', scale: 'absolute', unit: 'g/km', srStandard: '' }), ctx));
+  assert.ok(legacy.querySelector('#td-labS') && !legacy.querySelector('#td-nR'));
+  // hisobot
+  const r = E.evaluate(B.buildSpec(st({ basis: 'sR', scale: 'absolute', unit: 'g/km', sR: '0.28', sr: '0.22', nR: '2', biasCorrected: true, pLabs: '12', nStudy: '3', uMu: '0.05' })).spec);
+  const rep = frag(w, w.Results.topdownSection(r));
+  assert.equal(rep.querySelector('[data-td-standard]').dataset.tdStandard, 'ISO 21748:2017');
+  assert.match(rep.querySelector('[data-td-standard]').textContent, /Formula \(14\).*Table 1.*Formula \(15\)/);
+  assert.ok(rep.querySelector('[data-td-iso21748]') && rep.querySelector('[data-td-udelta]'));
+  const m5 = frag(w, w.Results.topdownSection(E.evaluate(B.buildSpec(st({ bias: 'pt', rwSources: ['control_limits'], limit: '3.34', ptRows: '2.5\t10\t31\n2.7\t7\t36' })).spec)));
+  assert.match(m5.querySelector('[data-td-standard]').textContent, /ISO 11352:2025.*Formula \(8\)–\(10\)/);
+  assert.ok(m5.querySelector('[data-td-bias-refs]'));
+  assert.ok(!m5.textContent.includes('undefined') && !rep.textContent.includes('undefined'));
+  // maydon yo'q (eski hisob) — standart qatori chiqmaydi
+  assert.equal(frag(w, w.Results.topdownSection(E.evaluate(NH4.modelSpec))).querySelector('[data-td-standard]'), null);
 });

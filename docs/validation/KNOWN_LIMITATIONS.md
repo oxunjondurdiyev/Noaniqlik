@@ -19,7 +19,7 @@
 | KL-002 | JCGM GUM-6:2020 repoda yo'q — birliklar va o'lchamlik tahlili mustaqil qo'lda hisob bilan tekshirilgan | unverified | `CLAUDE.md`; VALIDATION_MATRIX §1; RISKS P03 natijasi (R-12) | — |
 | KL-003 | COOMET R/GM/32:2017 repoda yo'q — unga havola qilingan kod tekshirilmagan (jumladan "yagona k", DISCREPANCIES T4) | unverified | `CLAUDE.md`; DISCREPANCIES C (T4) | — |
 | KL-004 | NIST Uncertainty Machine qo'llanmasi repoda yo'q; `nist-um-ratio` misoli unverified | unverified | `CLAUDE.md`; VALIDATION_MATRIX §4; DISCREPANCIES C (T14) | — |
-| KL-005 | ISO 21748, ISO 19036, ISO/TS 28037 / 28038, ISO 13528, ISO 5725-2, ISO 11352 — pullik, repoda yo'q (pullik standartlar repoga joylanmaydi); ISO/IEC 17043 ham solishtirilmagan. ISO/TS 20914:2019 ham pullik va repoda yo'q, lekin M9 uning ishlangan misollari bilan tekshirilgan (KL-071) | unverified | `CLAUDE.md`; RISKS R-19, R-20, R-21, R-26; `docs/references/README.md` | tegishli funksiyalar natijasida "unverified" belgisi |
+| KL-005 | ISO 19036, ISO/TS 28038, ISO 13528 — repoda yo'q va solishtirilmagan; ISO/IEC 17043 ham. **P23 (2026-11-26):** ISO 11352:2025, ISO 21748:2017, ISO 28037:2026, ISO 5725 seriyasi, ISO/IEC 17025:2017 — litsenziyalangan nusxa egasida (repoga joylanmaydi); ularning misollari bilan tekshirilgan qismlar — KL-050, KL-052, KL-060, KL-061; qolgani unverified. ISO/TS 20914:2019 — xuddi shunday (KL-071) | unverified | `CLAUDE.md`; RISKS R-19, R-20, R-21, R-26; `docs/references/README.md` | tegishli funksiyalar natijasida "unverified" belgisi |
 | KL-006 | Eurachem PT Guide 2021 va Eurachem Fitness for Purpose 2014 repoda yo'q — egasi qo'shadi | unverified | `CLAUDE.md` (P12); RISKS R-26 | qo'shilgach formulalar / chegaralar solishtiriladi |
 | KL-007 | Westgard 1981 — repoda faqat qaydnoma (`docs/references/westgard-1981-NOTES.md`); PDF © AACC, repoda yo'q | qoldiq xavf | `CLAUDE.md`; RISKS R-25 #3 | qoidalar egasi nusxasi bilan solishtirilgan (2.8.1) |
 | KL-008 | GOST 34100.3-2017 normativ ekvivalentlar ro'yxatiga qo'shilmagan — egasining IDT tasdig'i kutiladi | tasdiq kutadi | `CLAUDE.md` (P05b); RISKS R-22 | ruscha hisobotda ham faqat JCGM 100:2008 havolasi |
@@ -69,9 +69,9 @@
 
 | ID | Cheklov | Turi | Manba | Foydalanuvchiga ta'siri |
 |---|---|---|---|---|
-| KL-050 | WTLS, GLS, 2- / 3-darajali polinom — manba misoli repoda yo'q; faqat o'zaro tekshiruvlar | unverified | `CLAUDE.md` (P08); RISKS R-19; VALIDATION_MATRIX §7 | natijada `regression_method_unverified` belgisi |
+| KL-050 | x–y regressiya (WTLS): GUM ga mos usul (`gum-consistent`, ISO 28037:2026 §7.2.1, Annex F) — E.3.2 bilan tekshirilgan (P23b, D-24 yopildi). **Avvalgi yaqinlashuv** (`ts2010-approx`; eski saqlangan hisoblarda) u(a), u(b), u(a, b) ni E.3.2 da ≈ 1 % kichik beradi — unverified belgisi bilan. GLS (8-band), 2- / 3-darajali polinom — manba misolisiz. **9-band (x va y ning to'liq kovariatsiyasi) dasturda yo'q** — rejalashtirilgan. WLS — E.2.2 bilan tekshirilgan | unverified | `CLAUDE.md` (P08); RISKS R-19; VALIDATION_MATRIX §7 | natijada `regression_method_unverified` belgisi |
 | KL-051 | "U — diapazon" ILAC P14:09/2020 matni bilan solishtirilmagan | unverified | `CLAUDE.md` (P08); RISKS R-19 | hisobotda belgi |
-| KL-052 | χ² testi qoidasi (ISO/TS 28037) — kvantil tekshirilgan, test qoidasi unverified | unverified | VALIDATION_MATRIX §7 | — |
+| KL-052 | χ² testi (P = 0,95; ν = m − n): χ²_obs va 95 % kvantil ISO 28037:2026 E.2.2, E.3.2 bilan mos (P23); standartning rad etilgandagi harakat qoidasi matn bilan solishtirilmagan | qisman tekshirilgan | VALIDATION_MATRIX §7 | — |
 | KL-053 | Loyiha qarorlari: kovariatsiya asosi (χ² yiqilganda aposterior asosga avtomatik o'tilmaydi); teskari bashoratda \|b\| ≤ u(b) → xato, \|b\| < 3u(b) → ogohlantirish; m < n_param + 1 — xato; "U — diapazon" `linear` | tasdiq kutadi | RISKS R-19 | — |
 | KL-054 | Qamrab olinmagan: standart eritmalar orasidagi korrelyatsiya (faqat GLS / `covY` orqali qo'lda); x va y orasidagi kovariatsiya UI da yo'q; teskari bashorat — birinchi tartibli yaqinlashish (Fieller intervali emas) | qilinmagan | RISKS R-19 | — |
 | KL-055 | Regressiya holati `localStorage` (`uc_regression_v1`) da — audit izisiz | qoldiq xavf | RISKS R-19 | — |
@@ -81,8 +81,8 @@
 
 | ID | Cheklov | Turi | Manba | Foydalanuvchiga ta'siri |
 |---|---|---|---|---|
-| KL-060 | ISO 21748 ga xos hisoblar: laboratoriya s_r tekshiruvi (χ²), s_R ni moslash, u(δ̂) — standart matni bilan solishtirilmagan | unverified | `CLAUDE.md` (P09); RISKS R-20; VALIDATION_MATRIX §8 | natijada `topdown_unverified`, hisobotda "unverified" yorlig'i |
-| KL-061 | Qamrab olinmagan: diapazonni avtomatik bo'lish; PT natijalaridan to'g'ridan-to'g'ri s_R; bir nechta bias manbasini birga ishlatish; ISO 11352; QC kartalaridan avtomatik s_Rw | qilinmagan | RISKS R-20 | — |
+| KL-060 | ISO 21748:2017: u = s_R (misol C.1) — tekshirilgan (P23, `standard: 'ISO 21748:2017'`). **Manba misolisiz:** u(δ̂) (Formula (15)), n_r > 1 (11-band, Table 1 — faqat formuladan hosila test), qo'shimcha hadlar → `topdown_no_source_example`. Avvalgi yo'ldagi laboratoriya s_r tekshiruvi (χ²) va s_R ni moslash — §7.3 matni bilan solishtirilmagan | unverified | `CLAUDE.md` (P09); RISKS R-20; VALIDATION_MATRIX §8 | natijada `topdown_unverified`, hisobotda "unverified" yorlig'i |
+| KL-061 | Qamrab olinmagan: diapazonni avtomatik bo'lish (ISO 11352:2025 Annex A — absolyut / nisbiy qismlar, o'tish nuqtasi); target control chart'lar; PT natijalaridan to'g'ridan-to'g'ri s_R; bir nechta bias manbasini birga ishlatish; QC kartalaridan avtomatik s_Rw. ISO 11352:2025 §8.2–8.3 (CRM, PT) — P23 da qo'shildi (misollar C.1, C.2) | qilinmagan | RISKS R-20 | — |
 | KL-062 | k = 2 ("k = 2, P ≈ 95 %"); ν_eff < 30 da ogohlantirish va t_P(⌊ν_eff⌋) taklifi — k avtomatik o'zgarmaydi | qoldiq xavf (egasi qarori) | `CLAUDE.md` (P09); RISKS R-20 | — |
 | KL-063 | Manba (Nordtest TR 537) U ni yuqoriga yaxlitlaydi (6,40 → 7 %); dastur egasi qoidasi bo'yicha 2 qiymatli raqam beradi (6,4 %) | qoldiq xavf | RISKS R-20; DISCREPANCIES C (T15) | manba misoli bilan ko'rinishda farq |
 | KL-064 | Top-down holati `localStorage` (`uc_topdown_v1`) da — audit izisiz | qoldiq xavf | RISKS R-20 | — |
@@ -125,7 +125,7 @@
 | KL-091 | PT baholash chegaralari (2 / 3; E_n 1), chegaradagi qiymat qoniqarli, 10⁻¹² tolerans | tasdiq kutadi (loyiha standarti) | `CLAUDE.md` (P12); RISKS R-26 #1 | tasdiqlanmaguncha hisobotda "loyiha standarti" deb yoziladi |
 | KL-092 | ANOVA da s_b² < 0 → s_b = 0 + info | tasdiq kutadi | RISKS R-26 #2 | — |
 | KL-093 | Grubbs: α = 0,05 standart; faqat bitta chetga chiquvchi; avtomatik chiqarish yo'q; generalized ESD yo'q | tasdiq kutadi / qilinmagan | RISKS R-26 #3 | chiqarish — foydalanuvchi qarori |
-| KL-094 | Cochran C (ISO 5725-2) — kritik qiymat Monte-Karlo bilan mustaqil tekshirilgan (todo-test) | unverified; tasdiq kutadi | `CLAUDE.md` (P12); RISKS R-26 #4 | natijada har doim `cochran_unverified` + hisobotda belgi |
+| KL-094 | Cochran C (ISO 5725-2:2025 §8.3.4, Table 5) — kritik qiymat formuladan; jadval bilan solishtiruv egasida (DISCREPANCIES D-P23 ilova); Monte-Karlo bilan mustaqil tekshirilgan (todo-test) | unverified; tasdiq kutadi | `CLAUDE.md` (P12); RISKS R-26 #4 | natijada har doim `cochran_unverified` + hisobotda belgi |
 | KL-095 | LOD / LOQ (Eurachem FfP 2014, ICH Q2): k_Q = 10 standart; kalibrlash usuli (3,3 / 10) | unverified; tasdiq kutadi | `CLAUDE.md` (P12); RISKS R-26 #5 | hisobotda unverified belgisi |
 | KL-096 | Teng bo'lmagan guruhlarda n₀ — formula manbasi repoda yo'q | unverified | `CLAUDE.md` (P12); VALIDATION_MATRIX §15 | — |
 | KL-097 | L3 linter qoidasi (oxirgi PT raundi qoniqarsiz) — yoqilmagan | tasdiq kutadi | LINTER_RULES §4 #30; RISKS R-26 #6 | — |
@@ -141,7 +141,7 @@
 | KL-110 | Linter chegaralari va darajalari me'yoriy talab emas — loyiha qarorlari (egasi tasdiqlagan) | qoldiq xavf | `CLAUDE.md` (P05a); LINTER_RULES §4 | — |
 | KL-111 | TUR 4:1 — amaliyotdagi qoida, manbasi repoda yo'q (`decision_tur_below_4`) | unverified | `CLAUDE.md` (P05a); LINTER_RULES §4 #18 | — |
 | KL-112 | X1, X2, X10 — manba nomi / `kind` bo'yicha evristika | qoldiq xavf | LINTER_RULES §4 #12, #13 | boshqacha nomlangan manba aniqlanmasligi mumkin |
-| KL-113 | A4 (Grubbs, linter) — ISO 5725-2 repoda yo'q | unverified | LINTER_RULES §4 #6; VALIDATION_MATRIX §10 | faqat info |
+| KL-113 | A4 (Grubbs, linter) — ISO 5725-2:2025 §8.3.5, Table 6 bilan solishtiruv egasida; juft Grubbs testi yo'q | unverified | LINTER_RULES §4 #6; VALIDATION_MATRIX §10 | faqat info |
 | KL-114 | Qaror qoidasi: p_c har doim normal taqsimot bilan; faqat shu o'lchov uchun (specific) xavf — umumiy xavf (JCGM 106 §9) hisoblanmaydi | qoldiq xavf (egasi tasdiqlagan) | RISKS R-22; LINTER_RULES §4 #19 | ν_eff < 30 da eslatma |
 | KL-115 | Qoida yoki chegara yo'q — muvofiqlik bayonoti berilmaydi; etalon misollarda `decision_rule_missing` — kutilgan holat | qoldiq xavf (qoida) | `CLAUDE.md` (P05b) | foydalanuvchi qoidani tasdiqlashi kerak |
 | KL-116 | Rekvizitlar ro'yxati (ISO/IEC 17025 §7.8.2.1 / §7.8.3.1 / §7.8.4.1; `src/report/requisites.js::REQUIRED`) | unverified | `CLAUDE.md` (P05b); RISKS R-22 | hisobotda ham shunday yoziladi; ogohlantirish chop etishni bloklamaydi |

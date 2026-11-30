@@ -5,7 +5,7 @@
 > Rejimlar: `GUM`, `REGRESSION`, `TOP_DOWN`, `SAMPLING`, `QUALITATIVE`, `MICRO`, `MEDICAL`; **`MC`** (P06, 2.6.0) — `monteCarlo()` natijasi uchun (§2.2a).
 > Matnlar (nima topildi / nima uchun / qanday tuzatish) — `src/js/i18n-linter.js`, uch tilda: `w_<kod>`, `why_<kod>`, `fix_<kod>`.
 
-**Manba belgisi.** `ref` da hujjat nomi va bandi yoziladi. `docs/references/` da **yo'q** hujjatga havola `(unverified)` bilan belgilanadi (GUM-6, COOMET R/GM/32, ISO/IEC 17025, ISO 5725-2). ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoda bor — ularga havolalar P05b da PDF bilan solishtirilgan. Hech bir manbasi repoda bo'lmagan qoida/kod — `unverified: true` (jadvalda ❔).
+**Manba belgisi.** `ref` da hujjat nomi va bandi yoziladi. `docs/references/` da **yo'q** hujjatga havola `(unverified)` bilan belgilanadi (GUM-6, COOMET R/GM/32, ISO/IEC 17025, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, jadval bilan solishtiruv kutilmoqda). ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoda bor — ularga havolalar P05b da PDF bilan solishtirilgan. Hech bir manbasi repoda bo'lmagan qoida/kod — `unverified: true` (jadvalda ❔).
 
 **Gemini hisoboti** (`docs/audit/gemini-audit-2026-11.md` §9) faqat g'oyalar manbai bo'ldi; har bir qoida quyidagi manba bandlari bilan mustaqil tekshirildi (matn `docs/references/` dagi PDF lardan).
 
@@ -62,7 +62,7 @@ X9 hisobot qatlami satrlarini tekshiradi: `lintReported({ y, U })`. Hisobot har 
 | **A2** | `n_lt3` | warning | GUM | JCGM 100:2008 E.4.3 (Table E.1), 4.2.4; EA-4/02 M:2022 §5.3, §5.5 | n < 3 (1-usul) | Ko'proq kuzatuv yoki s_p |
 | | `n_small` | info | GUM | shu | 3 ≤ n < 5 (P00 kodi) | shu |
 | **A3** | `invalid_nu` | **error** | GUM | JCGM 100:2008 G.3.3, G.4.1, G.4.2 | ν ≤ 0 yoki son emas (B tur ν, s_p ning ν_p) — dvigatel uni jimgina ∞ deb oladi | Musbat ν yoki bo'sh (∞) |
-| **A4** ❔ | `grubbs_outlier` | info | GUM | ISO 5725-2 §7.3.4 (unverified) | Grubbs mezoni (ikki tomonlama, α = 0,05). Qiymat **chiqarilmaydi** | Sababini aniqlash |
+| **A4** ❔ | `grubbs_outlier` | info | GUM | ISO 5725-2:2025 §8.3.5, Table 6 (unverified) | Grubbs mezoni (ikki tomonlama, α = 0,05). Qiymat **chiqarilmaydi** | Sababini aniqlash |
 | **M1** | `model_kind_unknown` | warning | GUM | JCGM 106:2012 §7.6.5, §3.3.5, §7.1.1; ILAC G8:09/2019 §1.11, §1.16 | MPE kiritilgan, model turi ko'rsatilmagan — muvofiqlik bayonoti berilmaydi (RISKS R-07) | Model turini tanlash |
 | | `model_value_no_nominal` | warning | GUM | shu | Model turi "qiymat", nominal yo'q | Nominalni kiritish |
 | **D1** (P05b) | `decision_rule_missing` | warning | GUM | ILAC G8:09/2019 §2.3, §2.6 (ISO/IEC 17025:2017 §7.1.3, §7.8.6.1); JCGM 106:2012 §8 | MPE yoki tolerantlik chegarasi kiritilgan, qaror qoidasi tanlanmagan — muvofiqlik bayonoti berilmaydi | Qaror qoidasini tanlash (oddiy qabul yoki himoya zonasi w = r·U) |
@@ -152,7 +152,7 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 | 3 | X7 | ν_eff < **10** → warning; **10 ≤ ν_eff < 30** → info (egasi o'zgartirdi, 2026-11-18) | JCGM 100 G.6.6: "say greater than 10" — 10 chegarasi manbadan; 30 — loyiha chegarasi |
 | 4 | X7 | A tur ulushi > **30 %** va n < 10 | n < 10 — EA-4/02 §5.3; ulush chegarasi manbada yo'q |
 | 5 | A2 | n < **3** → warning; 3 ≤ n < 5 → info | son yo'q; Table E.1: n = 2 → 76 %, n = 3 → 52 % |
-| 6 | A4 | Grubbs, ikki tomonlama, **α = 0,05**, n ≥ 3; faqat info | ISO 5725-2 repoda yo'q (bir tomonlama 5 % / 1 % bo'lishi mumkin) |
+| 6 | A4 | Grubbs, ikki tomonlama, **α = 0,05**, n ≥ 3; faqat info | ISO 5725-2:2025 Table 6 bilan solishtiruv egasida (P23, DISCREPANCIES D-P23 ilova; bir tomonlama 5 % / 1 % bo'lishi mumkin) |
 | 7 | X5 | normal taqsimotda k < **1** yoki k > **4** | son yo'q |
 | 8 | X5 | δ kuzatuvlarning o'nlik xonalaridan olinadi; mos kelish 1 % ichida | — (evristika) |
 | 9 | X8 | `below_cmc` — **error** (warning emas) | ILAC P14:09/2020 §5.5: sertifikatdagi U CMC dan kichik bo'lmasligi kerak — daraja ko'rsatilmagan |

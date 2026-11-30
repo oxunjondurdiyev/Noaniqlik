@@ -36,7 +36,7 @@ Holat ustuni `CLAUDE.md` ("Joriy holat bo'yicha eslatmalar") va `docs/RISKS.md` 
 | Monte-Karlo (MCM) | `src/engine/montecarlo.js`, `src/engine/mc/` | **verified** | JCGM 101:2008 §9.2–9.5 (Table 2–4, 6, 8, 9, 11); 10-test (`excel-gas-p2-mc`) | log-normal taqsimot; oshkormas model uchun MCM — qilinmagan |
 | Vektor modellar (JCGM 102:2011) | `src/engine/multivariate/` | **qisman** | Table 1, 2, 3–5, 6–7, 11, 12–16; §7.7.4 misoli; JCGM 100 H.2 vektor | eng kichik soha m > 2, nuqtalararo soha — qilinmagan; sonli tafsilotlar va MV1 chegarasi tasdiq kutadi (R-24) |
 | Regressiya | `src/engine/regression/` | **qisman** | OLS + to'g'ri / teskari bashorat (GUM H.3, QUAM A5 / E.4) | WTLS, GLS, polinom, "U — diapazon" — unverified (R-19) |
-| Top-down | `src/engine/topdown/` | **qisman** | Nordtest TR 537 ed. 4 (6 misol), QUAM:2012 A4, A6 | ISO 21748 ga xos hisoblar — unverified (R-20) |
+| Top-down | `src/engine/topdown/` | **qisman** | Nordtest TR 537 ed. 4 (6 misol), QUAM:2012 A4, A6; ISO 11352:2025 C.1, C.2; ISO 21748:2017 C.1 (P23) | ISO 21748:2017 u(δ̂), n_r > 1, laboratoriya s_r tekshiruvi — manba misolisiz (R-20, R-33) |
 | Namuna olish | `src/engine/sampling/` | **verified** (robust — qayta tiklangan algoritm) | UfS:2019 A1, A2: klassik — to'liq aniqlikda; robust — 4 qiymatli raqamgacha | robust algoritm boshqa ma'lumotlarda asl dastur bilan farq qilishi mumkin (R-21, D-16) |
 | Sifatli testlar | `src/engine/qualitative/` | **verified** (Wilson) | AQA:2021 E3, 7.6 | Clopper–Pearson — loyiha qo'shimchasi (mustaqil dastur qiymatlari bilan tekshirilgan) |
 | Mikrobiologiya | `src/engine/micro/` | **BETA** | — | ISO 19036 repoda yo'q; faqat analitik testlar |
@@ -74,13 +74,13 @@ Xavflar reyestri — `docs/RISKS.md` (kod joyi va holati bilan). Quyida validats
 | R-09 | `localStorage`: versiya va migratsiya | qisman yopildi (P04): joriy sessiya hali `uc_state_v2` da; lokal audit — faqat buzilishni aniqlash |
 | R-17 | Me'yoriy hujjatlar to'liq emas | qisman: ISO/IEC 17025:2017 repoda yo'q (pullik) |
 | R-19 | Regressiya: unverified usullar, loyiha qarorlari | ochiq — egasi tasdig'i va manba misoli kutiladi |
-| R-20 | Top-down: ISO 21748 qismi | qarorlar tasdiqlangan; ochiq — faqat ISO 21748 manbasi |
+| R-20 | Top-down: ISO 21748 qismi | qarorlar tasdiqlangan; P23: C.1 verified; u(δ̂), §7.3 — manba misolisiz (R-33) |
 | R-21 | Maxsus rejimlar: BETA modullar | ochiq — BETA manbalari (egasi) |
 | R-22 | Hisobot shakllari, qaror qoidasi, import / eksport | ochiq: rekvizitlar ro'yxati, GOST ekvivalentligi; build identifikatori — P13 |
 | R-23 | Monte-Karlo 2.0: qoldiq xavf | brauzerlararo takrorlanuvchanlik — P13; log-normal unverified |
 | R-24 | Ko'p o'zgaruvchili modellar | qoldiq: oshkormas model MCM, m > 2, nuqtalararo soha; sonli tafsilotlar tasdiq kutadi |
 | R-25 | Laboratoriya reestri | ochiq — faqat ISO/IEC 17025 §6.4–6.5, §7.7.1 (pullik) |
-| R-26 | PT va usul validatsiyasi | egasi qarorini kutadi; ISO 13528 / 5725-2 pullik |
+| R-26 | PT va usul validatsiyasi | egasi qarorini kutadi; ISO 13528 — yo'q; ISO 5725-2:2025 Table 5–6 bilan solishtiruv egasida (R-33) |
 | R-S1 | Firestore qoidalari | kodda yopildi; konsolga joylash — egasi qadami (joylanmaguncha ochiq deb hisoblanadi) |
 | R-S2…R-S5 | Super-admin paroli, ochiq parollar, sessiya, XSS | yopildi / kodda yopildi (P02); eski parollar oshkor deb hisoblanadi |
 | R-15 | Biznes mantiq mijoz tomonda | qisman: trial hisoblagichi va xodimlar limiti hali mijozda |

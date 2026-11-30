@@ -9,6 +9,8 @@
    Global: window.UCRegression (report.js va shablonlar UI uchun).
 ═══════════════════════════════════════════════════════════════ */
 import { evaluate } from '../../engine/index.js';
+import { UNCERTAINTY_METHODS, DEFAULT_UNCERTAINTY_METHOD } from '../../engine/regression/index.js';
+import { EVALUATION_MODES } from '../../engine/regression/evaluation.js';
 import * as Interp from '../../templates/interpreter.js';
 import { COLUMNS, parseNumber, parseGrid, gridToRows, parseList, parseMatrix, parsePairs, rowsToPoints } from './parse.js';
 import { tableHTML, plotsHTML } from './view.js';
@@ -27,8 +29,23 @@ function defaults() {
     method: 'OLS', degree: 1, xRef: '', sigma: 'auto', unitX: '', unitY: '',
     rows: Array.from({ length: MIN_ROWS }, blankRow), covY: '',
     y0: '', uy0: '', predictX: '', urPoints: '', urMode: 'linear',
+    // P23b: yangi hisob — GUM ga mos x–y regressiya (ISO 28037:2026 §7.2.1) va "teskari baholash" rejimi;
+    // P23b gacha saqlangan holat — migrateState: usul '' (avvalgi yaqinlashuv), baholash bo'limi bo'sh (mode '')
+    uncertaintyMethod: DEFAULT_UNCERTAINTY_METHOD,
+    evaluation: { mode: 'inverse', x0: '', ux0: '' },
     template: null,
   };
+}
+
+/** Saqlangan holat → joriy holat. P23b maydonlari yo'q (eski hisob) — natija o'zgarmasligi uchun avvalgi xatti-harakat. */
+export function migrateState(saved) {
+  const st = { ...defaults(), ...(saved && typeof saved === 'object' ? saved : {}) };
+  const old = !saved || typeof saved !== 'object';
+  if (old || typeof saved.uncertaintyMethod !== 'string') st.uncertaintyMethod = '';
+  const e = !old && saved.evaluation && typeof saved.evaluation === 'object' ? saved.evaluation : null;
+  st.evaluation = e ? { mode: EVALUATION_MODES.includes(e.mode) ? e.mode : '', x0: String(e.x0 ?? ''), ux0: String(e.ux0 ?? '') } : { mode: '', x0: '', ux0: '' };
+  if (!Array.isArray(st.rows) || !st.rows.length) st.rows = defaults().rows;
+  return st;
 }
 
 let state = defaults();
@@ -37,8 +54,7 @@ let last = null; // { result, plots }
 function load() {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
-    if (raw) state = { ...defaults(), ...JSON.parse(raw) };
-    if (!Array.isArray(state.rows) || !state.rows.length) state.rows = defaults().rows;
+    if (raw) state = migrateState(JSON.parse(raw));
   } catch (e) { state = defaults(); }
 }
 function save() {
@@ -70,6 +86,17 @@ export function buildSpec(st) {
     inverse: y0.length ? [{ y0, ...(uy0 !== null && !Number.isNaN(uy0) ? { uy0 } : {}) }] : [],
   };
   if (st.method === 'GLS') spec.covY = parseMatrix(st.covY);
+  // P23b: x–y regressiyada kovariatsiya usuli ('' — eski hisob: maydon yozilmaydi, avvalgi yaqinlashuv)
+  if (st.method === 'WTLS' && UNCERTAINTY_METHODS.includes(st.uncertaintyMethod)) spec.uncertaintyMethod = st.uncertaintyMethod;
+  // P23b: bitta natija — x₀ ± U (teskari) yoki y₀ ± U (to'g'ri baholash). Bo'sh maydon 0 deb olinmaydi — bo'lim chiqmaydi.
+  const evl = st.evaluation || {};
+  if (evl.mode === 'inverse' && y0.length) {
+    spec.evaluation = { mode: 'inverse', y0: y0.length > 1 ? y0 : y0[0], ...(uy0 !== null && !Number.isNaN(uy0) ? { uy0 } : {}) };
+  } else if (evl.mode === 'forward') {
+    const x0 = parseNumber(evl.x0), ux0 = parseNumber(evl.ux0);
+    if (Number.isNaN(x0)) bad.push('x₀'); if (Number.isNaN(ux0)) bad.push('u(x₀)');
+    if (x0 !== null && !Number.isNaN(x0)) spec.evaluation = { mode: 'forward', x0, ...(ux0 !== null && !Number.isNaN(ux0) ? { ux0 } : {}) };
+  }
   const ur = parsePairs(st.urPoints);
   if (ur.length) spec.uRange = { points: ur, mode: st.urMode };
   return { spec, bad };
@@ -125,7 +152,9 @@ function render() {
         ${field('rg-xref', 'rg_xref', textInput('rg-xref', 'xRef'))}
         ${field('rg-unit-x', 'rg_unit_x', textInput('rg-unit-x', 'unitX'))}
         ${field('rg-unit-y', 'rg_unit_y', textInput('rg-unit-y', 'unitY'))}
+        ${state.method === 'WTLS' ? field('rg-um', 'rg_um', `<select id="rg-um" data-rg-field="uncertaintyMethod">${UNCERTAINTY_METHODS.map(m => option(m, t('rg_um_' + m.replace(/-.*/, '')), state.uncertaintyMethod || 'ts2010-approx')).join('')}</select>`) : ''}
       </div>
+      ${state.method === 'WTLS' ? `<p class="text-muted text-sm" data-rg-um-hint="1">${esc(t('rg_um_hint'))}</p>` : ''}
     </div>
     <div class="card rg-card">
       <h3 class="rg-card-title">${esc(t('rg_table_title'))}</h3>
@@ -141,6 +170,14 @@ function render() {
       </div>
     </div>
     <div class="card rg-card">
+      <h3 class="rg-card-title">${esc(t('rg_eval_title'))}</h3>
+      <div class="td-choices" role="radiogroup" aria-label="${esc(t('rg_eval_title'))}" data-rg-eval-mode="${esc(state.evaluation.mode)}">${EVALUATION_MODES.map(m =>
+        `<label class="td-choice"><input type="radio" name="rg-eval-mode" data-rg-eval="mode" value="${esc(m)}"${state.evaluation.mode === m ? ' checked' : ''} />
+          <span><strong>${esc(t('rg_eval_' + m))}</strong><small class="text-muted">${esc(t('rg_eval_' + m + '_d'))}</small></span></label>`).join('')}</div>
+      ${state.evaluation.mode === 'forward' ? `<div class="settings-grid" data-rg-eval-fields="forward">
+        ${field('rg-eval-x0', 'rg_eval_x0', `<input type="text" inputmode="decimal" id="rg-eval-x0" data-rg-eval="x0" value="${esc(state.evaluation.x0)}" autocomplete="off" />`)}
+        ${field('rg-eval-ux0', 'rg_eval_ux0', `<input type="text" inputmode="decimal" id="rg-eval-ux0" data-rg-eval="ux0" value="${esc(state.evaluation.ux0)}" autocomplete="off" />`)}
+      </div>` : ''}
       <h3 class="rg-card-title">${esc(t('rg_inverse_title'))}</h3>
       <p class="text-muted text-sm">${esc((state.template && state.template.inverseHint) || t('rg_inverse_hint'))}</p>
       <div class="settings-grid">
@@ -206,11 +243,18 @@ function onInput(e) {
     save();
     return;
   }
+  if (el.dataset && el.dataset.rgEval) {
+    const k = el.dataset.rgEval;
+    if (k === 'mode') { if (!el.checked) return; state.evaluation = { ...state.evaluation, mode: el.value }; save(); if (e.type === 'change') render(); return; }
+    state.evaluation = { ...state.evaluation, [k]: el.value };
+    save();
+    return;
+  }
   const key = el.dataset && el.dataset.rgField;
   if (!key) return;
   state[key] = key === 'degree' ? Number(el.value) : el.value;
   save();
-  if (key === 'method') { const g = $('rg-gls'); if (g) g.classList.toggle('hidden', state.method !== 'GLS'); }
+  if (key === 'method' && e.type === 'change') render();   // GLS matritsasi va WTLS kovariatsiya usuli maydonlari
 }
 
 function onPaste(e) {
@@ -296,7 +340,8 @@ window.UCRegression = Object.freeze({
   current: () => last,
   getState: () => JSON.parse(JSON.stringify(state)),
   // P05b: fayldan import / hisob faylini ochish (src/ui/io/app.js)
-  setState: s => { state = { ...defaults(), ...s }; if (!Array.isArray(state.rows) || !state.rows.length) state.rows = defaults().rows; last = null; save(); render(); },
+  setState: s => { state = migrateState(s); last = null; save(); render(); },   // fayldan ochilgan eski hisob — avvalgi xatti-harakat (P23b)
+  migrateState,
   loadTemplate,
   calculate,
   buildSpec,

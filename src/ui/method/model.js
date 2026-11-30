@@ -7,10 +7,12 @@
      settings.method   — foydalanuvchi tanlagan usul kaliti (yo'q yoki 'AUTO' — Avtomatik);
      settings.dataKind — "Ma'lumot turi" savoliga javob (dvigatel DATA_KINDS).
 ═══════════════════════════════════════════════════════════════ */
+import { STD_ISO_21748 } from '../../engine/topdown/standards.js';
 
 /* Ro'yxatda FAQAT dasturda mavjud usullar. `mode` — dvigatel usul kaliti (linter MODES);
    `open` — tanlanganda ochiladigan mavjud interfeys: { tab } (+ special / topdown ichki rejimi) yoki { reveal }.
-   Kragten — yo'q (P21). INTERLAB — Top-down ustasining mavjud "s_R asosida" rejimi (basis: 'sR'). */
+   Kragten — yo'q (P21). INTERLAB — Top-down ustasining ICHKI rejimi: "s_R asosida" (basis: 'sR' → approach
+   REPRODUCIBILITY) + P23 dan keyin standart ISO 21748:2017 (srStandard; topdown/iso21748.js). Alohida yorliq yo'q. */
 export const METHODS = Object.freeze([
   { key: 'AUTO', labelKey: 'mt_auto' },
   { key: 'GUM', mode: 'GUM', labelKey: 'mt_gum', hintKey: 'mt_h_gum' },
@@ -18,7 +20,7 @@ export const METHODS = Object.freeze([
   { key: 'MULTIVARIATE', mode: 'MULTIVARIATE', labelKey: 'mt_multi', hintKey: 'mt_h_multi', open: { reveal: '[data-model-outputs]' } },
   { key: 'REGRESSION', mode: 'REGRESSION', labelKey: 'mt_regression', hintKey: 'mt_h_regression', open: { tab: 'regression' } },
   { key: 'TOP_DOWN', mode: 'TOP_DOWN', labelKey: 'mt_topdown', hintKey: 'mt_h_topdown', open: { tab: 'topdown' } },
-  { key: 'INTERLAB', mode: 'TOP_DOWN', labelKey: 'mt_interlab', hintKey: 'mt_h_interlab', open: { tab: 'topdown', topdown: 'sR' } },
+  { key: 'INTERLAB', mode: 'TOP_DOWN', labelKey: 'mt_interlab', hintKey: 'mt_h_interlab', open: { tab: 'topdown', topdown: 'sR', srStandard: STD_ISO_21748 } },
   { key: 'SAMPLING', mode: 'SAMPLING', labelKey: 'mt_sampling', hintKey: 'mt_h_sampling', open: { tab: 'special', special: 'sampling' } },
   { key: 'QUALITATIVE', mode: 'QUALITATIVE', labelKey: 'mt_qualitative', hintKey: 'mt_h_qualitative', open: { tab: 'special', special: 'qualitative' } },
   { key: 'MICRO', mode: 'MICRO', labelKey: 'mt_micro', hintKey: 'mt_h_micro', open: { tab: 'special', special: 'micro' }, beta: true },

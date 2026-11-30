@@ -6,6 +6,18 @@
    Nisbiy qiymatlar UI da har doim foizda (relativeUnit: '%').
 ═══════════════════════════════════════════════════════════════ */
 import { parseNumber, parseGrid, parseList } from '../regression/parse.js';
+import { TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_ISO_21748 } from '../../engine/topdown/standards.js';
+
+/** P23: standart tanlovi. '' — eski saqlangan hisob (maydon yo'q): spetsifikatsiyaga `standard` yozilmaydi, natija o'zgarmaydi. */
+export const WITHIN_STANDARDS = TOPDOWN_STANDARDS.NORDTEST;          // ISO 11352:2025 | NT TR 537 ed.4
+export const SR_STANDARD = STD_ISO_21748;
+/** Eski (P23 gacha saqlangan) holat: yangi maydonlar yo'q → avvalgi xatti-harakat. */
+export function migrateState(saved) {
+  const st = { ...defaults(), ...saved };
+  if (!saved || typeof saved !== 'object' || !('standard' in saved)) st.standard = '';
+  if (!saved || typeof saved !== 'object' || !('srStandard' in saved)) st.srStandard = '';
+  return st;
+}
 
 export const BASES = ['within', 'sR', 'level'];
 export const RW_SOURCES = ['control_series', 'duplicates', 'control_limits', 'stated'];
@@ -27,6 +39,9 @@ export function defaults() {
     crmRows: '', ptRows: '', ptRobust: false, recValues: '', recURef: '',
     quamValues: '', quamMean: '', quamS: '', quamN: '', quamCorrection: 'not_applied',
     sR: '', sr: '', labS: '', labN: '', labAdjust: false,
+    // P23: YANGI hisoblar — ISO 11352:2025 (M5) va ISO 21748:2017 (M6); eski saqlangan holat — migrateState ('')
+    standard: DEFAULT_TOPDOWN_STANDARD, rwPreliminary: false,
+    srStandard: STD_ISO_21748, nR: '', biasCorrected: false, pLabs: '', nStudy: '', uMu: '',
     s0: '', s1: '',
     additional: [],     // [{name, category, u}]
     template: null,
@@ -76,15 +91,26 @@ export function buildSpec(st) {
 
   if (st.basis === 'sR') {
     spec.approach = 'REPRODUCIBILITY';
-    spec.reproducibility = q(st, { sR: one(st.sR, 'sR'), sr: one(st.sr, 'sr') }, { covers: [...(st.covers || [])] });
-    const ls = one(st.labS, 'labS'), ln = one(st.labN, 'labN');
-    if (ls !== undefined || ln !== undefined) spec.labRepeatability = q(st, { s: ls, n: ln, adjust: !!st.labAdjust });
+    if (st.srStandard === SR_STANDARD) {
+      // P23: ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1 — maydon nomlari standart belgilari bilan
+      spec.standard = SR_STANDARD;
+      spec.reproducibility = q(st, { s_R: one(st.sR, 'sR'), s_r: one(st.sr, 'sr'), n_r: one(st.nR, 'nR'),
+        ...(st.biasCorrected ? { biasCorrected: true, p: one(st.pLabs, 'pLabs'), n: one(st.nStudy, 'nStudy'), u_mu: one(st.uMu, 'uMu') } : {}) },
+      { covers: [...(st.covers || [])] });
+    } else {
+      spec.reproducibility = q(st, { sR: one(st.sR, 'sR'), sr: one(st.sr, 'sr') }, { covers: [...(st.covers || [])] });
+      const ls = one(st.labS, 'labS'), ln = one(st.labN, 'labN');
+      if (ls !== undefined || ln !== undefined) spec.labRepeatability = q(st, { s: ls, n: ln, adjust: !!st.labAdjust });
+    }
   } else if (st.basis === 'level') {
     spec.approach = 'LEVEL_DEPENDENT';
     spec.scale = { unit: st.unit };          // natija har doim mutlaq (QUAM E.5.2.1)
     spec.levelModel = { s0: { value: one(st.s0, 's0'), unit: st.unit }, s1: { value: one(st.s1, 's1'), relative: true } };
   } else {
     spec.approach = st.bias === 'recovery_quam' ? 'QUAM_RECOVERY' : 'NORDTEST';
+    // P23: standart tanlovi faqat NORDTEST yondashuvida (u(R_w) + u(bias)); '' — eski hisob, maydon yozilmaydi
+    const iso = spec.approach === 'NORDTEST' && st.standard === STD_ISO_11352;
+    if (spec.approach === 'NORDTEST' && WITHIN_STANDARDS.includes(st.standard)) spec.standard = st.standard;
     const comps = [];
     const src = st.rwSources || [];
     if (src.includes('control_series')) comps.push({ type: 'control_series', id: 'control_series', values: list(st.qcValues, 'qcValues'), unit: dataUnit });
@@ -95,7 +121,7 @@ export function buildSpec(st) {
     }
     if (src.includes('control_limits')) comps.push(q(st, { limit: one(st.limit, 'limit'), sigmas: one(st.sigmas, 'sigmas') }, { type: 'control_limits', id: 'control_limits' }));
     if (src.includes('stated')) comps.push(q(st, { s: one(st.statedS, 'statedS'), n: one(st.statedN, 'statedN'), nu: one(st.statedNu, 'statedNu') }, { type: 'stated', id: 'stated' }));
-    spec.rw = { components: comps, covers: [...(st.covers || [])] };
+    spec.rw = { components: comps, covers: [...(st.covers || [])], ...(iso && st.rwPreliminary ? { preliminary: true } : {}) };
 
     if (st.bias === 'crm') {
       const g = numericRows(st.crmRows);
@@ -109,7 +135,8 @@ export function buildSpec(st) {
       const rounds = g.rows.map(r => (r.length >= 4 ? { assigned: r[0], result: r[1], sR: r[2], nLab: r[3] }
         : r.length === 3 ? { bias: r[0], sR: r[1], nLab: r[2] } : { bias: r[0], uRef: r[1] }));
       if (g.rows.some(r => r.length < 2)) bad.push('ptRows');
-      spec.bias = q(st, { rounds, ...(st.ptRobust ? { robust: true } : {}) }, { type: 'pt' });
+      // ISO 11352:2025 da 1,25 ko'paytuvchi har doim qo'llanadi (Formula (8)) — `robust` belgisi yuborilmaydi
+      spec.bias = q(st, { rounds, ...(st.ptRobust && !iso ? { robust: true } : {}) }, { type: 'pt' });
     } else if (st.bias === 'recovery') {
       spec.bias = { type: 'recovery', relative: true, recoveries: list(st.recValues, 'recValues'), uRef: one(st.recURef, 'recURef') };
     } else if (st.bias === 'recovery_quam') {

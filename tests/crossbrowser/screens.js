@@ -119,6 +119,16 @@ const SCREENS = [
   }); } },
   { key: 'report', label: 'Hisobot', go: async p => { await p.evaluate(() => window.UCShell.goStep('report')); await p.waitForSelector('#report-preview [data-report-footer]', { timeout: 15000 }); } },
   { key: 'vizlab', label: 'Vizual laboratoriya', go: async p => { await p.evaluate(() => window.UCShell.go('vizlab')); await p.waitForFunction(() => document.getElementById('vizlab-root').children.length > 0, null, { timeout: 15000 }); } },
+  // P23b: regressiya ekrani — x₀ ± U natija kartasi (ISO 28037:2026 E.2.2 ma'lumoti; teskari baholash)
+  { key: 'regression', label: 'Regressiya (x₀ ± U)', go: async p => { await p.evaluate(() => {
+    window.UCShell.go('regression');
+    const pts = [[0.101, 0.0950, 0.0022], [0.201, 0.1966, 0.0021], [0.305, 0.3016, 0.0017], [0.501, 0.4983, 0.0017], [1.001, 1.0083, 0.0040], [3.000, 3.0266, 0.0033], [4.001, 4.0466, 0.0049], [5.007, 5.0666, 0.0219]];
+    window.UCRegression.setState({ method: 'WLS', unitX: 'N·m', unitY: 'N·m', rows: pts.map(([x, y, uy]) => ({ x: String(x), ux: '', y: String(y), uy: String(uy) })),
+      y0: '3.5', uy0: '0.005', uncertaintyMethod: 'gum-consistent', evaluation: { mode: 'inverse', x0: '', ux0: '' } });
+    window.UCRegression.calculate();
+  }); await p.waitForSelector('#rg-result [data-rg-eval-result]', { timeout: 15000 });
+  const txt = await p.evaluate(() => document.getElementById('regression-root').textContent);
+  if (/\bnull\b|undefined|NaN/.test(txt)) throw new Error('regressiya ekranida "null" / "undefined" / "NaN" matni'); } },
   // P16 davomi: Bosh sahifa (so'nggi sessiyalar ro'yxati bilan) va kirish / ro'yxatdan o'tish ekrani
   { key: 'home', label: 'Bosh sahifa', go: async p => { await p.evaluate(() => window.App.showScreen('dash')); await p.waitForSelector('#dash-screen [data-home-session]', { timeout: 15000 }); await p.waitForSelector('#home-foot [data-home-validation]'); },
     after: async p => { await p.evaluate(() => window.App.showScreen('app')); } },

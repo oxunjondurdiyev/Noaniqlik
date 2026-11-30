@@ -33,9 +33,10 @@ test('METHODS: faqat mavjud usullar (Kragten yo\'q); har biri mavjud yorliq / ic
     if (o.special) assert.ok(Special.MODES.includes(o.special), o.special);
     if (o.topdown) { assert.ok(TdView.includes(`'${o.topdown}'`) && TdBuild.includes(`st.basis === '${o.topdown}'`), 'Top-down ustasida "' + o.topdown + '" rejimi bor'); }
   }
-  // Laboratoriyalararo (ISO 21748) — Top-down ustasining mavjud "s_R asosida" rejimi → dvigatelda REPRODUCIBILITY
-  assert.deepEqual(M.methodOf('INTERLAB').open, { tab: 'topdown', topdown: 'sR' });
-  assert.match(TdBuild, /if \(st\.basis === 'sR'\) \{\s*spec\.approach = 'REPRODUCIBILITY';/);
+  // Laboratoriyalararo (ISO 21748:2017) — Top-down ustasining ICHKI rejimi: "s_R asosida" → dvigatelda REPRODUCIBILITY,
+  // standart ISO 21748:2017 (P23: ustaning `srStandard` maydoni → spec.standard)
+  assert.deepEqual(M.methodOf('INTERLAB').open, { tab: 'topdown', topdown: 'sR', srStandard: 'ISO 21748:2017' });
+  assert.match(TdBuild, /if \(st\.basis === 'sR'\) \{\s*spec\.approach = 'REPRODUCIBILITY';\s*if \(st\.srStandard === SR_STANDARD\) \{/);
   assert.deepEqual(M.METHODS.filter(m => m.beta).map(m => m.key), ['MICRO'], 'faqat mikrobiologiya BETA (P19)');
   // "Ma'lumot turi" tugmalari — dvigatel DATA_KINDS bilan bir xil
   assert.deepEqual(M.DATA_KIND_OPTIONS.map(o => o.key), [...E.DATA_KINDS]);
@@ -74,7 +75,8 @@ test('model: eski hisob (settings.method yo\'q) — Avtomatik; tavsiya → ro\'y
   assert.equal(row.mode, 'template'); assert.equal(row.method.key, 'GUM'); assert.equal(row.locked, true);
   // MC sabablari bitta bo'lakka yig'iladi (batafsil — Natija qadamidagi MCM bo'limida)
   assert.deepEqual(M.reasonParts([{ code: 'b', ref: 'r1' }, { code: 'd', ref: 'r2' }, { code: 'b', ref: 'r1' }]), [{ key: 'adv_r_mcm', codes: ['b', 'd'], ref: 'r1; r2', verified: true }]);
-  assert.deepEqual(M.reasonParts([{ code: 'interlab_precision', ref: 'ISO 21748:2017 §10 (unverified)', verified: false }]), [{ key: 'adv_r_interlab_precision', ref: 'ISO 21748:2017 §10 (unverified)', verified: false }]);
+  assert.deepEqual(M.reasonParts([{ code: 'micro_count', ref: 'ISO 19036 (unverified)', verified: false }]), [{ key: 'adv_r_micro_count', ref: 'ISO 19036 (unverified)', verified: false }]);
+  assert.deepEqual(M.reasonParts([{ code: 'interlab_precision', ref: 'ISO 21748:2017 §10, Formula (14) (C.1)', verified: true }]), [{ key: 'adv_r_interlab_precision', ref: 'ISO 21748:2017 §10, Formula (14) (C.1)', verified: true }]);
 });
 
 /* ─── DOM (jsdom) ─── */
@@ -209,7 +211,15 @@ test('ichki rejimlar: Laboratoriyalararo → Top-down "s_R asosida"; Mikrobiolog
   reset(); special = { mode: 'sampling', saTargets: 'keep' }; topdown = { basis: 'within', step: 2, qcValues: 'keep' };
   assert.equal(w.UCMethod.choose('INTERLAB'), true);
   assert.deepEqual(calls, ['topdown']);
-  assert.deepEqual(topdown, { basis: 'sR', step: 1, qcValues: 'keep' }, 'kiritilgan ma\'lumot saqlanadi');
+  assert.deepEqual(topdown, { basis: 'sR', step: 1, qcValues: 'keep', srStandard: 'ISO 21748:2017' }, 'kiritilgan ma\'lumot saqlanadi; standart — ISO 21748:2017');
+  // P23 "legacy": s_R allaqachon kiritilgan eski hisobda (standart tanlovi bo'sh) — standart jimgina almashtirilmaydi
+  topdown = { basis: 'within', step: 2, sR: '0.42', srStandard: '' };
+  w.UCMethod.choose('INTERLAB');
+  assert.deepEqual(topdown, { basis: 'sR', step: 1, sR: '0.42', srStandard: '' });
+  // allaqachon "s_R asosida" — holatga tegilmaydi
+  topdown = { basis: 'sR', step: 2, srStandard: '' };
+  w.UCMethod.choose('INTERLAB');
+  assert.deepEqual(topdown, { basis: 'sR', step: 2, srStandard: '' });
   calls.length = 0;
   w.UCMethod.choose('MEDICAL');
   assert.deepEqual(calls, ['special']);

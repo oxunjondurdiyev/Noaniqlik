@@ -1,0 +1,88 @@
+{
+ "id": "ISO21748-C.1",
+ "source": "ISO 21748:2017",
+ "clause": "C.1 (C.1.3)",
+ "formula": "§10, Formula (14); §10 NOTE 2; 11-band, Table 1",
+ "title": "CO emissiyasi: bias nazoratda, qo'shimcha omil yo'q → u = s_R",
+ "status": "verified",
+ "transcribed": "owner, 2026-11-26",
+ "note": "\"nr2\" — MANBA EMAS: xuddi shu ma'lumot, rutinada n_r = 2 takror o'rtachasi; formuladan hosila: u = √(s_R² − s_r² + s_r²/n_r) = √(0,28² − 0,5·0,22²) = 0,2328 g/km (11-band, Table 1). \"note2\" — §10 NOTE 2: bias e'tiborsiz, s_r berilmagan → u(y) = s_R.",
+ "runs": {
+  "main": {
+   "format": "uc-topdown/1",
+   "approach": "REPRODUCIBILITY",
+   "standard": "ISO 21748:2017",
+   "scale": {
+    "unit": "g/km"
+   },
+   "reproducibility": {
+    "s_R": 0.28,
+    "s_r": 0.22,
+    "unit": "g/km"
+   }
+  },
+  "nr2": {
+   "format": "uc-topdown/1",
+   "approach": "REPRODUCIBILITY",
+   "standard": "ISO 21748:2017",
+   "scale": {
+    "unit": "g/km"
+   },
+   "reproducibility": {
+    "s_R": 0.28,
+    "s_r": 0.22,
+    "unit": "g/km",
+    "n_r": 2
+   }
+  },
+  "note2": {
+   "format": "uc-topdown/1",
+   "approach": "REPRODUCIBILITY",
+   "standard": "ISO 21748:2017",
+   "scale": {
+    "unit": "g/km"
+   },
+   "reproducibility": {
+    "s_R": 0.28,
+    "unit": "g/km"
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "main",
+   "path": "uc",
+   "value": 0.28,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "U",
+   "value": 0.56,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (k = 2)"
+  },
+  {
+   "run": "main",
+   "path": "k",
+   "value": 2,
+   "tol": 0
+  },
+  {
+   "run": "nr2",
+   "path": "uc",
+   "value": 0.2328,
+   "tol": 0.00005,
+   "status": "derived",
+   "reason": "formuladan hosila (manba qiymati emas): √(0,28² − 0,5·0,22²)"
+  },
+  {
+   "run": "note2",
+   "path": "uc",
+   "value": 0.28,
+   "tol": 0.005,
+   "reason": "§10 NOTE 2"
+  }
+ ]
+}

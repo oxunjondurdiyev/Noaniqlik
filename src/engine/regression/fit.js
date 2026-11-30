@@ -20,7 +20,10 @@ export function basis(theta, degree) {
  * Ref: JCGM 100:2008 H.3.2 Eq. (H.13a)–(H.13g) (OLS, to'g'ri chiziq);
  *      EURACHEM/CITAC QUAM:2012 E.4.3 Eq. (E3.4) (vaznli holat);
  *      Aitken (1935) Proc. R. Soc. Edinburgh 55, 42–48 (GLS: p = (AᵀV⁻¹A)⁻¹AᵀV⁻¹y,
- *      cov(p) = (AᵀV⁻¹A)⁻¹). ISO/TS 28037:2010 §6, §10 — pullik, repoda yo'q (tekshirilmagan).
+ *      cov(p) = (AᵀV⁻¹A)⁻¹). ISO 28037:2026 6-band (faqat javob noaniqligi, WLS) — misol E.2.2 bilan
+ *      tekshirilgan (tests/fixtures/iso28037-2026/E.2.2.json); 8-band (javob kovariatsiyalari, GLS) — misolsiz
+ *      (tekshirilmagan). 9-band (x va y ning to'liq kovariatsiyasi) dasturda YO'Q — rejalashtirilgan (docs/PLAN.md).
+ *      Standart matni repoda yo'q (litsenziya).
  * @param {number[]} theta  x_i − x_ref
  * @param {number[]} y
  * @param {number}   degree 1..3
