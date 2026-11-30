@@ -4185,14 +4185,16 @@
  "REQ-AIA-003": {
   "code": [
    "src/ai/payload.js::assertAllowed",
-   "src/ai/payload.js::buildExplainPayload",
-   "src/ai/payload.js::buildSourceSuggestPayload"
+   "src/ai/payload.js::PAYLOAD_SHAPES",
+   "src/ai/payload.js::buildTemplateDraftPayload",
+   "src/ai/payload.js::buildCertificatePayload"
   ],
   "tests": [
-   "tests/ai/payload.test.js"
+   "tests/ai/payload.test.js",
+   "tests/ai/response.test.js"
   ],
   "status": "verified",
-  "note": ""
+  "note": "P22-7: kanareyka testi — shakllarning to'liq kalit ro'yxati; explain / source_suggest yo'q"
  },
  "REQ-AIA-004": {
   "code": [
@@ -4251,7 +4253,8 @@
  "REQ-AIA-008": {
   "code": [
    "src/storage/registry.js::saveRegistry",
-   "src/ai/response.js::certificateToCalibration"
+   "src/ai/response.js::certificateToCalibration",
+   "src/ai/response.js::toIsoDate"
   ],
   "tests": [
    "tests/storage/ai.test.js",
@@ -4262,32 +4265,39 @@
  },
  "REQ-AIA-009": {
   "code": [
-   "src/ai/response.js::looksLikeMpe",
+   "src/templates/mpe.js::isMpeFlagged",
+   "src/ai/response.js::applyUutAnswer",
+   "src/ui/ai/view.js::reviewTemplateHTML",
    "src/ai/response.js::parseResponse"
   ],
   "tests": [
-   "tests/ai/response.test.js"
+   "tests/ai/response.test.js",
+   "tests/ui/ai.test.js"
   ],
   "status": "verified",
-  "note": ""
+  "note": "Ikkinchi himoya — linter X1 (o'zgarmagan)"
  },
  "REQ-AIA-010": {
   "code": [
-   "src/ui/ai/view.js::appendixHTML",
-   "src/ui/ai/view.js::explainBodyHTML"
+   "src/ui/ai-boot.js",
+   "src/ui/ai/view.js::previewHTML",
+   "src/ui/ai/view.js::menuHTML",
+   "src/ui/lab/view.js::standardsListHTML",
+   "index.html"
   ],
   "tests": [
    "tests/ui/ai.test.js"
   ],
   "status": "verified",
-  "note": ""
+  "note": "jsdom; real brauzerda qo'lda ko'rilmagan"
  },
  "REQ-AIA-011": {
   "code": [
    "src/ui/ai/key.js::setKey",
    "src/ui/ai/key.js::clearKey",
    "src/storage/ai.js::putExchange",
-   "src/ai/transport-api.js::callApi"
+   "src/ai/transport-api.js::callApi",
+   "src/storage/ai.js::purgeExchange"
   ],
   "tests": [
    "tests/ai/key.test.js",
@@ -4900,5 +4910,34 @@
   ],
   "status": "verified",
   "note": "jsdom — menyu klaviaturasi, eksport bandi haqiqiy src/ui/io/app.js delegatsiyasi bilan; \"Hisobot\" so'zli ko'rinadigan tugmalar soni haqiqiy brauzerda — npm run test:screens"
+ },
+ "REQ-UXF-012": {
+  "code": [
+   "src/ui/explain/model.js::explain",
+   "src/ui/explain/view.js::explainHTML",
+   "src/ui/explain/app.js",
+   "src/js/report.js",
+   "src/js/i18n-explain.js"
+  ],
+  "tests": [
+   "tests/ui/explain.test.js",
+   "tests/i18n.test.js"
+  ],
+  "status": "verified",
+  "note": "Har rejim uchun verified manba misoli (zichlik, termometr, JCGM 102 §9.2.2, QUAM A5, Nordtest NH₄-N, UfS A1, AQA E3, ISO/TS 20914 G1); mikrobiologiya — faqat tuzilma (BETA, P19); natija ekrani — jsdom"
+ },
+ "REQ-UXF-013": {
+  "code": [
+   "src/ui/sources/suggest.js::suggestSources",
+   "src/ui/sources/suggest.js::toTypeB",
+   "src/ui/sources/view.js::suggestHTML",
+   "src/ui/sources/app.js",
+   "src/templates/mpe.js::looksLikeMpe"
+  ],
+  "tests": [
+   "tests/ui/sources-suggest.test.js"
+  ],
+  "status": "verified",
+  "note": "Sof model va ko'rinish — Node / jsdom; oyna real brauzerda qo'lda ko'rilmagan"
  }
 }
