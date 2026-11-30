@@ -47,7 +47,7 @@ It follows that calculations are lost if the browser data is cleared or you move
 4. **Write the model formula.** Type a formula such as `ρ = m / V` into the **Formula y = f(x₁…xₙ)** field — the parameters (`m`, `V`) are taken from the formula automatically. Give the **Result unit**. For a direct measurement leave the formula empty (y = x). A parameter removed from the formula that still has data is not deleted: the program shows it and asks whether to move the data to a new name or remove it. Then press **Next: Data →**.
 5. **Enter the observations.** Type the measured values into the table: it always ends with one empty row, and a new row is added as soon as you enter a value. You can paste from Excel (Ctrl+V) or use **Import from file (.xlsx, .csv)**. Type A uncertainty is evaluated automatically whenever the data change, without a separate button (below the table). Then press **Next: Type B →**.
 6. **Enter the Type B sources.** Add each source with **Add Component** (or **Select from registry**): parameter, distribution, half-width or the U and k from a certificate. The calculation settings are on the same step: **Coverage probability P**, **Coverage factor k**, **Model type**, **Maximum permissible error MPE (±)**, CMC, **Decision rule**.
-7. **Get the result.** **Calculate: Result →**. The **Result** step shows the uncertainty budget, the result and the **Check results** (linter findings).
+7. **Get the result.** **Calculate: Result →**. On the **Result** step the result card (y ± U, k, P, ν_eff) is at the top; below it are status chips (Monte Carlo check state, template mark, notes, current point number — press one to open the full text), then the conformity statement (if any), the **Check results** (linter findings; each one expands to **Why · How to fix**), the indicators and the uncertainty budget. The **More** menu in the header holds: export (JSON, Excel, CSV), **Open calculation file (JSON)**, **Calibration points**, **Report form and requisites**, **Calculation settings**.
 8. **Report.** **Next: Report →**. Choose the **Report form**, fill in the **Report details** and press **Print**.
 
 To start a new calculation, press **New Session**.
@@ -455,7 +455,7 @@ The bottom of every report shows: the software and engine version (`ENGINE_VERSI
 
 ### 11.3. Export
 
-On the **Results**, **Regression**, **Top-down** and **Special modes** tabs:
+On the **Result** step (the **More** menu) and on the **Regression**, **Top-down** and **Special modes** tabs:
 
 - **Export JSON** — the calculation document in the `uc-calc/1` format: inputs, settings, result and hash;
 - **Export Excel (.xlsx)** and **Export CSV** — result, inputs, budget, findings. The numbers are not rounded; the rounded form as shown in the report is given separately.
@@ -522,7 +522,7 @@ The interface adapts to phones, tablets and desktops. The calculation methods an
 
 ### 14.1. Shell and navigation
 
-- **Top bar:** breadcrumb (section / calculation ID), command search, language (UZ / RU / EN), theme (dark / light), profile menu, "Report".
+- **Top bar:** breadcrumb (section / calculation ID), command search, language (UZ / RU / EN), theme (dark / light), profile menu, "Report" (not shown on the "Result" step — the primary button at the bottom there is "Next: Report").
 - **Command search:** Ctrl+K finds a section, template or action by name; choose with the arrow keys, Enter opens, Esc closes.
 - **Left menu** (wide screens) — 9 items in 3 groups: "Calculation" (Home, New calculation, Templates, Saved calculations), "Laboratory" (QC and standards; Proficiency testing and validation; Settings and data), "Help" (User manual, Learning lab). The methods (GUM, Monte Carlo, multi-output model, regression, top-down, interlaboratory data, sampling, qualitative analysis, microbiology, medical laboratory) are in the "Method" line of the "Model" step: the default is "Automatic" (the software only recommends and never switches the view by itself), and "Change" opens the list. The old names are still found by the command search (Ctrl+K). On tablets it becomes a narrow icon rail; on phones — a bottom navigation bar and a primary action button.
 - **Steps:** Model → Data → Type B → Result → Report. A completed step has a green mark, the current one is highlighted. Each step has one primary button at the bottom (a floating button on phones).

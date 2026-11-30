@@ -47,7 +47,7 @@ Bundan kelib chiqadi: brauzer ma'lumotlari tozalansa yoki boshqa kompyuterga o't
 4. **Model formulasini yozing.** **Formula y = f(x₁…xₙ)** maydoniga, masalan, `ρ = m / V` deb yozing — parametrlar (`m`, `V`) formuladan avtomatik olinadi. **Natija birligi** ni ko'rsating. To'g'ridan-to'g'ri o'lchashda formulani bo'sh qoldiring (y = x). Formuladan olib tashlangan, lekin ma'lumoti bor parametr o'chirilmaydi: dastur uni ko'rsatadi va ma'lumotni yangi nomga ko'chirish yoki olib tashlashni so'raydi. Keyin **Keyingi: Ma'lumotlar →**.
 5. **Kuzatuvlarni kiriting.** Jadvalga o'lchash qiymatlarini yozing: jadval doim bitta bo'sh qator bilan tugaydi, qiymat kiritilsa yangi qator o'zi qo'shiladi. Excel dan nusxalab qo'yish (Ctrl+V) yoki **Fayldan import (.xlsx, .csv)** ham mumkin. A tur noaniqligi alohida tugmasiz, ma'lumot o'zgarganda avtomatik hisoblanadi (jadval ostida). Keyin **Keyingi: B tur →**.
 6. **B tur manbalarini kiriting.** **Komponent qo'shish** (yoki **Reestrdan tanlash**) bilan har bir manbani qo'shing: parametr, taqsimot, yarim kenglik yoki sertifikatdagi U va k. Shu qadamda hisob sozlamalari ham bor: **Ishonch ehtimoli P**, **Qamrov koeffitsiyenti k**, **Model turi**, **Ruxsat etilgan xato MPE (±)**, CMC, **Qaror qoidasi**.
-7. **Natijani oling.** **Hisoblash: Natija →**. **Natija** qadamida noaniqlik byudjeti, natija va **Tekshiruv natijalari** (linter topilmalari) chiqadi.
+7. **Natijani oling.** **Hisoblash: Natija →**. **Natija** qadamida eng yuqorida natija kartasi (y ± U, k, P, ν_eff) turadi; uning ostida holat nishonlari (Monte-Karlo tekshiruvi holati, shablon belgisi, izohlar, joriy nuqta raqami — bosilganda to'liq matn ochiladi), keyin muvofiqlik bayonoti (bo'lsa), **Tekshiruv natijalari** (linter topilmalari; har birida **Nima uchun · Qanday tuzatish** ochiladi), ko'rsatkichlar va noaniqlik byudjeti. Sarlavhadagi **Ko'proq** menyusida: eksport (JSON, Excel, CSV), **Hisob faylini ochish (JSON)**, **Kalibrlash nuqtalari**, **Hisobot shakli va rekvizitlar**, **Hisob sozlamalari**.
 8. **Hisobot.** **Keyingi: Hisobot →**. **Hisobot shakli** ni tanlang, **Rekvizitlar** ni to'ldiring va **Chop etish** ni bosing.
 
 Yangi hisobni boshlash uchun — **Yangi sessiya**.
@@ -455,7 +455,7 @@ Har bir hisobot pastida quyidagilar chiqadi: dastur va dvigatel versiyasi (`ENGI
 
 ### 11.3. Eksport
 
-**Natijalar**, **Regressiya**, **Top-down** va **Maxsus rejimlar** yorliqlarida:
+**Natija** qadamida (**Ko'proq** menyusi), **Regressiya**, **Top-down** va **Maxsus rejimlar** yorliqlarida:
 
 - **JSON eksport** — hisob hujjati `uc-calc/1` formatida: kirishlar, sozlamalar, natija va xesh;
 - **Excel eksport (.xlsx)** va **CSV eksport** — natija, kirishlar, byudjet, topilmalar. Sonlar yaxlitlanmagan; hisobotdagi yaxlitlangan ko'rinish alohida beriladi.
@@ -522,7 +522,7 @@ Interfeys telefon, planshet va kompyuterga moslashadi. Hisoblash usullari va nat
 
 ### 14.1. Qobiq va navigatsiya
 
-- **Yuqori panel:** joylashuv yo'li (bo'lim / hisob ID), buyruq qidiruvi, til (UZ / RU / EN), mavzu (qorong'i / yorug'), profil menyusi, "Hisobot".
+- **Yuqori panel:** joylashuv yo'li (bo'lim / hisob ID), buyruq qidiruvi, til (UZ / RU / EN), mavzu (qorong'i / yorug'), profil menyusi, "Hisobot" ("Natija" qadamida ko'rsatilmaydi — u yerda pastdagi asosiy tugma "Keyingi: Hisobot").
 - **Buyruq qidiruvi:** Ctrl+K — bo'lim, shablon yoki amalni nomi bo'yicha topadi; strelkalar bilan tanlanadi, Enter — ochadi, Esc — yopadi.
 - **Chap menyu** (keng ekran) — 9 band, 3 guruh: "Hisob" (Bosh sahifa, Yangi hisob, Shablonlar, Saqlangan hisoblar), "Laboratoriya" (QC va etalonlar; Malaka sinovlari va validatsiya; Sozlamalar va ma'lumotlar), "Yordam" (Qo'llanma, O'quv laboratoriyasi). Usullar (GUM, Monte-Karlo, ko'p chiqishli model, regressiya, top-down, laboratoriyalararo ma'lumot, namuna olish, sifatli tahlil, mikrobiologiya, tibbiy laboratoriya) — "Model" qadamidagi "Usul" qatorida: standart holatda "Avtomatik" (dastur faqat tavsiya beradi, o'zi boshqa oynaga o'tmaydi), "O'zgartirish" tugmasi ro'yxatni ochadi. Eski nomlar buyruq qidiruvida (Ctrl+K) topiladi. Planshetda — ikonkali tor ustun; telefonda — pastki navigatsiya va asosiy amal tugmasi.
 - **Qadamlar:** Model → Ma'lumotlar → B tur → Natija → Hisobot. Bajarilgan qadam yashil belgi bilan, joriysi ajratib ko'rsatiladi. Har qadamda pastda bitta asosiy tugma bor (telefonda — suzuvchi tugma).

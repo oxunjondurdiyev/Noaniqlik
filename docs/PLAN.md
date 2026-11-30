@@ -240,7 +240,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | rejalashtirilgan |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
 | **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
-| **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0) bajarildi |
+| **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0), P22-3 (2026-11-30) bajarildi |
 
 Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16) endi **P21** deb o'qiladi. P16b (MCM gistogrammasi) va `'unsafe-inline'` xavfsizlik PR'i — raqamsiz, avvalgidek.
 
@@ -264,7 +264,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 |---|---|---|
 | **P22-1** | Yagona "Yangi hisob" oqimi (UX-01, UX-02, UX-04): sozlash oynasi yo'q, P — formuladan, N — jadvaldan, namunalar katalogda, 5 qadam, har qadamda bitta asosiy tugma | **bajarildi (2026-11-21)** — egasi sinovini kutadi |
 | **P22-2** | Menyu (3 guruh, 9 band) va usul maslahatchisi `src/engine/method-advisor.js` (UX-03); usul tanlovi Model qadamida; "Validatsiya hisoboti" — sozlamalar oynasida | **bajarildi (2026-11-27; P23 / P23b dan keyin yangi asosga moslandi 2026-11-30 — ENGINE 2.15.0, hisob o'zgarmagan)** — chetlanishlar va savollar bo'yicha egasi qarorlari 2026-11-27 (R-32); egasi sinovini kutadi |
-| P22-3 | Natija ekrani (UX-06, UX-07): karta birinchi ekranda, topilmalar, byudjet, "Ko'proq" menyusi | rejalashtirilgan |
+| **P22-3** | Natija ekrani (UX-06, UX-07): karta birinchi ekranda, topilmalar, byudjet, "Ko'proq" menyusi | **bajarildi (2026-11-30; hisob o'zgarmagan)** — ochiq savollar egasi javobini kutadi (R-32) |
 | P22-4 | B tur ixcham jadval (UX-13), birliklar | rejalashtirilgan |
 | P22-5 | Shablonlar katalogi (UX-12): qobiq ichida, filtrlar, o'qiladigan formulalar | rejalashtirilgan |
 | P22-6 | Atamalar (`docs/GLOSSARY.md`), yordam, hisobot sozlamalari (UX-10, 11, 14, 15, 16; VAL-03) | rejalashtirilgan |
@@ -276,6 +276,8 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 **P22-1 — nima qilindi:** `CHANGELOG.md` "[ilova] — P22-1"; sof model `src/ui/flow/model.js`; talablar REQ-UXF-001…005. **Qanday tekshirildi:** `npm test`; `npm run test:screens` (Chromium, 66 skrinshot); `src/engine/`, `src/report/` — `git diff` bo'sh. **Qoldiq va qarorlar:** `docs/RISKS.md` R-32.
 
 **P22-2 — nima qilindi:** `CHANGELOG.md` "[2.13.0] — P22-2"; dvigatel — `suggestMethod` (faqat tavsiya, yangi chegara yo'q); menyu modeli `src/ui/shell/model.js` (`MENU` — 9 band; eski kalitlar `menu: false`); usul qatori `src/ui/method/`; talablar REQ-UXF-007…009. **Qanday tekshirildi:** `npm test`; `cases-snapshot --compare` 91 / 91; `npm run test:screens` (1440×900 da menyu aylantirishsiz). **Qoldiq va qarorlar:** `docs/RISKS.md` R-32 (P22-2; egasi qarorlari 2026-11-27).
+
+**P22-3 — nima qilindi:** `CHANGELOG.md` "[ilova] — P22-3"; natija ekrani tartibi `src/js/report.js::render` (karta + holat chizig'i → nuqtalar bo'limi → muvofiqlik → topilmalar → KPI → byudjet → kirish; o'ng panel — sozlamalar va MCM); "Ko'proq" menyusi `src/ui/results/menu.js`; talablar REQ-UXF-010, 011. **Qanday tekshirildi:** `npm test`; `npm run test:screens` (uch holat × o'lchamlar — karta birinchi ekranda, "Hisobot" bitta); `cases-snapshot --compare` 91 / 91; `src/engine/`, `src/report/` — `git diff` bo'sh. **Qoldiq va savollar:** `docs/RISKS.md` R-32 (P22-3).
 
 ## P15 — O'zbekistondagi server (hosting qaroridan keyin)
 
