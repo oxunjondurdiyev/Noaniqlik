@@ -48,5 +48,9 @@
            byudjet, ν = N − 2 / ∞ qoidasi, ogohlantirishlar chi2_failed, x0_extrapolation; xato b_zero) — regression/evaluation.js;
            x–y regressiyada `uncertaintyMethod: 'gum-consistent' | 'ts2010-approx'` — GUM ga mos kovariatsiya (§7.2.1, Annex F;
            regression/gdr.js; ill_conditioned). YANGI IMKONIYAT: maydonlar yo'q hisoblar va mavjud 91 misol 2.13.0 bilan
-           bit darajasida bir xil (maydon yo'q ≡ 'ts2010-approx' — egasi qarori 2026-11-29, "legacy"). */
-export const ENGINE_VERSION = '2.14.0';
+           bit darajasida bir xil (maydon yo'q ≡ 'ts2010-approx' — egasi qarori 2026-11-29, "legacy").
+   2.15.0 — P22-2 (audit 21.11.2026, UX-03): method-advisor.js — usul maslahatchisi suggestMethod(state, result)
+           (yangi ommaviy API: FAQAT TAVSIYA — evaluate() ni chaqirmaydi, natijaga tegmaydi; yangi son chegara yo'q,
+           MC tavsiyasi result.mcm dan). HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.14.0 bilan bit darajasida bir xil.
+*/
+export const ENGINE_VERSION = '2.15.0';
