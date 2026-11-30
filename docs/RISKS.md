@@ -44,7 +44,7 @@
 | R-29 | Interfeys 2.0 (P16): dizayn qarorlari va qoldiq — MCM gistogrammasi (dvigatel namunalarni qaytarmaydi), Kragten ko'rinishi yo'q, `style-src 'unsafe-inline'` uch sahifada qolgan, Space Grotesk da kirill yo'q, o'ng panel chegarasi 1180 px, 12 pt bosma hajmi; Safari va real qurilmalar qo'lda ko'rilmagan | P | P16 → egasi qarorlari |
 | R-30 | Audit (21.11.2026) bo'yicha P0 tuzatishlar (P20, 2.11.0): LPU → MCM qaror qoidasi (chegaralar — loyiha qarori; 9 etalon nuqtaning hammasida MCM talab qilinadi), "QORALAMA" belgisi, rozilik va huquqiy sahifalar (yurist tasdig'ini kutadi); P18 (M9) dan oldin bajarildi — birlashtirishda ziddiyat bo'lishi mumkin | O | P20 (bajarildi; qoldiq ochiq) |
 | R-31 | M9 (P18, 2.12.0): ISO/TS 20914:2019 PDF repoda yo'q — etalon qiymatlar egasidan (G1–G11); **D-23** (G9: ikki qatorda oxirgi xona — egasi qabul qildi 24.11.2026, manba nuansi); manba misolisiz qismlar (proporsional bias — loyiha talqini, egasi qabul qildi; vaznli pooling, sanoq — ochiq); loyiha parametrlari (n < 20, lot nisbati 2, eng yaqin o'rtacha) | O | P18 → egasi |
-| R-32 | Yagona "Yangi hisob" oqimi (P22-1, hisob o'zgarmagan): sessiya paneli olib tashlandi, P formuladan, N jadvaldan; ochiq — parametr nomi faqat formulada, shablonda formula qulflangan (ajratish — `detachState`, 2026-11-24), oshkormas modelda sinxronlanmaydi, eski CSS / i18n kalitlari tozalanmagan, Firefox / Safari da ko'rilmagan | P | P22-1 → P22-6 |
+| R-32 | Yagona "Yangi hisob" oqimi (P22-1, hisob o'zgarmagan): sessiya paneli olib tashlandi, P formuladan, N jadvaldan; ochiq — parametr nomi faqat formulada, shablonda formula qulflangan (ajratish — `detachState`, 2026-11-24), oshkormas modelda sinxronlanmaydi, eski CSS / i18n kalitlari tozalanmagan, Firefox / Safari da ko'rilmagan; **P22-2:** menyu 9 band, usul maslahatchisi (faqat tavsiya) — qarorlar tasdiqlangan (2026-11-27) | P | P22-1 → P22-6 |
 | R-33 | Standartlar yangilanishi (P23, 2.13.0): ISO 11352:2025, ISO 21748:2017, ISO 28037:2026, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, repoda yo'q; **D-24** (ISO 28037:2026 E.3.2 — WTLS da u(a), u(b), u(a, b) ≈ 1 % kichik, todo); 3 ta savolga egasi javob berdi (2026-11-29): standart qiymat `ISO 11352:2025`, farqda "legacy" rejim, D-24 → P23b; ISO/IEC Guide 98-5:2026 (GUM-5) — nashr tasdiqlandi, matn kutilmoqda | O | P23 (ochiq: D-24 → P23b, Table 5–6 solishtiruvi, ISO 21748 §7.3) |
 | R-34 | Regressiya x₀ ± U va GUM ga mos x–y regressiya (P23b, 2.14.0): D-24 yopildi; avvalgi yaqinlashuv "legacy" (eski hisoblarda ≈ 1 % kichik noaniqlik — belgi bilan); ν — yagona qoida (guruhlangan Welch–Satterthwaite) va kartaning joyi — egasi qarorlari 2026-11-29; 9-band yo'q | O | P23b (ochiq: polinom uchun karta; 9-band; x₀ ni GUM modeliga uzatish) |
 
@@ -556,6 +556,25 @@ Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)
 - "Eski ma'lumot (uc_state_v2) IndexedDB ga ko'chirildi" bildirishnomasi — texnik matn, 6-bosqichda.
 - **Qo'lda ko'rilmagan:** Firefox, Safari (macOS / iOS), real telefon / planshet (faqat Chromium — `test:screens`); ekran o'quvchisi bilan jadvalga kiritish.
 
+**P22-2 (2026-11-27, ENGINE 2.13.0 — hisob natijalari o'zgarmagan): menyu va usul maslahatchisi — qarorlar va qoldiq**
+
+**Egasi qarorlari (2026-11-27) — barcha chetlanishlar tasdiqlandi, savollarga javob berildi:**
+
+1. **"Yangi hisob" tasdig'i** — tasdiqlandi; brauzer `confirm()` emas, **ilova ichidagi dialog** (`#confirm-new`, `src/ui/shell/app.js::openConfirm`): uch tilda, fokus standart holatda "Bekor qilish" da, Esc / fon — bekor qilish. Profil menyusidagi "Yangi seans" ham shu dialog orqali. Bo'sh hisobda — dialogsiz Model qadami.
+2. **Laboratoriya ichki yorliqlari ikki guruhda** (`src/ui/lab/view.js::TAB_GROUPS`); **CMC jadvali — "QC va etalonlar" ichida 3-ichki yorliq bo'lib qoladi** (Q1).
+3. **Faol menyu bandi:** GUM ish oqimi va usul yorliqlarida hech qaysi band faol emas; joylashuv yo'lida aniq nom qoladi.
+4. **`settings.method`** — tasdiqlandi, shartlar: faqat interfeys maydoni; `evaluate()` natijasiga ta'sir qilmasligi 9 etalon nuqtada bit darajasida testlangan (har bir usul kaliti uchun, `dataKind` kabi); Firebase'ga yozilmaydi; maydon yo'q — Avtomatik; **shablon qulfi ustun** — shablondan boshlangan hisobda `settings.method` e'tiborga olinmaydi (test).
+5. **MV-01 → `MULTIVARIATE`** — tasdiqlandi (metrologik jihatdan to'g'ri, JCGM 102:2011): qoidalar tartibidagi o'zgarish `docs/ENGINE_API.md` §16 (1a) va `method-advisor.js` izohida; alohida test (`1a-qoida`); shablon qulfi saqlanadi, qatorda "Shablon bo'yicha: Ko'p chiqishli …".
+6. **Manbalar:** QUAM:2012 **Appendix E.4** — tasdiqlandi (App. C xato edi, yo'riqnoma tuzatildi). "(unverified)" belgilari qoladi; **ISO 11352:2025** (2-nashr, 2012 o'rniga) va **ISO 28037:2026** (1-nashr, ISO/TS 28037:2010 o'rniga) nashr yillarini egasi rasmiy nusxalar bilan solishtirdi (2026-11-26) — yillar to'g'ri; fixture'lar bilan tasdiqlash P23 da. **Yangilandi (2026-11-30, 2.15.0):** P23 / P23b birlashgach ISO 28037:2026, ISO 11352:2025, ISO 21748:2017 havolalaridan "(unverified)" olib tashlandi; qolgani — ISO 19036 (P19).
+7. **"Top-down" tanlansa** ustaning joriy asosi o'zgartirilmaydi; "Laboratoriyalararo" — asos `sR` (ma'lumot saqlanadi; shablonli ustaga tegilmaydi).
+8. **MC sabablari usul qatorida qisqa** — batafsil Natija qadamidagi MCM bo'limida.
+9. **`#side-nav`** — tasdiqlandi (CLAUDE.md ustun; `#sidebar*` yo'q).
+10. **"Qo'llanma" HEAD so'rovi** faqat yig'ilgan saytda (`build.json` bor) — tasdiqlandi.
+11. **Saqlangan hisoblar (Q2)** — hozircha Bosh sahifadagi ro'yxat yetarli; qidiruv / filtrli alohida ekran keyingi bosqichga (`docs/PLAN.md`, P22 jadvali).
+12. **Mikrobiologiya (Q3)** — BETA belgisi bilan ro'yxatda ko'rinadi; belgi izohi (uch tilda, `mt_beta_note`): "ISO 19036 bo'yicha tekshiruv yakunlanmagan (P19); rasmiy hisobotda ishlatmang" — qatorda ko'rinadigan matn va belgining `title` i.
+
+Qoldiq: "Qo'llanma" bandi sayt build qadamisiz chiqqanda yashirin (Pages manbasi "GitHub Actions" ga o'tkazilgach ko'rinadi — `docs/DEPLOY.md`); "Maxsus rejimlar" umumiy nomi faqat Ctrl+K da; mobil pastki panel (`.bnav`) o'zgarmagan; eski `sh_g_methods`, `sh_s_gum` … i18n kalitlari tozalanmagan; Firefox / Safari da qo'lda ko'rilmagan (Chromium — `test:screens`).
+
 ### R-29. Interfeys 2.0: dizayn qarorlari va qoldiq (P) — P16 (2026-11-20, ENGINE 2.10.0 o'zgarmagan)
 
 **Holat.** UI to'liq yangi dizayn tizimiga o'tkazildi (`docs/ARCHITECTURE.md` — P16 bo'limi). Hisob o'zgarmagan: `src/engine/` ga tegilmagan, 91 misol bit darajasida bir xil.
@@ -642,7 +661,7 @@ Manba: ISO/TS 20914:2019 (E), 1-nashr. Litsenziyali nusxa egasida; PDF repoga jo
 - **ISO 5725-2:2025.** Cochran / Grubbs kritik qiymatlari kodda jadval emas — formuladan; egasi Table 5–6 bilan solishtiradi (`tests/cases/DISCREPANCIES.md` ilova; `node tests/tools/critical-values.js`). Juft Grubbs testi yo'q. Tasdiqlanmaguncha `(unverified)`.
 - **Ogohlantirish darajasi.** Topshiriqda `severity: 'warn'` yozilgan; loyihada daraja nomi — `warning` (linter, hisobot, "asoslangan qabul" shuni taniydi) — shu ishlatildi. "Dastlabki baho" uchun alohida kod `rw_n_lt_20_preliminary` (info; chegara o'sha — 20).
 - **JCGM GUM-5.** Avvalgi hujjatlarda "tasdiqlanmagan" deb yuritilgan; ISO/IEC Guide 98-3:2008/Amd 1:2026, Annex ZZ ga ko'ra ISO/IEC Guide 98-5:2026 sifatida nashr qilingan. **Holat: nashr tasdiqlandi, matn kutilmoqda** — hujjatning o'zi repoda ham, egasida ham yo'q; unga tayanadigan kod yo'q. (P23 gacha `docs/RISKS.md` da alohida GUM-5 qatori bo'lmagan — holat shu yerda yuritiladi.)
-- **Qilinmagan:** ISO 11352:2025 Annex A (diapazonni absolyut / nisbiy qismlarga ajratish, o'tish nuqtasi), target control chart'lar; ~~regressiya ekranida u(x₀) kiritish maydoni~~ (P23b da qo'shildi); ISO 28037:2026 9-band; `method-advisor.js` (P22-2 birlashtirilmagan — havolalar u yerda yo'q); ~~TD-02 shabloni matni~~ (P23b da yangilandi, v0.2.0); real brauzerda qo'lda ko'rish (jsdom testi bor).
+- **Qilinmagan:** ISO 11352:2025 Annex A (diapazonni absolyut / nisbiy qismlarga ajratish, o'tish nuqtasi), target control chart'lar; ~~regressiya ekranida u(x₀) kiritish maydoni~~ (P23b da qo'shildi); ISO 28037:2026 9-band; ~~`method-advisor.js` havolalari~~ (P22-2 yangi asosga moslanganda yangilandi, 2.15.0 — verified); ~~TD-02 shabloni matni~~ (P23b da yangilandi, v0.2.0); real brauzerda qo'lda ko'rish (jsdom testi bor).
 
 ### R-34. Regressiya: x₀ ± U va GUM ga mos x–y regressiya — qarorlar va qoldiq (O) — P23b (2026-11-29, ENGINE 2.14.0)
 
