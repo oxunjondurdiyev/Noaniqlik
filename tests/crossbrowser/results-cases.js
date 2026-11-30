@@ -3,7 +3,9 @@
      single   — bitta nuqtali GUM: `legacy-density` namunasi;
      multi    — ko'p nuqtali: termometr MS-MK-3 (`legacy-thermometer`, 5 nuqta);
      template — `T-01` shabloni (1-to'lqin shablonida raqam yo'q — quyidagi qiymatlar FAQAT ekran sinovi uchun
-                o'quv namunasi: metrologik test emas, kutilgan natija tekshirilmaydi). */
+                o'quv namunasi: metrologik test emas, kutilgan natija tekshirilmaydi);
+     vector   — ko'p chiqishli natija (MULTIVARIATE): JCGM 102:2011 §9.2.2 additiv modeli (kirish —
+                tests/cases/jcgm102/jcgm102-9-2-2-guf.json dagi holat; bu yerda faqat ekran tekshiriladi — sonlar o'sha misol testida). */
 async function useTemplate(page, id) {
   await page.evaluate(() => window.UCTemplates.openCatalog());
   await page.waitForSelector(`[data-tpl-use^="${id}@"]`);
@@ -40,6 +42,21 @@ export const RESULT_CASES = [
     await toResults(page);
   } },
 ];
+
+/** Ko'p chiqishli natija — natija kartasi yo'q (vektor bo'limi); `vector: true` holatda karta mezonlari qo'llanmaydi. */
+export const VECTOR_CASE = { key: 'vector', label: "ko'p chiqishli (JCGM 102:2011 §9.2.2)", vector: true, load: async page => {
+  await page.evaluate(() => {
+    if (window.UCTemplates && window.UCTemplates.detach) window.UCTemplates.detach();
+    window.appState.set({ template: null, points: [], currentPoint: null, combined: null, implicit: null, n: 1, params: ['X1', 'X2', 'X3'],
+      measurements: { X1: ['0'], X2: ['0'], X3: ['0'] }, directions: [], covB: {}, typeA: {},
+      model: { formula: 'Y1 = X1 + X3', unit: '1' }, outputs: [{ formula: 'Y1 = X1 + X3', unit: '1' }, { formula: 'Y2 = X2 + X3', unit: '1' }],
+      settings: { paired: false, P: 0.95 },
+      typeB: [['X1', 'X1 ~ N(0, 1)'], ['X2', 'X2 ~ N(0, 1)'], ['X3', 'X3 ~ N(0, 1)']].map(([param, name], i) => ({ id: 'tb_v' + i, name, param, halfWidth: '1', distribution: 'normal', k: '1' })) });
+    window.UCShell.goStep('typeb');
+    window.TypeB.calculate();
+  });
+  await page.waitForFunction(() => { const r = window.appState.get('combined'); return !!r && r.mode === 'MULTIVARIATE'; }, null, { timeout: 15000 });
+} };
 
 /** Natija yorlig'ini scroll = 0 holatiga keltirish (o'lchashdan oldin). */
 export async function showResults(page) {

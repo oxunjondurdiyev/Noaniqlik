@@ -59,7 +59,8 @@ before(async () => {
   w.eval(read('src/js/state.js'));
   w.Calc = { ...E, roundResult, roundHalfAway, roundUpAway, fmt, fmtSci, findingText: F.findingText, newMeta: M.newMeta, metaFor: M.metaFor, ...reportBridge };
   w.showToast = () => {};
-  w.print = () => {};
+  w.printCalls = 0;
+  w.print = () => { w.printCalls++; };
   w.confirm = () => true;
   w.switchTab = t => { tabs.push(t); doc.dispatchEvent(new w.CustomEvent('tabchange', { detail: { tab: t } })); };
   w.Element.prototype.scrollIntoView = function () { this.dataset.scrolled = '1'; };
@@ -271,6 +272,32 @@ test('natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (boshqa qadamlar
   w.switchTab('results');
 });
 
+test('Ctrl+P natija qadamida avvalgidek A4 hisobotni chop etadi (yuqori paneldagi "Hisobot" yashirin bo\'lsa ham)', async () => {
+  setCalc(densityState());
+  doc.getElementById('app').classList.remove('hidden');
+  doc.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-results'));
+  w.switchTab('results');
+  assert.equal(doc.getElementById('btn-print').classList.contains('is-step-dup'), true);
+  const before = w.printCalls;
+  const out = doc.getElementById('print-report');
+  out.innerHTML = '';
+  const ev = new w.KeyboardEvent('keydown', { key: 'p', ctrlKey: true, bubbles: true, cancelable: true });
+  doc.dispatchEvent(ev);
+  assert.equal(ev.defaultPrevented, true, 'brauzerning standart chop etishi o\'rniga ilova hisoboti');
+  for (let i = 0; i < 200 && w.printCalls === before; i++) await tick();
+  assert.equal(w.printCalls, before + 1, 'window.print chaqirildi');
+  assert.ok(out.classList.contains('report-doc'));
+  assert.ok(out.querySelector('table.report-frame'), 'A4 hujjat qurilgan');
+  assert.match(out.textContent, /0[.,]9982/);
+  // yashirin tugmaning o'zi ham ishlaydi (klaviatura / dastur orqali): "Hisobot" qadamiga o'tadi yoki chop etadi
+  const calls = w.printCalls;
+  tabs.length = 0;
+  doc.getElementById('btn-print').click();
+  for (let i = 0; i < 50 && !tabs.length && w.printCalls === calls; i++) await tick();
+  assert.ok(tabs.includes('report') || w.printCalls > calls);
+  doc.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-results'));
+});
+
 test('ko\'p nuqtali hisob: bo\'lim standart holatda yopiq; "Nuqta i / n"; menyu bandi ochadi; nuqta almashtirish ishlaydi', () => {
   const st = densityState();
   setCalc(st);
@@ -329,4 +356,27 @@ test('yangi matn kalitlari uch tilda (rs_title, rs_more …)', () => {
     for (const k of keys) { const v = w.i18n.t(k); assert.ok(v && v !== k, lang + ': ' + k); }
   }
   w.i18n.lang = 'uz';
+});
+
+// oxirgi test: holatda `outputs` qoldiradi
+test('ko\'p chiqishli natija (JCGM 102:2011 §9.2.2): alohida "Hisobot" tugmasi yo\'q (#btn-print-mv) — yagona [data-primary]; mazmun o\'zgarmagan', () => {
+  const C = require('../cases/jcgm102/jcgm102-9-2-2-guf.json');
+  const st = JSON.parse(JSON.stringify(C.modelSpec.state));
+  const r = E.evaluate(st);
+  assert.equal(r.mode, 'MULTIVARIATE');
+  w.appState.set({ points: [], currentPoint: null, template: null, acceptances: {}, implicit: null, ...st, combined: r });
+  const el = root();
+  assert.ok(el.querySelector('[data-mv-section]'), 'vektor bo\'limi');
+  assert.ok(el.querySelector('[data-vector-points]'));
+  assert.ok(el.querySelector('[data-mc-panel]'));
+  assert.equal(doc.getElementById('btn-print-mv'), null);
+  assert.equal(el.querySelector('.page-header-row'), null);
+  const rep = [...doc.querySelectorAll('#tab-results button, #tab-results a')].filter(b => !b.closest('[hidden]') && /Hisobot|Report/.test(b.textContent));
+  assert.deepEqual(rep.map(b => b.dataset.primary), ['1'], '"Hisobot" so\'zli tugma — faqat qadamning asosiy tugmasi');
+  // saqlangan vektor nuqtalar bilan natijasiz holat — u yerda ham takror tugma yo'q
+  w.appState.set({ combined: r });
+  w.Points.save('V1');
+  w.appState.set({ combined: null, currentPoint: null });
+  assert.ok(root().querySelector('[data-vector-points]'));
+  assert.equal(doc.getElementById('btn-print-mv'), null);
 });

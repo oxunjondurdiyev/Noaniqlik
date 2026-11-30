@@ -171,11 +171,24 @@
 
 @media (max-width: 719px) {
   .results-header { padding-bottom: var(--s-2); }
+  /* karta va uning ostidagi holat chizig'i suzuvchi tugmadan (.fab) YUQORIDA sig'ishi uchun: karta ixchamroq, holat chizig'i —
+     bitta qator (nishonlar ko'p bo'lsa gorizontal suriladi; nuqta raqami va MCM holati birinchi turadi) */
+  #tab-results .hero-card { padding: var(--s-3) var(--s-4); }
+  .hero-value { margin-top: var(--s-1); }
+  .hero-meta { margin-top: var(--s-2); gap: var(--s-1); }
   .hero-ribbon { margin-top: var(--s-2); }
-  .ribbon { max-height: 170px; }
+  .ribbon { max-height: 150px; }
+  .hero-legend, .hero-note { margin-top: var(--s-1); line-height: 1.35; }
+  .hero-status { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .hero-status .status-chip { flex: none; white-space: nowrap; }
   /* suzuvchi asosiy tugma (.fab) sahifa oxiridagi mazmunni yopmasligi uchun */
   #tab-results .results-content { padding-bottom: calc(52px + var(--s-4)); }
 }
 /* P22-3: `info` darajali qoida nishoni (X10, A2 …) endi birinchi ekranda — eski qattiq fon o'rniga tokenlar (kontrast ≥ 4,5:1) */
 #results-content .finding-rule-info { background: var(--c-blue-soft); border-color: var(--c-blue-line); color: var(--c-text); }
 .points-hint { margin-bottom: var(--s-2); }
+/* P22-3: ko'p chiqishli natija ekranidagi o'ramsiz jadvallar (src/report/sections.js::multivariateSection — tegilmagan) tor ekranda
+   sahifani emas, o'zini gorizontal suradi */
+@media (max-width: 719px) {
+  #results-content [data-mv-section] > .data-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}

@@ -328,15 +328,12 @@ const Results = (() => {
     if (!el) return;
     const mv = currentMulti();
     if (mv) {
+      // P22-3: bu yerda alohida "Hisobot" tugmasi yo'q (avvalgi #btn-print-mv) — "Hisobot" ga o'tish qadamning yagona asosiy
+      // tugmasi orqali (REQ-UXF-011); chop etish — "Hisobot" qadamida va Ctrl+P bilan (o'zgarmagan). Vektor natija mantiqi o'zgarmagan.
       el.innerHTML = `
-        <div class="page-header-row">
-          <button class="btn btn-outline btn-sm" id="btn-print-mv">${i18n.t('btn_report')}</button>
-        </div>
         ${renderVectorPoints()}
         ${sec().multivariateSection(mv, { mc: lastMC && !lastMC.error ? lastMC : null })}
         ${renderMC(mv)}`;
-      const pb = el.querySelector('#btn-print-mv');
-      if (pb) pb.addEventListener('click', () => { printReport(); });
       bindPoints(el);
       bindMC(el);
       return;
@@ -346,7 +343,7 @@ const Results = (() => {
 
     if (!r) {
       const vector = vectorPoints().length > 0;            // P07b: vektor nuqtalar saqlangan — yangi nuqta kiritilmoqda
-      el.innerHTML = (vector ? `<div class="page-header-row"><button class="btn btn-outline btn-sm" id="btn-print-mv">${i18n.t('btn_report')}</button></div>` + renderVectorPoints()
+      el.innerHTML = (vector ? renderVectorPoints()
         : (pts.length ? pointsSection(true) : '')) + `
         <div class="empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5">
