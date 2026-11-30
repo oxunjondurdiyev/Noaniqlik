@@ -1,17 +1,20 @@
 /* ═══════════════════════════════════════════════════════════════
    RESULTS.CSS — P16 (Interfeys 2.0): Natijalar ekrani. Qiymatlar faqat tokens.css dan.
    Asosiy natija kartasi (yagona soyali element), noaniqlik tasmasi (src/report/ribbon.js), KPI plitkalari,
-   byudjet (Jadval / Pareto), o'ng panel (≥ 980 px; kichik ekranda pastga tushadi).
+   byudjet (Jadval / Pareto), o'ng panel (≥ 1180 px; kichik ekranda pastga tushadi).
+   P22-3: sarlavha bir qator ("Natija" + "Ko'proq" menyusi), karta ostida holat chizig'i, topilmalar asosiy ustunda.
 ═══════════════════════════════════════════════════════════════ */
 
 .results-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: var(--s-5); align-items: start; }
 .results-main { min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
-.results-main > .section-title { margin-top: var(--s-2); }
+.results-block { min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.results-block:empty { display: none; }
+.results-block > .section-title { margin: var(--s-2) 0 0; }
+.results-block .findings-block { margin: 0; }
 .results-side { min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); position: sticky; top: calc(var(--topbar-h) + var(--s-4)); max-height: calc(100vh - var(--topbar-h) - var(--s-8)); overflow-y: auto; }
 .side-card { padding: var(--s-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-card); }
 .side-card:empty { display: none; }
 .side-card .section-title { margin-top: 0; }
-.side-card .findings-block { margin: 0; }
 .side-card .mc-row { flex-direction: column; align-items: stretch; }
 .side-card .mc-row select, .side-card .mc-row .btn { width: 100%; }
 .mc-seed { width: 9em; }
@@ -112,3 +115,67 @@
 .mcm-status-warn { color: var(--c-amber); font-weight: 600; }
 .mcm-status-note { color: var(--c-text-3); margin-top: var(--s-2); }
 .mcm-status-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+
+/* ─── P22-3: sarlavha ("Natija" + "Ko'proq"), menyu ─────────────────── */
+.results-header { flex-wrap: nowrap; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-3); }
+.results-header .panel-title { margin: 0; }
+.more-menu { position: relative; flex: none; }
+.more-btn { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); }
+.more-btn .ic { width: 16px; height: 16px; }
+.more-btn[aria-expanded="true"] { border-color: var(--c-blue-line); background: var(--c-blue-soft); }
+.more-list {
+  position: absolute; right: 0; top: calc(100% + var(--s-1)); z-index: 320;
+  min-width: 17rem; max-width: calc(100vw - 2 * var(--s-4)); padding: var(--s-1);
+  display: flex; flex-direction: column;
+  background: var(--c-surface-solid); border: 1px solid var(--c-border-strong); border-radius: var(--r-card);
+}
+.more-list[hidden] { display: none; }
+.more-item {
+  min-height: var(--tap); padding: 0 var(--s-3); border: 0; border-radius: var(--r-button);
+  background: transparent; color: var(--c-text); font: inherit; font-size: .92rem; text-align: left; cursor: pointer;
+}
+.more-item:hover, .more-item:focus-visible { background: var(--c-blue-soft); }
+.more-item:focus-visible { outline: 2px solid var(--c-blue); outline-offset: -2px; }
+.more-sep { height: 1px; margin: var(--s-1) var(--s-2); background: var(--c-border); }
+#rs-report-dialog .report-bar { width: 100%; align-items: stretch; flex-direction: column; }
+#rs-report-dialog .report-bar select { width: 100%; }
+/* Natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (joyi saqlanadi; qadamning asosiy tugmasi — pastda) */
+.is-step-dup { visibility: hidden; }
+
+/* ─── P22-3: holat chizig'i (karta ostida) va ochiladigan to'liq matn ─── */
+.hero-block { min-width: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.hero-status { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.status-chip {
+  min-height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--c-border-strong); border-radius: 999px;
+  background: var(--c-surface); color: var(--c-text-2); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer;
+}
+.status-chip:hover { border-color: var(--c-blue-line); }
+.status-chip[aria-expanded="true"] { background: var(--c-blue-soft); color: var(--c-text); }
+.status-chip.status-warn { border-color: var(--c-amber-line); color: var(--c-amber); }
+.status-chip.status-ok   { border-color: var(--c-green-line); }
+.status-chip.status-run  { border-color: var(--c-blue-line); }
+.status-panel { min-width: 0; }
+.status-panel[hidden] { display: none; }
+.status-panel > .text-xs { padding: var(--s-1) var(--s-2); }
+
+/* ─── P22-3: topilmalar — qisqa ro'yxat; "Kalibrlash nuqtalari" bo'limi ─── */
+.results-card { padding: var(--s-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-card); }
+.results-card .findings-list .finding:last-child, .results-card .findings-block > .finding:last-child { margin-bottom: 0; }
+.results-block .findings-block:has(> .findings-empty) { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
+.results-block .findings-block:has(> .findings-empty) .findings-head { margin: 0; }
+.finding-more { margin-top: var(--s-1); }
+.finding-more > summary { min-height: var(--tap); display: inline-flex; align-items: center; cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--c-text-2); }
+.finding-more > summary:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.points-section > summary { gap: var(--s-2); }
+.points-section .points-card { margin: var(--s-2) 0 var(--s-2); border: 0; padding: 0; background: transparent; }
+
+@media (max-width: 719px) {
+  .results-header { padding-bottom: var(--s-2); }
+  .hero-ribbon { margin-top: var(--s-2); }
+  .ribbon { max-height: 170px; }
+  /* suzuvchi asosiy tugma (.fab) sahifa oxiridagi mazmunni yopmasligi uchun */
+  #tab-results .results-content { padding-bottom: calc(52px + var(--s-4)); }
+}
+/* P22-3: `info` darajali qoida nishoni (X10, A2 …) endi birinchi ekranda — eski qattiq fon o'rniga tokenlar (kontrast ≥ 4,5:1) */
+#results-content .finding-rule-info { background: var(--c-blue-soft); border-color: var(--c-blue-line); color: var(--c-text); }
+.points-hint { margin-bottom: var(--s-2); }
