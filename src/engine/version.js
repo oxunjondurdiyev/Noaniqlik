@@ -43,5 +43,10 @@
            Formula (14)–(15), n_r — 11-band, Table 1; `invalid_precision`); CRM xom qiymatlari (`items[].values`), mutlaq s +
            o'rtacha; regressiya — to'g'ri baholashda u(x₀) (`predict[].ux`, ISO 28037:2026 §10.3). Havolalar: ISO 28037:2026,
            ISO 5725-2:2025. YANGI IMKONIYAT: `standard` maydoni yo'q hisoblar va mavjud 91 misolning sonlari 2.12.0 bilan
-           bit darajasida bir xil (bitta misolda faqat `ref` matni: ISO/TS 28037 → ISO 28037:2026). */
-export const ENGINE_VERSION = '2.13.0';
+           bit darajasida bir xil (bitta misolda faqat `ref` matni: ISO/TS 28037 → ISO 28037:2026).
+   2.14.0 — P23b: regressiya — `evaluation` (x₀ ± U teskari baholash, y₀ ± U to'g'ri baholash; ISO 28037:2026 §10.2, §10.3:
+           byudjet, ν = N − 2 / ∞ qoidasi, ogohlantirishlar chi2_failed, x0_extrapolation; xato b_zero) — regression/evaluation.js;
+           x–y regressiyada `uncertaintyMethod: 'gum-consistent' | 'ts2010-approx'` — GUM ga mos kovariatsiya (§7.2.1, Annex F;
+           regression/gdr.js; ill_conditioned). YANGI IMKONIYAT: maydonlar yo'q hisoblar va mavjud 91 misol 2.13.0 bilan
+           bit darajasida bir xil (maydon yo'q ≡ 'ts2010-approx' — egasi qarori 2026-11-29, "legacy"). */
+export const ENGINE_VERSION = '2.14.0';

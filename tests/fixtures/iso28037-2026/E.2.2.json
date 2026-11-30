@@ -64,7 +64,12 @@
     "y0": 3.5,
     "uy0": 0.005
    }
-  ]
+  ],
+  "evaluation": {
+   "mode": "inverse",
+   "y0": 3.5,
+   "uy0": 0.005
+  }
  },
  "expected": [
   {
@@ -125,6 +130,18 @@
    "value": 0.0056,
    "tol": 0.00005,
    "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "evaluation.x0",
+   "value": 3.465,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (10.2, Formula (9))"
+  },
+  {
+   "path": "evaluation.u",
+   "value": 0.0056,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (10.2, Formula (10))"
   }
  ]
 }

@@ -175,3 +175,20 @@ test('tozalash: holat boshlang\'ich, shablon uziladi', () => {
   assert.equal(w.UCTopDown.current(), null);
   assert.deepEqual(w.UCTopDown.getState().additional, []);
 });
+
+/* ── P23b: TD-02 versiyasi oshdi (0.1.0 → 0.2.0) — eski versiya bilan saqlangan hisob ochiladi va O'Z versiyasini ko'rsatadi ── */
+test('P23b: TD-02 v0.1.0 bilan saqlangan hisob ochiladi, bannerda v0.1.0; katalogdan qayta yuklansa — v0.2.0', () => {
+  const TD02 = require('../../templates/builtin/TD-02.json');
+  // P23 / P23b dan oldin saqlangan holat: standart tanlovi maydonlari yo'q, shablon belgisi — o'sha paytdagi versiya
+  const saved = { step: 1, basis: 'sR', rwSources: [], bias: 'none', scale: 'absolute', unit: '% m/m', empirical: true, covers: [], sR: '0,29', sr: '',
+    additional: [{ name: 'T', category: 'temperature', u: '0,05' }, { name: 't', category: 'time', u: '0,115' }],
+    template: { id: 'TD-02', version: '0.1.0', status: 'DRAFT', title: TD02.title, mode: 'TOP_DOWN' } };
+  w.UCTopDown.setState(saved);
+  assert.match($('[data-td-template="TD-02"] .tpl-banner-head').textContent, /TD-02 v0\.1\.0/);
+  const r = w.UCTopDown.calculate();
+  assert.equal(r.error, undefined);
+  assert.equal(r.uc, Math.sqrt(0.29 ** 2 + 0.05 ** 2 + 0.115 ** 2));
+  assert.match($('[data-td-template="TD-02"] .tpl-banner-head').textContent, /v0\.1\.0/);       // hisobdan keyin ham o'z versiyasi
+  assert.equal(w.UCTopDown.loadTemplate(TD02, { silent: true }), true);
+  assert.match($('[data-td-template="TD-02"] .tpl-banner-head').textContent, /TD-02 v0\.2\.0/);
+});

@@ -253,7 +253,7 @@ Chiqishlar umumiy X3 kirishi tufayli korrelyatsiyalangan.
 | Usul | Holat |
 |---|---|
 | OLS va bashoratlar | verified (JCGM 100:2008 H.3; QUAM:2012 A5, E.4) |
-| WLS, GLS, WTLS | WLS — verified (ISO 28037:2026 E.2.2); WTLS — a, b, χ² mos, u(a), u(b) farq qiladi (ISO 28037:2026 E.3.2) — unverified; GLS — unverified |
+| WLS, GLS, WTLS | WLS — verified (ISO 28037:2026 E.2.2); WTLS «GUM ga mos» (yangi hisoblarda standart) — verified (ISO 28037:2026 E.3.2); WTLS avvalgi yaqinlashuvi (eski hisoblar) va GLS — unverified. Natija kartasi **x₀ ± U** (teskari baholash) yoki **y₀ ± U** (to'g'ri baholash) — ISO 28037:2026 §10.2, §10.3; OLS da ν = N − 2 |
 | 2- va 3-darajali polinom | unverified |
 
 Tasdiqlanmagan usul ishlatilsa, hisobotda belgi chiqadi.
@@ -504,7 +504,7 @@ Eng muhim cheklovlar (to'liq ro'yxat — [ma'lum cheklovlar](../validation/KNOWN
 
 - **ISO/IEC 17025:2017** matni repozitoriyda yo'q — unga havolalar va hisobot rekvizitlari ro'yxati tekshirilmagan.
 - **BETA rejim:** mikrobiologiya (ISO 19036) — manba misoli bilan tasdiqlanmagan. Tibbiy laboratoriyada manba misoli yo'q qismlar (proporsional bias tuzatishi, vaznli birlashtirish, sanoq) natijada belgilanadi.
-- **Unverified usullar:** regressiyada GLS, WTLS (parametr noaniqliklari) va polinom; top-down da ISO 21748:2017 ning misolsiz qismlari (u(δ̂), n_r > 1) va laboratoriya s_r tekshiruvi; log-normal taqsimot; PT ball formulalari va chegaralari (ISO 13528); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
+- **Unverified usullar:** regressiyada GLS, WTLS ning avvalgi yaqinlashuvi va polinom (x va y ning to'liq kovariatsiyasi — ISO 28037:2026 9-band — yo'q); top-down da ISO 21748:2017 ning misolsiz qismlari (u(δ̂), n_r > 1) va laboratoriya s_r tekshiruvi; log-normal taqsimot; PT ball formulalari va chegaralari (ISO 13528); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
 - **Oshkor bo'lmagan model:** Monte-Karlo yo'q; asosiy ekranda kiritish shakli yo'q.
 - **Eng kichik qamrov sohasi** — faqat ikki chiqish uchun.
 - **Monte-Karlo:** bit darajasidagi takrorlanuvchanlik faqat bir xil JS dvigateli versiyasi ichida; n_dig = 2 va δ/5 bilan hisob ko'pincha M chegarasiga yetadi (ogohlantirish bilan).

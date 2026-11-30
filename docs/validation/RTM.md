@@ -8,10 +8,10 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 379 |
-| Kamida bitta testga bog'langan | 366 |
-| ✅ verified | 312 |
-| ⚠️ verified (farq bilan) | 8 |
+| Talablar | 383 |
+| Kamida bitta testga bog'langan | 370 |
+| ✅ verified | 318 |
+| ⚠️ verified (farq bilan) | 6 |
 | ❔ unverified | 25 |
 | ⏳ pending | 29 |
 | ✋ manual | 5 |
@@ -159,14 +159,18 @@
 | REQ-REG-007 | WLS (QUAM Eq. E3.4) | `src/engine/regression/fit.js::fitPolynomial` | — | ❔ unverified | manba misoli yo'q; o'zaro tekshiruv ✅ |
 | REQ-REG-008 | Polinom 2-, 3-daraja (ISO/TS 28038 — pullik) | `src/engine/regression/fit.js::fitPolynomial` | — | ❔ unverified | unverified; o'zaro tekshiruv ✅ |
 | REQ-REG-009 | GLS, y_i kovariatsiyasi (ISO 28037:2026 8-band — misolsiz; Aitken 1935) | `src/engine/regression/fit.js::fitPolynomial`; `src/engine/regression/fit.js::covY` | — | ❔ unverified | unverified |
-| REQ-REG-010 | WTLS, u(x_i) va u(y_i) (York et al. 2004; ISO 28037:2026 7-band — a, b, χ² mos, u(a), u(b), u(a, b) — D-24) | `src/engine/regression/wtls.js::fitWtls` | `tests/engine/regression-iso28037.test.js`; misollar: `york-pearson-wtls` | ❔ unverified | unverified — ISO 28037:2026 E.3.2: a, b, χ² mos; u(a), u(b), u(a, b) — D-24 |
+| REQ-REG-010 | WTLS avvalgi yaqinlashuvi, u(x_i) va u(y_i) (York et al. 2004; ISO 28037:2026 Annex G.2) — `uncertaintyMethod` yo'q hisoblar; GUM ga mos usul — REQ-REG-020 | `src/engine/regression/wtls.js::fitWtls` | `tests/engine/regression-iso28037.test.js`; misollar: `york-pearson-wtls` | ❔ unverified | unverified — avvalgi yaqinlashuv (E.3.2 da noaniqliklar ≈ 1 % kichik; regression-baseline); GUM ga mos usul — REQ-REG-020 |
 | REQ-REG-011 | Model yaroqliligi: χ² testi, P = 0,95 | `src/engine/regression/chi2.js::chi2Quantile`; `src/engine/regression/index.js::evaluateRegression`; `src/engine/regression/index.js::chi2`; `src/engine/regression/index.js::regression_chi2_fail` | `tests/engine/regression.test.js`; `tests/ui/regression.test.js` | ❔ unverified | χ²_obs va 95 % kvantil ISO 28037:2026 E.2.2, E.3.2 bilan mos (P23, tests/engine/regression-iso28037.test.js); rad etilgandagi harakat qoidasi matn bilan solishtirilmagan |
 | REQ-REG-012 | Chekka holatlar: aniq xato kodi | `src/engine/regression/index.js::evaluateRegression`; `src/engine/regression/index.js::inversePredict` | `tests/engine/regression.test.js` | ✅ verified | — |
 | REQ-REG-013 | "U — diapazon" (ILAC P14:09/2020) | `src/engine/regression/urange.js::uRangeFunction` | — | ❔ unverified | unverified — PDF repoda bor, lekin funksiya manba bilan solishtirilmagan |
 | REQ-REG-014 | Bir o'lchamli GUM natijalari o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
 | REQ-REG-015 | REGRESSION shabloni | `src/templates/interpreter.js::buildRegressionSpec` | `tests/templates/regression.test.js` | ✅ verified | (R-01 — DRAFT) |
 | REQ-REG-016 | ISO 28037:2026 E.2.2 (6-band, WLS; 10.2 — teskari baholash): a = −0,00755, b = 1,01228, u(a, b) = −5,51·10⁻⁷, χ²_obs = 2,581; x₀ = 3,4650, u(x₀) = 0,0056 N·m | `src/engine/regression/fit.js::fitPolynomial`; `src/engine/regression/predict.js::inversePredict` | `tests/engine/regression-iso28037.test.js` | ✅ verified | — |
-| REQ-REG-017 | ISO 28037:2026 E.3.2 (7-band; 10.3 — to'g'ri baholash, u(x₀) bilan): a = −3,4964, b = 244,4391, χ²_obs = 2,839; y₀ = 236,05, u(y₀) = 1,4 pmol/mol (kovariatsiyasiz — noto'g'ri 16,6) | `src/engine/regression/wtls.js::fitWtls`; `src/engine/regression/predict.js::predict` | `tests/engine/regression-iso28037.test.js` | ⚠️ verified (farq bilan) | D-24: u(a), u(b), u(a, b), r(a, b) — dvigatel ≈ 1 % kichik (todo-test; egasi qarorini kutadi) |
+| REQ-REG-017 | ISO 28037:2026 E.3.2 (7-band; 10.3 — to'g'ri baholash, u(x₀) bilan): a = −3,4964, b = 244,4391, χ²_obs = 2,839; y₀ = 236,05, u(y₀) = 1,4 pmol/mol (kovariatsiyasiz — kamida 10 marta katta) | `src/engine/regression/gdr.js::fitGdr`; `src/engine/regression/predict.js::predict` | `tests/engine/regression-iso28037.test.js`; `tests/engine/regression-iso28037-clause7.test.js` | ✅ verified | — |
+| REQ-REG-018 | x₀ ± U / y₀ ± U (`evaluation`): teskari baholash (ISO 28037:2026 §10.2, Formula (9)–(10)) va to'g'ri baholash (§10.3, Formula (10)–(11)); kovariatsiya har doim kiradi; byudjet; OLS da u(y₀) = s_{y/x}/√p ≡ QUAM:2012 E.4 (bit darajasida); ν — guruhlangan Welch–Satterthwaite (JCGM 100:2008 G.4.1), karta va jadval bitta funksiyadan (egasi qarori 2026-11-29) | `src/engine/regression/evaluation.js::evaluateAt` | `tests/engine/regression-x0.test.js`; `tests/engine/regression-iso28037.test.js` | ✅ verified | ν — guruhlangan Welch–Satterthwaite, yagona qoida (egasi qarori 2026-11-29, R-34); karta = jadval (test) |
+| REQ-REG-019 | `chi2_failed` (§10.2 NOTE 4), `x0_extrapolation` (loyiha qoidasi), `b_zero` (§10.2 NOTE 3 — aniq xato) | `src/engine/regression/evaluation.js::evaluateAt`; `src/engine/regression/index.js::evaluateRegression` | `tests/engine/regression-x0.test.js`; `tests/ui/regression.test.js`; `tests/i18n.test.js` | ✅ verified | — |
+| REQ-REG-020 | x–y regressiya, GUM ga mos kovariatsiya (`uncertaintyMethod: 'gum-consistent'`; ISO 28037:2026 §7.2.1, Annex F): E.3.2 — u(a) = 11,7272; u(b) = 12,1996; u(a, b) = −142,8465; r = −0,9985; maydon yo'q ≡ `'ts2010-approx'` (avvalgi natija o'zgarmagan); `ill_conditioned` | `src/engine/regression/gdr.js::fitGdr` | `tests/engine/regression-iso28037-clause7.test.js`; `tests/engine/regression-iso28037.test.js` | ✅ verified | — |
+| REQ-REG-021 | Regressiya ekrani va hisoboti: natija kartasi x₀ = (… ± U) (k, P, ν), rejim tanlovi, kovariatsiya usuli; eski saqlangan hisobda bo'lim bo'sh, xato yo'q; uch tilda | `src/ui/regression/app.js::migrateState`; `src/report/sections.js` | `tests/ui/regression-app.test.js`; `tests/ui/regression.test.js` | ✅ verified | — |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 
@@ -428,7 +432,7 @@
 | REQ-SRC-012 | EURACHEM/CITAC AQA:2021 E3, 7.6 (posterior ehtimol, Wilson CI) | — | misollar: `aqa-e3-emit-opiates`, `aqa-e3-emit-methadone`, `aqa-e3-emit-cocaine`, `aqa-e6-sarscov2` | ✅ verified | D-15, D-17 — (P10, §9; D-15, D-17) |
 | REQ-SRC-013 | ISO 19036 (mikrobiologiya), ISO/TS 20914 (tibbiy laboratoriya) — pullik | — | `tests/engine/special-modes.test.js` | ❔ unverified | BETA / unverified — manba kerak (egasi qo'shadi) |
 | REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | — | misollar: `nist-um-ratio` | ❔ unverified | PDF yo'q |
-| REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | — | `tests/engine/regression-iso28037.test.js` | ⚠️ verified (farq bilan) | D-24 (E.3.2: u(a), u(b), u(a, b)); ISO/TS 28038 (polinom) — manba yo'q |
+| REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | — | `tests/engine/regression-iso28037.test.js`; `tests/engine/regression-iso28037-clause7.test.js`; `tests/engine/regression-x0.test.js` | ✅ verified | ISO/TS 28038 (polinom) — manba yo'q; 9-band — dasturda yo'q |
 | REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | — | — | ❔ unverified | PDF `docs/references/` da yo'q (egasi qo'shadi). JCGM 102, JCGM 106, ILAC P14, ILAC G8 — qo'shilgan (P05b, P07). |
 
 ## INF — Test infratuzilmasi
