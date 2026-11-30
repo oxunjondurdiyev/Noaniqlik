@@ -149,13 +149,19 @@
 | REQ-REG-006 | Teskari bashorat u(c₀) (QUAM A5; E.4 Eq. E3.3, E3.5): u(c₀) = 0,018 mg/L | Matritsa §7 |
 | REQ-REG-007 | WLS (QUAM Eq. E3.4) | Matritsa §7 |
 | REQ-REG-008 | Polinom 2-, 3-daraja (ISO/TS 28038 — pullik) | Matritsa §7 |
-| REQ-REG-009 | GLS, y_i kovariatsiyasi (ISO/TS 28037 §10 — pullik; Aitken 1935) | Matritsa §7 |
-| REQ-REG-010 | WTLS, u(x_i) va u(y_i) (ISO/TS 28037 §7 — pullik; York et al. 2004) | Matritsa §7 |
+| REQ-REG-009 | GLS, y_i kovariatsiyasi (ISO 28037:2026 8-band — misolsiz; Aitken 1935) | Matritsa §7 |
+| REQ-REG-010 | WTLS avvalgi yaqinlashuvi, u(x_i) va u(y_i) (York et al. 2004; ISO 28037:2026 Annex G.2) — `uncertaintyMethod` yo'q hisoblar; GUM ga mos usul — REQ-REG-020 | Matritsa §7 |
 | REQ-REG-011 | Model yaroqliligi: χ² testi, P = 0,95 | Matritsa §7 |
 | REQ-REG-012 | Chekka holatlar: aniq xato kodi | Matritsa §7 |
 | REQ-REG-013 | "U — diapazon" (ILAC P14:09/2020) | Matritsa §7 |
 | REQ-REG-014 | Bir o'lchamli GUM natijalari o'zgarmagan | Matritsa §7 |
 | REQ-REG-015 | REGRESSION shabloni | Matritsa §7 |
+| REQ-REG-016 | ISO 28037:2026 E.2.2 (6-band, WLS; 10.2 — teskari baholash): a = −0,00755, b = 1,01228, u(a, b) = −5,51·10⁻⁷, χ²_obs = 2,581; x₀ = 3,4650, u(x₀) = 0,0056 N·m | P23 topshirig'i §4 (A9) |
+| REQ-REG-017 | ISO 28037:2026 E.3.2 (7-band; 10.3 — to'g'ri baholash, u(x₀) bilan): a = −3,4964, b = 244,4391, χ²_obs = 2,839; y₀ = 236,05, u(y₀) = 1,4 pmol/mol (kovariatsiyasiz — kamida 10 marta katta) | P23 topshirig'i §4 (A9) |
+| REQ-REG-018 | x₀ ± U / y₀ ± U (`evaluation`): teskari baholash (ISO 28037:2026 §10.2, Formula (9)–(10)) va to'g'ri baholash (§10.3, Formula (10)–(11)); kovariatsiya har doim kiradi; byudjet; OLS da u(y₀) = s_{y/x}/√p ≡ QUAM:2012 E.4 (bit darajasida); ν — guruhlangan Welch–Satterthwaite (JCGM 100:2008 G.4.1), karta va jadval bitta funksiyadan (egasi qarori 2026-11-29) | P23b topshirig'i §1 |
+| REQ-REG-019 | `chi2_failed` (§10.2 NOTE 4), `x0_extrapolation` (loyiha qoidasi), `b_zero` (§10.2 NOTE 3 — aniq xato) | P23b topshirig'i §1.5 |
+| REQ-REG-020 | x–y regressiya, GUM ga mos kovariatsiya (`uncertaintyMethod: 'gum-consistent'`; ISO 28037:2026 §7.2.1, Annex F): E.3.2 — u(a) = 11,7272; u(b) = 12,1996; u(a, b) = −142,8465; r = −0,9985; maydon yo'q ≡ `'ts2010-approx'` (avvalgi natija o'zgarmagan); `ill_conditioned` | P23b topshirig'i §2 |
+| REQ-REG-021 | Regressiya ekrani va hisoboti: natija kartasi x₀ = (… ± U) (k, P, ν), rejim tanlovi, kovariatsiya usuli; eski saqlangan hisobda bo'lim bo'sh, xato yo'q; uch tilda | P23b topshirig'i §1.6–1.8 |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 
@@ -179,7 +185,7 @@
 | REQ-TDN-016 | Rejim parametri hissasi = sezgirlik × u(parametr) (QUAM Table A6.3, Note 4, p. 85) | Matritsa §8 |
 | REQ-TDN-017 | Empirik kattalik: usul bias'i 0 (QUAM §7.9.2, p. 21) | Matritsa §8 |
 | REQ-TDN-018 | u(x) = √(s₀² + (x·s₁)²); s₀ = √c, s₁ = √m (QUAM E.5.2.1 Eq. [1], p. 117; E.5.5.2, p. 119) | Matritsa §8 |
-| REQ-TDN-019 | ISO 21748: laboratoriya s_r tekshiruvi (χ²), s_R′, u(δ̂) | Matritsa §8 |
+| REQ-TDN-019 | Avvalgi yo'l (`standard` yo'q): laboratoriya s_r tekshiruvi (χ²; ISO 21748:2017 §7.3 bilan solishtirilmagan), s_R′, u(δ̂) (Formula (15), u(μ̂) = 0) | Matritsa §8 |
 | REQ-TDN-020 | **X11** — ikki marta hisoblash | Matritsa §8 |
 | REQ-TDN-021 | **X12** — empirik kattalikda bias; "tayanch qiymat qaysi usul bilan olingan" savoli majburiy (egasi qarori 2026-11-17; QUAM §7.9.2–7.9.3) | Matritsa §8 |
 | REQ-TDN-022 | X11 chop etilgan hisobotda ham chiqadi, yashirib bo'lmaydi (egasi qarori) | Matritsa §8 |
@@ -190,6 +196,12 @@
 | REQ-TDN-027 | GUM va regressiya natijalari o'zgarmagan | Matritsa §8 |
 | REQ-TDN-028 | Mutatsiyaga sezgirlik (P09) | Matritsa §8 |
 | REQ-TDN-029 | TOP_DOWN shablonlari | Matritsa §8 |
+| REQ-TDN-030 | Standart tanlovi `standard`: `ISO 11352:2025` \| `NT TR 537 ed.4` (NORDTEST), `ISO 21748:2017` (REPRODUCIBILITY); maydon yo'q (eski hisob) — avvalgi natija bit darajasida; hisobotda qo'llangan standart va formula raqamlari | P23 topshirig'i §2.1 |
+| REQ-TDN-031 | ISO 11352:2025 C.1 — bitta CRM: u_b = √(b² + (s_b/√n_M)² + u(C_ref)²) (§8.3.2, Formula (6)); u_b,rel = 6,89 %, u_c,rel = 8,64 %, U_rel = 17,28 % | P23 topshirig'i §2 (A4) |
+| REQ-TDN-032 | ISO 11352:2025 C.2 — PT: u(C_ref,i) = 1,25·s_R,i/√n_p,i (§8.3.3, Formula (8)), o'rtacha (Formula (9)), u_b = √(D_rms² + u(C_ref)²) (Formula (10)); u_b,rel = 5,78 %, U_rel = 14,5 %; NT rejimida 5,72 % | P23 topshirig'i §2 (A1, A2) |
+| REQ-TDN-033 | ISO 11352:2025 minimal ma'lumot: `rw_n_lt_20` (§8.2; "dastlabki baho" — info), `crm_runs_lt_6` (§8.3.2), `pt_samples_lt_6` (§8.3.3) | P23 topshirig'i §2.4 (A5) |
+| REQ-TDN-034 | ISO 21748:2017: u²(y) = s_L² + s_r²/n_r + u²(δ̂)·[biasCorrected] + Σc_i²u²(x_i) (§10, Formula (14); 11-band, Table 1); misol C.1: u = s_R = 0,28 g/km, U = 0,56 g/km; s_R < s_r → `invalid_precision` | P23 topshirig'i §3 (A7) |
+| REQ-TDN-035 | ISO 21748:2017: u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] (§10, Formula (15)); p — laboratoriyalar, n — tadqiqotdagi takrorlar | P23 topshirig'i §3 (A6) |
 
 ## SPM — Maxsus rejimlar (P10)
 
@@ -406,12 +418,12 @@
 | REQ-SRC-007 | QUAM A2, A3; A5 ning qolgan qismi | Matritsa §4 |
 | REQ-SRC-008 | Nordtest TR 537 ed.4 (NH₄-N: §3.2, Appendix 4) | Matritsa §4 |
 | REQ-SRC-009 | Nordtest TR 537 ed.4 (dublikatlar — Appendix 5, 6; BOD — §8.2; recovery — §6.3) | Matritsa §4 |
-| REQ-SRC-010 | ISO 21748 (pullik) — laboratoriya s_r tekshiruvi, u(δ̂) | Matritsa §4 |
+| REQ-SRC-010 | ISO 21748:2017 (litsenziyalangan nusxa egasida, repoda yo'q) — misol C.1 (`tests/fixtures/iso21748-2017/`); u(δ̂) va §7.3 uchun raqamli misol yo'q | Matritsa §4 |
 | REQ-SRC-011 | EURACHEM/CITAC UfS:2019 A1, A2 (dublikat usuli, ANOVA, ᶠU) | Matritsa §4 |
 | REQ-SRC-012 | EURACHEM/CITAC AQA:2021 E3, 7.6 (posterior ehtimol, Wilson CI) | Matritsa §4 |
 | REQ-SRC-013 | ISO 19036 (mikrobiologiya), ISO/TS 20914 (tibbiy laboratoriya) — pullik | Matritsa §4 |
 | REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | Matritsa §4 |
-| REQ-SRC-015 | ISO/TS 28037/28038 (pullik) | Matritsa §4 |
+| REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | Matritsa §4 |
 | REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | Matritsa §4 |
 
 ## INF — Test infratuzilmasi
@@ -491,4 +503,4 @@
 | REQ-UXF-006 | Shablon rejimida formula, chiqishlar va natija birligi qulflangan (parametrlar shablonda qotirilgan — formuladagi o'zgarish jimgina qabul qilinmaydi); izoh va "Shablondan ajratib tahrirlash" tugmasi: tasdiq bilan hisob shablon bo'yicha baholanadigan holatga aylantiriladi (aux sonlari, "bitta asbob" kovariatsiyasi saqlanadi), natija son jihatidan o'zgarmaydi, saqlangan nuqtalar ham ajratiladi; oxirgi bo'sh qatorda "Keyingi o'lchash yoki Ctrl+V" ko'rsatmasi | Egasi qarori 2026-11-24 (sinovda topilgan kamchilik) |
 | REQ-UXF-007 | Chap menyuda aynan 9 band, 3 guruh (Hisob, Laboratoriya, Yordam); 1440×900 da aylantirishsiz sig'adi; eski menyu kalitlari (`gum`, `mc`, `multi`, `regression`, `topdown`, `special`, `lab-*`, `vizlab`) o'chirilmaydi — `menu: false` (eski havolalar va Ctrl+K ishlaydi, eski nomlar qidiruvda uch tilda topiladi); "Validatsiya hisoboti" — sozlamalar oynasida ("Dastur validatsiyasi"); "Qo'llanma" fayl bo'lmasa yashirin | Audit UX-03 |
 | REQ-UXF-008 | Model qadamida "Usul" qatori: standart — Avtomatik; ro'yxatda faqat dasturda mavjud usullar; tanlov mavjud interfeysni ochadi (yangi hisob mantiqi yo'q); Avtomatik rejim o'zi yorliq almashtirmaydi (faqat tavsiya, "O'tish" — foydalanuvchi harakati); shablonda usul qulflangan; "Ma'lumot turi" (`settings.dataKind`) va tanlov (`settings.method`) — faqat interfeys maydonlari: `evaluate()` natijasiga ta'sir qilmaydi, Firebase'ga yozilmaydi; eski hisoblar — Avtomatik | Audit UX-03 |
-| REQ-UXF-009 | `suggestMethod(state, result)` — sof funksiya, faqat tavsiya: usul ∈ linter `MODES`, har bir sababda manba (`ref`), repoda yo'q manba — "(unverified)"; yangi son chegara yo'q (MC — faqat `result.mcm` dan, sabablar aynan nusxa); `evaluate()` ni chaqirmaydi, kirish va natijani o'zgartirmaydi | Audit UX-03; JCGM 100:2008 §5.1; JCGM 102:2011 §6.2, §6.3; JCGM 101:2008 §5.7 |
+| REQ-UXF-009 | `suggestMethod(state, result)` — sof funksiya, faqat tavsiya: usul ∈ linter `MODES`, har bir sababda manba (`ref`), manba bilan solishtirilmagan havola — "(unverified)"; yangi son chegara yo'q (MC — faqat `result.mcm` dan, sabablar aynan nusxa); `evaluate()` ni chaqirmaydi, kirish va natijani o'zgartirmaydi | Audit UX-03; JCGM 100:2008 §5.1; JCGM 102:2011 §6.2, §6.3; JCGM 101:2008 §5.7 |

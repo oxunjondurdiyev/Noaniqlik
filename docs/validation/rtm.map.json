@@ -1522,11 +1522,12 @@
    "src/engine/regression/wtls.js::fitWtls"
   ],
   "tests": [
-   "case:york-pearson-wtls"
+   "case:york-pearson-wtls",
+   "tests/engine/regression-iso28037.test.js"
   ],
   "status": "unverified",
   "evidence": "u(x) = 0 → WLS (1e-12); tarqalish qonuni bilan sonli taqqoslash (2 %); x ↔ y simmetriyasi; `york-pearson-wtls` (a, b 5·10⁻⁹)",
-  "note": "unverified (manba repoda yo'q)",
+  "note": "unverified — avvalgi yaqinlashuv (E.3.2 da noaniqliklar ≈ 1 % kichik; regression-baseline); GUM ga mos usul — REQ-REG-020",
   "codeNote": "`wtls.js::fitWtls`"
  },
  "REQ-REG-011": {
@@ -1542,7 +1543,7 @@
   ],
   "status": "unverified",
   "evidence": "ν = 2 yopiq formula, ν = 1 = z², A&S 26.8 qiymatlari; yiqilish/o'tish — `regression.test.js`; UI/hisobotda uch tilda — `tests/ui/regression.test.js`",
-  "note": "(kvantil); test qoidasi ❔ (ISO/TS 28037 pullik)",
+  "note": "χ²_obs va 95 % kvantil ISO 28037:2026 E.2.2, E.3.2 bilan mos (P23, tests/engine/regression-iso28037.test.js); rad etilgandagi harakat qoidasi matn bilan solishtirilmagan",
   "codeNote": "`chi2.js::chi2Quantile`, `evaluateRegression` (`chi2`, `regression_chi2_fail`)"
  },
  "REQ-REG-012": {
@@ -1591,6 +1592,83 @@
   "evidence": "`tests/templates/regression.test.js` (R-01)",
   "note": "(R-01 — DRAFT)",
   "codeNote": "`interpreter.js::buildRegressionSpec`, sxema `regression`"
+ },
+ "REQ-REG-016": {
+  "code": [
+   "src/engine/regression/fit.js::fitPolynomial",
+   "src/engine/regression/predict.js::inversePredict"
+  ],
+  "tests": [
+   "tests/engine/regression-iso28037.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.2.2.json` (10 qator, oxirgi xonaning ½ birligi)",
+  "codeNote": "`fit.js` (WLS), `predict.js::inversePredict`"
+ },
+ "REQ-REG-017": {
+  "code": [
+   "src/engine/regression/gdr.js::fitGdr",
+   "src/engine/regression/predict.js::predict"
+  ],
+  "tests": [
+   "tests/engine/regression-iso28037.test.js",
+   "tests/engine/regression-iso28037-clause7.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.3.2.json` (gum-consistent): a, b, u(a), u(b), u(a, b), r, χ², y₀, u(y₀) — mos (D-24 yopildi, P23b)",
+  "codeNote": "`gdr.js::fitGdr`, `predict.js::predict` (`ux`)"
+ },
+ "REQ-REG-018": {
+  "code": [
+   "src/engine/regression/evaluation.js::evaluateAt"
+  ],
+  "tests": [
+   "tests/engine/regression-x0.test.js",
+   "tests/engine/regression-iso28037.test.js"
+  ],
+  "status": "verified",
+  "evidence": "E.2.2: x₀ = 3,4650, u(x₀) = 0,0056; QUAM A5 — mavjud teskari bashorat bilan bit darajasida; E.3.2 (10.3.2): y₀ = 236,05, u(y₀) = 1,4",
+  "note": "ν — guruhlangan Welch–Satterthwaite, yagona qoida (egasi qarori 2026-11-29, R-34); karta = jadval (test)",
+  "codeNote": "`evaluation.js::evaluateAt`"
+ },
+ "REQ-REG-019": {
+  "code": [
+   "src/engine/regression/evaluation.js::evaluateAt",
+   "src/engine/regression/index.js::evaluateRegression"
+  ],
+  "tests": [
+   "tests/engine/regression-x0.test.js",
+   "tests/ui/regression.test.js",
+   "tests/i18n.test.js"
+  ],
+  "status": "verified",
+  "evidence": "har bir kod uchun ijobiy va salbiy test; matnlar uch tilda",
+  "codeNote": "`regression/index.js`, `evaluation.js`"
+ },
+ "REQ-REG-020": {
+  "code": [
+   "src/engine/regression/gdr.js::fitGdr"
+  ],
+  "tests": [
+   "tests/engine/regression-iso28037-clause7.test.js",
+   "tests/engine/regression-iso28037.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.3.2.json` (\"gum\" — barcha qatorlar oxirgi xonaning ½ birligida); sonli J·V·Jᵀ bilan 10⁻⁶; baseline (\"ts2010\") o'zgarmagan",
+  "codeNote": "`gdr.js::fitGdr`"
+ },
+ "REQ-REG-021": {
+  "code": [
+   "src/ui/regression/app.js::migrateState",
+   "src/report/sections.js"
+  ],
+  "tests": [
+   "tests/ui/regression-app.test.js",
+   "tests/ui/regression.test.js"
+  ],
+  "status": "verified",
+  "evidence": "jsdom: rejim almashtirish, karta, eski holat; hisobot uch tilda; `test:screens` (Chromium) — regressiya ekrani",
+  "codeNote": "`ui/regression/app.js`, `report/sections.js::rgEvaluation`"
  },
  "REQ-TDN-001": {
   "code": [
@@ -1830,7 +1908,7 @@
   ],
   "status": "unverified",
   "evidence": "`topdown.test.js` (formula bo'yicha; natijada `topdown_unverified`)",
-  "note": "unverified (standart pullik)",
+  "note": "unverified — manba misoli yo'q; §7.3 mezoni egasi ko'chirmasida yo'q (D-P23 A8)",
   "codeNote": "`reproducibility.js`"
  },
  "REQ-TDN-020": {
@@ -1959,6 +2037,78 @@
   "evidence": "`tests/templates/topdown.test.js` (TD-01…TD-04)",
   "note": "(hammasi DRAFT, raqamsiz)",
   "codeNote": "`interpreter.js::buildTopDownState`, sxema `topDown`"
+ },
+ "REQ-TDN-030": {
+  "code": [
+   "src/engine/topdown/index.js::evaluateTopDown",
+   "src/ui/topdown/build.js::migrateState"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js",
+   "tests/engine/iso21748.test.js",
+   "tests/ui/topdown.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`topdown-iso11352.test.js` (maydon yo'q → avvalgi natija; noma'lum standart → xato), `tests/ui/topdown.test.js` (eski saqlangan holat), snapshot 91 / 91",
+  "codeNote": "`topdown/index.js`, `standards.js`; `ui/topdown/build.js::migrateState`"
+ },
+ "REQ-TDN-031": {
+  "code": [
+   "src/engine/topdown/bias.js::evaluateBias"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso11352-2025/C.1.json` (u_b,rel 6,89 %; tolerans 0,02 % — manba oraliq qiymatlarni yaxlitlagan)",
+  "codeNote": "`bias.js` (`single_crm`, `items[].values`)"
+ },
+ "REQ-TDN-032": {
+  "code": [
+   "src/engine/topdown/bias.js::evaluateBias"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso11352-2025/C.2.json` (barcha qatorlar oxirgi xonaning ½ birligida); ISO ↔ NT farqi (5,78 % ↔ 5,72 %)",
+  "codeNote": "`bias.js` (`pt`, `ISO11352_PT_FACTOR`)"
+ },
+ "REQ-TDN-033": {
+  "code": [
+   "src/engine/topdown/index.js::evaluateTopDown"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js",
+   "tests/i18n.test.js"
+  ],
+  "status": "verified",
+  "evidence": "har bir kod uchun ijobiy va salbiy test; matnlar uch tilda",
+  "codeNote": "`topdown/index.js`, chegaralar — `standards.js`"
+ },
+ "REQ-TDN-034": {
+  "code": [
+   "src/engine/topdown/iso21748.js::evaluateIso21748"
+  ],
+  "tests": [
+   "tests/engine/iso21748.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso21748-2017/C.1.json` (u = 0,28; U = 0,56); n_r = 2 → 0,2328 (formuladan hosila — manba misoli emas)",
+  "note": "n_r > 1 va qo'shimcha hadlar — manba misolisiz (`topdown_no_source_example`)",
+  "codeNote": "`iso21748.js::evaluateIso21748`"
+ },
+ "REQ-TDN-035": {
+  "code": [
+   "src/engine/topdown/iso21748.js::evaluateIso21748"
+  ],
+  "tests": [
+   "tests/engine/iso21748.test.js"
+  ],
+  "status": "unverified",
+  "evidence": "`iso21748.test.js` (formulaga nisbatan; p ↔ n almashtirilsa natija boshqa)",
+  "note": "unverified — formula standartdan (egasi ko'chirgan), lekin manbada raqamli misol yo'q; natijada `topdown_no_source_example`",
+  "codeNote": "`iso21748.js` (Formula (15))"
  },
  "REQ-SPM-001": {
   "code": [
@@ -3790,11 +3940,11 @@
  "REQ-SRC-010": {
   "code": [],
   "tests": [
-   "tests/engine/topdown.test.js"
+   "tests/engine/iso21748.test.js"
   ],
-  "status": "unverified",
-  "evidence": "`tests/engine/topdown.test.js` (o'zaro tekshiruv)",
-  "note": "unverified — ochiq manba misoli yoki laboratoriya Excel'i kerak (egasi qo'shadi)"
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso21748-2017/C.1.json` (C.1 — verified)",
+  "note": "u(δ̂) (Formula (15)) va §7.3 — raqamli misolsiz (REQ-TDN-035, REQ-TDN-019)"
  },
  "REQ-SRC-011": {
   "code": [],
@@ -3848,11 +3998,13 @@
  "REQ-SRC-015": {
   "code": [],
   "tests": [
-   "case:york-pearson-wtls"
+   "tests/engine/regression-iso28037.test.js",
+   "tests/engine/regression-iso28037-clause7.test.js",
+   "tests/engine/regression-x0.test.js"
   ],
-  "status": "unverified",
-  "evidence": "`york-pearson-wtls` (unverified)",
-  "note": "WTLS/GLS/polinom uchun ochiq manba misoli kerak (egasi qo'shadi)"
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso28037-2026/E.2.2.json`, `E.3.2.json` — to'liq mos (D-24 yopildi)",
+  "note": "ISO/TS 28038 (polinom) — manba yo'q; 9-band — dasturda yo'q"
  },
  "REQ-SRC-016": {
   "code": [],

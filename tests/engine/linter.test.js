@@ -439,7 +439,7 @@ test('A4 (info, unverified): Grubbs mezoni — chetga chiquvchi qiymat; hisob o\
   const f = find(r, 'grubbs_outlier');
   assert.deepEqual([f.severity, f.unverified, f.param], ['info', true, 'X']);
   assert.match(f.value, /^x = 10\.5; G = 2\.8\d+ > 2\.29 \(n = 10\)$/);
-  assert.match(f.ref, /ISO 5725-2 §7\.3\.4 \(unverified\)/);
+  assert.match(f.ref, /ISO 5725-2:2025 §8\.3\.5, Table 6 \(unverified\)/);   // P23: nashr va band yangilandi; jadval egasida — hali unverified
   assert.equal(r.inputs[0].n, 10);                                                       // qiymat chiqarib tashlanmagan
   assert.ok(Math.abs(r.inputs[0].mean - obs.reduce((a, b) => a + b, 0) / 10) < 1e-12);
   assert.ok(!has(run(), 'grubbs_outlier'));

@@ -1,0 +1,261 @@
+{
+ "id": "ISO28037-E.3.2",
+ "source": "ISO 28037:2026",
+ "clause": "E.3.2 (7-band, 7.2.1; 10.3.2)",
+ "formula": "7-band — stimul va javob noaniqligi, kovariatsiyasiz; 10.3 — to'g'ri baholash",
+ "title": "To'g'ri chiziq, u(x_i) va u(y_i); to'g'ri baholash x₀ = 0,980, u(x₀) = 0,005",
+ "status": "verified",
+ "transcribed": "owner, 2026-11-26",
+ "note": "y, u(y) — pmol/mol. \"gum\" — ISO 28037:2026 §7.2.1 + Annex F (uncertaintyMethod: gum-consistent): barcha qatorlar manba bilan mos (D-24 yopildi, P23b). \"ts2010\" — uncertaintyMethod maydoni YO'Q (avvalgi yaqinlashuv, York et al. 2004 / Annex G.2): qatorlari MANBA EMAS — status \"regression-baseline\" (dvigatelning 2.13.0 dagi qiymatlari; keyinchalik o'zgarmasligi nazorati). Kovariatsiya e'tiborsiz qoldirilsa u(y₀) noto'g'ri chiqadi: manba 16,6 deb yozadi, mustaqil qayta hisob 16,8 beradi (manbadagi hisoblash tafsiloti noma'lum) — test aniq qiymatni emas, \"to'g'ri u(y₀) dan kamida 10 marta katta\" ekanini tekshiradi.",
+ "expected": [
+  {
+   "run": "gum",
+   "path": "params.0.value",
+   "value": -3.4964,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "params.1.value",
+   "value": 244.4391,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "params.0.u",
+   "value": 11.7272,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "params.1.u",
+   "value": 12.1996,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "covariance.0.1",
+   "value": -142.8465,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "correlation.0.1",
+   "value": -0.9985,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "chi2.obs",
+   "value": 2.839,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "chi2.nu",
+   "value": 3,
+   "tol": 0
+  },
+  {
+   "run": "gum",
+   "path": "chi2.crit",
+   "value": 7.815,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (95 % kvantil)"
+  },
+  {
+   "run": "gum",
+   "path": "evaluation.y0",
+   "value": 236.05,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "evaluation.u",
+   "value": 1.4,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "gum",
+   "path": "predictions.0.u",
+   "value": 1.4,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ts2010",
+   "path": "params.0.value",
+   "value": -3.496446698269068,
+   "tol": 3.496446698269068e-12,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  },
+  {
+   "run": "ts2010",
+   "path": "params.1.value",
+   "value": 244.43912987088223,
+   "tol": 2.444391298708822e-10,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  },
+  {
+   "run": "ts2010",
+   "path": "params.0.u",
+   "value": 11.603420408766686,
+   "tol": 1.1603420408766686e-11,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  },
+  {
+   "run": "ts2010",
+   "path": "params.1.u",
+   "value": 12.068855197434052,
+   "tol": 1.2068855197434052e-11,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  },
+  {
+   "run": "ts2010",
+   "path": "covariance.0.1",
+   "value": -139.81942257182396,
+   "tol": 1.3981942257182396e-10,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  },
+  {
+   "run": "ts2010",
+   "path": "chi2.obs",
+   "value": 2.8388860858680243,
+   "tol": 2.8388860858680243e-12,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  },
+  {
+   "run": "ts2010",
+   "path": "predictions.0.u",
+   "value": 1.405808379184544,
+   "tol": 1.4058083791845439e-12,
+   "status": "regression-baseline",
+   "reason": "manba emas — avvalgi yaqinlashuv natijasi (ENGINE 2.13.0)"
+  }
+ ],
+ "noCovariance": {
+  "minRatio": 10,
+  "formula": "√(u²(a) + x₀²·u²(b) + b²·u²(x₀)) — u(a, b) siz (NOTO'G'RI); manba 16,6, mustaqil hisob 16,8 — aniq qiymat tekshirilmaydi"
+ },
+ "runs": {
+  "gum": {
+   "format": "uc-regression/1",
+   "method": "WTLS",
+   "model": {
+    "degree": 1
+   },
+   "units": {
+    "x": "1",
+    "y": "pmol/mol"
+   },
+   "points": [
+    {
+     "x": 0.8968,
+     "ux": 0.004,
+     "y": 215,
+     "uy": 0.8
+    },
+    {
+     "x": 0.9232,
+     "ux": 0.0022,
+     "y": 221.5,
+     "uy": 3
+    },
+    {
+     "x": 0.9557,
+     "ux": 0.0032,
+     "y": 231.22,
+     "uy": 0.6
+    },
+    {
+     "x": 1.012,
+     "ux": 0.0068,
+     "y": 241.8,
+     "uy": 0.9
+    },
+    {
+     "x": 1.0655,
+     "ux": 0.0068,
+     "y": 256.84,
+     "uy": 0.63
+    }
+   ],
+   "predict": [
+    {
+     "x": 0.98,
+     "ux": 0.005
+    }
+   ],
+   "uncertaintyMethod": "gum-consistent",
+   "evaluation": {
+    "mode": "forward",
+    "x0": 0.98,
+    "ux0": 0.005
+   }
+  },
+  "ts2010": {
+   "format": "uc-regression/1",
+   "method": "WTLS",
+   "model": {
+    "degree": 1
+   },
+   "units": {
+    "x": "1",
+    "y": "pmol/mol"
+   },
+   "points": [
+    {
+     "x": 0.8968,
+     "ux": 0.004,
+     "y": 215,
+     "uy": 0.8
+    },
+    {
+     "x": 0.9232,
+     "ux": 0.0022,
+     "y": 221.5,
+     "uy": 3
+    },
+    {
+     "x": 0.9557,
+     "ux": 0.0032,
+     "y": 231.22,
+     "uy": 0.6
+    },
+    {
+     "x": 1.012,
+     "ux": 0.0068,
+     "y": 241.8,
+     "uy": 0.9
+    },
+    {
+     "x": 1.0655,
+     "ux": 0.0068,
+     "y": 256.84,
+     "uy": 0.63
+    }
+   ],
+   "predict": [
+    {
+     "x": 0.98,
+     "ux": 0.005
+    }
+   ]
+  }
+ }
+}

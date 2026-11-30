@@ -253,7 +253,7 @@ Chiqishlar umumiy X3 kirishi tufayli korrelyatsiyalangan.
 | Usul | Holat |
 |---|---|
 | OLS va bashoratlar | verified (JCGM 100:2008 H.3; QUAM:2012 A5, E.4) |
-| WLS, GLS, WTLS | unverified — manba repozitoriyda yo'q |
+| WLS, GLS, WTLS | WLS — verified (ISO 28037:2026 E.2.2); WTLS «GUM ga mos» (yangi hisoblarda standart) — verified (ISO 28037:2026 E.3.2); WTLS avvalgi yaqinlashuvi (eski hisoblar) va GLS — unverified. Natija kartasi **x₀ ± U** (teskari baholash) yoki **y₀ ± U** (to'g'ri baholash) — ISO 28037:2026 §10.2, §10.3; OLS da ν = N − 2 |
 | 2- va 3-darajali polinom | unverified |
 
 Tasdiqlanmagan usul ishlatilsa, hisobotda belgi chiqadi.
@@ -303,7 +303,7 @@ Qoidalar:
 - Bir omil ikki marta hisoblangan bo'lsa, ogohlantirish chiqadi va bosma hisobotda ham ko'rinadi.
 - Empirik kattalikda bias kiritilsa, tayanch qiymat qaysi usul bilan olingani so'raladi.
 
-ISO 21748 ga tayanadigan qismlar (laboratoriya s_r tekshiruvi, s_R ni moslash) — unverified: standart repozitoriyda yo'q.
+Yangi hisobda standart tanlanadi: **ISO 11352:2025** (standart qiymat; PT bo'yicha u(C_ref,i) = 1,25·s_R/√n, minimal ma'lumot ogohlantirishlari) yoki **Nordtest TR 537 ed. 4**; s_R asosida — **ISO 21748:2017** (n_r ta takror o'rtachasi, u(δ̂)). Qo'llangan standart va formula raqamlari hisobotda yoziladi; avval saqlangan hisoblar o'zgarmaydi. Unverified qismlar: u(δ̂) va n_r > 1 (manbada raqamli misol yo'q), avvalgi usuldagi laboratoriya s_r tekshiruvi va s_R ni moslash.
 
 ### 7.1. Misol: suvda ammoniy azoti (NH₄-N)
 
@@ -417,7 +417,7 @@ Validatsiya to'plamiga testlar qo'shiladi (**Test qo'shish**):
 | F-test (ikki dispersiya) | verified — NIST §1.3.5.9 |
 | Tiklanish (recovery) t-testi | verified — QUAM:2012 A4 |
 | Chiziqlilik (regressiya) | OLS — verified (6-bo'lim) |
-| Cochran C testi | unverified — ISO 5725-2 repozitoriyda yo'q |
+| Cochran C testi | unverified — ISO 5725-2:2025 Table 5 bilan solishtiruv kutilmoqda |
 | LOD / LOQ | unverified |
 
 **Dastur qiymatni o'zi o'chirmaydi.** Grubbs testi shubhali qiymatni faqat ko'rsatadi. Uni hisobdan **Chiqarish** — foydalanuvchi qarori: kamida 10 belgili izoh kerak, faqat laboratoriya administratori bajaradi, amal audit iziga yoziladi. Takroriy Grubbs testi avtomatik bajarilmaydi.
@@ -504,7 +504,7 @@ Eng muhim cheklovlar (to'liq ro'yxat — [ma'lum cheklovlar](../validation/KNOWN
 
 - **ISO/IEC 17025:2017** matni repozitoriyda yo'q — unga havolalar va hisobot rekvizitlari ro'yxati tekshirilmagan.
 - **BETA rejim:** mikrobiologiya (ISO 19036) — manba misoli bilan tasdiqlanmagan. Tibbiy laboratoriyada manba misoli yo'q qismlar (proporsional bias tuzatishi, vaznli birlashtirish, sanoq) natijada belgilanadi.
-- **Unverified usullar:** regressiyada WLS, GLS, WTLS va polinom; top-down da ISO 21748 ga tayanadigan qismlar; log-normal taqsimot; PT ball formulalari va chegaralari (ISO 13528); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
+- **Unverified usullar:** regressiyada GLS, WTLS ning avvalgi yaqinlashuvi va polinom (x va y ning to'liq kovariatsiyasi — ISO 28037:2026 9-band — yo'q); top-down da ISO 21748:2017 ning misolsiz qismlari (u(δ̂), n_r > 1) va laboratoriya s_r tekshiruvi; log-normal taqsimot; PT ball formulalari va chegaralari (ISO 13528); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
 - **Oshkor bo'lmagan model:** Monte-Karlo yo'q; asosiy ekranda kiritish shakli yo'q.
 - **Eng kichik qamrov sohasi** — faqat ikki chiqish uchun.
 - **Monte-Karlo:** bit darajasidagi takrorlanuvchanlik faqat bir xil JS dvigateli versiyasi ichida; n_dig = 2 va δ/5 bilan hisob ko'pincha M chegarasiga yetadi (ogohlantirish bilan).

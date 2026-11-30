@@ -85,7 +85,7 @@ test('2-qoida: oshkormas model yoki ≥ 2 chiqish → MULTIVARIATE (JCGM 102:201
   assert.equal(E.suggestMethod({ implicit: null }).method, 'GUM');
 });
 
-test('3-qoida: settings.dataKind → usul; manbasi repoda yo\'q havolalar "(unverified)" va verified: false', () => {
+test('3-qoida: settings.dataKind → usul; manba bilan solishtirilmagan havolalar "(unverified)" va verified: false', () => {
   const expect = {
     calibration_curve: ['REGRESSION', ['calibration_curve', 'calibration_curve_iso']],
     qc_crm_pt: ['TOP_DOWN', ['qc_crm_pt', 'qc_crm_pt_iso']],
@@ -103,9 +103,18 @@ test('3-qoida: settings.dataKind → usul; manbasi repoda yo\'q havolalar "(unve
     assert.deepEqual(s.alternatives, ['GUM']);
     for (const r of s.reasons) assert.equal(/\(unverified\)/.test(r.ref), r.verified === false, r.ref);
   }
-  // repoda yo'q standartlar: ISO 28037, ISO 11352, ISO 21748, ISO 19036 — hammasi unverified
-  const unv = Object.keys(expect).flatMap(k => E.suggestMethod({ settings: { dataKind: k } }).reasons).filter(r => !r.verified).map(r => r.ref);
-  assert.deepEqual(unv, ['ISO 28037:2026 (unverified)', 'ISO 11352:2025 (unverified)', 'ISO 21748:2017 §10 (unverified)', 'ISO 19036 (unverified)']);
+  // P23 / P23b dan keyin: ISO 28037:2026, ISO 11352:2025, ISO 21748:2017 — verified (misollar fixture'larda); yagona
+  // unverified — ISO 19036 (mikrobiologiya, P19)
+  const all = Object.keys(expect).flatMap(k => E.suggestMethod({ settings: { dataKind: k } }).reasons);
+  assert.deepEqual(all.filter(r => !r.verified).map(r => r.ref), ['ISO 19036 (unverified)']);
+  const refOf = code => all.find(r => r.code === code);
+  assert.deepEqual(refOf('calibration_curve_iso'), { code: 'calibration_curve_iso', ref: 'ISO 28037:2026 §6, §7, §10 (E.2.2, E.3.2)', verified: true });
+  assert.deepEqual(refOf('qc_crm_pt_iso'), { code: 'qc_crm_pt_iso', ref: 'ISO 11352:2025 §8 (C.1, C.2)', verified: true });
+  assert.deepEqual(refOf('interlab_precision'), { code: 'interlab_precision', ref: 'ISO 21748:2017 §10, Formula (14) (C.1)', verified: true });
+  // havola qilingan misollar haqiqatan fixture sifatida mavjud (manba — egasidagi litsenziyalangan nusxa)
+  for (const f of ['iso28037-2026/E.2.2.json', 'iso28037-2026/E.3.2.json', 'iso11352-2025/C.1.json', 'iso11352-2025/C.2.json', 'iso21748-2017/C.1.json']) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'fixtures', f)), f);
+  }
   // salbiy: 'model', noma'lum qiymat, prototip kaliti, son — 4-qoida
   for (const kind of ['model', 'whatever', 'constructor', '__proto__', 7, null, undefined]) {
     assert.deepEqual(codes(E.suggestMethod({ settings: { dataKind: kind } })), ['measurement_model'], String(kind));

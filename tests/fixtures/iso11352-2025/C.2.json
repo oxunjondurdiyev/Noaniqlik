@@ -1,0 +1,286 @@
+{
+ "id": "ISO11352-C.2",
+ "source": "ISO 11352:2025",
+ "clause": "C.2",
+ "formula": "§8.2.2; §8.3.3, Formula (8)–(10)",
+ "title": "PT ma'lumotlari: u(C_ref,i) = 1,25·s_R,i/√n_p,i; u(C_ref) — arifmetik o'rtacha; u_b = √(D_rms² + u(C_ref)²)",
+ "status": "verified",
+ "transcribed": "owner, 2026-11-26",
+ "note": "s_R,i — nisbiy, %. u(R_w): QC namunasi, 20 seriya, ρ̄ = 8,03 mg/l, s = 0,352 mg/l. \"nt\" — xuddi shu ma'lumot NT TR 537 ed.4 rejimida (1,25 siz): u_b,rel = 5,72 % (egasi hisobi, 2026-11-26) — rejimlar farq qilishi shart.",
+ "runs": {
+  "iso": {
+   "format": "uc-topdown/1",
+   "approach": "NORDTEST",
+   "standard": "ISO 11352:2025",
+   "scale": {
+    "relative": true
+   },
+   "relativeUnit": "%",
+   "rw": {
+    "components": [
+     {
+      "type": "stated",
+      "id": "qc",
+      "s": 0.352,
+      "mean": 8.03,
+      "unit": "mg/l",
+      "n": 20
+     }
+    ]
+   },
+   "bias": {
+    "type": "pt",
+    "relative": true,
+    "rounds": [
+     {
+      "id": "PT1",
+      "assigned": 14.08,
+      "result": 14.253,
+      "sR": 3.1,
+      "nLab": 28
+     },
+     {
+      "id": "PT2",
+      "assigned": 6.25,
+      "result": 6.752,
+      "sR": 4.8,
+      "nLab": 28
+     },
+     {
+      "id": "PT3",
+      "assigned": 2.82,
+      "result": 2.582,
+      "sR": 7.6,
+      "nLab": 28
+     },
+     {
+      "id": "PT4",
+      "assigned": 5.243,
+      "result": 5.414,
+      "sR": 5.3,
+      "nLab": 35
+     },
+     {
+      "id": "PT5",
+      "assigned": 3.6,
+      "result": 3.78,
+      "sR": 6.9,
+      "nLab": 35
+     },
+     {
+      "id": "PT6",
+      "assigned": 1.838,
+      "result": 1.913,
+      "sR": 8.4,
+      "nLab": 35
+     }
+    ]
+   }
+  },
+  "nt": {
+   "format": "uc-topdown/1",
+   "approach": "NORDTEST",
+   "standard": "NT TR 537 ed.4",
+   "scale": {
+    "relative": true
+   },
+   "relativeUnit": "%",
+   "rw": {
+    "components": [
+     {
+      "type": "stated",
+      "id": "qc",
+      "s": 0.352,
+      "mean": 8.03,
+      "unit": "mg/l",
+      "n": 20
+     }
+    ]
+   },
+   "bias": {
+    "type": "pt",
+    "relative": true,
+    "rounds": [
+     {
+      "id": "PT1",
+      "assigned": 14.08,
+      "result": 14.253,
+      "sR": 3.1,
+      "nLab": 28
+     },
+     {
+      "id": "PT2",
+      "assigned": 6.25,
+      "result": 6.752,
+      "sR": 4.8,
+      "nLab": 28
+     },
+     {
+      "id": "PT3",
+      "assigned": 2.82,
+      "result": 2.582,
+      "sR": 7.6,
+      "nLab": 28
+     },
+     {
+      "id": "PT4",
+      "assigned": 5.243,
+      "result": 5.414,
+      "sR": 5.3,
+      "nLab": 35
+     },
+     {
+      "id": "PT5",
+      "assigned": 3.6,
+      "result": 3.78,
+      "sR": 6.9,
+      "nLab": 35
+     },
+     {
+      "id": "PT6",
+      "assigned": 1.838,
+      "result": 1.913,
+      "sR": 8.4,
+      "nLab": 35
+     }
+    ]
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "iso",
+   "path": "rw.u",
+   "value": 4.38,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.0.bias",
+   "value": 1.23,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.1.bias",
+   "value": 8.03,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.2.bias",
+   "value": -8.44,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.3.bias",
+   "value": 3.26,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.4.bias",
+   "value": 5,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.5.bias",
+   "value": 4.08,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.0.uRef",
+   "value": 0.73,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.1.uRef",
+   "value": 1.13,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.2.uRef",
+   "value": 1.8,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.3.uRef",
+   "value": 1.12,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.4.uRef",
+   "value": 1.46,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.items.5.uRef",
+   "value": 1.77,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.rms",
+   "value": 5.62,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.uRef",
+   "value": 1.34,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "bias.u",
+   "value": 5.78,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "uc",
+   "value": 7.25,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "iso",
+   "path": "U",
+   "value": 14.5,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "nt",
+   "path": "bias.u",
+   "value": 5.72,
+   "tol": 0.005,
+   "kind": "contrast",
+   "reason": "1,25 ko'paytuvchisiz (Nordtest TR 537 ed. 4 §6.2) — egasi hisobi; manba qiymati emas"
+  }
+ ]
+}

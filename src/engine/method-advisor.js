@@ -21,8 +21,10 @@ const TEMPLATE_MODE = Object.freeze({
   QUALITATIVE: 'QUALITATIVE', MICROBIOLOGY: 'MICRO', MEDICAL: 'MEDICAL',
 });
 
-/* Sabablar: { code, ref, verified }. `verified: false` — manba repoda (docs/references/) yo'q yoki hali solishtirilmagan;
-   bunday havolada "(unverified)" belgisi turadi (CLAUDE.md — me'yoriy hujjatlar nashrlari). */
+/* Sabablar: { code, ref, verified }. `verified: false` — manba bilan hali solishtirilmagan; bunday havolada
+   "(unverified)" belgisi turadi (CLAUDE.md — me'yoriy hujjatlar nashrlari). P23 / P23b dan keyin ISO 28037:2026,
+   ISO 11352:2025 va ISO 21748:2017 — verified: litsenziyalangan nusxa egasida (repoda yo'q), ishlangan misollari
+   tests/fixtures/iso28037-2026/, iso11352-2025/, iso21748-2017/ da (band / jadval havolasi bilan). */
 const R = Object.freeze({
   template_mode: { code: 'template_mode', ref: 'docs/TEMPLATE_GUIDE.md — evaluationMode', verified: true },
   // Ref: JCGM 102:2011 §6.2 (oshkor ko'p o'zgaruvchili model)
@@ -31,14 +33,14 @@ const R = Object.freeze({
   implicit_model: { code: 'implicit_model', ref: 'JCGM 102:2011 §6.3', verified: true },
   // Ref: JCGM 100:2008 H.3; EURACHEM/CITAC QUAM:2012 Appendix E.4 (chiziqli eng kichik kvadratlar kalibrlashi)
   calibration_curve: { code: 'calibration_curve', ref: 'JCGM 100:2008 H.3; EURACHEM/CITAC QUAM:2012 Appendix E.4', verified: true },
-  // ISO 28037:2026 (ISO/TS 28037:2010 o'rniga) — repoda yo'q: P23 da tasdiqlanadi
-  calibration_curve_iso: { code: 'calibration_curve_iso', ref: 'ISO 28037:2026 (unverified)', verified: false },
+  // Ref: ISO 28037:2026 §6, §7, §10 (ISO/TS 28037:2010 o'rniga) — misollar E.2.2, E.3.2 (P23, P23b)
+  calibration_curve_iso: { code: 'calibration_curve_iso', ref: 'ISO 28037:2026 §6, §7, §10 (E.2.2, E.3.2)', verified: true },
   // Ref: Nordtest TR 537 ed. 4 (2017) §3.2 (u(R_w) + u(bias))
   qc_crm_pt: { code: 'qc_crm_pt', ref: 'Nordtest TR 537 ed. 4 (2017) §3.2', verified: true },
-  // ISO 11352:2025 — repoda yo'q (pullik)
-  qc_crm_pt_iso: { code: 'qc_crm_pt_iso', ref: 'ISO 11352:2025 (unverified)', verified: false },
-  // ISO 21748:2017 §10 — repoda yo'q (pullik): P23 da tasdiqlanadi
-  interlab_precision: { code: 'interlab_precision', ref: 'ISO 21748:2017 §10 (unverified)', verified: false },
+  // Ref: ISO 11352:2025 §8 (u(R_w) + u_b) — misollar C.1, C.2 (P23)
+  qc_crm_pt_iso: { code: 'qc_crm_pt_iso', ref: 'ISO 11352:2025 §8 (C.1, C.2)', verified: true },
+  // Ref: ISO 21748:2017 §10, Formula (14) — misol C.1 (P23; topdown/iso21748.js — approach REPRODUCIBILITY)
+  interlab_precision: { code: 'interlab_precision', ref: 'ISO 21748:2017 §10, Formula (14) (C.1)', verified: true },
   // Ref: EURACHEM/CITAC UfS:2019 (dublikat usuli, Example A1 / A2)
   sampling_duplicates: { code: 'sampling_duplicates', ref: 'EURACHEM/CITAC UfS:2019 §9.4, Appendix A', verified: true },
   // Ref: EURACHEM/CITAC AQA:2021 (sifatli tahlil)

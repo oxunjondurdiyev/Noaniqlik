@@ -79,7 +79,12 @@ function open(method) {
   const o = (method && method.open) || {};
   if ($('app') && $('app').classList.contains('hidden') && window.App) window.App.showScreen('app');
   if (o.special && window.UCSpecial) { const s = window.UCSpecial.getState(); if (s.mode !== o.special) window.UCSpecial.setState({ ...s, mode: o.special }); }
-  if (o.topdown && window.UCTopDown) { const s = window.UCTopDown.getState(); if (!s.template && s.basis !== o.topdown) window.UCTopDown.setState({ ...s, basis: o.topdown, step: 1 }); }
+  if (o.topdown && window.UCTopDown) { const s = window.UCTopDown.getState(); if (!s.template && s.basis !== o.topdown) {
+      // P23: laboratoriyalararo rejim — ISO 21748:2017 (ustaning o'z maydoni `srStandard`). s_R allaqachon kiritilgan
+      // bo'lsa (eski saqlangan hisob — "avvalgi hisob") standart tanlovi o'zgartirilmaydi: natija jimgina o'zgarmasin.
+      const fresh = o.srStandard && String(s.sR == null ? '' : s.sR).trim() === '';
+      window.UCTopDown.setState({ ...s, basis: o.topdown, step: 1, ...(fresh ? { srStandard: o.srStandard } : {}) });
+    } }
   if (o.tab) { window.switchTab(o.tab); return; }
   window.switchTab('model');
   if (o.reveal) {
