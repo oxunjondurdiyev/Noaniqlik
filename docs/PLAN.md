@@ -240,7 +240,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | rejalashtirilgan |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
 | **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
-| **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0), P22-3 (2026-11-30) bajarildi |
+| **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0), P22-3 (2026-11-30), P22-7 (2026-11-30) bajarildi |
 
 Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16) endi **P21** deb o'qiladi. P16b (MCM gistogrammasi) va `'unsafe-inline'` xavfsizlik PR'i — raqamsiz, avvalgidek.
 
@@ -268,7 +268,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 | P22-4 | B tur ixcham jadval (UX-13), birliklar | rejalashtirilgan |
 | P22-5 | Shablonlar katalogi (UX-12): qobiq ichida, filtrlar, o'qiladigan formulalar | rejalashtirilgan |
 | P22-6 | Atamalar (`docs/GLOSSARY.md`), yordam, hisobot sozlamalari (UX-10, 11, 14, 15, 16; VAL-03) | rejalashtirilgan |
-| P22-7 | AI yordamchiga tez tuzatishlar (AI-01, AI-02, AI-04): tushuntirish va manba taklifi AI'siz | rejalashtirilgan |
+| **P22-7** | AI yordamchiga tez tuzatishlar (AI-01, AI-02, AI-04): tushuntirish va manba taklifi AI'siz | **bajarildi (2026-11-30; hisob o'zgarmagan)** — R-28 bo'yicha egasi qarorlari 2026-11-30 |
 | P22-8 | "Saqlangan hisoblar" alohida ekrani: to'liq ro'yxat, qidiruv / filtr (egasi qarori 2026-11-27: hozircha Bosh sahifadagi ro'yxat yetarli — keyingi bosqichga) | rejalashtirilgan |
 
 **O'lchanadigan maqsad (1-bosqichga tegishlisi — `npm run test:screens` da avtomatik):** Bosh sahifa → Model (sozlash ekranisiz); shablondan natijagacha bosishlar ≤ 3; 5 qadam; har qadamda bitta asosiy tugma. Qolgan ko'rsatkichlar (natija kartasi birinchi ekranda, menyu ≤ 9 band, "Hisobot" bitta joyda) — 2- va 3-bosqichlarda.
@@ -278,6 +278,8 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 **P22-2 — nima qilindi:** `CHANGELOG.md` "[2.13.0] — P22-2"; dvigatel — `suggestMethod` (faqat tavsiya, yangi chegara yo'q); menyu modeli `src/ui/shell/model.js` (`MENU` — 9 band; eski kalitlar `menu: false`); usul qatori `src/ui/method/`; talablar REQ-UXF-007…009. **Qanday tekshirildi:** `npm test`; `cases-snapshot --compare` 91 / 91; `npm run test:screens` (1440×900 da menyu aylantirishsiz). **Qoldiq va qarorlar:** `docs/RISKS.md` R-32 (P22-2; egasi qarorlari 2026-11-27).
 
 **P22-3 — nima qilindi:** `CHANGELOG.md` "[ilova] — P22-3"; natija ekrani tartibi `src/js/report.js::render` (karta + holat chizig'i → nuqtalar bo'limi → muvofiqlik → topilmalar → KPI → byudjet → kirish; o'ng panel — sozlamalar va MCM); "Ko'proq" menyusi `src/ui/results/menu.js`; talablar REQ-UXF-010, 011. **Qanday tekshirildi:** `npm test`; `npm run test:screens` (uch holat × o'lchamlar — karta birinchi ekranda, "Hisobot" bitta); `cases-snapshot --compare` 91 / 91; `src/engine/`, `src/report/` — `git diff` bo'sh. **Qoldiq va savollar:** `docs/RISKS.md` R-32 (P22-3).
+
+**P22-7 — nima qilindi:** `CHANGELOG.md` "[ilova] — P22-7"; AI qamrovi (a) shablon qoralamasi va (b) sertifikat bilan cheklandi (`PAYLOAD_SHAPES`, promptlar, sxemalar — faqat toraytirildi); deterministik "Tushuntirish" (`src/ui/explain/`, barcha rejimlar) va "O'xshash shablonlardan manba taklifi" (`src/ui/sources/`); R-28 qarorlari: "kalibrlanayotgan asbob" savoli (`mpe_source_uut`), oy nomlari lug'ati, almashinuv muddati 15 daqiqa; talablar REQ-UXF-012, 013, REQ-AIA-003 / 008–011 yangilandi. **Qanday tekshirildi:** `npm test`; `cases-snapshot --compare` 91 / 91 bit darajasida bir xil; `src/engine/`, `src/report/` — o'zgarmagan (dvigatel xeshi o'sha); `npm run test:screens` (Chromium, 90 skrinshot — xatosiz); Chromium da tutun-testi (natija ekrani, manba taklifi oynasi). **Nima qoldi:** egasiga savollar (R-28: builtin DRAFT shablonlar, bosma ilova, birliksiz moslash); AI oynasi (yoqilgan holat) va reestrdagi kirish nuqtasi real brauzerda qo'lda ko'rilmagan (jsdom testlari); Firefox / Safari.
 
 ## P15 — O'zbekistondagi server (hosting qaroridan keyin)
 
