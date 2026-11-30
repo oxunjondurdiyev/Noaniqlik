@@ -14,11 +14,11 @@
 import { cleanRole } from './acceptance.js';
 
 export const AI_ENTITY = 'ai';
-export const AI_ACTIONS = Object.freeze(['ai_prepare', 'ai_copy', 'ai_send', 'ai_response', 'ai_accept', 'ai_reject', 'ai_save', 'ai_enable', 'ai_disable']);
+export const AI_ACTIONS = Object.freeze(['ai_prepare', 'ai_copy', 'ai_send', 'ai_response', 'ai_accept', 'ai_reject', 'ai_save', 'ai_enable', 'ai_disable', 'ai_uut']);
 export const AI_MODES = Object.freeze(['paste', 'api']);
 export const AI_EXCHANGE_STORE = 'ai_exchange';
-/** Almashinuv yozuvining yashash muddati (1 soat) */
-export const AI_EXCHANGE_TTL_MS = 3600000;
+/** Almashinuv yozuvining yashash muddati — 15 daqiqa (egasi qarori R-28 (4) b, 2026-11-30; avval 1 soat) */
+export const AI_EXCHANGE_TTL_MS = 900000;
 
 const HASH_RE = /^[0-9a-f]{64}$/;
 const CODE_RE = /^[A-Za-z0-9_.:\[\]/@-]{1,96}$/;

@@ -192,3 +192,10 @@
 @media (max-width: 719px) {
   #results-content [data-mv-section] > .data-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
+
+/* ─── P22-7: "Tushuntirish" bloki (deterministik, AI'siz) — topilmalardan keyin, standart holatda yopiq ─── */
+.explain-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-2); }
+.explain-item { padding: var(--s-2) var(--s-3); border: 1px solid var(--c-border); border-radius: var(--r-card); }
+.explain-text { color: var(--c-text); }
+.explain-why, .explain-fix { margin-top: var(--s-1); font-size: .82rem; color: var(--c-text-2); }
+.explain-scope { margin-right: var(--s-1); }

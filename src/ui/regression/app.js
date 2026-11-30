@@ -212,8 +212,10 @@ function renderResult() {
   const notice = state.template && window.UCTemplates && !r.error ? window.UCTemplates.reportNoticeHTML(state.template, r) : '';
   // Bo'lim mazmuni src/js/report.js da (i18n matnlari va escHtml bilan yig'iladi)
   el.innerHTML = `<h3 class="rg-card-title">${esc(t('rg_result_title'))}</h3>${notice}` +
-    window.Results.regressionSection(r, { plots: last.plots, residualTable: true });
+    window.Results.regressionSection(r, { plots: last.plots, residualTable: true }) + explainBlock(r, 'regression');
 }
+/* P22-7: natija ostida "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; faqat ekranda */
+function explainBlock(r, key) { return window.UCExplain && r && !r.error ? window.UCExplain.html(r, null, { key }) : ''; }
 
 /* ─── Amallar ─── */
 function calculate() {

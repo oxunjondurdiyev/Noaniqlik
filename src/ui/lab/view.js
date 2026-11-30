@@ -68,6 +68,18 @@ function standardCardHTML(s, m, ctx) {
     </li>`;
 }
 
+/* P22-7: AI ning ikkinchi (va oxirgi) kirish nuqtasi — "Sertifikatdan reestr yozuvi". Yoqilgan bo'lsa tugma
+   (`data-ai-open` — src/ui/ai-boot.js dinamik yuklaydi), o'chiq bo'lsa kichik havola → laboratoriya sozlamalari
+   (faqat AI ni yoqa oladigan rollar uchun faol; boshqalarga — izoh). m.ai: { enabled, canToggle } yoki yo'q. */
+function aiEntryHTML(m, ctx) {
+  if (!m.ai) return '';
+  const fn = 'certificate_extract';
+  const setup = m.ai.canToggle
+    ? `<button type="button" class="btn btn-ghost btn-sm" data-ai-setup="${fn}" data-open-lab="1"${m.ai.enabled ? ' hidden' : ''}>${ctx.esc(ctx.t('ai_setup_link'))}</button>`
+    : `<span class="text-xs text-muted" data-ai-setup="${fn}" data-ai-setup-note="1"${m.ai.enabled ? ' hidden' : ''}>${ctx.esc(ctx.t('ai_setup_link'))} — ${ctx.esc(ctx.t('ai_setup_admin'))}</span>`;
+  return `<button type="button" class="btn btn-outline btn-sm" data-ai-open="${fn}"${m.ai.enabled ? '' : ' hidden'}${dis(m.readOnly)}>${ctx.esc(ctx.t('ai_open_certificate_extract'))}</button>${setup}`;
+}
+
 export function standardsListHTML(m, ctx) {
   return `<div class="card rg-card" data-lb-list="standards">
     <div class="rg-actions">
@@ -75,6 +87,7 @@ export function standardsListHTML(m, ctx) {
       <button type="button" class="btn btn-outline btn-sm" data-lb-act="import"${dis(m.readOnly)}>${ctx.esc(ctx.t('lb_import'))}</button>
       <button type="button" class="btn btn-outline btn-sm" data-lb-act="export-json">${ctx.esc(ctx.t('lb_export_json'))}</button>
       <button type="button" class="btn btn-outline btn-sm" data-lb-act="export-csv">${ctx.esc(ctx.t('lb_export_csv'))}</button>
+      ${aiEntryHTML(m, ctx)}
     </div>
     <p class="text-xs text-muted">${ctx.esc(ctx.t('lb_import_hint'))}</p>
     ${m.standards.length ? `<ul class="lb-cards lb-std-cards" data-lb-cards="standards">${m.standards.map(s => standardCardHTML(s, m, ctx)).join('')}</ul>`
