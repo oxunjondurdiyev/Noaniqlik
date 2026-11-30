@@ -1,0 +1,135 @@
+{
+ "id": "ISO28037-E.3.2",
+ "source": "ISO 28037:2026",
+ "clause": "E.3.2 (7-band, 7.2.1; 10.3.2)",
+ "formula": "7-band — stimul va javob noaniqligi, kovariatsiyasiz; 10.3 — to'g'ri baholash",
+ "title": "To'g'ri chiziq, u(x_i) va u(y_i); to'g'ri baholash x₀ = 0,980, u(x₀) = 0,005",
+ "status": "verified",
+ "transcribed": "owner, 2026-11-26",
+ "note": "y, u(y) — pmol/mol. discrepancy: \"D-24\" qatorlari — dvigatel (York et al. 2004) u(a), u(b), u(a, b) ni ≈ 1 % kichik beradi; qiymat va tolerans O'ZGARTIRILMAYDI (tests/cases/DISCREPANCIES.md D-24; egasiga 3-savol). \"noCovariance\" — manbadagi salbiy misol: kovariatsiya e'tiborsiz qoldirilsa NOTO'G'RI 16,6 pmol/mol chiqadi.",
+ "input": {
+  "format": "uc-regression/1",
+  "method": "WTLS",
+  "model": {
+   "degree": 1
+  },
+  "units": {
+   "x": "1",
+   "y": "pmol/mol"
+  },
+  "points": [
+   {
+    "x": 0.8968,
+    "ux": 0.004,
+    "y": 215,
+    "uy": 0.8
+   },
+   {
+    "x": 0.9232,
+    "ux": 0.0022,
+    "y": 221.5,
+    "uy": 3
+   },
+   {
+    "x": 0.9557,
+    "ux": 0.0032,
+    "y": 231.22,
+    "uy": 0.6
+   },
+   {
+    "x": 1.012,
+    "ux": 0.0068,
+    "y": 241.8,
+    "uy": 0.9
+   },
+   {
+    "x": 1.0655,
+    "ux": 0.0068,
+    "y": 256.84,
+    "uy": 0.63
+   }
+  ],
+  "predict": [
+   {
+    "x": 0.98,
+    "ux": 0.005
+   }
+  ]
+ },
+ "expected": [
+  {
+   "path": "params.0.value",
+   "value": -3.4964,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "params.1.value",
+   "value": 244.4391,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "chi2.obs",
+   "value": 2.839,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "chi2.nu",
+   "value": 3,
+   "tol": 0
+  },
+  {
+   "path": "chi2.crit",
+   "value": 7.815,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (95 % kvantil)"
+  },
+  {
+   "path": "predictions.0.y",
+   "value": 236.05,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "predictions.0.u",
+   "value": 1.4,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "params.0.u",
+   "value": 11.7272,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-24"
+  },
+  {
+   "path": "params.1.u",
+   "value": 12.1996,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-24"
+  },
+  {
+   "path": "covariance.0.1",
+   "value": -142.8465,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-24"
+  },
+  {
+   "path": "correlation.0.1",
+   "value": -0.9985,
+   "tol": 0.00005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-24"
+  }
+ ],
+ "noCovariance": {
+  "value": 16.6,
+  "tol": 0.05,
+  "formula": "√(u²(a) + x₀²·u²(b) + b²·u²(x₀)) — u(a, b) siz (NOTO'G'RI)"
+ }
+}

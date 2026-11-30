@@ -25,3 +25,7 @@ Eslatma: termometr faylidagi kuzatuvlar o'quv maqsadidagi namuna qiymatlar (MS-M
 | `note` | manbada berilmagan to'ldiruvchi qiymatlar (birlik belgisi, tekshirilmaydigan o'rtacha) — ochiq yozilgan |
 
 Kutilgan qiymat yoki tolerans "o'tsin" deb o'zgartirilmaydi — mos kelmasa farq egasiga yoziladi (hozir: D-23, G9 ning ikki qatori). Test: `tests/engine/medical.iso20914.test.js`.
+
+## Litsenziyalangan ISO standartlari misollari (P23)
+
+`iso11352-2025/` (C.1, C.2), `iso21748-2017/` (C.1), `iso28037-2026/` (E.2.2, E.3.2) — egasi 2026-11-26 da olgan rasmiy nusxalardan ko'chirilgan **son qiymatlar** (`transcribed: owner, 2026-11-26`). Standart matni, PDF yoki skan repoda **yo'q va joylanmaydi** (litsenziya — xizmat doirasida foydalanish). Har faylda: `source` (standart shifri), `clause`, `formula` / `table`, `status`, `transcribed`; har qatorda `tol` (manbada ko'rsatilgan oxirgi xonaning ½ birligi; boshqa bo'lsa — `reason`). Qiymat yoki tolerans "o'tsin" deb o'zgartirilmaydi: farq — `discrepancy` belgisi + `tests/cases/DISCREPANCIES.md` + todo-test (hozir **D-24**, E.3.2). `status: "derived"` / `kind: "contrast"` qatorlari — manba qiymati emas (formuladan hosila yoki egasi hisobi), izohida yozilgan. Yordamchi: `tests/tools/iso-fixture.js`.

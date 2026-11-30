@@ -5,7 +5,11 @@
    Yondashuvlar (approach):
      NORDTEST        — u_c = √(u(R_w)² + u(bias)²)                 Nordtest TR 537 ed. 4 §3.2 (p. 10)
      QUAM_RECOVERY   — aniqlik + tiklanish R_m (t-test)            QUAM:2012 §7.7, Example A4 (pp. 65–68)
-     REPRODUCIBILITY — u_c = s_R (+ qamralmagan omillar)           QUAM:2012 §7.6, A6; Nordtest §7; ISO 21748 (unverified)
+     REPRODUCIBILITY — u_c = s_R (+ qamralmagan omillar)           QUAM:2012 §7.6, A6; Nordtest §7; ISO 21748:2017 §10
+   Standart tanlovi (P23, `spec.standard`; maydon YO'Q — avvalgi xatti-harakat bit darajasida saqlanadi):
+     NORDTEST + 'ISO 11352:2025'        — PT: 1,25·s_R/√n_p (Formula (8)); A5 ogohlantirishlari (§8.2, §8.3.2, §8.3.3);
+     NORDTEST + 'NT TR 537 ed.4'        — avvalgi hisob, hisobotda standart nomi;
+     REPRODUCIBILITY + 'ISO 21748:2017' — Formula (14)–(15), n_r (11-band, Table 1) — iso21748.js.
      LEVEL_DEPENDENT — u(x) = √(s₀² + (x·s₁)²)                     QUAM:2012 E.5.2.1 Eq. [1] (p. 117)
    Gibrid: har qanday yondashuvga `additional[]` — asos QAMRAMAGAN omillar (X11 nazorati bilan).
    Empirik kattalik (isEmpiricalMeasurand): usul bias'i ta'rif bo'yicha 0 (QUAM:2012 §7.9.2; X12).
@@ -17,6 +21,8 @@ import { evaluateRw } from './rw.js';
 import { evaluateBias, MIN_PT_ROUNDS } from './bias.js';
 import { evaluateRecovery } from './recovery.js';
 import { evaluateReproducibility } from './reproducibility.js';
+import { evaluateIso21748, ISO21748_REFS } from './iso21748.js';
+import { TOPDOWN_STANDARDS, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES } from './standards.js';
 import { levelUncertainty, fitLevelModel } from './level.js';
 import { coverage } from '../coverage.js';
 
@@ -27,8 +33,14 @@ export const TOPDOWN_APPROACHES = ['NORDTEST', 'QUAM_RECOVERY', 'REPRODUCIBILITY
 export const APPROACH_REF = {
   NORDTEST: 'Nordtest TR 537 ed. 4 (2017) §3.2',
   QUAM_RECOVERY: 'EURACHEM/CITAC QUAM:2012 §7.7, Example A4',
-  REPRODUCIBILITY: 'EURACHEM/CITAC QUAM:2012 §7.6; Nordtest TR 537 ed. 4 §7; ISO 21748',
+  REPRODUCIBILITY: 'EURACHEM/CITAC QUAM:2012 §7.6; Nordtest TR 537 ed. 4 §7; ISO 21748',   // maydon yo'q (eski hisob) — matn o'zgarmagan
   LEVEL_DEPENDENT: 'EURACHEM/CITAC QUAM:2012 Appendix E.5, Eq. [1]',
+};
+/** `spec.standard` berilgan hisobda yondashuv manbasi (P23). */
+export const STANDARD_APPROACH_REF = {
+  [STD_ISO_11352]: 'ISO 11352:2025 §8.2, §8.3',
+  [STD_NORDTEST]: APPROACH_REF.NORDTEST,
+  [STD_ISO_21748]: 'ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1',
 };
 
 /** Qo'shimcha (gibrid) hissa toifalari — X11 (ikki marta hisoblash) shu toifalar bo'yicha tekshiradi. */
@@ -72,13 +84,20 @@ export const TOPDOWN_WARNINGS = {
   topdown_sr_check_failed: { severity: 'warning', ref: 'ISO 21748 (repoda yo\'q — tekshirilmagan); QUAM:2012 §7.6.2 c) (p. 18)' },
   topdown_unverified: { severity: 'info', ref: 'CLAUDE.md — ISO 21748 pullik, docs/references/ da yo\'q' },
   zero_u: { severity: 'warning', ref: 'CLAUDE.md: U = 0 bo\'lgan natija ogohlantirishsiz hisobotga chiqmaydi; ISO/IEC 17025:2017 §7.6' },
+  // P23 — ISO 11352:2025 minimal ma'lumot talablari (faqat standard: 'ISO 11352:2025' da chiqadi)
+  rw_n_lt_20: { severity: 'warning', ref: 'ISO 11352:2025 §8.2 (va Foreword): u(R_w) uchun kamida 20 ta o\'lchash' },
+  rw_n_lt_20_preliminary: { severity: 'info', ref: 'ISO 11352:2025 §8.2 (va Foreword): 20 tadan kam o\'lchash — faqat dastlabki baho' },
+  crm_runs_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.2: CRM — kamida 6 ta seriya' },
+  pt_samples_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.3: PT — kamida 6 ta namuna' },
+  // P23 — ISO 21748:2017: formula standartdan, lekin manbada raqamli misoli yo'q qismlar (u(δ̂), n_r > 1, qo'shimcha hadlar)
+  topdown_no_source_example: { severity: 'info', ref: 'ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1 — manba misolisiz (tests/fixtures/iso21748-2017: faqat C.1)' },
   topdown_level_few: { severity: 'info', ref: 'EURACHEM/CITAC QUAM:2012 E.5.5.2, 1-qadam (p. 119): kamida 10 ta daraja' },
 };
 export const TOPDOWN_ERRORS = [
   'topdown_bad_spec', 'topdown_bad_approach', 'topdown_bad_data', 'topdown_mixed_scale', 'topdown_need_scale',
   'topdown_unit_mismatch', 'topdown_zero_mean', 'topdown_too_few', 'topdown_need_rw', 'topdown_need_bias',
   'topdown_need_uref', 'topdown_need_recovery', 'topdown_need_reproducibility', 'topdown_need_level',
-  'topdown_level_fit_negative',
+  'topdown_level_fit_negative', 'invalid_precision',
 ];
 
 /** Qo'shimcha (gibrid) hissa: tayyor u yoki |c|·u(parametr) (QUAM:2012 Table A6.3, Note 4, p. 85). */
@@ -106,6 +125,11 @@ function evaluateCore(spec) {
   const ctx = makeContext(spec.scale || {}, spec.relativeUnit);
   const empirical = spec.isEmpiricalMeasurand === true;
   const settings = spec.settings || {};
+  // P23: standart tanlovi. Maydon yo'q — null (avvalgi xatti-harakat, natijaga yangi maydon qo'shilmaydi).
+  const standard = has(spec.standard) ? String(spec.standard) : null;
+  if (standard !== null && !(TOPDOWN_STANDARDS[approach] || []).includes(standard)) fail('topdown_bad_spec', `standard: ${standard} (${approach})`);
+  const iso11352 = standard === STD_ISO_11352;
+  const standardRefs = [];
   // Ref: Nordtest TR 537 ed. 4 §3.2, 6-qadam (p. 10): U = 2·u_c (taxminan 95 %); QUAM:2012 A6 (p. 86): k = 2
   const k = has(settings.k) ? num(settings.k, 'settings.k') : 2;
   if (!(k > 0)) fail('topdown_bad_data', 'settings.k');
@@ -140,18 +164,31 @@ function evaluateCore(spec) {
     out.rw = evaluateRw(spec.rw, ctx);
     [...BASE_COVERS.rw, ...((spec.rw && spec.rw.covers) || [])].forEach(c => covered.add(c));
     row('rw', 'rw', out.rw.u, { nu: out.rw.nu });
+    if (iso11352) {
+      standardRefs.push('ISO 11352:2025 §8.2');
+      // Ref: ISO 11352:2025 §8.2 (va Foreword) — kamida 20 ta o'lchash; n ma'lum manbalar: nazorat qatori va tayyor s (n bilan).
+      // "Dastlabki baho" belgisi (rw.preliminary) — yumshoq matn (info).
+      const few = out.rw.components.filter(c => (c.type === 'control_series' || c.type === 'stated') && c.n !== null && c.n < ISO11352_MIN_RW_N);
+      if (few.length) warn(spec.rw.preliminary === true ? 'rw_n_lt_20_preliminary' : 'rw_n_lt_20', { value: String(Math.min(...few.map(c => c.n))) });
+    }
   }
 
   if (approach === 'NORDTEST') {
     if (spec.bias) {
-      out.bias = evaluateBias(spec.bias, ctx);
+      out.bias = evaluateBias(spec.bias, ctx, { standard });
+      if (out.bias.refs) standardRefs.push(...out.bias.refs);
       // Ref: QUAM:2012 §7.9.2–7.9.3 (p. 21): empirik usulda bias faqat laboratoriya ishiga tegishli bo'lishi mumkin —
       // tayanch qiymat shu usulning o'zi bilan olingan bo'lsa (referenceByMethod). Aks holda usul bias'i = 0.
       const x12 = empiricalBias(spec.bias, 'bias');
       out.bias.included = x12.included; out.bias.referenceMethod = x12.reference;
       row('bias', 'bias', out.bias.u, { included: x12.included, nu: out.bias.nu, ...(x12.flag ? { flag: 'X12' } : {}) });
       if (x12.included) covered.add('reference_material');
-      if (spec.bias.type === 'pt' && out.bias.n < MIN_PT_ROUNDS) warn('topdown_few_pt_rounds', { value: String(out.bias.n) });
+      if (iso11352) {
+        // Ref: ISO 11352:2025 §8.3.3 — PT: kamida 6 namuna; §8.3.2 — CRM: kamida 6 seriya (n berilgan yozuvlar bo'yicha)
+        if (spec.bias.type === 'pt' && out.bias.n < ISO11352_MIN_PT_SAMPLES) warn('pt_samples_lt_6', { value: String(out.bias.n) });
+        const runs = spec.bias.type === 'crm' ? out.bias.items.filter(it => it.n !== null).map(it => it.n) : [];
+        if (runs.length && Math.min(...runs) < ISO11352_MIN_CRM_RUNS) warn('crm_runs_lt_6', { value: String(Math.min(...runs)) });
+      } else if (spec.bias.type === 'pt' && out.bias.n < MIN_PT_ROUNDS) warn('topdown_few_pt_rounds', { value: String(out.bias.n) });
     } else if (!empirical) warn('topdown_no_bias');
   }
 
@@ -170,7 +207,26 @@ function evaluateCore(spec) {
     }
   }
 
-  if (approach === 'REPRODUCIBILITY') {
+  if (approach === 'REPRODUCIBILITY' && standard === STD_ISO_21748) {
+    // P23: ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1. Avvalgi yo'lning bloklari bu rejimda ishlatilmaydi.
+    if (spec.labRepeatability || spec.methodBias) fail('topdown_bad_spec', `${spec.labRepeatability ? 'labRepeatability' : 'methodBias'}: not used with standard ${STD_ISO_21748}`);
+    const rp = evaluateIso21748(spec.reproducibility, ctx);
+    out.reproducibility = { sR: rp.sR, sr: rp.sr, sRUsed: rp.sRHat, lab: null, uDelta: rp.uDelta, unverified: [],
+      sL2: rp.sL2, nR: rp.nR, p: rp.p, n: rp.n, uMu: rp.uMu, biasCorrected: rp.biasCorrected, extras: rp.extras, noExample: rp.noExample };
+    [...BASE_COVERS.sR, ...((spec.reproducibility && spec.reproducibility.covers) || [])].forEach(c => covered.add(c));
+    row('sR', 'sR', rp.sRHat);
+    standardRefs.push(ISO21748_REFS.combined);
+    if (rp.nR > 1) standardRefs.push(ISO21748_REFS.routineMean);
+    if (rp.uDelta !== null) {
+      standardRefs.push(ISO21748_REFS.uDelta);
+      // Empirik usul: usul bias'i ta'rif bo'yicha 0 → u(δ̂) — X12 qoidasi bo'yicha (QUAM:2012 §7.9.2)
+      const x12 = empiricalBias(spec.reproducibility, 'reproducibility');
+      out.reproducibility.uDeltaIncluded = x12.included;
+      row('uDelta', 'bias', rp.uDelta, { included: x12.included, ...(x12.flag ? { flag: 'X12' } : {}) });
+    }
+    for (const e of rp.extras) row(e.id, 'additional', e.u, { name: e.name, category: 'other' });
+    if (rp.noExample.length) warn('topdown_no_source_example', { value: rp.noExample.join(', ') });
+  } else if (approach === 'REPRODUCIBILITY') {
     out.reproducibility = evaluateReproducibility(spec.reproducibility, spec.labRepeatability, spec.methodBias, ctx);
     const rp = out.reproducibility;
     [...BASE_COVERS.sR, ...((spec.reproducibility && spec.reproducibility.covers) || [])].forEach(c => covered.add(c));
@@ -261,7 +317,8 @@ function evaluateCore(spec) {
     engineVersion: ENGINE_VERSION,
     mode: 'TOP_DOWN',
     format: TOPDOWN_FORMAT,
-    approach, approachRef: APPROACH_REF[approach],
+    approach, approachRef: standard === null ? APPROACH_REF[approach] : STANDARD_APPROACH_REF[standard],
+    ...(standard === null ? {} : { standard, standardRefs }),
     hybrid: additional.length > 0,
     isEmpiricalMeasurand: empirical,
     scale: ctx.relative ? 'relative' : 'absolute',
@@ -299,4 +356,7 @@ export { evaluateBias, BIAS_TYPES, ROBUST_SD_FACTOR, MIN_PT_ROUNDS } from './bia
 export { evaluateRecovery, RECOVERY_CORRECTIONS } from './recovery.js';
 export { evaluateReproducibility, LIMIT_FACTOR } from './reproducibility.js';
 export { levelUncertainty, fitLevelModel } from './level.js';
+export { evaluateIso21748, ISO21748_REFS } from './iso21748.js';
+export { TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748,
+  ISO11352_PT_FACTOR, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES } from './standards.js';
 export { makeContext, TopDownError } from './scale.js';
