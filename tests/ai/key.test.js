@@ -130,10 +130,10 @@ test('to\'liq oqim (mock): kalit IndexedDB, eksport va auditda yo\'q', async () 
   const ss = memory();
   K.setKey(KEY, ss);
   const id = S.newExchangeId();
-  const rec = await S.putExchange(db, { id, fn: 'explain', role: 'admin', lang: 'uz', mode: 'api', promptId: 'uc-ai/explain', promptVersion: '1.0.0', promptText: 'PROMPT', payloadHash: 'a'.repeat(64), schemaId: 'explain', createdAt: new Date().toISOString(), status: 'pending' });
+  const rec = await S.putExchange(db, { id, fn: 'certificate_extract', role: 'admin', lang: 'uz', mode: 'api', promptId: 'uc-ai/certificate_extract', promptVersion: '1.0.0', promptText: 'PROMPT', payloadHash: 'a'.repeat(64), schemaId: 'certificate', createdAt: new Date().toISOString(), status: 'pending' });
   const calls = [];
   const res = await T.callApi({ key: K.getKey(ss), request: T.buildApiRequest({ promptText: rec.promptText, responseSchema: SCHEMA }), fetchImpl: mockFetch(200, okBody, calls) });
-  await S.aiAudit(db, { action: 'ai_send', fn: 'explain', mode: 'api', model: res.model, payloadHash: rec.payloadHash, role: 'admin' });
+  await S.aiAudit(db, { action: 'ai_send', fn: 'certificate_extract', mode: 'api', model: res.model, payloadHash: rec.payloadHash, role: 'admin' });
   await S.putExchange(db, { ...rec, status: 'answered', responseText: res.text, model: res.model });
   await S.saveLabSettings(db, { ...(await S.getLabSettings(db)), aiEnabled: true }, { actor: 'admin' });
   const dump = [await S.exportAll(db), JSON.stringify(await db.listAudit()), JSON.stringify(await db.list('ai_exchange')), JSON.stringify(await db.list('settings'))].join('\n');
