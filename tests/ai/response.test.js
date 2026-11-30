@@ -15,7 +15,7 @@ const E = require('../../src/engine/index.js');
 const ROOT = path.join(__dirname, '..', '..');
 const schema = n => JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas/ai', n + '.schema.json'), 'utf8'));
 const METH = JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas/methodology.schema.json'), 'utf8'));
-const S = { tpl: schema('template-draft'), cert: schema('certificate'), expl: schema('explain'), sug: schema('source-suggest') };
+const S = { tpl: schema('template-draft'), cert: schema('certificate') };
 
 const DOC = `5.1. Termometr ko'rsatishi t (°C) etalon termometr ko'rsatishi ts bilan solishtiriladi: E = t - ts.
 5.2. Etalon termometrning kengaytirilgan noaniqligi U = 0,02 °C (k = 2), sertifikat bo'yicha.
@@ -40,17 +40,16 @@ test('javob sxemalari: mahalliy validator qabul qiladi; Anthropic structured out
     for (const kw of ['oneOf', '"not"', 'minimum', 'maximum', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems']) assert.ok(!text.includes(kw), kw);
     (function walk(n) { if (n && typeof n === 'object') { if (n.type === 'object') assert.equal(n.additionalProperties, false); Object.values(n).forEach(walk); } })(s);
   }
-  // sxemalarda natija maydoni yo'q
-  for (const s of [S.expl, S.sug]) assert.ok(!/"number"/.test(JSON.stringify(s)), 'c / d javobida son maydoni yo\'q');
 });
 
 test('prompt shablonlari: id + semver; matnda payload va sxema; qo\'riqchidan o\'tmagan payload — xato', () => {
   for (const p of Object.values(PROMPTS)) { assert.match(p.id, /^uc-ai\//); assert.match(p.version, /^\d+\.\d+\.\d+$/); }
-  const payload = P.buildSourceSuggestPayload({ params: ['x'], measurements: {}, model: { formula: 'y = x' }, settings: {}, typeB: [] }, { lang: 'uz' });
-  const pr = buildPrompt(payload, S.sug);
-  assert.deepEqual([pr.promptId, pr.promptVersion], ['uc-ai/source_suggest', '1.0.0']);
-  assert.ok(pr.text.includes(P.serializePayload(payload)) && pr.text.includes('"suggestions"') && pr.text.startsWith('[uc-ai/source_suggest@1.0.0]'));
-  assert.throws(() => buildPrompt({ ...payload, result: { y: '1' } }, S.sug), e => e.code === 'ai_payload_unknown_key');
+  assert.deepEqual(Object.keys(PROMPTS), ['template_draft', 'certificate_extract']);           // P22-7: explain / source_suggest olib tashlangan
+  const payload = P.buildTemplateDraftPayload({ text: DOC }, { lang: 'uz', documentConsent: true });
+  const pr = buildPrompt(payload, S.tpl);
+  assert.deepEqual([pr.promptId, pr.promptVersion], ['uc-ai/template_draft', '1.0.0']);        // matn o'zgarmagan — versiya ham
+  assert.ok(pr.text.includes(P.serializePayload(payload)) && pr.text.includes('"sources"') && pr.text.startsWith('[uc-ai/template_draft@1.0.0]'));
+  assert.throws(() => buildPrompt({ ...payload, result: { y: '1' } }, S.tpl), e => e.code === 'ai_payload_unknown_key');
   assert.throws(() => buildPrompt(payload, null), e => e.code === 'ai_schema_required');
   // rasm: base64 prompt matniga kirmaydi
   const img = buildPrompt(P.buildCertificatePayload({ data: 'iVBORw0KGgo=', mediaType: 'image/png' }, { documentConsent: true }), S.cert);
@@ -58,57 +57,34 @@ test('prompt shablonlari: id + semver; matnda payload va sxema; qo\'riqchidan o\
 });
 
 test('noto\'g\'ri JSON, ortiqcha matn, juda katta / chuqur javob, sxemaga mos kelmaydigan javob — rad etiladi', () => {
-  const ctx = { schema: S.expl, payload: { findings: [{ code: 'n_small' }] } };
-  const code = t => R.parseResponse('explain', t, ctx).code;
+  const ctx = { schema: S.cert, documentText: CERT };
+  const code = t => R.parseResponse('certificate_extract', t, ctx).code;
+  const min = JSON.stringify(certResp());
   assert.equal(code('salom'), 'ai_response_not_json');
-  assert.equal(code('Mana javob: {"summary":"a","items":[]}'), 'ai_response_not_json');
-  assert.equal(code('{"summary":"a","items":[]} // izoh'), 'ai_response_not_json');
+  assert.equal(code('Mana javob: ' + min), 'ai_response_not_json');
+  assert.equal(code(min + ' // izoh'), 'ai_response_not_json');
   assert.equal(code('[1,2]'), 'ai_response_not_json');
-  assert.equal(code('{"summary": NaN}'), 'ai_response_not_json');
+  assert.equal(code('{"unit": NaN}'), 'ai_response_not_json');
   assert.equal(code(123), 'ai_response_not_text');
-  assert.equal(code('{"summary":"' + 'x'.repeat(R.RESPONSE_LIMITS.chars) + '","items":[]}'), 'ai_response_too_large');
-  assert.equal(code(JSON.stringify({ summary: 'x'.repeat(R.RESPONSE_LIMITS.string + 1), items: [] })), 'ai_response_too_large');
+  assert.equal(code('{"unit":"' + 'x'.repeat(R.RESPONSE_LIMITS.chars) + '"}'), 'ai_response_too_large');
+  assert.equal(code(JSON.stringify(certResp({ unit: 'x'.repeat(R.RESPONSE_LIMITS.string + 1) }))), 'ai_response_too_large');
   assert.equal(code('{"a":'.repeat(20) + '1' + '}'.repeat(20)), 'ai_response_too_deep');
-  assert.equal(code('{"summary":"a"}'), 'ai_response_schema');
-  assert.equal(code('{"summary":"a","items":[],"y":1.23,"U":0.04}'), 'ai_response_schema');          // natija maydoni — sxemada yo'q
-  assert.equal(code('{"summary":"a","items":[{"code":"n_small","text":"t","action":"delete"}]}'), 'ai_response_schema');
-  assert.equal(code('{"summary":5,"items":[]}'), 'ai_response_schema');
-  assert.equal(code('{"summary":"","items":[]}'), 'ai_response_empty');
+  assert.equal(code('{"unit":"°C"}'), 'ai_response_schema');
+  assert.equal(code(JSON.stringify({ ...certResp(), y: 1.23, U: 0.04 })), 'ai_response_schema');     // natija maydoni — sxemada yo'q
+  assert.equal(code(JSON.stringify(certResp({ unit: 5 }))), 'ai_response_schema');
+  assert.equal(code(JSON.stringify(certResp({ certificate: null, calibrator: null, accreditation: null, date: null, validUntil: null, points: [] }))), 'ai_response_empty');
   assert.equal(R.parseResponse('evaluate', '{}', ctx).code, 'ai_payload_bad_function');
-  assert.equal(R.parseResponse('explain', '{}', {}).code, 'ai_schema_required');
+  assert.equal(R.parseResponse('certificate_extract', '{}', {}).code, 'ai_schema_required');
   // chat oynasidan nusxalangan yagona ``` to'sig'i — qabul
-  assert.equal(R.parseResponse('explain', '```json\n{"summary":"a","items":[]}\n```', ctx).ok, true);
+  assert.equal(R.parseResponse('certificate_extract', '```json\n' + min + '\n```', ctx).ok, true);
 });
 
-test('c) tushuntirish: faqat yuborilgan kodlar; HTML / skriptli band tashlanadi', () => {
-  const ctx = { schema: S.expl, payload: { findings: [{ code: 'n_small' }, { code: 'zero_s' }] } };
-  const r = R.parseResponse('explain', JSON.stringify({ summary: 'Umumiy izoh', items: [
-    { code: 'n_small', text: 'Kuzatuvlar soni kam.' }, { code: 'n_small', text: 'takror' }, { code: 'invented_code', text: 'x' },
-    { code: 'zero_s', text: '<img src=x onerror=alert(1)>' }] }), ctx);
-  assert.equal(r.ok, true);
-  assert.deepEqual(r.items, [{ code: 'n_small', text: 'Kuzatuvlar soni kam.' }]);
-  assert.deepEqual(r.rejected.map(x => x.code), ['duplicate', 'unknown_code', 'markup']);
-  const s = R.parseResponse('explain', JSON.stringify({ summary: '<script>alert(1)</script>', items: [{ code: 'zero_s', text: 'ok' }] }), ctx);
-  assert.equal(s.summary, '');
-});
-
-test('d) manba taklifi: qiymatsiz; noma\'lum kirish, MPE (uch tilda), belgilash — rad; "specification" — ogohlantirish bilan', () => {
-  const payload = P.buildSourceSuggestPayload({ params: ['t', 'ts'], measurements: {}, model: { formula: 'E = t - ts' }, settings: { modelKind: 'error' }, typeB: [] });
-  const ctx = { schema: S.sug, payload };
-  const sg = (name, o = {}) => ({ input: 'ts', name, kind: 'other', distribution: 'rect', why: 'sabab', ...o });
-  const r = R.parseResponse('source_suggest', JSON.stringify({ suggestions: [
-    sg('Etalon dreyfi', { kind: 'drift' }), sg('Etalon pasporti', { kind: 'specification', distribution: 'unknown' }),
-    sg('Termometrning ruxsat etilgan xatosi (MPE)'), sg('Пределы допускаемой погрешности термометра'), sg('Accuracy class of the device'),
-    sg('Boshqa', { why: 'maximum permissible error of the instrument' }), sg('Noma\'lum', { input: 'zz' }), sg('<b>x</b>'), sg('Etalon dreyfi'), sg('') ] }), ctx);
-  assert.equal(r.ok, true);
-  assert.deepEqual(r.suggestions, [
-    { input: 'ts', name: 'Etalon dreyfi', kind: 'drift', distribution: 'rect', why: 'sabab', caution: false },
-    { input: 'ts', name: 'Etalon pasporti', kind: 'specification', distribution: '', why: 'sabab', caution: true }]);
-  assert.deepEqual(r.rejected.map(x => x.code), ['mpe_source', 'mpe_source', 'mpe_source', 'mpe_source', 'unknown_input', 'markup', 'duplicate', 'bad_name']);
-  // son maydoni bo'lsa — sxema rad etadi
-  assert.equal(R.parseResponse('source_suggest', JSON.stringify({ suggestions: [{ ...sg('x'), halfWidth: 0.1 }] }), ctx).code, 'ai_response_schema');
-  const many = R.parseResponse('source_suggest', JSON.stringify({ suggestions: Array.from({ length: 14 }, (_, i) => sg('Manba ' + i)) }), ctx);
-  assert.equal(many.suggestions.length, R.RESPONSE_LIMITS.suggestions);
+test('P22-7: c) tushuntirish va d) manba taklifi AI funksiyasi emas — javobi umuman qabul qilinmaydi', () => {
+  for (const fn of ['explain', 'source_suggest']) {
+    assert.equal(R.parseResponse(fn, '{"summary":"a","items":[],"suggestions":[]}', { schema: S.cert, payload: { findings: [] } }).code, 'ai_payload_bad_function');
+  }
+  const code = fs.readFileSync(path.join(ROOT, 'src/ai/response.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(code, /checkExplain|checkSuggest|suggestions/);
 });
 
 test('a) shablon qoralamasi: AI_DRAFT; sonlar shablonda EMAS — alohida ro\'yxatda, manba parchasi bilan', () => {
@@ -143,13 +119,17 @@ test('a) manba parchasi kirishda yo\'q bo\'lgan son, parchada yo\'q son, to\'qil
   assert.ok(r.template.typeBSources.every(s => s.halfWidth === null));
 });
 
-test('a) birlik mos emas, noma\'lum birlik, noma\'lum kirish, MPE manbasi — manba rad etiladi; belgilash — butun javob rad', () => {
+test('a) birlik mos emas, noma\'lum birlik, noma\'lum kirish — manba rad etiladi; MPE belgili manba — savolga javobgacha bloklangan; belgilash — butun javob rad', () => {
   const src = o => ({ input: 'ts', name: 'Manba', kind: 'other', distribution: 'rect', unit: '°C', halfWidth: null, k: null, ...o });
   const r = parseT({ sources: [src({ unit: 'kg' }), src({ unit: 'blorp' }), src({ input: 'q' }), src({ name: 'Tekshirilayotgan termometrning ruxsat etilgan xatosi', halfWidth: { value: 0.5, quote: 'ruxsat etilgan xatosi ± 0,5 °C', section: '5.4' } }), src({ unit: '%' }), src({})] });
   assert.equal(r.ok, true, r.detail);
-  assert.deepEqual(r.rejected.map(x => x.code), ['unit_mismatch', 'unit_unknown', 'unknown_input', 'mpe_source']);
-  assert.equal(r.template.typeBSources.length, 2);
-  assert.equal(r.numbers.length, 0);                                                          // MPE soni hech qayerga o'tmaydi
+  assert.deepEqual(r.rejected.map(x => x.code), ['unit_mismatch', 'unit_unknown', 'unknown_input']);
+  assert.equal(r.template.typeBSources.length, 3);
+  assert.deepEqual([r.flagged, r.numbers.map(n => n.source)], [['s1'], ['s1']]);              // MPE belgili manba — qaror "kalibrlanayotgan asbob" savolida
+  const pending = R.applyUutAnswer(r, '');
+  assert.deepEqual([pending.uutPending, pending.blockedNumbers], [true, ['n1']]);             // javobsiz: son tasdiqlanmaydi
+  const uut = R.applyUutAnswer(r, 'ts');
+  assert.deepEqual([uut.template.typeBSources.length, uut.numbers.length, uut.rejected.at(-1)], [2, 0, { path: 'sources[0]', code: 'mpe_source_uut' }]);   // MPE soni hech qayerga o'tmaydi
   assert.equal(parseT({ title: '<script>alert(1)</script>' }).code, 'ai_response_markup');
   assert.equal(parseT({ formula: 'E = t - ts; <img src=x onerror=1>' }).code, 'ai_response_markup');
   assert.equal(parseT({ formula: 'E = t - zz' }).code, 'ai_template_invalid');                 // formulada noma'lum belgi — shablon tekshiruvi
@@ -201,6 +181,68 @@ test('b) to\'qilgan qiymat, noto\'g\'ri sana, parchada yo\'q son, ishora xatosi 
   const img = R.parseResponse('certificate_extract', JSON.stringify(certResp()), { schema: S.cert });
   assert.deepEqual([img.ok, img.evidenceChecked, img.fields.certificate.verified, img.points[0].verified], [true, false, false, false]);
   assert.equal(R.parseResponse('certificate_extract', JSON.stringify({ ...certResp(), signatory: 'Karimov B.' }), { schema: S.cert, documentText: CERT }).code, 'ai_response_schema');
+});
+
+test('P22-7 (R-28 (1) c): "Qaysi kirish — kalibrlanayotgan asbob?" — mpe_source_uut faqat O\'SHA kirishdagi MPE / specification manbalariga', () => {
+  const src = (input, name, kind, hw) => ({ input, name, kind, distribution: 'rect', unit: '°C', halfWidth: hw || null, k: null });
+  const over = { sources: [
+    src('t', 'Tekshirilayotgan termometrning ruxsat etilgan xatosi', 'other', { value: 0.5, quote: 'ruxsat etilgan xatosi ± 0,5 °C', section: '5.4' }),   // s1: UUT + MPE kalit so'zi
+    src('t', 'Termometr pasporti', 'specification'),                                                                                                    // s2: UUT + specification
+    src('t', 'O\'qish diskretligi', 'resolution'),                                                                                                       // s3: UUT, belgisiz
+    src('ts', 'Etalon pasport xatosi', 'specification', { value: 0.05, quote: 'notekisligi ± 0,05 °C dan oshmaydi', section: '5.3' }),                   // s4: etalon — specification
+    src('ts', 'Etalon sertifikati', 'certificate', { value: 0.02, quote: 'U = 0,02 °C (k = 2)', section: '5.2' })] };                                    // s5
+  const r = parseT(over);
+  assert.equal(r.ok, true, r.detail);
+  assert.deepEqual(r.flagged, ['s1', 's2', 's4']);
+  assert.equal(r.rejected.length, 0);
+  assert.ok(!JSON.stringify(r.template).includes('uut'));                                     // javob shablonga yozilmaydi
+  // javobsiz: belgili manbalarning sonlari bloklangan; belgisizlari — yo'q
+  const none = R.applyUutAnswer(r, '');
+  assert.deepEqual([none.uutPending, none.uutInput, none.blockedNumbers, none.template.typeBSources.length], [true, '', ['n1', 'n2'], 5]);
+  assert.deepEqual(R.applyUutAnswer(r, 'zz').uutPending, true);                               // noma'lum belgi — javob emas
+  assert.deepEqual(R.applyUutAnswer(r, undefined).uutPending, true);
+  // javob: t — faqat t ga bog'langan belgili manbalar chiqariladi; etalonning specification manbasi QOLADI (ogohlantirishsiz)
+  const a = R.applyUutAnswer(r, 't');
+  assert.deepEqual([a.uutPending, a.uutInput, a.blockedNumbers], [false, 't', []]);
+  assert.deepEqual(a.template.typeBSources.map(s => s.id), ['s3', 's4', 's5']);
+  assert.deepEqual(a.rejected, [{ path: 'sources[0]', code: 'mpe_source_uut' }, { path: 'sources[1]', code: 'mpe_source_uut' }]);
+  assert.deepEqual(a.numbers.map(n => [n.id, n.source, n.target]), [['n2', 's4', [1, 'halfWidth']], ['n3', 's5', [2, 'halfWidth']]]);
+  const t = R.applyNumbers(a.template, a.numbers, ['n2', 'n3']);
+  assert.deepEqual(t.typeBSources.map(s => [s.id, s.halfWidth]), [['s3', null], ['s4', 0.05], ['s5', 0.02]]);     // indeks siljishi to'g'ri
+  assert.equal(validate(METH, t).valid, true);
+  assert.ok(!JSON.stringify(t).includes('0.5'));                                              // UUT MPE soni hech qayerga o'tmaydi
+  // javob: ts — etalon "kalibrlanayotgan asbob" deb belgilansa, uning specification manbasi chiqariladi
+  assert.deepEqual(R.applyUutAnswer(r, 'ts').template.typeBSources.map(s => s.id), ['s1', 's2', 's3', 's5']);
+  // javob: "Yo'q — sinov / to'g'ridan-to'g'ri o'lchash" — hech narsa chiqarilmaydi, blok yo'q
+  const no = R.applyUutAnswer(r, R.UUT_NONE);
+  assert.deepEqual([no.uutPending, no.blockedNumbers, no.template.typeBSources.length, no.rejected.length], [false, [], 5, 0]);
+  // javobni o'zgartirish — har doim asl qoralamadan (avval chiqarilgan manba qaytadi)
+  assert.equal(R.applyUutAnswer(a, R.UUT_NONE).template.typeBSources.length, 5);
+  assert.equal(R.applyUutAnswer(a, '').template.typeBSources.length, 5);
+  // parseResponse ga javob oldindan berilsa — darhol qo'llanadi; asl natija o'zgarmagan
+  assert.deepEqual(R.parseResponse('template_draft', JSON.stringify(tplResp(over)), { ...ctxT, uutInput: 't' }).rejected.map(x => x.code), ['mpe_source_uut', 'mpe_source_uut']);
+  assert.equal(r.template.typeBSources.length, 5);
+});
+
+test('P22-7 (R-28 (3) b): sertifikat sanasi — oy nomlari lug\'ati (uz lotin / kirill, ru, en); noma\'lum oy / mavjud bo\'lmagan sana — rad', () => {
+  const OK = {
+    '15 mart 2025': '2025-03-15', '2025-yil 15-mart': '2025-03-15', '15 марта 2025 г.': '2025-03-15', '15 March 2025': '2025-03-15', 'March 15, 2025': '2025-03-15',
+    '15-mart 2025-yil': '2025-03-15', '2025 йил 15 март': '2025-03-15', '15 март 2025 йил': '2025-03-15', '15 Mar 2025': '2025-03-15', 'Mar 15, 2025': '2025-03-15',
+    '1 yanvar 2026': '2026-01-01', '28 fevral 2026': '2026-02-28', '29 февраля 2024 года': '2024-02-29', '30 aprel 2026': '2026-04-30', '9 may 2026': '2026-05-09', '9 мая 2026': '2026-05-09',
+    '1 iyun 2026': '2026-06-01', '1 июля 2026': '2026-07-01', '5 avgust 2026': '2026-08-05', '3 sentabr 2026': '2026-09-03', '3 sentyabr 2026': '2026-09-03', 'Sept. 3, 2026': '2026-09-03',
+    '7 oktabr 2026': '2026-10-07', '7 октября 2026 г.': '2026-10-07', '30 noyabr 2026': '2026-11-30', 'November 30, 2026': '2026-11-30', '31 dekabr 2026': '2026-12-31', '31 Dec 2026': '2026-12-31',
+    'JANUARY 2, 2026': '2026-01-02', '2 ЯНВАРЯ 2026': '2026-01-02',
+  };
+  for (const [text, iso] of Object.entries(OK)) assert.equal(R.toIsoDate(text), iso, text);
+  const BAD = ['31 aprel 2025', '31 апреля 2025 г.', 'April 31, 2025', '29 fevral 2025', '2025-yil 31-iyun', '15 marz 2025', '15 мартобря 2025', 'Marchember 15, 2025',
+    '15 mart 25', 'mart 2025', '15 mart', '0 may 2025', '32 may 2025', '15 mart 2025 va 16 mart 2025', 'taxminan mart 2025', '15 03 2025'];
+  for (const text of BAD) assert.equal(R.toIsoDate(text), '', text);
+  // sertifikat javobida: oy nomli sana — manba parchasi bilan qabul; noma'lum oy — bad_date
+  const doc = CERT.replace('15.01.2026', '2026-yil 15-yanvar').replace('15.01.2027', '15 января 2027 г.');
+  const ok = parseC({ date: F('2026-yil 15-yanvar', 'Kalibrlash sanasi: 2026-yil 15-yanvar'), validUntil: F('15 января 2027 г.', 'Amal qilish muddati: 15 января 2027 г.') }, doc);
+  assert.deepEqual([ok.ok, ok.fields.date.value, ok.fields.validUntil.value, ok.rejected.length], [true, '2026-01-15', '2027-01-15', 0]);
+  const bad = parseC({ date: F('15 yanvarr 2026', 'Kalibrlash sanasi: 2026-yil 15-yanvar'), validUntil: F('31 aprel 2027', 'Amal qilish muddati: 15 января 2027 г.') }, doc);
+  assert.deepEqual(bad.rejected.map(x => [x.path, x.code]), [['date', 'bad_date'], ['validUntil', 'bad_date']]);
 });
 
 test('yordamchilar: numbersIn, toIsoDate, hasMarkup, looksLikeMpe', () => {

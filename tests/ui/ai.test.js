@@ -1,6 +1,9 @@
 /* P14: AI yordamchi UI — sof HTML quruvchilar (escape, "AI taklifi" belgisi, "hammasini tasdiqlash" yo'q), AI_DRAFT
    holati (faqat DRAFT ga, izoh bilan; builtin da taqiqlangan; hisobotda "RASMIY EMAS"), AI o'chiq holatda modullar
-   yuklanmaydi; R-27 (6): shablon muharriridagi "Kim" — rol ro'yxati. */
+   yuklanmaydi; R-27 (6): shablon muharriridagi "Kim" — rol ro'yxati.
+   P22-7 (audit AI-04): AI menyusida faqat a) shablon qoralamasi va b) sertifikat; kirish nuqtalari — shablonlar katalogi va
+   etalonlar reestri; nusxa-qo'y rejimida yo'riqnoma + bitta "Nusxalash", inglizcha prompt faqat "Texnik tafsilotlar" da;
+   a) da majburiy savol "Qaysi kirish — kalibrlanayotgan asbob?" (egasi qarori R-28 (1) c). */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,6 +12,8 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const V = require('../../src/ui/ai/view.js');
 const TV = require('../../src/ui/tpl/view.js');
+const LV = require('../../src/ui/lab/view.js');
+const { UUT_NONE } = require('../../src/templates/mpe.js');
 const I = require('../../src/templates/interpreter.js');
 const S = require('../../src/storage/index.js');
 const { escHtml } = require('../../src/ui/escape.js');
@@ -16,21 +21,18 @@ const { escHtml } = require('../../src/ui/escape.js');
 const ROOT = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
-const TR = dom.window.eval(['src/js/i18n.js', 'src/js/i18n-ext.js', 'src/js/i18n-engine.js', 'src/js/i18n-templates.js', 'src/js/i18n-linter.js', 'src/js/i18n-ai.js'].map(read).join('\n;\n') + '\n;TRANSLATIONS');
+const TR = dom.window.eval(['src/js/i18n.js', 'src/js/i18n-ext.js', 'src/js/i18n-engine.js', 'src/js/i18n-templates.js', 'src/js/i18n-linter.js', 'src/js/i18n-lab.js', 'src/js/i18n-ai.js'].map(read).join('\n;\n') + '\n;TRANSLATIONS');
 const ctx = (lang = 'uz') => ({ t: k => TR[lang][k] ?? k, esc: escHtml, lang });
 const frag = html => JSDOM.fragment(html);
 const XSS = '<img src=x onerror=alert(1)>';
 const SCHEMA = JSON.parse(read('schemas/methodology.schema.json'));
 
-test('AI oynasi: har bir matn escape qilinadi; inline handler yo\'q; "AI taklifi" va "rasmiy emas" belgilari bor', () => {
+test('AI oynasi: har bir matn escape qilinadi; inline handler yo\'q; "AI taklifi" belgisi bor', () => {
   const pieces = [
     V.menuHTML(ctx()), V.inputHTML('template_draft', ctx()), V.inputHTML('certificate_extract', ctx()),
-    V.previewHTML({ fn: 'explain', text: XSS + '</textarea><script>alert(1)</script>', hasImage: true, warnings: [{ category: 'email', count: 2 }], promptId: 'uc-ai/explain', promptVersion: '1.0.0', exchangeId: 'aix:abc-1"><b>' }, ctx()),
-    V.errorHTML('ai_response_schema', XSS, ctx()), V.errorHTML(XSS, '', ctx()), V.rejectedHTML([{ path: XSS, code: XSS }, { path: 'a', code: 'mpe_source' }], ctx()),
-    V.reviewExplainHTML({ summary: XSS, items: [{ code: 'n_small', text: XSS }], rejected: [] }, false, ctx()),
-    V.appendixHTML({ summary: XSS, items: [{ code: 'x', text: XSS }] }, ctx()),
-    V.reviewSuggestHTML({ suggestions: [{ input: XSS, name: XSS, kind: 'specification', distribution: 'rect', why: XSS, caution: true }], rejected: [] }, [], ctx()),
-    V.reviewTemplateHTML({ template: { id: XSS, model: { formula: XSS } }, numbers: [{ id: 'n1', target: [0, 'halfWidth'], source: XSS, input: XSS, field: 'halfWidth', value: 0.02, quote: XSS, section: XSS }], notes: XSS, rejected: [] }, { numbers: {} }, ctx()),
+    V.previewHTML({ fn: 'template_draft', text: XSS + '</textarea><script>alert(1)</script>', hasImage: true, warnings: [{ category: 'email', count: 2 }], promptId: 'uc-ai/template_draft', promptVersion: '1.0.0', exchangeId: 'aix:abc-1"><b>' }, ctx()),
+    V.errorHTML('ai_response_schema', XSS, ctx()), V.errorHTML(XSS, '', ctx()), V.rejectedHTML([{ path: XSS, code: XSS }, { path: 'a', code: 'mpe_source_uut' }], ctx()),
+    V.reviewTemplateHTML({ template: { id: XSS, model: { formula: XSS }, inputs: [{ symbol: XSS }] }, numbers: [{ id: 'n1', target: [0, 'halfWidth'], source: XSS, input: XSS, field: 'halfWidth', value: 0.02, quote: XSS, section: XSS }], notes: XSS, rejected: [] }, { numbers: {} }, ctx()),
     V.reviewCertificateHTML({ fields: { certificate: { value: XSS, quote: XSS, page: XSS } }, route: 'accredited', unit: XSS, points: [{ x: 0, correction: -0.012, U: 0.02, k: 2, quote: XSS, page: XSS }], evidenceChecked: false, rejected: [] }, { fields: {}, rows: {} }, [{ id: XSS, name: XSS }], ctx()),
   ];
   for (const html of pieces) {
@@ -38,16 +40,102 @@ test('AI oynasi: har bir matn escape qilinadi; inline handler yo\'q; "AI taklifi
     assert.equal(f.querySelector('img, script, b'), null, html.slice(0, 80));
     assert.doesNotMatch(html, /\son[a-z]+\s*=\s*["'][^"']*alert/i);
     assert.equal(/<[^>]+\son(click|error|load)\s*=/i.test(html.replace(/&lt;[^&]*&gt;/g, '')), false);
+    assert.doesNotMatch(html, /\sstyle\s*=/);
   }
-  assert.ok(frag(pieces[7]).querySelector('[data-ai-unofficial]').textContent.includes('rasmiy emas'));
-  assert.ok(frag(pieces[8]).querySelector('[data-ai-appendix] h3').textContent.includes('rasmiy emas'));
-  for (const i of [9, 10, 11]) assert.ok(frag(pieces[i]).querySelector('[data-ai-badge]'), 'AI taklifi belgisi');
-  assert.ok(frag(pieces[9]).querySelector('[data-ai-caution]'));
-  assert.ok(frag(pieces[11]).querySelector('[data-ai-not-verified]'));
+  for (const i of [7, 8]) assert.ok(frag(pieces[i]).querySelector('[data-ai-badge]'), 'AI taklifi belgisi');
+  assert.ok(frag(pieces[8]).querySelector('[data-ai-not-verified]'));
   assert.ok(frag(pieces[3]).querySelector('[data-ai-sensitive]').textContent.includes('email — 2'));
   assert.equal(frag(pieces[3]).querySelector('#ai-prompt').value, XSS + '</textarea><script>alert(1)</script>');     // matn — to'liq va o'zgarmagan
   assert.match(frag(pieces[3]).querySelector('[data-ai-link]').getAttribute('href'), /^ai\.html#aix%3Aabc-1/);
   assert.equal(frag(pieces[1]).querySelector('#ai-consent').checked, false);                 // tasdiq belgisi standart holatda qo'yilmagan
+  assert.ok(frag(pieces[6]).textContent.includes(TR.uz.ai_rej_mpe_source_uut));
+});
+
+test('P22-7: AI menyusida FAQAT a) shablon qoralamasi va b) sertifikat; tushuntirish / manba taklifi AI da yo\'q', () => {
+  assert.deepEqual(V.FN_ORDER, ['template_draft', 'certificate_extract']);
+  assert.deepEqual([...frag(V.menuHTML(ctx())).querySelectorAll('[data-ai="fn"]')].map(b => b.dataset.fn), ['template_draft', 'certificate_extract']);
+  for (const name of ['reviewExplainHTML', 'explainBodyHTML', 'appendixHTML', 'reviewSuggestHTML']) assert.equal(V[name], undefined, name);
+  const app = read('src/ui/ai/app.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  for (const re of [/explain/i, /source_suggest/, /UCAINote/, /ai_suggestion/, /appState/, /Calc\.evaluate/, /addTypeBComponent/]) assert.doesNotMatch(app, re);   // joriy hisob o'qilmaydi va o'zgartirilmaydi
+  assert.doesNotMatch(read('src/js/report.js'), /UCAINote|aiAppendix/);                        // bosma "AI izohi" ilovasi olib tashlangan
+  for (const lang of ['uz', 'ru', 'en']) for (const k of ['ai_fn_explain', 'ai_fn_source_suggest', 'ai_appendix_title', 'ai_expl_include', 'ai_sug_add', 'ai_btn_open']) assert.equal(TR[lang][k], undefined, `${lang}: ${k}`);
+});
+
+test('P22-7 nusxa-qo\'y: qisqa yo\'riqnoma (4 qadam, uch tilda) + bitta "Nusxalash"; inglizcha prompt faqat "Texnik tafsilotlar" da', () => {
+  const PROMPT = '[uc-ai/template_draft@1.0.0]\nYou assist a metrologist who uses a deterministic measurement-uncertainty calculator';
+  for (const lang of ['uz', 'ru', 'en']) {
+    const f = frag(V.previewHTML({ fn: 'template_draft', text: PROMPT, hasImage: false, warnings: [], promptId: 'uc-ai/template_draft', promptVersion: '1.0.0', exchangeId: '' }, ctx(lang)));
+    const steps = [...f.querySelectorAll('[data-ai-steps] li')].map(li => li.textContent);
+    assert.equal(steps.length, 4);
+    assert.deepEqual(steps, [1, 2, 3, 4].map(n => TR[lang]['ai_step_' + n]));
+    assert.equal(f.querySelectorAll('[data-ai="copy"]').length, 1);
+    assert.equal(f.querySelectorAll('.btn-primary').length, 1);                               // yagona asosiy tugma — "Nusxalash"
+    assert.equal(f.querySelector('.btn-primary').dataset.ai, 'copy');
+    const tech = f.querySelector('details[data-ai-tech]');
+    assert.equal(tech.querySelector('summary').textContent, TR[lang].ai_tech);
+    assert.equal(tech.open, false);                                                           // standart holatda yopiq
+    assert.equal(tech.querySelector('#ai-prompt').value, PROMPT);
+    assert.equal(tech.querySelector('#ai-prompt').readOnly, true);
+    tech.remove();
+    assert.ok(!f.textContent.includes('You assist') && !f.textContent.includes('uc-ai/template_draft'), 'prompt asosiy oynada ko\'rinmaydi');
+    // "o'z kaliti" — ikkinchi usul, alohida ochiladigan qismda
+    assert.ok(f.querySelector('details[data-ai-own] [data-ai="own-key"]'));
+    assert.equal(f.querySelector('details[data-ai-own]').open, false);
+  }
+  assert.equal(TR.uz.ai_tech, 'Texnik tafsilotlar');
+  assert.equal(TR.uz.ai_copy, 'Nusxalash');
+});
+
+test('P22-7 (R-28 (1) c): a) da majburiy savol — javobsiz MPE / specification manba soni tasdiqlanmaydi va saqlash faol emas', () => {
+  const res = { template: { id: 'AI-1', model: { formula: 'E = t - ts' }, inputs: [{ symbol: 't' }, { symbol: 'ts' }] }, notes: '', rejected: [],
+    numbers: [{ id: 'n1', target: [0, 'halfWidth'], source: 's1', input: 't', field: 'halfWidth', value: 0.5, quote: 'q', section: '' }, { id: 'n2', target: [1, 'halfWidth'], source: 's2', input: 'ts', field: 'halfWidth', value: 0.02, quote: 'q', section: '' }] };
+  const pending = frag(V.reviewTemplateHTML({ ...res, uutInput: '', uutPending: true, blockedNumbers: ['n1'] }, { numbers: {} }, ctx()));
+  const sel = pending.querySelector('select#ai-uut[data-ai-change="uut"]');
+  assert.deepEqual([...sel.options].map(o => o.value), ['', 't', 'ts', UUT_NONE]);
+  assert.equal(sel.value, '');
+  assert.equal(pending.querySelector('[data-ai-uut] label').firstChild.textContent.trim(), 'Qaysi kirish — kalibrlanayotgan asbob?');
+  assert.ok(sel.options[3].textContent.includes('sinov'));
+  const n1 = pending.querySelector('[data-ai-number="n1"]'), n2 = pending.querySelector('[data-ai-number="n2"]');
+  assert.equal(n1.querySelector('[data-ai="num-ok"]').disabled, true);                        // tugma faol emas, izoh bilan
+  assert.ok(n1.querySelector('[data-ai-uut-wait]').textContent.trim());
+  assert.equal(n2.querySelector('[data-ai="num-ok"]').disabled, false);
+  assert.equal(pending.querySelector('[data-ai="save-template"]').disabled, true);
+  assert.ok(pending.querySelector('[data-ai-save-wait]'));
+  const done = frag(V.reviewTemplateHTML({ ...res, uutInput: 'ts', uutPending: false, blockedNumbers: [] }, { numbers: {} }, ctx()));
+  assert.equal(done.querySelector('#ai-uut').value, 'ts');
+  assert.equal(done.querySelector('[data-ai-number="n1"] [data-ai="num-ok"]').disabled, false);
+  assert.equal(done.querySelector('[data-ai="save-template"]').disabled, false);
+  assert.equal(done.querySelector('[data-ai-save-wait]'), null);
+  // kontroller: javobsiz saqlanmaydi; javob auditga — faqat tartib raqami / none (belgi matni emas); shablonga yozilmaydi
+  const app = read('src/ui/ai/app.js');
+  assert.match(app, /if \(S\.result\.uutPending\) \{ msg\(View\.errorHTML\('uut_required'/);
+  assert.match(app, /audit\('ai_uut', \{ field: 'uutInput', outcome: a === UUT_NONE \? 'none' : `inputs\[\$\{/);
+  for (const lang of ['uz', 'ru', 'en']) for (const k of ['ai_uut_q', 'ai_uut_pick', 'ai_uut_none', 'ai_uut_hint', 'ai_uut_wait', 'ai_err_uut_required', 'ai_rej_mpe_source_uut']) assert.ok(TR[lang][k], `${lang}: ${k}`);
+});
+
+test('P22-7 kirish nuqtalari: faqat shablonlar katalogi (a) va etalonlar reestri (b); AI o\'chiq — havola → laboratoriya sozlamalari', () => {
+  const doc = new JSDOM(read('index.html')).window.document;
+  const open = [...doc.querySelectorAll('[data-ai-open]')];
+  assert.deepEqual(open.map(b => [b.dataset.aiOpen, b.hidden, !!b.closest('.tpl-toolbar')]), [['template_draft', true, true]]);
+  assert.equal(doc.querySelector('.topbar-right [data-ai-open], #app [data-ai-open]'), null);    // yuqori panelda AI tugmasi yo'q
+  const setup = [...doc.querySelectorAll('[data-ai-setup]')];
+  assert.deepEqual(setup.map(b => [b.dataset.aiSetup, b.hasAttribute('data-open-lab'), b.dataset.i18n, !!b.closest('.tpl-toolbar')]), [['template_draft', true, 'ai_setup_link', true]]);
+  assert.equal(TR.uz.ai_setup_link, 'AI yordamida qoralama (sozlamada yoqiladi)');
+  // etalonlar reestri (dinamik chiziladi): yoqilgan — tugma; o'chiq — havola (rolga qarab faol yoki izoh)
+  const list = ai => frag(LV.standardsListHTML({ standards: [], readOnly: false, ai }, ctx()));
+  const on = list({ enabled: true, canToggle: true });
+  assert.deepEqual([on.querySelector('[data-ai-open]').dataset.aiOpen, on.querySelector('[data-ai-open]').hidden, on.querySelector('[data-ai-setup]').hidden], ['certificate_extract', false, true]);
+  const off = list({ enabled: false, canToggle: true });
+  assert.deepEqual([off.querySelector('[data-ai-open]').hidden, off.querySelector('[data-ai-setup]').hidden, off.querySelector('[data-ai-setup]').tagName, off.querySelector('[data-ai-setup]').hasAttribute('data-open-lab')], [true, false, 'BUTTON', true]);
+  const emp = list({ enabled: false, canToggle: false });
+  assert.deepEqual([emp.querySelector('[data-ai-setup]').tagName, emp.querySelector('[data-ai-setup]').hasAttribute('data-open-lab')], ['SPAN', false]);   // xodimga — faqat izoh
+  assert.ok(emp.querySelector('[data-ai-setup-note]').textContent.includes(TR.uz.ai_setup_admin));
+  assert.equal(list(null).querySelector('[data-ai-open], [data-ai-setup]'), null);
+  // boshqa hech bir manba faylida AI kirish nuqtasi yo'q
+  const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
+  const withEntry = walk('src').filter(f => f.endsWith('.js') && /data-ai-open=/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '')));
+  assert.deepEqual(withEntry, ['src/ui/lab/view.js']);
+  for (const h of ['admin.html', 'superadmin.html', 'validation.html', 'ai.html', 'privacy.html', 'terms.html']) assert.doesNotMatch(read(h), /data-ai-open/);
 });
 
 test('tasdiqlash: har bir son / maydon alohida; nuqtalarda "qatorni tasdiqlash"; "hammasini tasdiqlash" tugmasi yo\'q (S-5 b)', () => {
@@ -121,38 +209,46 @@ test('AI o\'chiq (standart): AI modullari statik yuklanmaydi; yagona kirish — 
   assert.deepEqual(scripts.filter(s => /src\/ai\/|src\/ui\/ai\//.test(s)), []);
   assert.ok(scripts.includes('src/ui/ai-boot.js'));
   for (const b of [...html.matchAll(/<button[^>]*data-ai-open[^>]*>/g)]) assert.match(b[0], /\shidden[\s>]/);
-  assert.equal([...html.matchAll(/data-ai-open/g)].length, 2);
+  assert.equal([...html.matchAll(/<button[^>]*data-ai-open/g)].length, 1);                    // P22-7: faqat shablonlar katalogida (ikkinchisi — reestr oynasida, dinamik)
   const code = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
   const importers = walk('src').filter(f => f.endsWith('.js') && !f.startsWith('src/ai/') && !f.startsWith('src/ui/ai/') && /from\s*['"][^'"]*\/ai\/|import\s*\(\s*['"][^'"]*\/ai\//.test(code(f)));
   assert.deepEqual(importers, ['src/ui/ai-boot.js']);
   const boot = code('src/ui/ai-boot.js');
   assert.doesNotMatch(boot, /^\s*import\s[^(]*['"][^'"]*\/ai\//m);                             // statik import yo'q
-  assert.match(boot, /if \(!b \|\| !enabled\) return;\s*const m = await import\('\.\/ai\/app\.js'\);/);
+  assert.match(boot, /if \(!b \|\| !enabled\) return;\s*const m = await import\('\.\/ai\/app\.js'\);\s*m\.open\(b\.dataset\.aiOpen\);/);
   assert.equal(S.LAB_DEFAULTS.aiEnabled, false);
   // dvigatel AI qatlamini bilmaydi
   assert.deepEqual(walk('src/engine').concat(walk('src/report')).filter(f => f.endsWith('.js') && /\/ai\/|ai-boot|UCAINote/.test(code(f))), []);
 });
 
 test('AI o\'chiq / yoqilgan (jsdom): o\'chiq holatda bosish hech narsa yuklamaydi; sozlama hodisasi tugmani ko\'rsatadi', async () => {
-  const d = new JSDOM('<!doctype html><body><button data-ai-open="1" hidden>AI</button></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
+  const d = new JSDOM('<!doctype html><body><button data-ai-open="template_draft" hidden>AI</button><button data-ai-setup="template_draft" data-open-lab="1">sozlamada yoqiladi</button></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
   let imports = 0;
-  const src = read('src/ui/ai-boot.js').replace(/^import .*$/m, 'const LocalAdapter = function () { this.open = async () => { throw new Error("no idb"); }; }; const getLabSettings = async () => ({});')
-    .replace("await import('./ai/app.js')", '(window.__imports++, { open() { window.__opened = true; } })');
+  const src = read('src/ui/ai-boot.js').replace(/^import .*$/m, 'const LocalAdapter = function () { this.open = async () => { throw new Error("no idb"); }; }; const getLabSettings = async () => ({}); const canToggleAi = role => role !== "employee";')
+    .replace("await import('./ai/app.js')", '(window.__imports++, { open(fn) { window.__opened = fn; } })');
   d.window.__imports = 0;
+  d.window.i18n = { t: k => k };
+  let sessionRole = 'admin';
+  d.window.AuthManager = { getSession: () => ({ role: sessionRole }) };
   d.window.eval('(async () => {' + src + '})()');
   await new Promise(r => setTimeout(r, 20));
-  const btn = d.window.document.querySelector('[data-ai-open]');
-  assert.equal(btn.hidden, true);
+  const btn = d.window.document.querySelector('[data-ai-open]'), setup = d.window.document.querySelector('[data-ai-setup]');
+  assert.deepEqual([btn.hidden, setup.hidden, setup.disabled], [true, false, false]);          // o'chiq: havola ko'rinadi (admin uchun faol)
+  assert.deepEqual([d.window.UCAI.enabled(), d.window.UCAI.canToggle()], [false, true]);
+  sessionRole = 'employee';
+  d.window.document.dispatchEvent(new d.window.CustomEvent('screenchange', { detail: { screen: 'dash' } }));
+  assert.deepEqual([setup.disabled, setup.title], [true, 'ai_setup_admin']);                    // xodimga — faol emas, izoh bilan
+  sessionRole = 'admin';
   btn.click();
   await new Promise(r => setTimeout(r, 10));
   assert.equal(d.window.__imports, 0);                                                        // o'chiq — hech narsa yuklanmaydi
   d.window.document.dispatchEvent(new d.window.CustomEvent('uc:lab-settings', { detail: { aiEnabled: true } }));
-  assert.equal(btn.hidden, false);
+  assert.deepEqual([btn.hidden, setup.hidden, d.window.UCAI.enabled()], [false, true, true]);
   btn.click();
   await new Promise(r => setTimeout(r, 10));
-  assert.deepEqual([d.window.__imports, d.window.__opened], [1, true]);
+  assert.deepEqual([d.window.__imports, d.window.__opened], [1, 'template_draft']);             // kirish nuqtasidagi funksiya bilan ochiladi
   d.window.document.dispatchEvent(new d.window.CustomEvent('uc:lab-settings', { detail: { aiEnabled: false } }));
-  assert.equal(btn.hidden, true);
+  assert.deepEqual([btn.hidden, setup.hidden], [true, false]);
   void imports;
 });
