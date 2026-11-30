@@ -264,7 +264,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 |---|---|---|
 | **P22-1** | Yagona "Yangi hisob" oqimi (UX-01, UX-02, UX-04): sozlash oynasi yo'q, P — formuladan, N — jadvaldan, namunalar katalogda, 5 qadam, har qadamda bitta asosiy tugma | **bajarildi (2026-11-21)** — egasi sinovini kutadi |
 | **P22-2** | Menyu (3 guruh, 9 band) va usul maslahatchisi `src/engine/method-advisor.js` (UX-03); usul tanlovi Model qadamida; "Validatsiya hisoboti" — sozlamalar oynasida | **bajarildi (2026-11-27; P23 / P23b dan keyin yangi asosga moslandi 2026-11-30 — ENGINE 2.15.0, hisob o'zgarmagan)** — chetlanishlar va savollar bo'yicha egasi qarorlari 2026-11-27 (R-32); egasi sinovini kutadi |
-| **P22-3** | Natija ekrani (UX-06, UX-07): karta birinchi ekranda, topilmalar, byudjet, "Ko'proq" menyusi | **bajarildi (2026-11-30; hisob o'zgarmagan)** — ochiq savollar egasi javobini kutadi (R-32) |
+| **P22-3** | Natija ekrani (UX-06, UX-07): karta birinchi ekranda, topilmalar, byudjet, "Ko'proq" menyusi | **bajarildi (2026-11-30; hisob o'zgarmagan)** — egasi qarorlari 2026-11-30 (R-32) |
 | P22-4 | B tur ixcham jadval (UX-13), birliklar | rejalashtirilgan |
 | P22-5 | Shablonlar katalogi (UX-12): qobiq ichida, filtrlar, o'qiladigan formulalar | rejalashtirilgan |
 | P22-6 | Atamalar (`docs/GLOSSARY.md`), yordam, hisobot sozlamalari (UX-10, 11, 14, 15, 16; VAL-03) | rejalashtirilgan |

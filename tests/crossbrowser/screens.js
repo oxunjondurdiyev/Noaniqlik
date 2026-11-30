@@ -21,7 +21,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
-import { RESULT_CASES, showResults } from './results-cases.js';
+import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -406,6 +406,15 @@ async function run(name, playwright, server) {
             const fab = document.getElementById('fab-primary');
             const fabOn = shown(fab) && !fab.hidden;
             if (fabOn) { const f = fab.getBoundingClientRect(); if (!(f.top >= hr.bottom || f.bottom <= hr.top || f.left >= hr.right || f.right <= hr.left)) bad.push('natija kartasi va suzuvchi tugma kesishadi'); }
+            // holat chizig'i (nuqta raqami, MCM holati — natijaning bir qismi) ham suzuvchi tugma ostida qolmaydi; birinchi ekranda
+            const status = root.querySelector('[data-hero-status]');
+            const statusBottom = status ? Math.round(status.getBoundingClientRect().bottom) : null;
+            if (status) {
+              const sr = status.getBoundingClientRect();
+              if (sr.bottom > innerHeight + 0.5) bad.push('holat chizig\'i birinchi ekranga sig\'madi');
+              if (fabOn) { const f = fab.getBoundingClientRect(); if (!(f.top >= sr.bottom || f.bottom <= sr.top || f.left >= sr.right || f.right <= sr.left)) bad.push(`holat chizig'i va suzuvchi tugma kesishadi (chiziq ${Math.round(sr.top)}–${Math.round(sr.bottom)}, tugma ${Math.round(f.top)} dan)`); }
+              for (const k of ['point', 'mcm']) { const c = status.querySelector(`[data-status-chip="${k}"]`); if (c) { const cr = c.getBoundingClientRect(); if (cr.left < -0.5 || cr.right > innerWidth + 0.5) bad.push('holat nishoni ekrandan tashqarida: ' + k); } }
+            }
             // bloklar tartibi: karta → topilmalar → byudjet; topilmalar o'ng panelda takrorlanmaydi
             const fnd = root.querySelectorAll('[data-findings-scope="gum"]');
             const budget = root.querySelector('[data-results-block="budget"]');
@@ -453,7 +462,7 @@ async function run(name, playwright, server) {
             }
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             window.scrollTo(0, 0);
-            return { bad, heroBottom: Math.round(hr.bottom), fab: fabOn, reports: rep.length };
+            return { bad, heroBottom: Math.round(hr.bottom), statusBottom, fabTop: fabOn ? Math.round(fab.getBoundingClientRect().top) : null, fab: fabOn, reports: rep.length };
           }, c.points || 0);
           for (const msg of m.bad) problems.push(`${id}: ${msg}`);
           const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
@@ -461,7 +470,36 @@ async function run(name, playwright, server) {
           if (au.contrast.length) problems.push(`${id}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
           if (au.overflow > 1) problems.push(`${id}: gorizontal surilish ${au.overflow}px`);
           if (au.nullAttr && au.nullAttr.length) problems.push(`${id}: ${au.nullAttr.slice(0, 4).join('; ')}`);
-          rows.push({ screen: 'results-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, heroBottom: m.heroBottom, innerHeight: h, fab: m.fab, reportButtons: m.reports });
+          rows.push({ screen: 'results-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, heroBottom: m.heroBottom, statusBottom: m.statusBottom, fabTop: m.fabTop, innerHeight: h, fab: m.fab, reportButtons: m.reports });
+        } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
+      }
+      // P22-3: ko'p chiqishli natija (MULTIVARIATE; JCGM 102:2011 §9.2.2) — "Hisobot" so'zli ko'rinadigan tugma bu yerda ham bitta
+      {
+        const id = `${name} results-${VECTOR_CASE.key} ${tag}`;
+        try {
+          await VECTOR_CASE.load(page);
+          await showResults(page);
+          await page.screenshot({ path: path.join(OUT, `${name}-results-${VECTOR_CASE.key}-${tag}.png`) });
+          const m = await page.evaluate(() => {
+            const bad = [];
+            const shown = el => { if (!el) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+            const text = el => { let t = ''; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (shown(n.parentElement)) t += n.nodeValue; return t; };
+            const root = document.getElementById('results-content');
+            if (!root.querySelector('[data-vector-points]') || root.querySelector('[data-hero]')) bad.push('vektor natija ekrani chizilmadi');
+            if (document.getElementById('btn-print-mv')) bad.push('#btn-print-mv (takror "Hisobot") qolgan');
+            // butun sahifa bo'yicha (faqat birinchi ekran emas): stepper dan tashqari "Hisobot" so'zli ko'rinadigan tugma — bitta
+            const rep = [...document.querySelectorAll('#app button, #app a')].filter(el => shown(el) && !el.closest('#stepper') && !el.closest('[hidden]') && /(^|[^\p{L}])Hisobot([^\p{L}]|$)/u.test(text(el)));
+            if (rep.length !== 1) bad.push('"Hisobot" so\'zli ko\'rinadigan tugmalar: ' + rep.length + ' (bitta bo\'lishi kerak): ' + rep.map(el => el.id || el.className).join(', '));
+            if ([...document.querySelectorAll('#tab-results [data-io-act]')].some(shown)) bad.push('eksport tugmalari menyu yopiq holatda ko\'rinadi');
+            return { bad, reports: rep.length };
+          });
+          for (const msg of m.bad) problems.push(`${id}: ${msg}`);
+          const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
+          if (au.tap.length) problems.push(`${id}: < ${MIN_TAP}px: ${au.tap.slice(0, 6).join('; ')}`);
+          if (au.contrast.length) problems.push(`${id}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
+          if (au.overflow > 1) problems.push(`${id}: gorizontal surilish ${au.overflow}px`);
+          if (au.nullAttr && au.nullAttr.length) problems.push(`${id}: ${au.nullAttr.slice(0, 4).join('; ')}`);
+          rows.push({ screen: 'results-' + VECTOR_CASE.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, reportButtons: m.reports });
         } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
       }
       // AI sahifasi (ai.html, P14 — alohida CSP): yangi tokenlar / qobiq bilan; tarmoqqa chiqilmaydi (so'rov yo'q — "so'rov topilmadi" holati)
@@ -529,7 +567,7 @@ const server = await startServer(ROOT);
 const results = [];
 try { for (const b of browsers) results.push(await run(b, playwright, server)); } finally { await server.close(); }
 const problems = results.flatMap(r => r.problems);
-fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'ai'], results, ok: problems.length === 0 }, null, 2));
+fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, 'ai'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
 if (problems.length) { console.log(`XATO: ${problems.length} ta muammo`); process.exit(1); }
