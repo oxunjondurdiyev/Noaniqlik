@@ -4875,5 +4875,30 @@
   ],
   "status": "verified",
   "note": "qoida jadvali (har qoidaga ijobiy va salbiy misol); 9 etalon nuqtada GUM / MC, MC da sabablar result.mcm.reasons bilan deepEqual"
+ },
+ "REQ-UXF-010": {
+  "code": [
+   "src/js/report.js",
+   "src/css/results.css",
+   "index.html"
+  ],
+  "tests": [
+   "tests/ui/results.test.js",
+   "tests/ui/findings.test.js"
+  ],
+  "status": "verified",
+  "note": "jsdom — bloklar tartibi, holat chizig'i, topilmalar ro'yxati, nuqtalar bo'limi; karta birinchi ekranda va suzuvchi tugma bilan kesishmasligi haqiqiy brauzerda — npm run test:screens (uch holat: tests/crossbrowser/results-cases.js; CI validation job; npm test tarkibida emas)"
+ },
+ "REQ-UXF-011": {
+  "code": [
+   "src/ui/results/menu.js",
+   "index.html",
+   "src/js/report.js::openPoints"
+  ],
+  "tests": [
+   "tests/ui/results.test.js"
+  ],
+  "status": "verified",
+  "note": "jsdom — menyu klaviaturasi, eksport bandi haqiqiy src/ui/io/app.js delegatsiyasi bilan; \"Hisobot\" so'zli ko'rinadigan tugmalar soni haqiqiy brauzerda — npm run test:screens"
  }
 }
