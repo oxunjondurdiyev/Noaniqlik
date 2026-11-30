@@ -4,8 +4,13 @@
    docs/AI_DESIGN.md §2.4). Hodisalar — data-ai* atributlari, ulash src/ui/ai/app.js da (inline handler yo'q, CSP).
    Har bir taklif "AI taklifi" belgisi bilan; "Hammasini tasdiqlash" tugmasi YO'Q (egasi qarori S-5 b: faqat nuqtalar
    jadvalida "qatorni tasdiqlash"). Node'da test qilinadi: tests/ui/ai.test.js.
+   P22-7: AI faqat ikki vazifa uchun — a) metodikadan shablon qoralamasi (kirish: shablonlar katalogi) va b) sertifikatdan
+   reestr yozuvi (kirish: etalonlar reestri). Tushuntirish va manba taklifi — AI'siz (src/ui/explain/, src/ui/sources/).
+   Nusxa-qo'y rejimi: qisqa yo'riqnoma + bitta "Nusxalash" tugmasi; inglizcha prompt — faqat "Texnik tafsilotlar" da.
 ═══════════════════════════════════════════════════════════════ */
-export const FN_ORDER = ['explain', 'source_suggest', 'template_draft', 'certificate_extract'];
+import { UUT_NONE } from '../../templates/mpe.js';
+
+export const FN_ORDER = ['template_draft', 'certificate_extract'];
 export const CERT_FIELD_ORDER = ['certificate', 'calibrator', 'accreditation', 'date', 'validUntil', 'traceability'];
 
 const badge = ctx => `<span class="badge ai-badge" data-ai-badge="1">${ctx.esc(ctx.t('ai_badge'))}</span>`;
@@ -26,7 +31,7 @@ export function inputHTML(fn, ctx) {
       ${fn === 'certificate_extract' ? `<label>${ctx.esc(ctx.t('ai_doc_file'))} <input type="file" id="ai-file" accept="image/png,image/jpeg,image/webp,application/pdf" /></label>` : ''}
       <label class="model-check"><input type="checkbox" id="ai-consent" /> <span>${ctx.esc(ctx.t('ai_doc_consent'))}</span></label>` : ''}
     <div id="ai-msg"></div>
-    ${actions(btn('prepare', ctx.t('ai_prepare'), ctx, 'btn-primary') + btn('menu', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
+    ${actions(btn('prepare', ctx.t('ai_prepare'), ctx, 'btn-primary') + btn('close', ctx.t('ai_close'), ctx, 'btn-ghost'))}`;
 }
 
 export function errorHTML(code, detail, ctx) {
@@ -43,64 +48,60 @@ export function rejectedHTML(rejected, ctx) {
   }).join('')}</ul></details>`;
 }
 
-/** Yuboriladigan TO'LIQ matn (textarea ichida — escape qilingan) + javobni qaytarish maydoni. */
+/**
+ * Nusxa-qo'y rejimi (P22-7): qisqa yo'riqnoma (4 qadam) + bitta "Nusxalash" tugmasi + javob maydoni.
+ * Yuboriladigan TO'LIQ matn (inglizcha prompt; textarea ichida — escape qilingan) — "Texnik tafsilotlar" da;
+ * "o'z kaliti" rejimi — alohida ochiladigan qismda (ikkinchi usul).
+ */
 export function previewHTML(o, ctx) {
   const warn = (o.warnings || []).length ? `<div class="warn-box" data-ai-sensitive="1">⚠ ${ctx.esc(ctx.t('ai_warn_sensitive'))}: ${o.warnings.map(w => `${ctx.esc(ctx.t('ai_sens_' + w.category))} — ${ctx.esc(w.count)}`).join('; ')}</div>` : '';
   return `${head(ctx.t('ai_fn_' + o.fn), ctx)}${warn}
-    <label>${ctx.esc(ctx.t('ai_preview_title'))} <span class="mono text-xs">${ctx.esc(o.promptId)}@${ctx.esc(o.promptVersion)}</span>
-      <textarea id="ai-prompt" class="mono tpl-ed-json" readonly spellcheck="false">${ctx.esc(o.text)}</textarea></label>
+    <ol class="ai-steps" data-ai-steps="1">${[1, 2, 3, 4].map(n => `<li>${ctx.esc(ctx.t('ai_step_' + n))}</li>`).join('')}</ol>
     ${o.hasImage ? `<p class="text-xs" data-ai-image="1">${ctx.esc(ctx.t('ai_preview_image'))}</p>` : ''}
-    ${actions(btn('copy', ctx.t('ai_copy'), ctx, 'btn-primary') + btn('own-key', ctx.t('ai_open_own_key'), ctx)
+    ${actions(btn('copy', ctx.t('ai_copy'), ctx, 'btn-primary'))}
+    <details class="results-details" data-ai-tech="1"><summary>${ctx.esc(ctx.t('ai_tech'))}</summary>
+      <label>${ctx.esc(ctx.t('ai_preview_title'))} <span class="mono text-xs">${ctx.esc(o.promptId)}@${ctx.esc(o.promptVersion)}</span>
+        <textarea id="ai-prompt" class="mono tpl-ed-json" readonly spellcheck="false">${ctx.esc(o.text)}</textarea></label>
+    </details>
+    <details class="results-details" data-ai-own="1"${o.exchangeId ? ' open' : ''}><summary>${ctx.esc(ctx.t('ai_own_alt'))}</summary>
+      ${actions(btn('own-key', ctx.t('ai_open_own_key'), ctx)
       + (o.exchangeId ? ` <a class="btn btn-outline btn-sm" data-ai-link="1" href="ai.html#${ctx.esc(encodeURIComponent(o.exchangeId))}" target="_blank" rel="noopener noreferrer">${ctx.esc(ctx.t('ai_own_link'))}</a>` + btn('fetch', ctx.t('ai_fetch_exchange'), ctx) : ''))}
+    </details>
     <label>${ctx.esc(ctx.t('ai_paste_label'))}<textarea id="ai-response" class="mono tpl-ed-json" spellcheck="false"></textarea></label>
     <div id="ai-msg"></div>
-    ${actions(btn('check', ctx.t('ai_check'), ctx, 'btn-primary') + btn('menu', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
-}
-
-/** c) izoh — "AI izohi — rasmiy emas" belgisi bilan */
-export function explainBodyHTML(res, ctx) {
-  return `<div class="ai-unofficial" data-ai-unofficial="1">${ctx.esc(ctx.t('ai_unofficial'))} — ${ctx.esc(ctx.t('ai_unofficial_hint'))}</div>
-    ${res.summary ? `<p>${ctx.esc(res.summary)}</p>` : ''}
-    <ul>${res.items.map(i => `<li><span class="mono">${ctx.esc(i.code)}</span>: ${ctx.esc(i.text)}</li>`).join('')}</ul>`;
-}
-export function reviewExplainHTML(res, include, ctx) {
-  return `${head(ctx.t('ai_fn_explain'), ctx)}${explainBodyHTML(res, ctx)}${rejectedHTML(res.rejected, ctx)}
-    <label class="model-check"><input type="checkbox" id="ai-include" data-ai-change="include" ${include ? 'checked' : ''} /> <span>${ctx.esc(ctx.t('ai_expl_include'))}</span></label>
-    ${actions(btn('menu', ctx.t('ai_back'), ctx, 'btn-ghost') + btn('close', ctx.t('ai_close'), ctx, 'btn-ghost'))}`;
-}
-/** Bosma hisobotga ichki ilova (faqat foydalanuvchi tanlasa). */
-export function appendixHTML(res, ctx) {
-  if (!res) return '';
-  return `<div class="print-page-break"></div><div class="report-section ai-appendix" data-ai-appendix="1"><h3>${ctx.esc(ctx.t('ai_appendix_title'))}</h3>${explainBodyHTML(res, ctx)}</div>`;
-}
-
-/** d) manba taklifi — QIYMATSIZ */
-export function reviewSuggestHTML(res, added, ctx) {
-  const rows = res.suggestions.map((s, i) => `<tr data-ai-suggestion="${i}"><td>${badge(ctx)}</td><td class="mono">${ctx.esc(s.input)}</td><td>${ctx.esc(s.name)}${s.caution ? `<div class="text-xs warn-text" data-ai-caution="1">⚠ ${ctx.esc(ctx.t('ai_sug_caution'))}</div>` : ''}</td>
-    <td class="mono">${ctx.esc(s.kind)}${s.distribution ? ' / ' + ctx.esc(s.distribution) : ''}</td><td class="text-xs">${ctx.esc(s.why)}</td>
-    <td>${added.includes(i) ? ctx.esc(ctx.t('ai_state_confirmed')) : btn('add-source', ctx.t('ai_sug_add'), ctx, 'btn-outline', `data-n="${i}"`)}</td></tr>`).join('');
-  return `${head(ctx.t('ai_fn_source_suggest'), ctx)}
-    ${res.suggestions.length ? `<div class="table-scroll"><table class="data-table text-xs"><tbody>${rows}</tbody></table></div>` : `<p>${ctx.esc(ctx.t('ai_sug_none'))}</p>`}
-    ${rejectedHTML(res.rejected, ctx)}${actions(btn('menu', ctx.t('ai_back'), ctx, 'btn-ghost') + btn('close', ctx.t('ai_close'), ctx, 'btn-ghost'))}`;
+    ${actions(btn('check', ctx.t('ai_check'), ctx, 'btn-outline') + btn('restart', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
 }
 
 const stateCell = (st, act, n, ctx) => (st === 'confirmed' || st === 'rejected'
   ? `<span data-ai-state="${st}">${ctx.esc(ctx.t('ai_state_' + st))}</span>`
   : `<span data-ai-state="pending" class="text-muted">${ctx.esc(ctx.t('ai_state_pending'))}</span> ${btn(act + '-ok', ctx.t('ai_confirm'), ctx, 'btn-outline', `data-n="${ctx.esc(n)}"`)} ${btn(act + '-no', ctx.t('ai_reject'), ctx, 'btn-ghost', `data-n="${ctx.esc(n)}"`)}`);
 
-/** a) shablon qoralamasi: har bir SON alohida tasdiqlanadi (manba parchasi bilan) */
+/**
+ * a) shablon qoralamasi: har bir SON alohida tasdiqlanadi (manba parchasi bilan).
+ * P22-7 (egasi qarori R-28 (1) c): majburiy savol "Qaysi kirish — kalibrlanayotgan asbob?". Javob berilmaguncha MPE /
+ * `specification` belgili manbalarning sonlarini tasdiqlab bo'lmaydi (tugma faol emas, izoh bilan) va qoralama saqlanmaydi.
+ */
 export function reviewTemplateHTML(res, decisions, ctx) {
   const d = decisions.numbers || {};
+  const blocked = new Set(res.blockedNumbers || []);
+  const waitCell = n => `<span data-ai-state="pending" class="text-muted">${ctx.esc(ctx.t('ai_state_pending'))}</span> ${btn('num-ok', ctx.t('ai_confirm'), ctx, 'btn-outline', `data-n="${ctx.esc(n)}" disabled aria-describedby="ai-uut-hint"`)} <span class="text-xs warn-text" data-ai-uut-wait="1">${ctx.esc(ctx.t('ai_uut_wait'))}</span>`;
   const rows = res.numbers.map(n => `<tr data-ai-number="${ctx.esc(n.id)}"><td>${badge(ctx)}</td><td class="mono">${ctx.esc(n.input)} / ${ctx.esc(n.source)}</td><td>${ctx.esc(ctx.t('ai_f_' + n.field))}</td><td class="mono">${ctx.esc(num(n.value))}</td>
-    <td class="text-xs">${ctx.esc(ctx.t('ai_quote'))}: «${ctx.esc(n.quote)}»${n.section ? ` (${ctx.esc(ctx.t('ai_section'))}: ${ctx.esc(n.section)})` : ''}</td><td>${stateCell(d[n.id], 'num', n.id, ctx)}</td></tr>`).join('');
+    <td class="text-xs">${ctx.esc(ctx.t('ai_quote'))}: «${ctx.esc(n.quote)}»${n.section ? ` (${ctx.esc(ctx.t('ai_section'))}: ${ctx.esc(n.section)})` : ''}</td><td>${blocked.has(n.id) && !d[n.id] ? waitCell(n.id) : stateCell(d[n.id], 'num', n.id, ctx)}</td></tr>`).join('');
   const t = res.template;
+  const uut = res.uutInput || '';
+  const pending = res.uutPending !== false && !uut;
+  const opt = (v, label) => `<option value="${ctx.esc(v)}"${uut === v ? ' selected' : ''}>${ctx.esc(label)}</option>`;
+  const question = `<div class="tpl-ed-row" data-ai-uut="1"><label>${ctx.esc(ctx.t('ai_uut_q'))}
+      <select id="ai-uut" data-ai-change="uut">${opt('', ctx.t('ai_uut_pick'))}${(t.inputs || []).map(i => opt(i.symbol, i.symbol)).join('')}${opt(UUT_NONE, ctx.t('ai_uut_none'))}</select></label></div>
+    <p class="text-xs text-muted" id="ai-uut-hint">${ctx.esc(ctx.t('ai_uut_hint'))}</p>`;
   return `${head(ctx.t('ai_fn_template_draft'), ctx)}
     <p>${badge(ctx)} <span class="mono">${ctx.esc(t.id)}</span> — <span class="mono">${ctx.esc(t.model.formula)}</span> <span class="tpl-badge tpl-st-draft">${ctx.esc(ctx.t('tpl_status_AI_DRAFT'))}</span></p>
     <p class="text-xs text-muted">${ctx.esc(ctx.t('ai_tpl_note'))}</p>
+    ${question}
     <div class="tpl-ed-sub">${ctx.esc(ctx.t('ai_numbers_title'))}</div>
     ${res.numbers.length ? `<div class="table-scroll"><table class="data-table text-xs"><tbody>${rows}</tbody></table></div>` : `<p class="text-xs">${ctx.esc(ctx.t('ai_numbers_none'))}</p>`}
     ${res.notes ? `<p class="text-xs">${ctx.esc(res.notes)}</p>` : ''}${rejectedHTML(res.rejected, ctx)}<div id="ai-msg"></div>
-    ${actions(btn('save-template', ctx.t('ai_save_draft'), ctx, 'btn-primary') + btn('menu', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
+    ${actions(btn('save-template', ctx.t('ai_save_draft'), ctx, 'btn-primary', pending ? 'disabled aria-describedby="ai-uut-hint"' : '') + (pending ? ` <span class="text-xs warn-text" data-ai-save-wait="1">${ctx.esc(ctx.t('ai_uut_wait'))}</span>` : '') + btn('restart', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
 }
 
 /** b) sertifikat: maydonlar alohida, nuqtalar — "qatorni tasdiqlash" (egasi qarori S-5 b) */
@@ -126,5 +127,5 @@ export function reviewCertificateHTML(res, decisions, standards, ctx) {
       <label>${ctx.esc(ctx.t('ai_cert_target'))}<select id="ai-target"><option value="">${ctx.esc(ctx.t('ai_cert_new'))}</option>${(standards || []).map(s => `<option value="${ctx.esc(s.id)}">${ctx.esc(s.name || s.id)}</option>`).join('')}</select></label>
       <label>${ctx.esc(ctx.t('ai_cert_name'))}<input type="text" id="ai-std-name" autocomplete="off" /></label>
     </div><div id="ai-msg"></div>
-    ${actions(btn('save-certificate', ctx.t('ai_cert_save'), ctx, 'btn-primary') + btn('menu', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
+    ${actions(btn('save-certificate', ctx.t('ai_cert_save'), ctx, 'btn-primary') + btn('restart', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
 }

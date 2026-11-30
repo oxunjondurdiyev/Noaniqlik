@@ -5,13 +5,15 @@
      • nusxa-qo'y rejimi — prompt ko'rsatiladi, nusxalanadi, javob qo'lda qaytariladi;
      • "o'z kaliti" rejimi — so'rov `ai_exchange` omboriga yoziladi va alohida ai.html sahifasida yuboriladi
        (egasi qarori S-7 b); javob shu ombordan olinadi va AYNAN shu yerda, bir xil validatordan o'tadi.
-   AI hech narsa hisoblamaydi: bu modul dvigatel natijasini faqat O'QIYDI (topilma kodlari, hissalar tartibi).
+   AI hech narsa hisoblamaydi. P22-7: AI faqat ikki vazifa uchun — a) metodikadan shablon qoralamasi (kirish: shablonlar
+   katalogi) va b) sertifikatdan reestr yozuvi (kirish: etalonlar reestri). Bu modul joriy hisobni (holat, natija,
+   topilmalar) UMUMAN o'qimaydi va tashqariga yubormaydi; tushuntirish va manba taklifi — AI'siz, boshqa modullarda.
    Saqlash — faqat foydalanuvchi tugmasi bilan, mavjud saqlash yo'llari orqali (rol, audit).
 ═══════════════════════════════════════════════════════════════ */
 import * as Store from '../../storage/index.js';
 import * as Payload from '../../ai/payload.js';
 import { buildPrompt, PROMPTS } from '../../ai/prompts/index.js';
-import { parseResponse, applyNumbers, certificateToCalibration } from '../../ai/response.js';
+import { parseResponse, applyNumbers, applyUutAnswer, certificateToCalibration, UUT_NONE } from '../../ai/response.js';
 import { cleanStandard } from '../../engine/lab/registry.js';
 import * as View from './view.js';
 
@@ -29,7 +31,6 @@ function role() {
 let db = null;
 const schemas = {};
 let S = null;          // joriy seans holati
-let note = null;       // c) bosma hisobotga ilova (faqat foydalanuvchi tanlasa)
 
 async function fetchJSON(url) {
   if (schemas[url]) return schemas[url];
@@ -52,24 +53,6 @@ function show(html) { const m = $('tpl-modal'); body().innerHTML = html; m.style
 function msg(html) { const el = $('ai-msg'); if (el) el.innerHTML = html; }
 function close() { $('tpl-modal').style.display = 'none'; S = null; }
 
-/* ─── Joriy hisob (faqat o'qish) ─── */
-function currentCalc() {
-  const st = window.appState.get();
-  const spec = st.template && window.UCTemplates ? window.UCTemplates.evaluateState(st).state : st;
-  let result = null;
-  try { result = window.Calc.evaluate(spec); } catch (e) { result = null; }
-  return { state: spec, result: result && !result.error ? result : null, acceptances: st.acceptances || {} };
-}
-function findingTexts(result) {
-  const out = {};
-  for (const f of (result && result.findings) || []) {
-    const o = {};
-    for (const [k, p] of [['what', 'w_'], ['why', 'why_'], ['fix', 'fix_']]) { const key = p + f.code, v = t(key); if (v && v !== key) o[k] = v; }
-    if (Object.keys(o).length) out[f.code] = o;
-  }
-  return out;
-}
-
 function readFile(file) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -82,21 +65,14 @@ function readFile(file) {
 /* ─── 1. Tayyorlash: payload (ruxsat ro'yxati) → prompt → TO'LIQ matn ko'rsatiladi ─── */
 async function prepare() {
   const fn = S.fn;
+  if (!Payload.AI_FUNCTIONS.includes(fn)) throw Object.assign(new Error('ai_payload_bad_function'), { code: 'ai_payload_bad_function' });
   let payload;
-  if (fn === 'explain' || fn === 'source_suggest') {
-    const c = currentCalc();
-    if (fn === 'explain' && !c.result) throw Object.assign(new Error('no_result'), { code: 'no_result' });
-    payload = fn === 'explain'
-      ? Payload.buildExplainPayload(c.state, c.result, { lang: lang(), findingTexts: findingTexts(c.result), acceptances: c.acceptances })
-      : Payload.buildSourceSuggestPayload(c.state, { lang: lang() });
-  } else {
-    const text = ($('ai-doc') || {}).value || '';
-    const file = $('ai-file') && $('ai-file').files && $('ai-file').files[0];
-    const consent = !!($('ai-consent') && $('ai-consent').checked);
-    if (fn === 'template_draft') payload = Payload.buildTemplateDraftPayload({ text }, { lang: lang(), documentConsent: consent });
-    else if (file && !text.trim()) payload = Payload.buildCertificatePayload({ data: await readFile(file), mediaType: file.type }, { lang: lang(), documentConsent: consent });
-    else payload = Payload.buildCertificatePayload({ text }, { lang: lang(), documentConsent: consent });
-  }
+  const text = ($('ai-doc') || {}).value || '';
+  const file = $('ai-file') && $('ai-file').files && $('ai-file').files[0];
+  const consent = !!($('ai-consent') && $('ai-consent').checked);
+  if (fn === 'template_draft') payload = Payload.buildTemplateDraftPayload({ text }, { lang: lang(), documentConsent: consent });
+  else if (file && !text.trim()) payload = Payload.buildCertificatePayload({ data: await readFile(file), mediaType: file.type }, { lang: lang(), documentConsent: consent });
+  else payload = Payload.buildCertificatePayload({ text }, { lang: lang(), documentConsent: consent });
   S.payload = payload;
   S.prompt = buildPrompt(payload, await responseSchema(fn));
   S.payloadHash = await Store.sha256Hex(S.prompt.text);
@@ -111,7 +87,7 @@ function renderPreview() {
 async function copyPrompt() {
   const text = S.prompt.text;
   try { await navigator.clipboard.writeText(text); }
-  catch (e) { const el = $('ai-prompt'); el.focus(); el.select(); document.execCommand('copy'); }
+  catch (e) { const el = $('ai-prompt'); const d = el.closest('details'); if (d) d.open = true; el.focus(); el.select(); document.execCommand('copy'); }
   S.mode = 'paste';
   await audit('ai_copy');
   toast(t('ai_copied'), 'success', 6000);
@@ -150,17 +126,14 @@ async function check(text) {
   });
   await audit('ai_response', { outcome: res.ok ? 'ok' : res.code });
   if (!res.ok) { msg(View.errorHTML(res.code, res.detail, ctx()) + View.rejectedHTML(res.rejected, ctx())); return; }
-  S.result = res;
+  S.result = fn === 'template_draft' ? applyUutAnswer(res, '') : res;       // savolga javob berilmagan: belgili manbalar tasdiqlanmaydi
   S.decisions = { numbers: {}, fields: {}, rows: {} };
-  S.added = [];
   if (fn === 'certificate_extract') S.standards = db ? await Store.listRegistry(db, 'standard') : [];
   renderReview();
 }
 function renderReview() {
   const r = S.result;
-  if (S.fn === 'explain') show(View.reviewExplainHTML(r, !!(note && note.res === r), ctx()));
-  else if (S.fn === 'source_suggest') show(View.reviewSuggestHTML(r, S.added, ctx()));
-  else if (S.fn === 'template_draft') show(View.reviewTemplateHTML(r, S.decisions, ctx()));
+  if (S.fn === 'template_draft') show(View.reviewTemplateHTML(r, S.decisions, ctx()));
   else show(View.reviewCertificateHTML(r, S.decisions, S.standards, ctx()));
 }
 
@@ -168,14 +141,28 @@ function renderReview() {
 async function decide(kind, n, ok) {
   const d = S.decisions[kind];
   if (d[n]) return;
+  if (ok && kind === 'numbers' && (S.result.blockedNumbers || []).includes(n)) return;      // "kalibrlanayotgan asbob" savoliga javob kutiladi
   d[n] = ok ? 'confirmed' : 'rejected';
   const field = kind === 'numbers' ? (() => { const x = S.result.numbers.find(v => v.id === n); return x ? `typeBSources[${x.target[0]}].${x.field}` : 'number'; })() : kind === 'rows' ? `points[${n}]` : String(n);
   await audit(ok ? 'ai_accept' : 'ai_reject', { field });
   renderReview();
 }
 
+/* P22-7 (egasi qarori R-28 (1) c): "Qaysi kirish — kalibrlanayotgan asbob?" — javob shablonga YOZILMAYDI; faqat shu
+   ko'rib chiqish holatida va auditda (maydon `uutInput`, qiymat — kirishning tartib raqami yoki `none`). */
+async function setUut(value) {
+  if (S.fn !== 'template_draft' || !S.result) return;
+  S.result = applyUutAnswer(S.result, value);
+  const live = new Set(S.result.numbers.map(x => x.id));
+  for (const k of Object.keys(S.decisions.numbers)) if (!live.has(k)) delete S.decisions.numbers[k];
+  const a = S.result.uutInput;
+  if (a) await audit('ai_uut', { field: 'uutInput', outcome: a === UUT_NONE ? 'none' : `inputs[${S.result.template.inputs.findIndex(i => i.symbol === a)}]` });
+  renderReview();
+}
+
 async function saveTemplate() {
   if (!db) { msg(View.errorHTML('no_storage', '', ctx())); return; }
+  if (S.result.uutPending) { msg(View.errorHTML('uut_required', '', ctx())); return; }
   const ids = Object.keys(S.decisions.numbers).filter(k => S.decisions.numbers[k] === 'confirmed');
   const tpl = applyNumbers(S.result.template, S.result.numbers, ids);       // tasdiqlanmagan son shablonga kirmaydi
   await db.save('templates', tpl, { actor: role(), reason: 'ai_draft', action: 'create' });
@@ -206,17 +193,6 @@ async function saveCertificate() {
   close();
 }
 
-/* d) manba QIYMATSIZ qo'shiladi — raqamni foydalanuvchi kiritadi (P11 dagi interpolyatsiya manbasi kabi) */
-async function addSource(n) {
-  const s = S.result.suggestions[n];
-  if (!s || S.added.includes(n)) return;
-  window.appState.addTypeBComponent({ name: s.name, param: s.input, halfWidth: '', distribution: s.distribution || 'rect', k: 2, sensitivity: 1, unit: '', sourceId: 'ai_suggestion' });
-  S.added.push(n);
-  await audit('ai_accept', { field: `suggestions[${n}]` });
-  toast(t('ai_sug_added'), 'success', 5000);
-  renderReview();
-}
-
 async function onClick(e) {
   const b = e.target.closest('[data-ai]');
   if (!b || !S) return;
@@ -224,7 +200,7 @@ async function onClick(e) {
   try {
     if (act === 'close') close();
     else if (act === 'menu') { S = { fn: '' }; show(View.menuHTML(ctx())); }
-    else if (act === 'fn') { S = { fn: b.dataset.fn }; if (S.fn === 'explain' || S.fn === 'source_suggest') await prepare(); else show(View.inputHTML(S.fn, ctx())); }
+    else if (act === 'fn' || act === 'restart') { S = { fn: View.FN_ORDER.includes(act === 'fn' ? b.dataset.fn : S.fn) ? (act === 'fn' ? b.dataset.fn : S.fn) : '' }; show(S.fn ? View.inputHTML(S.fn, ctx()) : View.menuHTML(ctx())); }
     else if (act === 'prepare') await prepare();
     else if (act === 'copy') await copyPrompt();
     else if (act === 'own-key') await toOwnKey();
@@ -235,7 +211,6 @@ async function onClick(e) {
     else if (act === 'row-ok' || act === 'row-no') await decide('rows', n, act === 'row-ok');
     else if (act === 'save-template') await saveTemplate();
     else if (act === 'save-certificate') await saveCertificate();
-    else if (act === 'add-source') await addSource(Number(n));
   } catch (err) {
     const code = (err && err.code) || 'generic';
     const html = View.errorHTML(code, '', ctx());
@@ -243,26 +218,24 @@ async function onClick(e) {
   }
 }
 function onChange(e) {
-  const el = e.target.closest('[data-ai-change="include"]');
-  if (!el || !S || S.fn !== 'explain') return;
-  note = el.checked ? { res: S.result } : null;                // faqat foydalanuvchi belgilasa
+  const el = e.target.closest('[data-ai-change="uut"]');
+  if (!el || !S) return;
+  setUut(el.value);
 }
 
 let bound = false;
-/** Oynani ochish (src/ui/ai-boot.js chaqiradi). */
-export async function open() {
+/**
+ * Oynani ochish (src/ui/ai-boot.js chaqiradi). fn — kirish nuqtasiga qarab: shablonlar katalogi → 'template_draft',
+ * etalonlar reestri → 'certificate_extract'. Boshqa kirish nuqtasi yo'q (P22-7).
+ */
+export async function open(fn) {
   if (!db) { try { db = await new Store.LocalAdapter().open(); } catch (e) { db = null; } }
   if (!bound) {
     bound = true;
     const m = $('tpl-modal');
     m.addEventListener('click', onClick);
     m.addEventListener('change', onChange);
-    // hisob o'zgarsa — eski izoh boshqa hisobga yopishib qolmasin
-    if (window.appState && window.appState.subscribe) window.appState.subscribe(() => { note = null; });
   }
-  S = { fn: '' };
-  show(View.menuHTML(ctx()));
+  S = { fn: View.FN_ORDER.includes(fn) ? fn : '' };
+  show(S.fn ? View.inputHTML(S.fn, ctx()) : View.menuHTML(ctx()));
 }
-
-/* Bosma hisobot (src/js/report.js) uchun: ichki ilova — faqat foydalanuvchi tanlagan bo'lsa, belgi bilan */
-window.UCAINote = Object.freeze({ appendixHTML: () => (note ? View.appendixHTML(note.res, ctx()) : '') });

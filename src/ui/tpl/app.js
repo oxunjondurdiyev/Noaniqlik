@@ -653,6 +653,8 @@ window.UCTemplates = Object.freeze({
     return copy;
   },
   removeCalculation: async id => { await ready; if (!db) return false; await db.remove('calculations', id, { action: 'delete', reason: 'home' }); return true; },
+  // P22-7: deterministik manba taklifi (src/ui/sources/) uchun — ichki va foydalanuvchi shablonlari nusxasi (faqat o'qish)
+  listTemplates: async () => { await ready; return [...builtins.map(t => ({ template: clone(t), builtin: true })), ...locals.map(t => ({ template: clone(t), builtin: false }))]; },
   validationSummary: () => ({ total: builtins.length, verified: builtins.filter(b => validationOf(b, false).status === 'verified').length, engineVersion: ENGINE_VERSION }),
   missingText: list => View.missingText(list, ctx()),
   labSettings: () => ({ ...labCache }),
