@@ -8,11 +8,11 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 371 |
-| Kamida bitta testga bog'langan | 358 |
-| ✅ verified | 305 |
-| ⚠️ verified (farq bilan) | 6 |
-| ❔ unverified | 26 |
+| Talablar | 379 |
+| Kamida bitta testga bog'langan | 366 |
+| ✅ verified | 312 |
+| ⚠️ verified (farq bilan) | 8 |
+| ❔ unverified | 25 |
 | ⏳ pending | 29 |
 | ✋ manual | 5 |
 | Testsiz (faqat aniq belgi bilan: unverified / pending / manual) | 13 |
@@ -158,13 +158,15 @@
 | REQ-REG-006 | Teskari bashorat u(c₀) (QUAM A5; E.4 Eq. E3.3, E3.5): u(c₀) = 0,018 mg/L | `src/engine/regression/predict.js::inversePredict` | `tests/engine/regression.test.js`; misollar: `quam-a5-calibration` | ✅ verified | (manbada A₀ yo'q — y₀ chiziqdan tiklanadi) |
 | REQ-REG-007 | WLS (QUAM Eq. E3.4) | `src/engine/regression/fit.js::fitPolynomial` | — | ❔ unverified | manba misoli yo'q; o'zaro tekshiruv ✅ |
 | REQ-REG-008 | Polinom 2-, 3-daraja (ISO/TS 28038 — pullik) | `src/engine/regression/fit.js::fitPolynomial` | — | ❔ unverified | unverified; o'zaro tekshiruv ✅ |
-| REQ-REG-009 | GLS, y_i kovariatsiyasi (ISO/TS 28037 §10 — pullik; Aitken 1935) | `src/engine/regression/fit.js::fitPolynomial`; `src/engine/regression/fit.js::covY` | — | ❔ unverified | unverified |
-| REQ-REG-010 | WTLS, u(x_i) va u(y_i) (ISO/TS 28037 §7 — pullik; York et al. 2004) | `src/engine/regression/wtls.js::fitWtls` | misollar: `york-pearson-wtls` | ❔ unverified | unverified (manba repoda yo'q) |
-| REQ-REG-011 | Model yaroqliligi: χ² testi, P = 0,95 | `src/engine/regression/chi2.js::chi2Quantile`; `src/engine/regression/index.js::evaluateRegression`; `src/engine/regression/index.js::chi2`; `src/engine/regression/index.js::regression_chi2_fail` | `tests/engine/regression.test.js`; `tests/ui/regression.test.js` | ❔ unverified | (kvantil); test qoidasi ❔ (ISO/TS 28037 pullik) |
+| REQ-REG-009 | GLS, y_i kovariatsiyasi (ISO 28037:2026 8-band — misolsiz; Aitken 1935) | `src/engine/regression/fit.js::fitPolynomial`; `src/engine/regression/fit.js::covY` | — | ❔ unverified | unverified |
+| REQ-REG-010 | WTLS, u(x_i) va u(y_i) (York et al. 2004; ISO 28037:2026 7-band — a, b, χ² mos, u(a), u(b), u(a, b) — D-24) | `src/engine/regression/wtls.js::fitWtls` | `tests/engine/regression-iso28037.test.js`; misollar: `york-pearson-wtls` | ❔ unverified | unverified — ISO 28037:2026 E.3.2: a, b, χ² mos; u(a), u(b), u(a, b) — D-24 |
+| REQ-REG-011 | Model yaroqliligi: χ² testi, P = 0,95 | `src/engine/regression/chi2.js::chi2Quantile`; `src/engine/regression/index.js::evaluateRegression`; `src/engine/regression/index.js::chi2`; `src/engine/regression/index.js::regression_chi2_fail` | `tests/engine/regression.test.js`; `tests/ui/regression.test.js` | ❔ unverified | χ²_obs va 95 % kvantil ISO 28037:2026 E.2.2, E.3.2 bilan mos (P23, tests/engine/regression-iso28037.test.js); rad etilgandagi harakat qoidasi matn bilan solishtirilmagan |
 | REQ-REG-012 | Chekka holatlar: aniq xato kodi | `src/engine/regression/index.js::evaluateRegression`; `src/engine/regression/index.js::inversePredict` | `tests/engine/regression.test.js` | ✅ verified | — |
 | REQ-REG-013 | "U — diapazon" (ILAC P14:09/2020) | `src/engine/regression/urange.js::uRangeFunction` | — | ❔ unverified | unverified — PDF repoda bor, lekin funksiya manba bilan solishtirilmagan |
 | REQ-REG-014 | Bir o'lchamli GUM natijalari o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
 | REQ-REG-015 | REGRESSION shabloni | `src/templates/interpreter.js::buildRegressionSpec` | `tests/templates/regression.test.js` | ✅ verified | (R-01 — DRAFT) |
+| REQ-REG-016 | ISO 28037:2026 E.2.2 (6-band, WLS; 10.2 — teskari baholash): a = −0,00755, b = 1,01228, u(a, b) = −5,51·10⁻⁷, χ²_obs = 2,581; x₀ = 3,4650, u(x₀) = 0,0056 N·m | `src/engine/regression/fit.js::fitPolynomial`; `src/engine/regression/predict.js::inversePredict` | `tests/engine/regression-iso28037.test.js` | ✅ verified | — |
+| REQ-REG-017 | ISO 28037:2026 E.3.2 (7-band; 10.3 — to'g'ri baholash, u(x₀) bilan): a = −3,4964, b = 244,4391, χ²_obs = 2,839; y₀ = 236,05, u(y₀) = 1,4 pmol/mol (kovariatsiyasiz — noto'g'ri 16,6) | `src/engine/regression/wtls.js::fitWtls`; `src/engine/regression/predict.js::predict` | `tests/engine/regression-iso28037.test.js` | ⚠️ verified (farq bilan) | D-24: u(a), u(b), u(a, b), r(a, b) — dvigatel ≈ 1 % kichik (todo-test; egasi qarorini kutadi) |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 
@@ -188,7 +190,7 @@
 | REQ-TDN-016 | Rejim parametri hissasi = sezgirlik × u(parametr) (QUAM Table A6.3, Note 4, p. 85) | `src/engine/topdown/index.js::additionalComponent` | `tests/engine/topdown.test.js` | ✅ verified | — |
 | REQ-TDN-017 | Empirik kattalik: usul bias'i 0 (QUAM §7.9.2, p. 21) | `src/engine/topdown/index.js::evaluateTopDown`; `src/engine/topdown/index.js::isEmpiricalMeasurand` | `tests/engine/topdown.test.js`; misollar: `quam-a6-empirical` | ✅ verified | — |
 | REQ-TDN-018 | u(x) = √(s₀² + (x·s₁)²); s₀ = √c, s₁ = √m (QUAM E.5.2.1 Eq. [1], p. 117; E.5.5.2, p. 119) | `src/engine/topdown/level.js::levelUncertainty`; `src/engine/topdown/level.js::fitLevelModel` | `tests/engine/topdown.test.js` | ✅ verified | (formula; manbada raqamli misol yo'q) |
-| REQ-TDN-019 | ISO 21748: laboratoriya s_r tekshiruvi (χ²), s_R′, u(δ̂) | `src/engine/topdown/reproducibility.js` | `tests/engine/topdown.test.js` | ❔ unverified | unverified (standart pullik) |
+| REQ-TDN-019 | Avvalgi yo'l (`standard` yo'q): laboratoriya s_r tekshiruvi (χ²; ISO 21748:2017 §7.3 bilan solishtirilmagan), s_R′, u(δ̂) (Formula (15), u(μ̂) = 0) | `src/engine/topdown/reproducibility.js` | `tests/engine/topdown.test.js` | ❔ unverified | unverified — manba misoli yo'q; §7.3 mezoni egasi ko'chirmasida yo'q (D-P23 A8) |
 | REQ-TDN-020 | **X11** — ikki marta hisoblash | `src/engine/topdown/index.js::evaluateTopDown`; `src/engine/topdown/index.js::x11_double_counting` | `tests/engine/topdown.test.js`; `tests/ui/topdown-app.test.js`; `tests/ui/topdown.test.js`; `tests/templates/topdown.test.js` | ✅ verified | — |
 | REQ-TDN-021 | **X12** — empirik kattalikda bias; "tayanch qiymat qaysi usul bilan olingan" savoli majburiy (egasi qarori 2026-11-17; QUAM §7.9.2–7.9.3) | `src/engine/topdown/index.js::evaluateTopDown`; `src/engine/topdown/index.js::referenceMethod`; `src/engine/topdown/index.js::x12_empirical_bias`; `src/engine/topdown/index.js::x12_bias_excluded` | `tests/engine/topdown.test.js`; `tests/ui/topdown.test.js`; `tests/ui/topdown-app.test.js` | ✅ verified | — |
 | REQ-TDN-022 | X11 chop etilgan hisobotda ham chiqadi, yashirib bo'lmaydi (egasi qarori) | `src/js/report.js::printTopdown` | `tests/ui/topdown.test.js` | ✅ verified | — |
@@ -199,6 +201,12 @@
 | REQ-TDN-027 | GUM va regressiya natijalari o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
 | REQ-TDN-028 | Mutatsiyaga sezgirlik (P09) | `src/engine/linter/rules/x11-double-counting.js`; `src/engine/linter/rules/x12-empirical-bias.js` | — | ✋ manual | Bir martalik qo'lda tekshiruv (mutatsiya testi), avtomatik test yo'q. qo'lda: 2n → n (8 test yiqildi); √ yig'indi → oddiy yig'indi (8); s/√n → s/n (6); X11 o'chirildi (6); X12 o'chirildi (3) |
 | REQ-TDN-029 | TOP_DOWN shablonlari | `src/templates/interpreter.js::buildTopDownState`; `src/templates/interpreter.js::topDown` | `tests/templates/topdown.test.js` | ✅ verified | (hammasi DRAFT, raqamsiz) |
+| REQ-TDN-030 | Standart tanlovi `standard`: `ISO 11352:2025` \| `NT TR 537 ed.4` (NORDTEST), `ISO 21748:2017` (REPRODUCIBILITY); maydon yo'q (eski hisob) — avvalgi natija bit darajasida; hisobotda qo'llangan standart va formula raqamlari | `src/engine/topdown/index.js::evaluateTopDown`; `src/ui/topdown/build.js::migrateState` | `tests/engine/topdown-iso11352.test.js`; `tests/engine/iso21748.test.js`; `tests/ui/topdown.test.js` | ✅ verified | — |
+| REQ-TDN-031 | ISO 11352:2025 C.1 — bitta CRM: u_b = √(b² + (s_b/√n_M)² + u(C_ref)²) (§8.3.2, Formula (6)); u_b,rel = 6,89 %, u_c,rel = 8,64 %, U_rel = 17,28 % | `src/engine/topdown/bias.js::evaluateBias` | `tests/engine/topdown-iso11352.test.js` | ✅ verified | — |
+| REQ-TDN-032 | ISO 11352:2025 C.2 — PT: u(C_ref,i) = 1,25·s_R,i/√n_p,i (§8.3.3, Formula (8)), o'rtacha (Formula (9)), u_b = √(D_rms² + u(C_ref)²) (Formula (10)); u_b,rel = 5,78 %, U_rel = 14,5 %; NT rejimida 5,72 % | `src/engine/topdown/bias.js::evaluateBias` | `tests/engine/topdown-iso11352.test.js` | ✅ verified | — |
+| REQ-TDN-033 | ISO 11352:2025 minimal ma'lumot: `rw_n_lt_20` (§8.2; "dastlabki baho" — info), `crm_runs_lt_6` (§8.3.2), `pt_samples_lt_6` (§8.3.3) | `src/engine/topdown/index.js::evaluateTopDown` | `tests/engine/topdown-iso11352.test.js`; `tests/i18n.test.js` | ✅ verified | — |
+| REQ-TDN-034 | ISO 21748:2017: u²(y) = s_L² + s_r²/n_r + u²(δ̂)·[biasCorrected] + Σc_i²u²(x_i) (§10, Formula (14); 11-band, Table 1); misol C.1: u = s_R = 0,28 g/km, U = 0,56 g/km; s_R < s_r → `invalid_precision` | `src/engine/topdown/iso21748.js::evaluateIso21748` | `tests/engine/iso21748.test.js` | ✅ verified | n_r > 1 va qo'shimcha hadlar — manba misolisiz (`topdown_no_source_example`) |
+| REQ-TDN-035 | ISO 21748:2017: u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] (§10, Formula (15)); p — laboratoriyalar, n — tadqiqotdagi takrorlar | `src/engine/topdown/iso21748.js::evaluateIso21748` | `tests/engine/iso21748.test.js` | ❔ unverified | unverified — formula standartdan (egasi ko'chirgan), lekin manbada raqamli misol yo'q; natijada `topdown_no_source_example` |
 
 ## SPM — Maxsus rejimlar (P10)
 
@@ -415,12 +423,12 @@
 | REQ-SRC-007 | QUAM A2, A3; A5 ning qolgan qismi | — | — | ⏳ pending | keyingi nomzodlar |
 | REQ-SRC-008 | Nordtest TR 537 ed.4 (NH₄-N: §3.2, Appendix 4) | — | misollar: `nordtest-tr537-nh4n` | ✅ verified | (P09, §8) |
 | REQ-SRC-009 | Nordtest TR 537 ed.4 (dublikatlar — Appendix 5, 6; BOD — §8.2; recovery — §6.3) | — | misollar: `nordtest-tr537-nh4n-dup-low`, `nordtest-tr537-nh4n-dup-high`, `nordtest-tr537-oxygen-dup`, `nordtest-tr537-bod-crm`, `nordtest-tr537-bod-pt`, `nordtest-tr537-recovery` | ✅ verified | D-12 — (P09, §8; D-12) |
-| REQ-SRC-010 | ISO 21748 (pullik) — laboratoriya s_r tekshiruvi, u(δ̂) | — | `tests/engine/topdown.test.js` | ❔ unverified | unverified — ochiq manba misoli yoki laboratoriya Excel'i kerak (egasi qo'shadi) |
+| REQ-SRC-010 | ISO 21748:2017 (litsenziyalangan nusxa egasida, repoda yo'q) — misol C.1 (`tests/fixtures/iso21748-2017/`); u(δ̂) va §7.3 uchun raqamli misol yo'q | — | `tests/engine/iso21748.test.js` | ✅ verified | u(δ̂) (Formula (15)) va §7.3 — raqamli misolsiz (REQ-TDN-035, REQ-TDN-019) |
 | REQ-SRC-011 | EURACHEM/CITAC UfS:2019 A1, A2 (dublikat usuli, ANOVA, ᶠU) | — | misollar: `ufs-a1-nitrate-classical`, `ufs-a1-nitrate-robust`, `ufs-a2-lead-classical`, `ufs-a2-lead-robust` | ✅ verified | D-16 — (P10, §9; robust — D-16) |
 | REQ-SRC-012 | EURACHEM/CITAC AQA:2021 E3, 7.6 (posterior ehtimol, Wilson CI) | — | misollar: `aqa-e3-emit-opiates`, `aqa-e3-emit-methadone`, `aqa-e3-emit-cocaine`, `aqa-e6-sarscov2` | ✅ verified | D-15, D-17 — (P10, §9; D-15, D-17) |
 | REQ-SRC-013 | ISO 19036 (mikrobiologiya), ISO/TS 20914 (tibbiy laboratoriya) — pullik | — | `tests/engine/special-modes.test.js` | ❔ unverified | BETA / unverified — manba kerak (egasi qo'shadi) |
 | REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | — | misollar: `nist-um-ratio` | ❔ unverified | PDF yo'q |
-| REQ-SRC-015 | ISO/TS 28037/28038 (pullik) | — | misollar: `york-pearson-wtls` | ❔ unverified | WTLS/GLS/polinom uchun ochiq manba misoli kerak (egasi qo'shadi) |
+| REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | — | `tests/engine/regression-iso28037.test.js` | ⚠️ verified (farq bilan) | D-24 (E.3.2: u(a), u(b), u(a, b)); ISO/TS 28038 (polinom) — manba yo'q |
 | REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | — | — | ❔ unverified | PDF `docs/references/` da yo'q (egasi qo'shadi). JCGM 102, JCGM 106, ILAC P14, ILAC G8 — qo'shilgan (P05b, P07). |
 
 ## INF — Test infratuzilmasi

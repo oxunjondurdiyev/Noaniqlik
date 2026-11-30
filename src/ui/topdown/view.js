@@ -3,7 +3,10 @@
    Sof modul: DOM'ga tegmaydi, Node'da test qilinadi. Har qanday qiymat ctx.esc (escHtml) orqali.
    ctx = { t(key), esc(value) }. Hodisalar — app.js da (data-td-* atributlari; inline handler yo'q).
 ═══════════════════════════════════════════════════════════════ */
-import { RW_SOURCES, BIAS_SOURCES, BASES, REFERENCE_CHOICES, UI_CATEGORIES, COVER_CATEGORIES, numericRows, numericList } from './build.js';
+import { RW_SOURCES, BIAS_SOURCES, BASES, REFERENCE_CHOICES, UI_CATEGORIES, COVER_CATEGORIES, WITHIN_STANDARDS, SR_STANDARD, numericRows, numericList } from './build.js';
+
+/** P23: standart nomi → i18n kaliti qo'shimchasi ('ISO 11352:2025' → 'ISO_11352_2025'). */
+export const stdKey = s => String(s).replace(/[^A-Za-z0-9]+/g, '_').replace(/_$/, '');
 
 const opt = (ctx, value, label, cur) => `<option value="${ctx.esc(value)}"${String(cur) === String(value) ? ' selected' : ''}>${ctx.esc(label)}</option>`;
 const field = (ctx, id, labelKey, inner, hintKey) =>
@@ -40,6 +43,8 @@ export function step1HTML(st, ctx) {
     <div class="td-choices">${RW_SOURCES.map(s => check(ctx, 'data-td-rw', s, (st.rwSources || []).includes(s), 'td_src_' + s, 'td_src_' + s + '_d')).join('')}</div>
     <h3 class="rg-card-title">${ctx.esc(ctx.t('td_bias_sources'))}</h3>
     <div class="td-choices">${BIAS_SOURCES.map(b => radio(ctx, 'bias', b, st.bias, 'td_bias_' + b, 'td_bias_' + b + '_d')).join('')}</div>
+    ${st.bias === 'recovery_quam' ? '' : `<div class="settings-grid" data-td-standard="${ctx.esc(st.standard || '')}">${field(ctx, 'td-standard', 'td_standard', `<select id="td-standard" data-td-field="standard">
+      ${WITHIN_STANDARDS.map(s => opt(ctx, s, ctx.t('td_std_' + stdKey(s)), st.standard || WITHIN_STANDARDS[1])).join('')}</select>`, 'td_standard_d')}</div>`}
   </div>
   <div class="card rg-card">
     <h3 class="rg-card-title">${ctx.esc(ctx.t('td_scale_title'))}</h3>
@@ -90,7 +95,10 @@ export function step2HTML(st, ctx) {
   const lab = (id, key, inner, hint, unit = uLab) => `<label class="rg-field" for="${id}"><span>${ctx.esc(ctx.t(key).replace('{u}', unit))}</span>${inner}${hint ? `<small class="text-muted">${ctx.esc(ctx.t(hint))}</small>` : ''}</label>`;
   let body = '';
   if (st.basis === 'within') {
+    const iso = st.standard === WITHIN_STANDARDS[0] && st.bias !== 'recovery_quam';
     if (!src.length) body += `<div class="warn-box">⚠ ${ctx.esc(ctx.t('td_need_rw_source'))}</div>`;
+    if (iso && (src.includes('control_series') || src.includes('stated'))) body += `<div class="card rg-card" data-td-input="preliminary">
+      <div class="td-choices">${check(ctx, 'data-td-flag', 'rwPreliminary', st.rwPreliminary, 'td_rw_preliminary', 'td_rw_preliminary_d')}</div></div>`;
     if (src.includes('control_series')) body += `<div class="card rg-card" data-td-input="control_series"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_src_control_series'))}</h3>
       ${pasteField(ctx, st, 'qcValues', 'td_qc_values', 'td_qc_values_hint', 7)}</div>`;
     if (src.includes('duplicates')) body += `<div class="card rg-card" data-td-input="duplicates"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_src_duplicates'))}</h3>
@@ -104,7 +112,8 @@ export function step2HTML(st, ctx) {
       ${pasteField(ctx, st, 'crmRows', 'td_crm_rows', rel ? 'td_crm_rows_hint' : 'td_crm_rows_hint_abs', 5)}</div>`;
     if (st.bias === 'pt') body += `<div class="card rg-card" data-td-input="pt"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_bias_pt'))}</h3>
       ${pasteField(ctx, st, 'ptRows', 'td_pt_rows', rel ? 'td_pt_rows_hint' : 'td_pt_rows_hint_abs', 7)}
-      <div class="td-choices">${check(ctx, 'data-td-flag', 'ptRobust', st.ptRobust, 'td_pt_robust', 'td_pt_robust_d')}</div></div>`;
+      ${iso ? `<p class="text-muted text-sm" data-td-pt-factor="1">${ctx.esc(ctx.t('td_pt_iso_factor'))}</p>`
+        : `<div class="td-choices">${check(ctx, 'data-td-flag', 'ptRobust', st.ptRobust, 'td_pt_robust', 'td_pt_robust_d')}</div>`}</div>`;
     if (st.bias === 'recovery') body += `<div class="card rg-card" data-td-input="recovery"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_bias_recovery'))}</h3>
       ${rel ? '' : `<div class="warn-box">⚠ ${ctx.esc(ctx.t('td_recovery_needs_relative'))}</div>`}
       ${pasteField(ctx, st, 'recValues', 'td_rec_values', 'td_rec_values_hint', 4)}
@@ -115,12 +124,18 @@ export function step2HTML(st, ctx) {
       <div class="settings-grid">${field(ctx, 'td-quamMean', 'td_quam_mean', text(ctx, st, 'quamMean'))}${field(ctx, 'td-quamS', 'td_quam_s', text(ctx, st, 'quamS'))}${field(ctx, 'td-quamN', 'td_quam_n', text(ctx, st, 'quamN'))}
         ${field(ctx, 'td-quamCorrection', 'td_rec_correction', `<select id="td-quamCorrection" data-td-field="quamCorrection">${['not_applied', 'applied'].map(c => opt(ctx, c, ctx.t('td_corr_' + c), st.quamCorrection)).join('')}</select>`)}</div></div>`;
   } else if (st.basis === 'sR') {
+    const iso21748 = st.srStandard === SR_STANDARD;
     body += `<div class="card rg-card" data-td-input="sR"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_basis_sR'))}</h3>
+      <div class="settings-grid">${field(ctx, 'td-srStandard', 'td_sr_standard', `<select id="td-srStandard" data-td-field="srStandard">
+        ${opt(ctx, SR_STANDARD, ctx.t('td_std_' + stdKey(SR_STANDARD)), st.srStandard)}${opt(ctx, '', ctx.t('td_std_legacy_sR'), st.srStandard)}</select>`, 'td_sr_standard_d')}</div>
       <div class="settings-grid">${lab('td-sR', 'td_sR', text(ctx, st, 'sR'))}${lab('td-sr', 'td_sr', text(ctx, st, 'sr'))}</div>
+      ${iso21748 ? `<div class="settings-grid" data-td-iso21748="1">${field(ctx, 'td-nR', 'td_n_r', text(ctx, st, 'nR', '1'), 'td_n_r_hint')}</div>
+      <div class="td-choices">${check(ctx, 'data-td-flag', 'biasCorrected', st.biasCorrected, 'td_bias_corrected', 'td_bias_corrected_d')}</div>
+      ${st.biasCorrected ? `<div class="settings-grid" data-td-udelta="1">${field(ctx, 'td-pLabs', 'td_p_labs', text(ctx, st, 'pLabs'))}${field(ctx, 'td-nStudy', 'td_n_study', text(ctx, st, 'nStudy'))}${lab('td-uMu', 'td_u_mu', text(ctx, st, 'uMu'), 'td_u_mu_hint')}</div>` : ''}` : `
       <h3 class="rg-card-title">${ctx.esc(ctx.t('td_lab_check'))} <span class="badge badge-orange">unverified</span></h3>
       <p class="text-muted text-sm">${ctx.esc(ctx.t('td_lab_check_hint'))}</p>
       <div class="settings-grid">${lab('td-labS', 'td_lab_s', text(ctx, st, 'labS'))}${field(ctx, 'td-labN', 'td_lab_n', text(ctx, st, 'labN'))}</div>
-      <div class="td-choices">${check(ctx, 'data-td-flag', 'labAdjust', st.labAdjust, 'td_lab_adjust', 'td_lab_adjust_d')}</div></div>`;
+      <div class="td-choices">${check(ctx, 'data-td-flag', 'labAdjust', st.labAdjust, 'td_lab_adjust', 'td_lab_adjust_d')}</div>`}</div>`;
   } else {
     body += `<div class="card rg-card" data-td-input="level"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_basis_level'))}</h3>
       <p class="text-muted text-sm mono">u(x) = √(s₀² + (x·s₁)²)</p>

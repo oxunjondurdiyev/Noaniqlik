@@ -114,7 +114,9 @@ test('bo\'sh shablon bilan hisob qilinmaydi (bo\'sh maydon 0 emas); TD-01 ga Nor
   assert.equal(E.evaluate(empty.spec).error, 'topdown_too_few');         // nazorat namunasi qatori bo'sh
   // laboratoriya o'z ma'lumotini kiritadi (bu yerda — TR 537 Appendix 4, p. 40 va §3.2, p. 10)
   const pt = NH4.modelSpec.bias.rounds.map(r => `${r.bias}\t${r.sR}\t${r.nLab}`).join('\n');
-  const filled = B.buildSpec({ ...B.defaults(), ...b.state, rwSources: ['control_limits'], limit: '3.34', ptRows: pt, y: '148' });
+  // P23: manba — Nordtest TR 537, shuning uchun ustada "Nordtest TR 537 ed. 4" tanlanadi (yangi hisoblarning standart qiymati — ISO 11352:2025)
+  const filled = B.buildSpec({ ...B.defaults(), ...b.state, standard: 'NT TR 537 ed.4', rwSources: ['control_limits'], limit: '3.34', ptRows: pt, y: '148' });
+  assert.equal(filled.spec.standard, 'NT TR 537 ed.4');
   const r = E.evaluate(filled.spec);
   assert.equal(r.error, undefined);
   assert.ok(Math.abs(r.uc - 3.20) <= 0.005);
