@@ -9,6 +9,8 @@ import { isBlank, toNum } from '../util.js';
 import { DEFAULT_NU_RULE } from '../coverage.js';
 import { fitPolynomial } from './fit.js';
 import { fitWtls } from './wtls.js';
+import { fitGdr, GDR_COND_LIMIT } from './gdr.js';
+import { evaluateAt } from './evaluation.js';
 import { chi2Cdf, chi2Quantile } from './chi2.js';
 import { predict, inversePredict } from './predict.js';
 import { uRangeFunction } from './urange.js';
@@ -16,6 +18,14 @@ import { uRangeFunction } from './urange.js';
 export const REGRESSION_FORMAT = 'uc-regression/1';
 export const REGRESSION_METHODS = ['OLS', 'WLS', 'WTLS', 'GLS'];
 export const PARAM_NAMES = ['a', 'b', 'c', 'd'];
+/** P23b: x–y regressiyada (WTLS) parametr kovariatsiyasi usuli. Maydon YO'Q (eski hisoblar) — 'ts2010-approx', natija o'zgarmaydi
+    (egasi qarori 2026-11-29: avvalgi xatti-harakat "legacy" sifatida saqlanadi). Yangi hisoblar — 'gum-consistent' (UI qo'yadi). */
+export const UNCERTAINTY_METHODS = Object.freeze(['gum-consistent', 'ts2010-approx']);
+export const DEFAULT_UNCERTAINTY_METHOD = 'gum-consistent';
+export const UNCERTAINTY_METHOD_REF = Object.freeze({
+  'gum-consistent': 'ISO 28037:2026 §7.2.1, Annex F; JCGM 102:2011 §6.3',
+  'ts2010-approx': 'ISO 28037:2026 Annex G.2 (ISO/TS 28037:2010 yaqinlashuvi); York et al. (2004) Eq. (13)',
+});
 
 /* Ogohlantirishlar: { code, severity, ref } — P05 da linter qoidalariga ko'chiriladi. */
 export const REGRESSION_WARNINGS = {
@@ -26,8 +36,14 @@ export const REGRESSION_WARNINGS = {
   regression_extrapolation: { severity: 'warning', ref: 'JCGM 100:2008 H.3.4 (kalibrlangan diapazondan tashqarida bashorat)' },
   regression_ux_ignored: { severity: 'warning', ref: 'EURACHEM/CITAC QUAM:2012 E.4.4 Eq. (E3.7), E.4.8' },
   regression_uy_unequal: { severity: 'warning', ref: 'EURACHEM/CITAC QUAM:2012 E.4.1 (weighted or un-weighted least squares)' },
+  // ref matni 2.13.0 dagidek qoldirilgan (mavjud misollar bit darajasida o'zgarmasligi uchun); D-24 — avvalgi yaqinlashuvning
+  // E.3.2 dagi farqi, P23b da `uncertaintyMethod: 'gum-consistent'` bilan yopilgan (bu belgi u rejimda chiqmaydi).
   regression_method_unverified: { severity: 'info', ref: 'York et al. 2004; Aitken 1935. ISO 28037:2026: WTLS — a, b va χ² misol E.3.2 (7-band) bilan mos, u(a), u(b), u(a, b) — farq D-24 (tekshirilmagan); GLS (8-band) — misolsiz' },
   regression_inverse_failed: { severity: 'warning', ref: 'EURACHEM/CITAC QUAM:2012 E.4.3 Eq. (E3.3)' },
+  // P23b — x₀ / y₀ baholash (evaluation) va GUM ga mos 7-band
+  chi2_failed: { severity: 'warning', ref: 'ISO 28037:2026 §10.2 NOTE 4 — u(x₀) ning yaroqliligi χ² testiga bog\'liq' },
+  x0_extrapolation: { severity: 'warning', ref: 'project-rule — me\'yoriy band emas: qiymat kalibrlash nuqtalari diapazonidan tashqarida' },
+  ill_conditioned: { severity: 'warning', ref: 'ISO 28037:2026 §9.2.1.2 (tavsiya) — C_q shartlanish soni > 10⁸' },
   urange_unverified: { severity: 'info', ref: 'ILAC P14:09/2020 — PDF repoda yo\'q (tekshirilmagan)' },
   urange_shifted: { severity: 'info', ref: 'loyiha qoidasi: U(X_j) ≥ U_j (ILAC P14:09/2020 — tekshirilmagan)' },
 };
@@ -48,6 +64,9 @@ export function evaluateRegression(spec) {
   const degree = model.degree === undefined || model.degree === null ? 1 : Number(model.degree);
   if (![1, 2, 3].includes(degree)) return { error: 'regression_bad_degree', detail: String(model.degree) };
   if (method === 'WTLS' && degree !== 1) return { error: 'regression_bad_method', detail: 'WTLS: degree = 1' };
+  // P23b: maydon yo'q — null (avvalgi yo'l, natijaga yangi maydon qo'shilmaydi); faqat WTLS da ma'noga ega
+  const um = isBlank(spec.uncertaintyMethod) ? null : String(spec.uncertaintyMethod);
+  if (um !== null && (!UNCERTAINTY_METHODS.includes(um) || method !== 'WTLS')) return { error: 'regression_bad_method', detail: `uncertaintyMethod: ${um}` };
   const xRef = isBlank(model.xRef) ? 0 : num(model.xRef);
   if (!isFinite(xRef)) return { error: 'regression_bad_data', detail: 'xRef' };
 
@@ -106,11 +125,14 @@ export function evaluateRegression(spec) {
     const sx = ux.map(v => v === null ? 0 : v), sy = uy.map(v => v === null ? 0 : v);
     const bad = sx.findIndex((v, i) => !(v > 0) && !(sy[i] > 0));
     if (bad >= 0) return { error: 'regression_zero_u', detail: String(bad + 1) };
-    fit = fitWtls(theta, y, sx, sy);
+    // Ref: ISO 28037:2026 §7.2.1, Annex F (gum-consistent) | Annex G.2 — avvalgi yaqinlashuv (ts2010-approx, York et al. 2004)
+    fit = um === 'gum-consistent' ? fitGdr(theta, y, sx, sy) : fitWtls(theta, y, sx, sy);
   }
   if (fit.error) return { error: fit.error, detail: fit.detail };
   if (method !== 'WTLS' && ux.some(v => v !== null && v > 0)) warn('regression_ux_ignored');
-  if (method === 'WTLS' || method === 'GLS') warn('regression_method_unverified', { value: method });
+  // P23b: GUM ga mos WTLS — ISO 28037:2026 E.3.2 bilan tekshirilgan (belgi chiqmaydi); avvalgi yaqinlashuv va GLS — unverified
+  if ((method === 'WTLS' && um !== 'gum-consistent') || method === 'GLS') warn('regression_method_unverified', { value: method });
+  if (um === 'gum-consistent' && !(fit.cond <= GDR_COND_LIMIT)) warn('ill_conditioned', { value: fit.cond.toExponential(1) });
 
   // ── Kovariatsiya asosi ──────────────────────────────────
   // 'prior'     — kiritilgan u(y_i) (u(x_i)) dan: cov(p) = (AᵀV⁻¹A)⁻¹, χ² testi qo'llanadi;
@@ -143,6 +165,7 @@ export function evaluateRegression(spec) {
     p: fit.p, cov, degree, xRef, basis: basisMode, unweighted, commonUy, s2,
     nu: basisMode === 'posterior' ? nu : Infinity,
     xRange: [Math.min(...x), Math.max(...x)],
+    yRange: [Math.min(...y), Math.max(...y)],
   };
   const opt = { P: settings.P, nuRule: settings.nuRule || DEFAULT_NU_RULE };
 
@@ -154,6 +177,16 @@ export function evaluateRegression(spec) {
   const inverse = (spec.inverse || []).map(q => inversePredict(core, q || {}, opt));
   if ([...predictions, ...inverse].some(r => r.extrapolated)) warn('regression_extrapolation');
   inverse.forEach((r, i) => { if (r.error) warn('regression_inverse_failed', { value: `${i + 1}: ${r.error}` }); });
+
+  // ── P23b: bitta natija — x₀ ± U (teskari) yoki y₀ ± U (to'g'ri baholash); ISO 28037:2026 §10.2, §10.3 ──
+  let evaluation = null;
+  if (spec.evaluation && typeof spec.evaluation === 'object') {
+    evaluation = evaluateAt(core, spec.evaluation, opt);
+    if (!evaluation.error) {
+      if (chi2.applicable && !chi2.pass) warn('chi2_failed', { value: `${fit.chi2.toPrecision(4)} > ${chi2.crit.toPrecision(4)}` });
+      if (evaluation.extrapolated) warn('x0_extrapolation', { value: evaluation.mode === 'inverse' ? `y₀ = ${evaluation.y0}` : `x₀ = ${evaluation.x0}` });
+    }
+  }
 
   // ── U — diapazon (ixtiyoriy) ────────────────────────────
   let uRange = null;
@@ -181,8 +214,10 @@ export function evaluateRegression(spec) {
     chi2,
     xRange: core.xRange,
     points: x.map((v, i) => ({ x: v, ux: ux[i], y: y[i], uy: uy[i] })),
-    wtls: method === 'WTLS' ? { iterations: fit.iterations, adjustedX: fit.adjusted.map(t => t + xRef) } : null,
+    wtls: method === 'WTLS' ? { iterations: fit.iterations, adjustedX: fit.adjusted.map(t => t + xRef), ...(um === 'gum-consistent' ? { cond: fit.cond } : {}) } : null,
+    ...(um === null ? {} : { uncertaintyMethod: um, uncertaintyRef: UNCERTAINTY_METHOD_REF[um] }),
     predictions, inverse, uRange,
+    ...(evaluation ? { evaluation } : {}),
     P: Number(settings.P) || 0.9545, nuRule: opt.nuRule,
     units: { x: (spec.units || {}).x || '', y: (spec.units || {}).y || '' },
     warnings,
@@ -191,6 +226,8 @@ export function evaluateRegression(spec) {
 
 export { fitPolynomial, basis } from './fit.js';
 export { fitWtls } from './wtls.js';
+export { fitGdr, GDR_MAX_ITER, GDR_TOL, GDR_COND_LIMIT } from './gdr.js';
+export { evaluateAt, EVALUATION_MODES, EVALUATION_REFS, EVALUATION_ERRORS } from './evaluation.js';
 export { chi2Cdf, chi2Quantile, gammaP } from './chi2.js';
 export { predict, inversePredict } from './predict.js';
 export { uRangeFunction, uRangeAt, URANGE_MODES } from './urange.js';

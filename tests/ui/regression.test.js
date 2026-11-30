@@ -233,3 +233,57 @@ test('CSP: regressiya UI\'da inline hodisa/skript yo\'q; index.html da yorliq, k
   // sof modullar: DOM'ga tegmaydi (Node'da test qilinadi)
   for (const f of ['src/ui/regression/view.js', 'src/ui/regression/parse.js']) assert.ok(!/document\.|window\.|localStorage/.test(read(f)), f);
 });
+
+/* ── P23b: x₀ ± U natija kartasi, rejim almashtirish, GUM ga mos x–y regressiya ── */
+const E22 = require('../fixtures/iso28037-2026/E.2.2.json');
+const E32 = require('../fixtures/iso28037-2026/E.3.2.json');
+
+
+test('P23b: natija kartasi — x₀ = (… ± U) birlik (k, P, ν), parametrlar, χ²; byudjet va formula havolasi — uch tilda', () => {
+  const r = E.evaluate(E22.input);
+  for (const lang of LANGS) {
+    const w = loadReport(lang), d = frag(w, w.Results.regressionSection(r));
+    const card = d.querySelector('[data-rg-eval="inverse"]');
+    assert.ok(card, lang);
+    assert.match(card.querySelector('[data-rg-eval-result]').textContent, /x₀ = \(3[.,]465 ± 0[.,]011\) N·m/, lang);   // U — 2 qiymatli raqam
+    assert.match(card.querySelector('[data-rg-eval-k]').textContent, /k = 2\.00, P = 95[.,]45 %, ν = ∞/, lang);
+    assert.match(card.querySelector('[data-rg-eval-params]').textContent, /u\(a, b\).*r\(a, b\).*2\.581/s, lang);
+    assert.equal(d.querySelector('[data-rg-eval-ref]').textContent, 'ISO 28037:2026 §10.2, Formula (9)–(10)');
+    assert.deepEqual([...d.querySelectorAll('[data-rg-eval-row]')].map(e => e.dataset.rgEvalRow), ['a', 'b', 'cov', 'y0']);
+    assert.equal(d.querySelector('[data-rg-eval-nu]').dataset.rgEvalNu, 'infinite');
+    const txt = d.textContent;
+    assert.ok(!/\bnull\b|undefined|NaN/.test(txt), lang);
+    for (const k of ['rg_eval_title', 'rg_eval_inverse', 'rg_eval_input', 'rg_eval_formula', 'rg_eval_cal_total', 'rg_eval_cov_always', 'rg_eval_nu_infinite']) assert.ok(txt.includes(w.i18n.t(k)), `${lang}.${k}`);
+  }
+});
+
+test('P23b: OLS — ν = N − 2 qoidasi hisobotda yoziladi; to\'g\'ri baholash kartasi (y₀); eski natijada bo\'lim yo\'q', () => {
+  const w = loadReport('uz');
+  const a5 = E.evaluate({ ...A5.modelSpec, evaluation: { mode: 'inverse', y0: [0.07, 0.072] } });
+  const d = frag(w, w.Results.regressionSection(a5));
+  assert.equal(d.querySelector('[data-rg-eval-nu]').dataset.rgEvalNu, 'regression_df');
+  assert.match(d.querySelector('[data-rg-eval-k]').textContent, /ν = 13/);
+  assert.match(d.textContent, /2 ta o'qish o'rtachasi/);
+  const f = frag(w, w.Results.regressionSection(E.evaluate(E32.runs.gum)));
+  assert.match(f.querySelector('[data-rg-eval="forward"] [data-rg-eval-result]').textContent, /y₀ = \(236[.,]1 ± 2[.,]8\) pmol\/mol/);
+  assert.equal(f.querySelector('[data-rg-um]').dataset.rgUm, 'gum-consistent');
+  assert.match(f.querySelector('[data-rg-um]').textContent, /§7\.2\.1, Annex F/);
+  const old = frag(w, w.Results.regressionSection(E.evaluate(E32.runs.ts2010)));
+  assert.equal(old.querySelector('[data-rg-eval]'), null);
+  assert.equal(old.querySelector('[data-rg-um]').dataset.rgUm, 'ts2010-approx');       // maydon yo'q — avvalgi yaqinlashuv, hisobotda yoziladi
+  assert.match(old.querySelector('[data-rg-um]').textContent, /Annex G\.2/);
+});
+
+test('P23b: ogohlantirishlar va xato hisobotda — chi2_failed, x0_extrapolation, b_zero (uch tilda matn bor)', () => {
+  const s = JSON.parse(JSON.stringify(E22.input)); s.points.forEach(p => { p.uy = p.uy / 20; }); s.evaluation.y0 = 9;
+  const r = E.evaluate(s);
+  const flat = E.evaluate({ format: 'uc-regression/1', method: 'WLS', points: [1, 2, 3, 4].map(x => ({ x, y: 5, uy: 0.1 })), evaluation: { mode: 'inverse', y0: 5, uy0: 0.1 } });
+  for (const lang of LANGS) {
+    const w = loadReport(lang), txt = frag(w, w.Results.regressionSection(r)).textContent;
+    for (const c of ['chi2_failed', 'x0_extrapolation']) assert.ok(txt.includes(w.i18n.t('w_' + c).split('{v}')[0].trim()), `${lang}.${c}`);
+    const fd = frag(w, w.Results.regressionSection(flat));
+    assert.equal(fd.querySelector('[data-rg-eval-error]').dataset.rgEvalError, 'b_zero');
+    assert.ok(fd.textContent.includes(w.i18n.t('err_b_zero')), lang);
+    for (const k of ['w_ill_conditioned', 'err_evaluation_bad_mode', 'err_evaluation_degree', 'fix_chi2_failed', 'fix_x0_extrapolation', 'fix_ill_conditioned']) assert.ok(w.__TR[lang][k], `${lang}.${k}`);
+  }
+});
