@@ -1,6 +1,7 @@
 # AI yordamchi (P14) — loyiha hujjati
 
 > **Holat: egasi tasdiqlagan (2026-11-20); amalga oshirilgan** (`feat/p14-ai-assistant`). Qarorlar va ochiq bandlar — §13.
+> **P22-7 (2026-11-30, audit AI-01 / AI-02 / AI-04): AI qamrovi ikki vazifaga toraytirildi — (a) va (b).** (c) tushuntirish va (d) manba taklifi endi AI'siz, deterministik (`src/ui/explain/`, `src/ui/sources/`) va AI yoqilmagan foydalanuvchiga ham ishlaydi. R-28 bo'yicha egasi qarorlari — §13.1.
 > Zid kelsa `CLAUDE.md`, `docs/PLAN.md` va egasining javoblari ustun.
 > ISO/IEC 42001 — pullik, repoda yo'q: unga tayangan har bir band **(unverified)**, iqtibos keltirilmaydi.
 
@@ -12,8 +13,10 @@ AI yordamchi — ixtiyoriy, standart holatda **o'chirilgan** qo'shimcha. U metro
 |---|---|---|---|
 | a | Metodika / standart matnidan shablon qoralamasi | foydalanuvchi yuklagan matn + `schemas/methodology.schema.json` | `AI_DRAFT` holatidagi foydalanuvchi shabloni |
 | b | Kalibrlash sertifikatidan reestr yozuvi qoralamasi | sertifikat matni yoki rasmi / PDF | P11 reestr kartochkasi qoralamasi (`source: 'ai'`) |
-| c | Natija va topilmalarni oddiy tilda tushuntirish (uz / ru / en) | faqat tuzilma (§4) | ekrandagi "AI izohi — rasmiy emas" matni |
-| d | Byudjet uchun manba taklifi | model va mavjud manbalar turi | manba nomi + turi ro'yxati, **qiymatsiz** |
+| ~~c~~ | ~~Natija va topilmalarni oddiy tilda tushuntirish~~ — **P22-7 dan AI funksiyasi emas**: deterministik "Tushuntirish" bloki (`src/ui/explain/`), barcha rejimlarda | faqat tayyor natija (brauzer ichida; tashqariga hech narsa ketmaydi) | natija ostidagi ochiladigan blok |
+| ~~d~~ | ~~Byudjet uchun manba taklifi~~ — **P22-7 dan AI funksiyasi emas**: "O'xshash shablonlardan manba taklifi" (`src/ui/sources/`) | hisob holati + mavjud shablonlar (brauzer ichida) | manba nomi + turi ro'yxati, **qiymatsiz** |
+
+**Kirish nuqtalari (P22-7):** (a) — faqat shablonlar katalogida, (b) — faqat etalonlar reestrida; boshqa joyda AI tugmasi yo'q. AI o'chiq holatda o'sha ikki joyda kichik havola: "AI yordamida qoralama (sozlamada yoqiladi)" → laboratoriya sozlamalari (faqat `canToggleAi` rollari uchun faol; boshqalarga — izoh).
 
 ## 2. AI nima QILMAYDI (o'zgarmas tamoyillar)
 
@@ -92,39 +95,36 @@ hisob holati / natija ──► payload.js: quruvchi (faqat ruxsat etilgan maydo
 
 **Tashqariga faqat tuzilma ketadi.** Amalga oshirish — `src/ai/payload.js`, ikki qatlam:
 
-1. **Quruvchi** (`buildExplainPayload`, `buildSourceSuggestPayload`, `buildTemplateDraftPayload`, `buildCertificatePayload`) holatdan faqat ruxsat etilgan maydonlarni **oladi** — qolgani ko'chirilmaydi ("hammasini olib, keraksizini o'chirish" emas).
+1. **Quruvchi** (`buildTemplateDraftPayload`, `buildCertificatePayload`; P22-7 dan `buildExplainPayload` va `buildSourceSuggestPayload` **yo'q** — hisob holatini o'qiydigan quruvchi qolmadi) faqat ruxsat etilgan maydonlarni **oladi** — qolgani ko'chirilmaydi ("hammasini olib, keraksizini o'chirish" emas).
 2. **Qo'riqchi** (`assertAllowed`) tayyor payload ni shakl tavsifi (`PAYLOAD_SHAPES`) bo'yicha qayta tekshiradi. Shakl tavsifida **`number` turi yo'q** — son tipidagi har qanday qiymat xato (`ai_payload_number`). Noma'lum kalit, ro'yxatda yo'q qiymat, chegaradan uzun matn, shaxsiy ma'lumotga o'xshash matn — xato. `serializePayload` qo'riqchini har doim chaqiradi, ya'ni tekshirilmagan matn chiqa olmaydi.
 
 ### 4.1. Ruxsat ro'yxati (ALLOWLIST)
 
 | Maydon | Qayerdan | Funksiya |
 |---|---|---|
-| Model formulasi / tenglamalar matni (konstantalari bilan), chiqish belgisi va birligi | `model`, `outputs[]`, `implicit.equations` | c, d |
-| Kattalik nomlari (belgi) va birliklari; A tur kuzatuvi bor / yo'q (mantiqiy) | `params`, `units`, `implicit.unknowns[].name` | c, d |
-| Model turi (`error` / `value` / `unknown`), korrelyatsiya bor / yo'q (mantiqiy), rejim (`GUM`, `TOP_DOWN` …) | `settings.modelKind`, `paired`, `covB` | c, d |
-| Manba: neytral belgi (`B1`, `B2` …), kirish, taqsimot turi, manba turi, birlik, reestrdan olingan / yo'q | `typeB[]` | c, d |
-| Topilma: kod, qoida, daraja, me'yoriy havola, kirish belgisi, qabul qilingan / yo'q | `result.findings[]` | c |
-| Topilma matni — i18n **shabloni** (`{p}`, `{s}`, `{v}` to'ldirilmagan) | `src/js/i18n-linter.js` | c |
-| Hissalar **tartibi** (kattadan kichikka): tur, kirish, manba belgisi — raqamsiz | `result.budget[]` | c |
 | Shablon sxemasi identifikatori (sxemaning o'zi — ochiq, statik) | `schemas/methodology.schema.json` | a |
-| Foydalanuvchi yuklagan hujjat matni yoki rasmi | foydalanuvchi | **faqat a, b — alohida tasdiq bilan** |
-| Javob tili (`uz` / `ru` / `en`) | interfeys | hammasi |
+| Foydalanuvchi yuklagan hujjat matni yoki rasmi | foydalanuvchi | **a, b — alohida tasdiq bilan** |
+| Javob tili (`uz` / `ru` / `en`) | interfeys | a, b |
+
+**P22-7 (egasi tasdiqlagan toraytirish, 2026-11-30):** ro'yxat faqat **toraytirildi** — yangi maydon qo'shilmadi. Avval c va d uchun ruxsat etilgan maydonlar (model formulasi va tenglamalar, kattalik nomlari va birliklari, model turi, manba turi va taqsimoti, topilma kodlari va matn shablonlari, hissalar tartibi) **olib tashlandi**: `PAYLOAD_SHAPES` da faqat `template_draft` va `certificate_extract` qoldi, `schemas/ai/explain.schema.json` va `source-suggest.schema.json` o'chirildi, promptlar ro'yxatida ham faqat ikkita. Demak, **hisob holati va natijasi tashqariga umuman yuborilmaydi**. Kanareyka testi (`tests/ai/payload.test.js`) shakllarning to'liq kalit ro'yxatini qotiradi.
 
 ### 4.2. Yuborilmaydi
 
 O'lchov qiymatlari va kuzatuvlar; yarim kenglik, U, k, ν, sezgirlik koeffitsiyenti; natijalar (y, u_c, U, k, ν_eff, hissa va ulush, ballar, p_c, TUR); MPE / tolerans / CMC qiymatlari; `P`; y⁽⁰⁾ boshlang'ich qiymatlari; nuqta yorliqlari; mijoz / buyurtmachi; shaxs ismlari; laboratoriya rekvizitlari; akkreditatsiya raqami; sertifikat raqami va kalibrlovchi tashkilot (reestr nusxasidan); sanalar; hisob ID / xesh; login va rol; qabul izohlari; topilmaning `value` va `source` maydonlari; fayl nomi.
 
-**Manba nomi** (erkin matn) standart holatda yuborilmaydi — o'rniga `B1`, `B2` …: etalon misollarning o'zida nomda raqam bor ("Tarozi kalibrlovi (U, k=2)"), shaxs ismi yoki sertifikat raqami ham bo'lishi mumkin. Nomni qo'shish — `includeSourceNames` (§13, S-1).
+**Manba nomi**, model, topilmalar va hisobning boshqa har qanday qismi P22-7 dan yuborilmaydi (c va d AI funksiyasi emas; `includeSourceNames` parametri olib tashlangan).
 
 ### 4.3. Redaksiya
 
-- Tuzilma maydonlarida (formula, belgi, birlik, nom) email, telefon, STIR / INN yoki API kalitiga o'xshash matn topilsa — payload **rad etiladi** (`ai_payload_sensitive`); foydalanuvchiga qaysi maydon ekani ko'rsatiladi.
+- (P22-7 gacha: tuzilma maydonlarida email / telefon / STIR ga o'xshash matn payload ni rad etardi; c va d olib tashlangach payload da tuzilma maydoni qolmadi.)
 - Hujjat matnida (a, b) shunday parchalar topilsa — **ogohlantirish** (toifa va soni); matn avtomatik o'zgartirilmaydi (avtomatik "tozalash" yolg'on xavfsizlik hissi beradi va ismlarni ishonchli topa olmaydi). Foydalanuvchi matnni ko'rinish oynasida o'zi tahrirlashi mumkin. API kalitiga o'xshash matn hujjatda ham **bloklanadi**.
 - Chegaralar — `AI_LIMITS` (yagona joy): hujjat 400 000 belgi, rasm ≈ 6 MB.
 
 ### 4.4. Foydalanuvchi ko'rinishi va tasdig'i
 
 Har ikki rejimda yuborish / nusxalashdan oldin **to'liq matn** ko'rsatiladi (`previewPayload` — matnli payload uchun `serializePayload` bilan aynan bir xil; test tekshiradi). Rasm bo'lsa — rasmning o'zi ko'rsatiladi. Tugma: "Yuborish" yoki "Nusxalash". a va b da qo'shimcha belgi qo'yiladigan tasdiq: *"Hujjatda shaxs ismlari bo'lishi mumkin; nusxa-qo'y rejimida o'zingiz olib tashlashingiz mumkin"* — belgilanmasa payload qurilmaydi (`ai_document_consent_required`).
+
+**Nusxa-qo'y rejimi ko'rinishi (P22-7, audit AI-04):** asosiy oynada qisqa yo'riqnoma (uch tilda, 4 qadam) va bitta **"Nusxalash"** tugmasi; yuboriladigan to'liq matn (inglizcha prompt) o'sha oynadagi **"Texnik tafsilotlar"** ochiladigan qismida — har doim mavjud va nusxalanadigan matn bilan aynan bir xil, lekin standart holatda yopiq. Shaxsiy ma'lumotga o'xshash parchalar haqidagi ogohlantirish asosiy oynada qoladi. "O'z kaliti" rejimi — "Boshqa usul" ochiladigan qismida; `ai.html` da to'liq matn avvalgidek ko'rinadi.
 
 ## 5. Funksiyalar bo'yicha tafsilot
 
@@ -133,22 +133,27 @@ Har ikki rejimda yuborish / nusxalashdan oldin **to'liq matn** ko'rsatiladi (`pr
 - Yangi holat **`AI_DRAFT`** (sxemada): `AI_DRAFT → DRAFT` faqat metrolog tasdig'i va izoh (≥ 10 belgi; S-8 a) bilan, audit izida. Lokal rejimda rol cheklovi — ogohlantirish darajasida (shablon muharriridagi mavjud qoida). `AI_DRAFT` dan to'g'ridan-to'g'ri `APPROVED` ga o'tish **yo'q** (`AI_DRAFT → DRAFT → REVIEWED → APPROVED` — mavjud zanjir). `AI_DRAFT` shablon bilan hisob — "RASMIY EMAS" suv belgisi. Builtin shablonda `AI_DRAFT` taqiqlangan (`validationBasis` kabi).
 - **Har bir raqam** (`halfWidth`, `k`, `nu`, `settings.mpe` …) javobda `evidence: { quote, section }` bilan keladi. Dastur `quote` kirish matnida **aynan** borligini tekshiradi (bo'shliqlar normallashtirilgan holda) va raqamning o'zi shu parchada uchrashini tekshiradi; topilmasa — qiymat tashlanadi, maydon bo'sh qoladi. Foydalanuvchi har birini alohida tasdiqlaydi.
 - 1-to'lqin qoidasi saqlanadi: tasdiqlanmagan raqam shablonga yozilmaydi.
+- **Kalibrlanayotgan asbob savoli (P22-7; egasi qarori R-28 (1) c):** qoralamani ko'rib chiqishda majburiy savol — "Qaysi kirish — kalibrlanayotgan asbob?" (kirishlar ro'yxati + "Yo'q — sinov / to'g'ridan-to'g'ri o'lchash"). Rad etish (`mpe_source_uut`) **faqat o'sha kirishga** bog'langan va MPE kalit so'ziga tushgan (`src/templates/mpe.js`) yoki `kind: 'specification'` bo'lgan manbalarga; boshqa kirishlardagi `specification` (etalon pasport xatosi) — ruxsat, ogohlantirishsiz. Savolga javob berilmaguncha bunday manbalarning sonini tasdiqlab bo'lmaydi (tugma faol emas, izoh bilan) va `AI_DRAFT → DRAFT` o'tishi bloklanadi; qoralamani AI_DRAFT sifatida saqlash bloklanmaydi (egasi qarori 2026-12-01) — javobni keyin shablon muharririda berish mumkin. Javob shablonga **yozilmaydi** — faqat ko'rib chiqish holatida va auditda (amal `ai_uut`, maydon `uutInput`, qiymat — kirishning tartib raqami yoki `none`). Javobni o'zgartirish mumkin (har doim asl qoralamadan qayta qo'llanadi — `applyUutAnswer`). Ikkinchi himoya — linter X1 (o'zgarmagan).
 
 ### b) Sertifikatdan reestr yozuvi
 - Ajratiladi: sertifikat raqami, kalibrlovchi **tashkilot** nomi, sana, amal qilish muddati, kuzatuvchanlik yo'li, nuqtalar (X, tuzatma, U, k). Har biri `evidence` (sahifa, parcha) bilan; matnli kirishda parcha tekshiriladi, rasmli kirishda parcha faqat foydalanuvchiga ko'rsatiladi (dastur tekshira olmaydi — oynada shunday yoziladi).
 - Tasdiqlanmagan maydon bo'sh qoladi. `k` berilmagan bo'lsa — bo'sh (2 deb faraz qilinmaydi — P11 qoidasi).
+- **Sana (P22-7; egasi qarori R-28 (3) b):** raqamli ko'rinishlar (`KK.OO.YYYY`, `KK/OO/YYYY`, `YYYY-OO-KK`) va oy nomi bilan: "15 mart 2025", "2025-yil 15-mart", "15 марта 2025 г.", "15 March 2025", "March 15, 2025". Oy nomlari lug'ati (`toIsoDate`): o'zbek lotin (yanvar … dekabr; "sentyabr" / "oktyabr" imlosi ham), o'zbek kirill (январь … декабрь), rus (bosh va qaratqich kelishik), ingliz (to'liq va qisqa). Sana mavjud emas (31 aprel) yoki oy noma'lum — rad (`bad_date`), taxmin qilinmaydi.
 - Javob sxemasida shaxs ismi uchun maydon **yo'q**; saqlashdan oldin `cleanStandard` (noma'lum maydonlar tashlanadi). Yozuvga `origin: 'ai'` belgisi **saqlash qatlamida** qo'yiladi (`saveRegistry(…, { origin: 'ai' })`) va keyingi tahrirlarda oldingi yozuvdan olib o'tiladi; dvigatel o'zgarmagan (S-4 a).
 - Nuqtalar — "qatorni tasdiqlash" (X, tuzatma, U, k birga; S-5 b); maydonlar — har biri alohida.
 - Saqlash — mavjud `saveRegistry` (rol: `employee` etalonni tahrirlay olmaydi).
 
-### c) Tushuntirish
-- Kirish faqat §4.1. Javob: `{ summary, items: [{ code, text }] }`; `code` faqat yuborilgan kodlardan biri bo'lishi shart (aks holda band tashlanadi).
-- Javob matnida **raqam bo'lishi mumkin emas** degan qat'iy filtr qo'yilmaydi (me'yoriy band raqamlari bor), lekin promptda natija qiymatlari yo'q — AI ularni bilmaydi. Ekranda: "AI izohi — rasmiy emas; raqamlar uchun hisobotga qarang".
-- Bosma hisobotga faqat foydalanuvchi tanlasa, alohida ichki ilova sifatida, belgi bilan; hisob hujjati (`uc-calc/1`) va uning xeshiga **kirmaydi**.
+### c) Tushuntirish — deterministik, AI'siz (P22-7)
+- **AI funksiyasi emas.** `src/ui/explain/model.js::explain(result, spec, { lang })` — sof modul (DOM / tarmoq / saqlash yo'q; dvigatelni chaqirmaydi, kirishni o'zgartirmaydi) — faqat tayyor natijadan bandlar tuzadi: linter topilmalari (mavjud `w_` / `why_` / `fix_` matnlari); byudjetda eng katta hissa va A / B tur ulushi; k ning sababi (ν_eff va qoida; top-down — `kBasis`; regressiya — `evaluation.nuBasis`); MCM holati (`result.mcm.reasons`, P20 — yangi chegara yo'q); qaror qoidasi holati (`decision.pending`).
+- Barcha rejimlar: GUM (ko'p nuqtali hisobda — faqat joriy nuqta), ko'p chiqishli (har chiqish), regressiya (x₀ bo'yicha), top-down, namuna olish, sifatli test, mikrobiologiya (BETA belgisi bilan), tibbiy. Rejimda manba bo'lmasa — band chiqmaydi.
+- Sonlar hisobot qatlami yaxlitlashi bilan (ulush — 1 o'nlik xona). Natija ostidagi "Tushuntirish" ochiladigan bloki — standart holatda yopiq, AI yoqilmagan holatda ham mavjud. **Bosma hisobotga kirmaydi** (bu bosqichda).
+- Avvalgi AI izohi, "AI izohi — rasmiy emas" belgisi va bosma ichki ilova (`window.UCAINote`) olib tashlandi. Eski `ai_exchange` yozuvlari (`fn: 'explain'`) o'qilmaydi va muddati bilan o'chadi.
 
-### d) Manba taklifi
-- Javob: `[{ input, name, kind, distribution?, why }]` — son maydoni sxemada yo'q. Qo'shilsa, manba **qiymatsiz** qo'shiladi (P11 interpolyatsiya manbasi kabi).
-- **MPE filtri:** nom yoki izohda MPE, "ruxsat etilgan xato", "допускаемая погрешность", "maximum permissible error", "aniqlik klassi" kabi belgilar bo'lsa — taklif rad etiladi (kalibrlanayotgan asbobning MPE si manba emas — `CLAUDE.md`). `kind: 'specification'` ogohlantirish bilan ko'rsatiladi (§13, 1-band). Qolganlari uchun ham linter X1 amal qiladi.
+### d) Manba taklifi — deterministik, AI'siz (P22-7)
+- **AI funksiyasi emas.** `src/ui/sources/suggest.js::suggestSources(state, templates)` — sof modul: o'xshash shablonlardan (bir xil `evaluationMode` va kamida bitta umumiy kirish — belgi va birlik bo'yicha: ikkala tomonda birlik bo'lsa aniq mos, biri yo'q bo'lsa "birlik tekshirilmagan" belgisi bilan) manba **nomi, turi va taqsimotini** taklif qiladi; natijada **son maydoni yo'q**.
+- Tartib: APPROVED → REVIEWED → builtin DRAFT ("qoralama shablondan" belgisi bilan); foydalanuvchining `AI_DRAFT` / DRAFT va RETIRED shablonlari qatnashmaydi.
+- **MPE qoidasi** a) dagi bilan bir xil (bitta kalit so'zlar ro'yxati — `src/templates/mpe.js`): kalibrlanayotgan asbobga bog'langan MPE / `specification` manba taklif qilinmaydi; savolga javob berilmaguncha bunday manbani qo'shib bo'lmaydi.
+- Qo'shish — mavjud `appState.addTypeBComponent`, `halfWidth: ''`, `sourceId: 'template_suggestion'` (raqamni foydalanuvchi kiritadi). Audit — mavjud zanjir (`entity: 'template_suggestion'`; AI auditi emas). Joyi — B tur qadamidagi "O'xshash shablonlardan manba taklifi" tugmasi.
 
 ## 6. Xavflar va nazorat
 
@@ -221,8 +226,8 @@ Manba: platform.claude.com hujjatlari, **2026-11-19 da tekshirildi**.
 |---|---|
 | Hayotiy sikl, o'zgarishlarni boshqarish | prompt shablonlari `id` + semver; o'zgarsa versiya oshadi va `CHANGELOG.md` da "ilova" yozuvi; tartib — [validation/CHANGE_CONTROL.md](validation/CHANGE_CONTROL.md) (AI bandi qo'shiladi); auditda prompt versiyasi |
 | Inson nazorati | har bir taklif tasdiqdan o'tadi; saqlash faqat foydalanuvchi amali; `AI_DRAFT → DRAFT` metrolog tasdig'i |
-| Ma'lumot sifati va minimallashtirish | §4 allowlist; raqam uchun manba parchasi |
-| Shaffoflik | "AI taklifi" / "AI izohi — rasmiy emas" belgilari; `AI_DRAFT`; `source: 'ai'`; yuboriladigan matn to'liq ko'rinadi |
+| Ma'lumot sifati va minimallashtirish | §4 allowlist; raqam uchun manba parchasi. **P22-7: qamrov toraytirildi** — AI faqat (a) va (b) uchun; tushuntirish va manba taklifi AI'siz bajariladi, shuning uchun hisob holati (model, manbalar, topilmalar) tashqariga umuman ketmaydi; almashinuv yozuvi muddati 1 soatdan 15 daqiqaga qisqartirildi |
+| Shaffoflik | "AI taklifi" belgisi; `AI_DRAFT`; `source: 'ai'`; yuboriladigan matn to'liq ko'rinadi (nusxa-qo'y rejimida — "Texnik tafsilotlar" da); deterministik "Tushuntirish" blokida "AI ishlatilmaydi" izohi |
 | Audit va javobgarlik | §7; rol bo'yicha |
 | Xavfni baholash | §6; `docs/RISKS.md` R-28 |
 | O'chirib qo'yish | `aiEnabled`, standart `false` |
@@ -264,6 +269,28 @@ Hujjat tasdiqlandi. Qarorlar:
 | S-7 | CSP | **(b)** "o'z kaliti" rejimi alohida `ai.html` da, o'z CSP si bilan; asosiy sahifalar CSP si o'zgarmagan (test); qoralama va natija IndexedDB (`ai_exchange`) orqali almashinadi; nusxa-qo'y rejimi hamma joyda |
 | S-8 | `AI_DRAFT → DRAFT` izohi | **(a)** majburiy, ≥ 10 belgi |
 | S-9 | Asos branch | PR #30 `claude/create-uncertainty-platform-y5EVM` ga qaratildi, rebase qilindi |
+
+### 13.1. R-28 bo'yicha egasi qarorlari (2026-11-30, P22-7)
+
+Avval "egasi tasdig'ini kutadi" ro'yxatidagi 1–5-bandlar yopildi:
+
+| # | Band | Qaror | Amalga oshirish |
+|---|---|---|---|
+| 1 | MPE filtri | **(c)** majburiy savol "Qaysi kirish — kalibrlanayotgan asbob?"; rad etish (`mpe_source_uut`) faqat o'sha kirishdagi MPE kalit so'zli yoki `specification` manbalarga; boshqa kirishlardagi `specification` — ruxsat, ogohlantirishsiz; javobsiz — tasdiqlab bo'lmaydi; javob shablonga yozilmaydi (faqat ko'rib chiqish holati va audit) | `src/templates/mpe.js`, `src/ai/response.js::applyUutAnswer`, `src/ui/ai/view.js::reviewTemplateHTML`; deterministik taklifda ham shu qoida (`src/ui/sources/suggest.js`) |
+| 2 | Tushuntirish faqat GUM | deterministik, **barcha rejimlar** (§5 c) | `src/ui/explain/` |
+| 3 | Sertifikat sanasi | **(b)** oy nomlari lug'ati (uz lotin / kirill, ru, en); noma'lum oy yoki mavjud bo'lmagan sana — rad | `src/ai/response.js::toIsoDate` |
+| 4 | Almashinuv yozuvi muddati | **(b) 15 daqiqa** | `AI_EXCHANGE_TTL_MS = 900000` |
+| 5 | `fallbacks` (zaxira model) | **(a) qo'shilmaydi** — auditda ishlagan model doim aniq; rad etilgan so'rov foydalanuvchiga ko'rsatiladi | kod o'zgarmagan (qaror sifatida qayd etildi) |
+
+**Ochiq qolgan (qaror talab qilmaydi — ma'lumot):** nusxa-qo'y rejimida rasmni foydalanuvchi AI ga o'zi biriktiradi; rasmdan o'qilgan qiymatlarda manba parchasi dastur tomonidan tekshirilmaydi — oynada ogohlantirish.
+
+**Egasi javoblari (2026-12-01):** builtin DRAFT shablonlardan taklif — maqul; "Tushuntirish" ning bosma ilovasi — keyingi bosqich (`PLAN.md` P22-9: ixtiyoriy, standart holatda o'chiq, "avtomatik izoh — natijaga ta'sir qilmaydi" belgisi); birlik qoidasi — ikkala tomonda birlik bo'lsa aniq mos (bo'shliqlar normallashtirilgan), biri yo'q bo'lsa belgi bo'yicha + "birlik tekshirilmagan" belgisi; **qoralamani saqlash bloklanmaydi** — javobgacha faqat belgili manbalarni tasdiqlash va `AI_DRAFT → DRAFT` o'tishi bloklanadi (javob muharrirda ham beriladi; audit maydoni `uutInput:<shablon ID>`); ko'p nuqtali hisobda "Tushuntirish" faqat joriy nuqta uchun.
+
+**P22-7 da paydo bo'lgan savollar (tarix — yuqoridagi javoblar bilan yopilgan):** (1) deterministik manba taklifida builtin DRAFT shablonlar qatnashsinmi (hozir — ha, "qoralama shablondan" belgisi bilan; APPROVED shablon hozircha yo'q); (2) "Tushuntirish" bloki keyingi bosqichda bosma hisobotga ixtiyoriy ilova sifatida qo'shilsinmi; (3) umumiy kirishni aniqlashda hisobda kirish birligi ko'rsatilmagan bo'lsa belgi bo'yicha moslash (kirish birliklari uchun UI maydoni hali yo'q) — loyiha talqini; (4) "kalibrlanayotgan asbob" savoliga javobsiz qoralamani saqlash bloklangan — shundaymi.
+
+**Qilinmagan:** server orqali chaqiruv (P15 dan keyin); PDF matnini ilova ichida ajratish (foydalanuvchi matnni o'zi qo'yadi yoki rasm / PDF ni "o'z kaliti" rejimida yuboradi); real API bilan sinov (CI da kalit yo'q — faqat mock); Firefox / Safari da qo'lda ko'rish.
+
+### 13.2. Arxiv: P14 dagi "tasdiq kutadi" ro'yxati (2026-11-20) — 2026-11-30 qarorlari bilan yopilgan
 
 **Amalga oshirishda paydo bo'lgan loyiha qarorlari — egasi tasdig'ini kutadi (`docs/RISKS.md` R-28):**
 

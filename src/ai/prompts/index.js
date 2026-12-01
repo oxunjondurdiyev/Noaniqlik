@@ -6,6 +6,8 @@
    Ko'rsatmalar ingliz tilida (model uchun); javob tili — payload.lang.
    Prompt matnida foydalanuvchi interfeysi matni yo'q — u faqat tashqi AI ga boradi va foydalanuvchiga
    "yuboriladigan matn" sifatida aynan ko'rsatiladi.
+   P22-7: `explain` va `source_suggest` promptlari OLIB TASHLANDI (deterministik, AI'siz — src/ui/explain/, src/ui/sources/).
+   Qolgan ikki prompt matni o'zgarmagan — versiyalari ham (1.0.0).
 ═══════════════════════════════════════════════════════════════ */
 import { serializePayload, previewPayload, AI_FUNCTIONS } from '../payload.js';
 
@@ -20,18 +22,6 @@ const COMMON = [
 ];
 
 const RULES = {
-  explain: [
-    'Task: explain the listed linter findings and the structure of the uncertainty budget in plain language for a laboratory employee.',
-    'Write in the language given by "lang" (uz = Uzbek in Latin script, ru = Russian, en = English).',
-    'Use only the finding codes present in DATA; one item per code. Refer to normative documents only by the "ref" text given for that finding.',
-    'You do not know any numeric values of this calculation - do not guess them. Say what to check and why, not what the value is.',
-  ],
-  source_suggest: [
-    'Task: list uncertainty sources that may have been overlooked for this measurement model, given the sources already present (by kind and distribution).',
-    'Give only a name, a kind and, if typical, a distribution type. NEVER give a value, a half-width, a divisor or a percentage.',
-    'Never suggest the maximum permissible error (MPE), accuracy class or tolerance of the instrument being calibrated or tested as a source.',
-    '"input" must be one of the input symbols in DATA. "name" and "why" in the language given by "lang". At most 10 suggestions.',
-  ],
   template_draft: [
     'Task: from the method / standard text in DATA.document.text, draft a measurement-model template: measurand, model formula, input quantities and Type B uncertainty sources.',
     'Formula syntax: "y = f(x1, x2)" with + - * / ^ and parentheses; symbols are letters, digits and underscore, starting with a letter.',
@@ -48,8 +38,8 @@ const RULES = {
   ],
 };
 
-const SCHEMA_IDS = { explain: 'explain', source_suggest: 'source-suggest', template_draft: 'template-draft', certificate_extract: 'certificate' };
-const VERSIONS = { explain: '1.0.0', source_suggest: '1.0.0', template_draft: '1.0.0', certificate_extract: '1.0.0' };
+const SCHEMA_IDS = { template_draft: 'template-draft', certificate_extract: 'certificate' };
+const VERSIONS = { template_draft: '1.0.0', certificate_extract: '1.0.0' };
 
 /** @type {Readonly<Record<string, {id:string, version:string, fn:string, schemaId:string, rules:string[]}>>} */
 export const PROMPTS = Object.freeze(Object.fromEntries(AI_FUNCTIONS.map(fn => [fn, Object.freeze({

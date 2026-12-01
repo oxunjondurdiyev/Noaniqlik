@@ -81,7 +81,7 @@ export function latestVersions(records) {
 }
 // P14: AI yordamchi — audit izi va ai.html bilan almashinuv ombori (kalit HECH QACHON saqlanmaydi)
 export {
-  AI_ENTITY, AI_ACTIONS, AI_MODES, AI_EXCHANGE_STORE, AI_EXCHANGE_TTL_MS, canToggleAi, aiAudit, aiAuditTrail,
+  AI_ENTITY, AI_ACTIONS, AI_MODES, AI_EXCHANGE_STORE, AI_EXCHANGE_TTL_MS, canToggleAi, aiAudit, aiAuditTrail, uutField, uutAnswerFor,
   newExchangeId, putExchange, getExchange, removeExchange, purgeExchange,
 } from './ai.js';
 // P12: malaka sinovlari va usul validatsiyasi (IndexedDB v2 — `pt`, `validation` omborlari)

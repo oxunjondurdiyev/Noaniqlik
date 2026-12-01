@@ -108,7 +108,7 @@ function body() {
   if (tab === 'pt' || tab === 'validation') return roleNoticeHTML({ readOnly: false }, ctx()) + quality.body(tab);
   const ro = readOnly('standard');
   const list = standards.map(s => ({ ...s, status: standardStatus(s, today(), warnDays()) }));
-  return roleNoticeHTML({ readOnly: ro }, ctx()) + standardsListHTML({ standards: list, readOnly: ro, selected: draft && draft.id }, ctx())
+  return roleNoticeHTML({ readOnly: ro }, ctx()) + standardsListHTML({ standards: list, readOnly: ro, selected: draft && draft.id, ai: window.UCAI ? { enabled: window.UCAI.enabled(), canToggle: window.UCAI.canToggle() } : null }, ctx())
     + (draft ? standardFormHTML({ draft, readOnly: ro, isNew: draftNew, analysis: draftNew ? null : analysisModel(), history: draftHistory }, ctx()) : '');
 }
 

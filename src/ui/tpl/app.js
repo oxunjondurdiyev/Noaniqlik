@@ -14,6 +14,7 @@ import * as View from './view.js';
 import { templateValidation, templateHashOf } from '../../templates/validation-status.js';
 import { ENGINE_VERSION } from '../../engine/version.js';
 import { outputsHTML, addOutput, removeOutput, setOutputField } from './outputs.js';
+import { UUT_NONE, dropUutSources, isUutAnswer } from '../../templates/mpe.js';
 
 const $ = id => document.getElementById(id);
 const ctx = () => ({ t: k => window.i18n.t(k), esc: window.escHtml, lang: window.i18n.lang, validationOf,
@@ -304,6 +305,9 @@ function editorHTML(tpl) {
       <label>${esc(t('ed_by'))}${View.roleSelectHTML(sessionRole(), ctx())}</label>
       <label>${esc(t('ed_reason'))}<input type="text" id="ed-reason" autocomplete="off" /></label>
     </div>
+    ${tpl.status === 'AI_DRAFT' ? `<div class="tpl-ed-row" data-ed-uut="1"><label>${esc(t('ai_uut_q'))}
+      <select id="ed-uut"><option value="">${esc(t('ai_uut_pick'))}</option>${(tpl.inputs || []).map(i => `<option value="${esc(i.symbol)}">${esc(i.symbol)}</option>`).join('')}<option value="${esc(UUT_NONE)}">${esc(t('ai_uut_none'))}</option></select></label></div>
+    <p class="text-xs text-muted">${esc(t('ed_uut_hint'))}</p>` : ''}
     <div class="tpl-ed-row">
       <label>${esc(t('ed_formula'))}<input type="text" id="ed-formula" class="mono" value="${esc(formula)}" ${formula ? dis('model') : 'disabled'} /></label>
       <label>${esc(t('ed_unit'))}<input type="text" id="ed-unit" value="${esc(tpl.measurand.unit)}" ${dis('measurand')} /></label>
@@ -428,9 +432,21 @@ async function onEditorAction(e) {
       const rev = [...(cur.history || [])].reverse().find(h => h.status === 'REVIEWED');
       if (rev && rev.by && rev.by === by) toast(t('ed_same_person'), 'info', 5000);
     }
-    const r = Interp.transition(cur, to, { by, note: reason });
+    // P22-7 (egasi qarori 2026-12-01): AI_DRAFT → DRAFT — "kalibrlanayotgan asbob" savoliga javob shart (muharrirda yoki
+    // ko'rib chiqishda berilgan — audit izidan); javob shablonga yozilmaydi, tanlangan kirishdagi MPE / specification manbalar chiqariladi.
+    let uutAnswered = false, uutPick = '';
+    if (cur.status === 'AI_DRAFT') {
+      uutPick = ($('ed-uut') || {}).value || '';
+      uutAnswered = isUutAnswer(cur, uutPick) || !!(db && await Store.uutAnswerFor(db, cur.id));
+    }
+    const r = Interp.transition(cur, to, { by, note: reason, uutAnswered });
     if (r.error === 'ai_draft_note_required') { toast(t('ed_to_ai_note'), 'error', 6000); return; }
+    if (r.error === 'ai_draft_uut_required') { toast(t('ed_uut_required'), 'error', 6000); return; }
     if (r.error) { toast(r.error + ': ' + r.detail, 'error'); return; }
+    if (isUutAnswer(cur, uutPick)) {
+      r.template = dropUutSources(r.template, uutPick).template;
+      await Store.aiAudit(db, { action: 'ai_uut', fn: 'template_draft', role: sessionRole(), field: Store.uutField(cur.id), outcome: uutPick === UUT_NONE ? 'none' : `inputs[${cur.inputs.findIndex(i => i.symbol === uutPick)}]` });
+    }
     if (await persist(r.template, 'status:' + to, reason || to)) openEditor(r.template);
     return;
   }
@@ -653,6 +669,8 @@ window.UCTemplates = Object.freeze({
     return copy;
   },
   removeCalculation: async id => { await ready; if (!db) return false; await db.remove('calculations', id, { action: 'delete', reason: 'home' }); return true; },
+  // P22-7: deterministik manba taklifi (src/ui/sources/) uchun — ichki va foydalanuvchi shablonlari nusxasi (faqat o'qish)
+  listTemplates: async () => { await ready; return [...builtins.map(t => ({ template: clone(t), builtin: true })), ...locals.map(t => ({ template: clone(t), builtin: false }))]; },
   validationSummary: () => ({ total: builtins.length, verified: builtins.filter(b => validationOf(b, false).status === 'verified').length, engineVersion: ENGINE_VERSION }),
   missingText: list => View.missingText(list, ctx()),
   labSettings: () => ({ ...labCache }),
