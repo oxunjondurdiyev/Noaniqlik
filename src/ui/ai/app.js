@@ -149,20 +149,21 @@ async function decide(kind, n, ok) {
 }
 
 /* P22-7 (egasi qarori R-28 (1) c): "Qaysi kirish — kalibrlanayotgan asbob?" — javob shablonga YOZILMAYDI; faqat shu
-   ko'rib chiqish holatida va auditda (maydon `uutInput`, qiymat — kirishning tartib raqami yoki `none`). */
+   ko'rib chiqish holatida va auditda (maydon `uutInput:<shablon ID>`, qiymat — kirishning tartib raqami yoki `none`). */
 async function setUut(value) {
   if (S.fn !== 'template_draft' || !S.result) return;
   S.result = applyUutAnswer(S.result, value);
   const live = new Set(S.result.numbers.map(x => x.id));
   for (const k of Object.keys(S.decisions.numbers)) if (!live.has(k)) delete S.decisions.numbers[k];
   const a = S.result.uutInput;
-  if (a) await audit('ai_uut', { field: 'uutInput', outcome: a === UUT_NONE ? 'none' : `inputs[${S.result.template.inputs.findIndex(i => i.symbol === a)}]` });
+  if (a) await audit('ai_uut', { field: Store.uutField(S.result.template.id), outcome: a === UUT_NONE ? 'none' : `inputs[${S.result.template.inputs.findIndex(i => i.symbol === a)}]` });
   renderReview();
 }
 
 async function saveTemplate() {
   if (!db) { msg(View.errorHTML('no_storage', '', ctx())); return; }
-  if (S.result.uutPending) { msg(View.errorHTML('uut_required', '', ctx())); return; }
+  // Saqlash BLOKLANMAYDI (egasi qarori 2026-12-01): javobsiz qoralama ham AI_DRAFT bo'lib saqlanadi; javobgacha faqat belgili
+  // manbalar sonini tasdiqlash va AI_DRAFT → DRAFT o'tishi bloklanadi (src/templates/interpreter.js::transition, muharrir).
   const ids = Object.keys(S.decisions.numbers).filter(k => S.decisions.numbers[k] === 'confirmed');
   const tpl = applyNumbers(S.result.template, S.result.numbers, ids);       // tasdiqlanmagan son shablonga kirmaydi
   await db.save('templates', tpl, { actor: role(), reason: 'ai_draft', action: 'create' });

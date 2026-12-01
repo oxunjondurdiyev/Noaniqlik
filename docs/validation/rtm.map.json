@@ -4266,9 +4266,11 @@
  "REQ-AIA-009": {
   "code": [
    "src/templates/mpe.js::isMpeFlagged",
+   "src/templates/mpe.js::dropUutSources",
    "src/ai/response.js::applyUutAnswer",
-   "src/ui/ai/view.js::reviewTemplateHTML",
-   "src/ai/response.js::parseResponse"
+   "src/templates/interpreter.js::transition",
+   "src/storage/ai.js::uutAnswerFor",
+   "src/ui/ai/view.js::reviewTemplateHTML"
   ],
   "tests": [
    "tests/ai/response.test.js",

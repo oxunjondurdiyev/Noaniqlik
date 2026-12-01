@@ -86,7 +86,7 @@ test('P22-7 nusxa-qo\'y: qisqa yo\'riqnoma (4 qadam, uch tilda) + bitta "Nusxala
   assert.equal(TR.uz.ai_copy, 'Nusxalash');
 });
 
-test('P22-7 (R-28 (1) c): a) da majburiy savol — javobsiz MPE / specification manba soni tasdiqlanmaydi va saqlash faol emas', () => {
+test('P22-7 (R-28 (1) c): a) da majburiy savol — javobsiz MPE / specification manba soni tasdiqlanmaydi; saqlash BLOKLANMAYDI, AI_DRAFT → DRAFT bloklanadi', () => {
   const res = { template: { id: 'AI-1', model: { formula: 'E = t - ts' }, inputs: [{ symbol: 't' }, { symbol: 'ts' }] }, notes: '', rejected: [],
     numbers: [{ id: 'n1', target: [0, 'halfWidth'], source: 's1', input: 't', field: 'halfWidth', value: 0.5, quote: 'q', section: '' }, { id: 'n2', target: [1, 'halfWidth'], source: 's2', input: 'ts', field: 'halfWidth', value: 0.02, quote: 'q', section: '' }] };
   const pending = frag(V.reviewTemplateHTML({ ...res, uutInput: '', uutPending: true, blockedNumbers: ['n1'] }, { numbers: {} }, ctx()));
@@ -99,18 +99,64 @@ test('P22-7 (R-28 (1) c): a) da majburiy savol — javobsiz MPE / specification 
   assert.equal(n1.querySelector('[data-ai="num-ok"]').disabled, true);                        // tugma faol emas, izoh bilan
   assert.ok(n1.querySelector('[data-ai-uut-wait]').textContent.trim());
   assert.equal(n2.querySelector('[data-ai="num-ok"]').disabled, false);
-  assert.equal(pending.querySelector('[data-ai="save-template"]').disabled, true);
-  assert.ok(pending.querySelector('[data-ai-save-wait]'));
+  // egasi qarori (2026-12-01): saqlash bloklanmaydi — javobsiz qoralama ham AI_DRAFT bo'lib saqlanadi
+  assert.equal(pending.querySelector('[data-ai="save-template"]').disabled, false);
+  assert.equal(pending.querySelector('[data-ai-draft-wait]').textContent, TR.uz.ai_uut_draft_wait);
   const done = frag(V.reviewTemplateHTML({ ...res, uutInput: 'ts', uutPending: false, blockedNumbers: [] }, { numbers: {} }, ctx()));
   assert.equal(done.querySelector('#ai-uut').value, 'ts');
   assert.equal(done.querySelector('[data-ai-number="n1"] [data-ai="num-ok"]').disabled, false);
   assert.equal(done.querySelector('[data-ai="save-template"]').disabled, false);
-  assert.equal(done.querySelector('[data-ai-save-wait]'), null);
+  assert.equal(done.querySelector('[data-ai-draft-wait]'), null);
   // kontroller: javobsiz saqlanmaydi; javob auditga — faqat tartib raqami / none (belgi matni emas); shablonga yozilmaydi
   const app = read('src/ui/ai/app.js');
-  assert.match(app, /if \(S\.result\.uutPending\) \{ msg\(View\.errorHTML\('uut_required'/);
-  assert.match(app, /audit\('ai_uut', \{ field: 'uutInput', outcome: a === UUT_NONE \? 'none' : `inputs\[\$\{/);
-  for (const lang of ['uz', 'ru', 'en']) for (const k of ['ai_uut_q', 'ai_uut_pick', 'ai_uut_none', 'ai_uut_hint', 'ai_uut_wait', 'ai_err_uut_required', 'ai_rej_mpe_source_uut']) assert.ok(TR[lang][k], `${lang}: ${k}`);
+  assert.doesNotMatch(app, /uut_required/);                                                   // saqlash yo'lida blok yo'q
+  assert.match(app, /if \(ok && kind === 'numbers' && \(S\.result\.blockedNumbers \|\| \[\]\)\.includes\(n\)\) return;/);   // (a) belgili manba sonini tasdiqlash — bloklangan
+  assert.match(app, /audit\('ai_uut', \{ field: Store\.uutField\(S\.result\.template\.id\), outcome: a === UUT_NONE \? 'none' : `inputs\[\$\{/);
+  for (const lang of ['uz', 'ru', 'en']) for (const k of ['ai_uut_q', 'ai_uut_pick', 'ai_uut_none', 'ai_uut_hint', 'ai_uut_wait', 'ai_uut_draft_wait', 'ed_uut_required', 'ed_uut_hint', 'ai_rej_mpe_source_uut']) assert.ok(TR[lang][k], `${lang}: ${k}`);
+});
+
+test('P22-7 (egasi qarori 2026-12-01): javobsiz qoralama saqlanadi; DRAFT ga o\'tish — javob auditda yoki muharrirda; manbalar chiqariladi', async () => {
+  const { IDBFactory } = require('fake-indexeddb');
+  const M = require('../../src/templates/mpe.js');
+  const db = await new S.LocalAdapter({ indexedDB: new IDBFactory(), name: 'uc-ai-uut' }).open();
+  const n3 = v => ({ uz: v, ru: v, en: v });
+  const tpl = { schemaVersion: 'uc-template/1', id: 'AI-u1', version: '0.1.0', status: 'AI_DRAFT', domain: 'TESTING', section: 'general', evaluationMode: 'GUM_BOTTOM_UP',
+    title: n3('a'), standards: [], labCount: null, ref: 'ai-draft', measurand: { symbol: 'E', name: n3('a'), unit: '°C' }, model: { formula: 'E = t - ts' },
+    inputs: [{ symbol: 't', name: n3('t'), unit: '°C', kind: 'observation' }, { symbol: 'ts', name: n3('ts'), unit: '°C', kind: 'reference' }],
+    typeBSources: [{ id: 's1', input: 't', name: n3('Termometrning ruxsat etilgan xatosi'), kind: 'other', distribution: 'rect', halfWidth: null },
+      { id: 's2', input: 't', name: n3('Pasport'), kind: 'specification', distribution: 'rect', halfWidth: null },
+      { id: 's3', input: 'ts', name: n3('Etalon pasporti'), kind: 'specification', distribution: 'rect', halfWidth: null }] };
+  assert.equal(I.checkTemplate(tpl, SCHEMA).valid, true);
+  // 1) javobsiz qoralama AI_DRAFT bo'lib SAQLANADI (bloklanmaydi)
+  await db.save('templates', tpl, { actor: 'admin', reason: 'ai_draft', action: 'create' });
+  assert.equal((await db.get('templates', 'AI-u1@0.1.0') || (await db.list('templates'))[0]).status, 'AI_DRAFT');
+  // 2) javob yo'q — o'tish bloklangan
+  assert.equal(await S.uutAnswerFor(db, 'AI-u1'), '');
+  assert.equal(I.transition(tpl, 'DRAFT', { by: 'admin', note: 'Metodika bilan solishtirildi', uutAnswered: !!(await S.uutAnswerFor(db, 'AI-u1')) }).error, 'ai_draft_uut_required');
+  // 3) javob auditda (ko'rib chiqishda yoki muharrirda berilgan) — o'tish ochiladi; boshqa shablonning javobi hisobga olinmaydi
+  await S.aiAudit(db, { action: 'ai_uut', fn: 'template_draft', role: 'admin', field: S.uutField('AI-other'), outcome: 'none' });
+  assert.equal(await S.uutAnswerFor(db, 'AI-u1'), '');
+  await S.aiAudit(db, { action: 'ai_uut', fn: 'template_draft', role: 'admin', field: S.uutField('AI-u1'), outcome: 'inputs[0]' });
+  assert.equal(await S.uutAnswerFor(db, 'AI-u1'), 'inputs[0]');
+  const ok = I.transition(tpl, 'DRAFT', { by: 'admin', note: 'Metodika bilan solishtirildi', uutAnswered: !!(await S.uutAnswerFor(db, 'AI-u1')) });
+  assert.equal(ok.template.status, 'DRAFT');
+  // auditda belgi matni emas — faqat tartib raqami / none va shablon ID
+  const trail = await S.aiAuditTrail(db);
+  assert.deepEqual(trail.map(e => [e.action, e.after.field, e.after.outcome]), [['ai_uut', 'uutInput:AI-other', 'none'], ['ai_uut', 'uutInput:AI-u1', 'inputs[0]']]);
+  // 4) muharrirda javob: tanlangan kirishdagi MPE / specification manbalar chiqariladi; boshqa kirishdagi specification qoladi
+  const d = M.dropUutSources(ok.template, 't');
+  assert.deepEqual([d.dropped, d.template.typeBSources.map(x => x.id)], [['s1', 's2'], ['s3']]);
+  assert.equal(I.checkTemplate(d.template, SCHEMA).valid, true);
+  assert.ok(!JSON.stringify(d.template).includes('uut'));                                      // javob shablonga yozilmaydi
+  assert.deepEqual([M.dropUutSources(tpl, M.UUT_NONE).dropped, M.dropUutSources(tpl, 'zz').dropped, M.dropUutSources(tpl, '').dropped], [[], [], []]);
+  assert.equal(tpl.typeBSources.length, 3);
+  assert.deepEqual(['t', 'ts', M.UUT_NONE, '', 'zz', undefined].map(v => M.isUutAnswer(tpl, v)), [true, true, true, false, false, false]);
+  // muharrir: savol AI_DRAFT da ko'rinadi; o'tish yo'li javobni tekshiradi
+  const ed = read('src/ui/tpl/app.js');
+  assert.match(ed, /\$\{tpl\.status === 'AI_DRAFT' \? `<div class="tpl-ed-row" data-ed-uut="1">/);
+  assert.match(ed, /uutAnswered = isUutAnswer\(cur, uutPick\) \|\| !!\(db && await Store\.uutAnswerFor\(db, cur\.id\)\);/);
+  assert.match(ed, /if \(r\.error === 'ai_draft_uut_required'\) \{ toast\(t\('ed_uut_required'\), 'error', 6000\); return; \}/);
+  await db.close();
 });
 
 test('P22-7 kirish nuqtalari: faqat shablonlar katalogi (a) va etalonlar reestri (b); AI o\'chiq — havola → laboratoriya sozlamalari', () => {
@@ -166,7 +212,12 @@ test('AI_DRAFT: sxemada bor; faqat DRAFT ga, izoh >= 10 belgi bilan; orqaga yo\'
   assert.equal(I.transition(tpl, 'DRAFT', { by: 'admin', note: 'qisqa' }).error, 'ai_draft_note_required');
   assert.equal(I.transition(tpl, 'DRAFT', { by: 'admin' }).error, 'ai_draft_note_required');
   assert.equal(I.transition(tpl, 'APPROVED', { by: 'admin', note: 'Hammasi tekshirildi' }).error, 'bad_transition');
-  const r = I.transition(tpl, 'DRAFT', { by: 'admin', note: 'Metodika bilan solishtirildi', at: '2026-11-20T10:00:00.000Z' });
+  // (b) "kalibrlanayotgan asbob" savoliga javobsiz AI_DRAFT → DRAFT bloklanadi (egasi qarori 2026-12-01); izoh tekshiruvi undan oldin
+  assert.equal(I.transition(tpl, 'DRAFT', { by: 'admin', note: 'Metodika bilan solishtirildi' }).error, 'ai_draft_uut_required');
+  assert.equal(I.transition(tpl, 'DRAFT', { by: 'admin', note: 'Metodika bilan solishtirildi', uutAnswered: 'yes' }).error, 'ai_draft_uut_required');
+  assert.equal(I.transition(tpl, 'DRAFT', { by: 'admin', note: 'qisqa', uutAnswered: true }).error, 'ai_draft_note_required');
+  assert.equal(tpl.status, 'AI_DRAFT');                                                        // asl obyekt o'zgarmagan
+  const r = I.transition(tpl, 'DRAFT', { by: 'admin', note: 'Metodika bilan solishtirildi', at: '2026-11-20T10:00:00.000Z', uutAnswered: true });
   assert.deepEqual([r.template.status, r.template.history.at(-1).by, r.template.history.at(-1).note], ['DRAFT', 'admin', 'Metodika bilan solishtirildi']);
   assert.equal(I.checkTemplate(r.template, SCHEMA).valid, true);
   // ichki shablonlarning birortasi ham AI_DRAFT emas

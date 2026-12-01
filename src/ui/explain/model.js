@@ -7,7 +7,7 @@
      • k ning sababi: coverage.method / ν_eff / ν qoidasi; top-down — kBasis; regressiya — evaluation.nuBasis;
      • MCM holati: result.mcm.reasons (P20) — kodlar va mavjud matnlar; YANGI SON CHEGARA YO'Q;
      • qaror qoidasi: decision.pending sababi.
-   Rejimda biror manba bo'lmasa — o'sha band chiqmaydi (xato emas). Barcha rejimlar: GUM (bitta / ko'p nuqta),
+   Rejimda biror manba bo'lmasa — o'sha band chiqmaydi (xato emas). Barcha rejimlar: GUM (bitta nuqta; ko'p nuqtada — joriy nuqta),
    ko'p chiqishli (har chiqish), regressiya, top-down, namuna olish, sifatli test, mikrobiologiya (BETA), tibbiy.
    Sonlar: ulush % — 1 o'nlik xona (src/report/rounding.js::roundHalfAway); k, ν, P — hisobotdagidek
    (src/report/sections.js: k — 2 o'nlik xona, ν — ⌊ν⌋ yoki ∞). Matn — t(kalit) orqali (uz / ru / en).
@@ -170,8 +170,8 @@ const scoped = (items, scope) => (scope ? items.map(it => (it.scope ? it : { ...
  * Natijani oddiy tilda tushuntiruvchi bandlar. Hech narsa hisoblanmaydi va kirish o'zgartirilmaydi.
  * @param {object|null} result  dvigatel natijasi (istalgan rejim); null / xato — bo'sh ro'yxat
  * @param {object|null} spec    hisob holati (faqat `acceptances` o'qiladi — qabul qilingan topilma belgisi)
- * @param {{lang?:string, t?:(key:string)=>string, mcmState?:string, points?:{label:string, result:object}[]}} [opts]
- *   t — tarjimon (kalit → matn; yo'q bo'lsa kalitning o'zi); points — saqlangan boshqa kalibrlash nuqtalari (ko'p nuqta)
+ * @param {{lang?:string, t?:(key:string)=>string, mcmState?:string}} [opts]
+ *   t — tarjimon (kalit → matn; yo'q bo'lsa kalitning o'zi). Ko'p nuqtali hisobda chaqiruvchi FAQAT joriy nuqta natijasini beradi.
  * @returns {{items:{code:string, level:'error'|'warning'|'info', text:string, why?:string, fix?:string, scope?:string, accepted?:boolean}[]}}
  */
 export function explain(result, spec, opts = {}) {
@@ -188,6 +188,5 @@ export function explain(result, spec, opts = {}) {
     items.push(...scoped(fn ? fn(r, spec, t) : gumItems(r, spec, t, o), scope));
   };
   one(result, '', opts);
-  for (const p of Array.isArray(opts.points) ? opts.points : []) if (p && p.result) one(p.result, str(p.label), null);
   return { items };
 }

@@ -45,10 +45,29 @@ test('o\'xshashlik: bir xil evaluationMode va kamida bitta umumiy kirish (belgi 
   ];
   const r = S.suggestSources(state(), list, { lang: 'uz', uutInput: UUT_NONE });
   assert.deepEqual(r.map(x => [x.fromTemplate.id, x.input, x.name]), [['A', 'ts', 'Etalon sertifikati A'], ['A', 't', 'O\'qish diskretligi A'], ['P', 't', 'Vanna barqarorligi']]);   // V — hisobda yo'q kirish
-  // birlik: hisobda ko'rsatilgan bo'lsa — aynan mos kelishi shart; ko'rsatilmagan bo'lsa — belgi bo'yicha
+  // Birlik qoidasi (egasi qarori 2026-12-01): ikkala tomonda birlik bo'lsa — aniq mos kelishi shart (bo'shliqlar normallashtirilgan);
+  // biri yo'q bo'lsa — belgi bo'yicha moslanadi va taklif "birlik tekshirilmagan" belgisi bilan (unitUnchecked)
+  assert.ok(r.every(x => x.unitUnchecked === true), 'hisobda birlik yo\'q — hammasi tekshirilmagan');
   assert.deepEqual(ids(S.suggestSources(state({ units: { t: 'K', ts: 'K' } }), list, { uutInput: UUT_NONE })), []);
-  assert.deepEqual([...new Set(ids(S.suggestSources(state({ units: { t: '°C' } }), list, { uutInput: UUT_NONE })))], ['A', 'P']);
+  const both = S.suggestSources(state({ units: { t: '°C', ts: ' °C ' } }), list, { uutInput: UUT_NONE });
+  assert.deepEqual([[...new Set(ids(both))], both.some(x => x.unitUnchecked)], [['A', 'P'], false]);               // ikkala birlik mos — belgi yo'q
+  const mixed = S.suggestSources(state({ units: { t: '°C' } }), list, { uutInput: UUT_NONE });
+  assert.deepEqual(mixed.map(x => [x.fromTemplate.id, x.input, !!x.unitUnchecked]), [['A', 'ts', true], ['A', 't', false], ['P', 't', false]]);
   assert.deepEqual(S.suggestSources(state({ units: { t: 'K', ts: '°C' } }), list, { uutInput: UUT_NONE }).map(x => [x.fromTemplate.id, x.input]), [['A', 'ts']]);   // faqat mos kelgan kirish
+  // shablonda birlik yo'q, hisobda bor — belgi bo'yicha, "tekshirilmagan"
+  const noUnitTpl = [entry(tpl('N', 'APPROVED', { inputs: [{ symbol: 't' }, { symbol: 'ts', unit: '' }] }), false)];
+  assert.ok(S.suggestSources(state({ units: { t: '°C', ts: '°C' } }), noUnitTpl, { uutInput: UUT_NONE }).every(x => x.unitUnchecked === true));
+  // bo'shliqlar normallashtiriladi; konversiya qilinmaydi (mm ≠ m)
+  const sp = [entry(tpl('S', 'APPROVED', { inputs: [{ symbol: 't', unit: 'kg / m^3' }], sources: [{ id: 's1', input: 't', name: n3('Manba'), kind: 'other', distribution: 'rect' }] }), false)];
+  assert.deepEqual(S.suggestSources(state({ units: { t: 'kg/m^3' } }), sp, { uutInput: UUT_NONE }).map(x => !!x.unitUnchecked), [false]);
+  assert.deepEqual(S.suggestSources(state({ units: { t: 'g/m^3' } }), sp, { uutInput: UUT_NONE }), []);
+  assert.deepEqual(['m / s', ' m/s ', '', undefined].map(S.normUnit), ['m/s', 'm/s', '', '']);
+  // oynada belgi ko'rinadi
+  const fr = JSDOM.fragment(V.suggestHTML({ items: mixed, inputs: S.stateInputs(state()), uut: UUT_NONE, added: [] }, ctx()));
+  assert.deepEqual([...fr.querySelectorAll('[data-ss-item]')].map(tr => (tr.querySelector('[data-ss-unit]') || {}).textContent), ['birlik tekshirilmagan', undefined, undefined]);
+  for (const lang of ['uz', 'ru', 'en']) assert.ok(TR[lang].ss_unit_unchecked);
+  // hisobdagi birlik — Ma'lumotlar qadamidagi maydondan (state.units)
+  assert.match(read('src/js/table.js'), /data-unit-param=/);
   // rejim: standart — GUM; boshqa rejim so'ralsa — o'sha rejim shablonlari
   assert.deepEqual([...new Set(ids(S.suggestSources(state(), list, { evaluationMode: 'TOP_DOWN', uutInput: UUT_NONE })))], ['TD']);
   assert.deepEqual(S.suggestSources(state({ params: [] }), list), []);
@@ -122,7 +141,7 @@ test('taklifda SON MAYDONI yo\'q; shablondagi qiymatlar (yarim kenglik, k, U) ko
   const r = S.suggestSources(state(), list, { lang: 'uz', uutInput: UUT_NONE });
   assert.equal(r.length, 4);
   for (const it of r) {
-    assert.deepEqual(Object.keys(it).sort(), ['distribution', 'fromTemplate', 'input', 'kind', 'name']);
+    assert.deepEqual(Object.keys(it).sort(), ['distribution', 'fromTemplate', 'input', 'kind', 'name', 'unitUnchecked']);
     assert.deepEqual(Object.keys(it.fromTemplate).sort(), ['id', 'status']);
     assert.equal(leaves(it).filter(v => typeof v === 'number').length, 0);
   }

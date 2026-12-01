@@ -47,6 +47,16 @@ export async function aiAudit(store, ev) {
   return store.appendAudit({ action: ev.action, entity: AI_ENTITY, entityId: after.fn || 'settings', actor: role, reason: '', at: ev.at, before: null, after });
 }
 
+/** "Kalibrlanayotgan asbob" javobi audit maydoni: `uutInput:<shablon ID>` (qiymat — `inputs[i]` yoki `none`; belgi matni emas). */
+export const uutField = templateId => `uutInput:${templateId}`;
+
+/** Shu shablon uchun oxirgi qayd etilgan javob (`inputs[i]` | `none`) yoki '' — AI_DRAFT → DRAFT o'tishi shunga bog'liq (P22-7). */
+export async function uutAnswerFor(store, templateId) {
+  const f = uutField(templateId);
+  const hit = (await aiAuditTrail(store)).filter(e => e.action === 'ai_uut' && e.after && e.after.field === f && e.after.outcome).pop();
+  return hit ? hit.after.outcome : '';
+}
+
 /** AI audit yozuvlari (eskidan yangiga). */
 export async function aiAuditTrail(store) {
   return (await store.listAudit()).filter(e => e.entity === AI_ENTITY);

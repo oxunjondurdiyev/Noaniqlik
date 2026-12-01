@@ -8,6 +8,7 @@
 (function () {
   const EXT = {
     uz: {
+      ss_unit_unchecked: "birlik tekshirilmagan",
       ex_title: "Tushuntirish",
       ex_note: "Dastur natijadan avtomatik tuzgan izoh: AI ishlatilmaydi, yangi hisob bajarilmaydi. Rasmiy matn va raqamlar — hisobotda.",
       ex_none: "Bu natija uchun tushuntiradigan band yo'q.",
@@ -39,7 +40,7 @@
       ex_ql: "Sifatli test: natija — ulushlar va ularning ishonch intervallari ({m}, P = {P} %); kengaytirilgan noaniqlik U hisoblanmaydi.",
       ss_btn: "O'xshash shablonlardan manba taklifi",
       ss_title: "O'xshash shablonlardan manba taklifi",
-      ss_note: "Takliflar bir xil rejimdagi va kamida bitta umumiy kirish kattaligi bo'lgan shablonlardan olinadi. AI ishlatilmaydi. Manba qiymatsiz qo'shiladi — yarim kenglikni o'z sertifikatingiz yoki pasportingizdan kiritasiz.",
+      ss_note: "Takliflar bir xil rejimdagi va kamida bitta umumiy kirish kattaligi (belgi va birlik bo'yicha) bo'lgan shablonlardan olinadi; birlik bir tomonda ko'rsatilmagan bo'lsa — «birlik tekshirilmagan» belgisi bilan. AI ishlatilmaydi. Manba qiymatsiz qo'shiladi — yarim kenglikni o'z sertifikatingiz yoki pasportingizdan kiritasiz.",
       ss_uut_q: "Qaysi kirish — kalibrlanayotgan asbob?",
       ss_uut_pick: "— tanlang —",
       ss_uut_none: "Yo'q — sinov / to'g'ridan-to'g'ri o'lchash",
@@ -57,6 +58,7 @@
       ss_close: "Yopish",
     },
     ru: {
+      ss_unit_unchecked: "единица не проверена",
       ex_title: "Пояснение",
       ex_note: "Пояснение составлено программой по результату: AI не используется, новых вычислений нет. Официальный текст и числа — в отчёте.",
       ex_none: "Для этого результата пояснять нечего.",
@@ -88,7 +90,7 @@
       ex_ql: "Качественный тест: результат — доли и их доверительные интервалы ({m}, P = {P} %); расширенная неопределённость U не вычисляется.",
       ss_btn: "Источники из похожих шаблонов",
       ss_title: "Источники из похожих шаблонов",
-      ss_note: "Предложения берутся из шаблонов того же режима, у которых есть хотя бы одна общая входная величина. AI не используется. Источник добавляется без значения — полуширину вы вводите из своего сертификата или паспорта.",
+      ss_note: "Предложения берутся из шаблонов того же режима, у которых есть хотя бы одна общая входная величина (по обозначению и единице); если единица с одной стороны не указана — с отметкой «единица не проверена». AI не используется. Источник добавляется без значения — полуширину вы вводите из своего сертификата или паспорта.",
       ss_uut_q: "Какая входная величина — калибруемый прибор?",
       ss_uut_pick: "— выберите —",
       ss_uut_none: "Нет — испытание / прямое измерение",
@@ -106,6 +108,7 @@
       ss_close: "Закрыть",
     },
     en: {
+      ss_unit_unchecked: "unit not checked",
       ex_title: "Explanation",
       ex_note: "Compiled by the program from the result: no AI is used and nothing is recalculated. The official text and numbers are in the report.",
       ex_none: "There is nothing to explain for this result.",
@@ -137,7 +140,7 @@
       ex_ql: "Qualitative test: the result is rates with their confidence intervals ({m}, P = {P} %); no expanded uncertainty U is calculated.",
       ss_btn: "Suggest sources from similar templates",
       ss_title: "Sources suggested from similar templates",
-      ss_note: "Suggestions come from templates of the same mode that share at least one input quantity. No AI is used. A source is added without a value — you enter the half-width from your own certificate or specification.",
+      ss_note: "Suggestions come from templates of the same mode that share at least one input quantity (by symbol and unit); if the unit is missing on one side, the suggestion is marked “unit not checked”. No AI is used. A source is added without a value — you enter the half-width from your own certificate or specification.",
       ss_uut_q: "Which input is the instrument under calibration?",
       ss_uut_pick: "— select —",
       ss_uut_none: "None — testing / direct measurement",

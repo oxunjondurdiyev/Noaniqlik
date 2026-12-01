@@ -415,13 +415,13 @@ const Results = (() => {
   }
 
   /* ─── P22-7: "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; topilmalardan keyin, standart holatda yopiq.
-     Faqat ekranda (bosma hisobotga kirmaydi). Ko'p nuqtali hisobda saqlangan boshqa nuqtalar ham (yorlig'i bilan). */
+     Faqat ekranda (bosma hisobotga kirmaydi). Ko'p nuqtali hisobda — FAQAT joriy (holat chizig'ida tanlangan) nuqta uchun;
+     nuqta almashsa natija ekrani qayta chiziladi va blok yangilanadi (egasi qarori 2026-12-01). */
   function explainBlock(r) {
     if (!window.UCExplain) return '';
     const st = appState.get();
-    const points = (st.points || []).filter(p => p.id !== st.currentPoint && p.result && !p.result.error && !Calc.isVectorResult(p.result)).map(p => ({ label: p.label, result: p.result }));
     const mcmState = r.mcm && r.mcm.required ? (mcJob ? 'running' : Calc.mcmState(r, mcFor(r))) : '';
-    return `<div class="results-block" data-results-block="explain">${window.UCExplain.html(r, st, { key: 'gum', mcmState, points })}</div>`;
+    return `<div class="results-block" data-results-block="explain">${window.UCExplain.html(r, st, { key: 'gum', mcmState })}</div>`;
   }
 
   /* ─── P22-3: natija kartasi ostidagi bir qatorli holat chizig'i ───────────

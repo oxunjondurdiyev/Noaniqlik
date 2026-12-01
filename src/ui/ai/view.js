@@ -79,7 +79,8 @@ const stateCell = (st, act, n, ctx) => (st === 'confirmed' || st === 'rejected'
 /**
  * a) shablon qoralamasi: har bir SON alohida tasdiqlanadi (manba parchasi bilan).
  * P22-7 (egasi qarori R-28 (1) c): majburiy savol "Qaysi kirish — kalibrlanayotgan asbob?". Javob berilmaguncha MPE /
- * `specification` belgili manbalarning sonlarini tasdiqlab bo'lmaydi (tugma faol emas, izoh bilan) va qoralama saqlanmaydi.
+ * `specification` belgili manbalarning sonlarini tasdiqlab bo'lmaydi (tugma faol emas, izoh bilan). Saqlash BLOKLANMAYDI
+ * (egasi qarori 2026-12-01) — javobsiz qoralama ham AI_DRAFT bo'lib saqlanadi; AI_DRAFT → DRAFT o'tishi esa javobgacha bloklangan.
  */
 export function reviewTemplateHTML(res, decisions, ctx) {
   const d = decisions.numbers || {};
@@ -101,7 +102,7 @@ export function reviewTemplateHTML(res, decisions, ctx) {
     <div class="tpl-ed-sub">${ctx.esc(ctx.t('ai_numbers_title'))}</div>
     ${res.numbers.length ? `<div class="table-scroll"><table class="data-table text-xs"><tbody>${rows}</tbody></table></div>` : `<p class="text-xs">${ctx.esc(ctx.t('ai_numbers_none'))}</p>`}
     ${res.notes ? `<p class="text-xs">${ctx.esc(res.notes)}</p>` : ''}${rejectedHTML(res.rejected, ctx)}<div id="ai-msg"></div>
-    ${actions(btn('save-template', ctx.t('ai_save_draft'), ctx, 'btn-primary', pending ? 'disabled aria-describedby="ai-uut-hint"' : '') + (pending ? ` <span class="text-xs warn-text" data-ai-save-wait="1">${ctx.esc(ctx.t('ai_uut_wait'))}</span>` : '') + btn('restart', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
+    ${actions(btn('save-template', ctx.t('ai_save_draft'), ctx, 'btn-primary') + (pending ? ` <span class="text-xs warn-text" data-ai-draft-wait="1">${ctx.esc(ctx.t('ai_uut_draft_wait'))}</span>` : '') + btn('restart', ctx.t('ai_back'), ctx, 'btn-ghost'))}`;
 }
 
 /** b) sertifikat: maydonlar alohida, nuqtalar — "qatorni tasdiqlash" (egasi qarori S-5 b) */
