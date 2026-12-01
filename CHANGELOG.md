@@ -4,13 +4,16 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
-## [ilova] — Qorong'i mavzuda jadval qatori hover kontrasti (2026-12-01)
+## [ilova] — Jadval qatori hover kontrasti (ikkala mavzu) (2026-12-01)
 
 **HISOB O'ZGARMAGAN, FAQAT KO'RINISH.** `ENGINE_VERSION` o'zgarmagan (2.15.0); `src/engine/` va `src/report/` ga tegilmagan.
 
-- Yangi token **`--c-row-hover`** (`src/css/tokens.css`, ikkala mavzuda): jadval qatori hover / tanlangan qator foni. Qorong'i mavzuda avvalgi och urg'u foni (`--c-blue-soft`) sirt ustida `--c-text-3` ni 4,15:1 ga, `--c-red` ni 3,93:1 ga (modal sirtida 4,00 / 3,80) tushirar edi; yangi qiymat qatorni qoraytiradi — eng yomon holat 5,15:1. Yorug' mavzuda qiymat avvalgidek (ko'rinish o'zgarmagan).
+- Yangi token **`--c-row-hover`** (`src/css/tokens.css`, ikkala mavzuda): jadval qatori hover / tanlangan qator foni. Global matn tokenlari (`--c-text-3`, `--c-green` …) o'zgarmagan.
+  - **Qorong'i mavzu:** avvalgi och urg'u foni (`--c-blue-soft`) sirt ustida `--c-text-3` ni 4,15:1 ga, `--c-red` ni 3,93:1 ga (modal sirtida 4,00 / 3,80) tushirar edi; yangi qiymat qatorni qoraytiradi — eng yomon holat 5,15:1.
+  - **Yorug' mavzu:** avvalgi qiymat (alfa .09) sahifa foni ustida `--c-text-3` ni 4,43:1 ga, `--c-green` ni 4,40:1 ga tushirar edi; yangi qiymat (alfa .06) — eng yomon holat 4,59:1 (`--c-green`, sahifa foni); qator oq sirtda ham ko'rinadi (fon farqi 1,09:1).
 - Hover qoidalari (`.data-table`, `.tb-table`, `.emp-table`) faqat shu tokendan foydalanadi; CSS fayllarida rang yozilmagan.
-- `tests/ui/contrast.test.js`: hover holati uchun test (barcha matn va urg'u ranglari, qorong'i mavzuda barcha sirtlarda ≥ 4,5:1) va hover qoidalari faqat tokendan foydalanishi testi.
+- `tests/ui/contrast.test.js`: hover holati ikkala mavzuda va har bir fonda alohida test — sahifa (`--c-bg`), karta (`--c-surface`; + kiritish sirti), oyna (`--c-surface-solid`): barcha matn va urg'u ranglari ≥ 4,5:1; hover qoidalari faqat tokendan foydalanishi testi.
+- `npm run test:screens` — doimiy tekshiruv: "B tur" jadvali qatoriga `page.hover()`, `getComputedStyle` dan matn va (ajdodlar bo'yicha ustma-ust qo'yilgan) fon rangi, kontrast ≥ 4,5:1 — ikkala mavzuda, ≥ 720 px, uch holatda; natija `screens.json` da `hoverContrast`. Firefox / Safari da qo'lda ko'rish — egasi bajaradi.
 
 ## [ilova] — P22-4: B tur ixcham jadvali va birliklar (audit 21.11.2026: UX-13) (2026-12-01)
 

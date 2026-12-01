@@ -59,23 +59,22 @@ for (const theme of ['dark', 'light']) {
   });
 
   // Jadval qatori hover holati (--c-row-hover): qatordagi HAR QANDAY matn / belgi rangi — asosiy, ikkinchi darajali, xira
-  // (--c-text-3) va urg'u ranglari (xato, ogohlantirish, belgilar) — hover fonida ham ≥ 4,5:1. Qorong'i mavzuda jadval turishi
-  // mumkin bo'lgan BARCHA sirtlarda (fon, karta, kiritish maydoni, modal); yorug' mavzuda — karta / modal / kiritish sirtlarida
-  // (yorug' mavzu qiymati o'zgarmagan; to'g'ridan-to'g'ri sahifa fonidagi holati bu vazifa doirasida emas).
-  test(`${theme}: jadval qatori hover holatida matn va urg'u ranglari ≥ ${MIN}:1`, () => {
-    const hover = c('--c-row-hover');
-    const names = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
-    const where = theme === 'dark' ? ['bg', 'surface', 'sunken', 'solid'] : ['surface', 'sunken', 'solid'];
-    for (const sn of where) {
-      const back = over(hover, surfaces[sn]);
-      for (const name of names) {
+  // (--c-text-3) va urg'u ranglari (xato, ogohlantirish, belgilar) — hover fonida ham ≥ 4,5:1. IKKALA mavzuda va jadval turishi
+  // mumkin bo'lgan UCHALA fonda: sahifa (--c-bg), karta (--c-surface; + kiritish sirti --c-sunken) va oyna (--c-surface-solid).
+  // Global matn tokenlari bu test uchun o'zgartirilmaydi — faqat --c-row-hover tanlanadi.
+  const HOVER_TEXT = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
+  const HOVER_BACKS = { 'sahifa (--c-bg)': 'bg', 'karta (--c-surface)': 'surface', 'kiritish sirti (--c-sunken)': 'sunken', 'oyna (--c-surface-solid)': 'solid' };
+  for (const [label, sn] of Object.entries(HOVER_BACKS)) {
+    test(`${theme}: jadval qatori hover — ${label} ustida matn va urg'u ranglari ≥ ${MIN}:1`, () => {
+      const back = over(c('--c-row-hover'), surfaces[sn]);
+      for (const name of HOVER_TEXT) {
         const r = contrast(c(name), back);
         assert.ok(r >= MIN, `${theme}: ${name} / hover (${sn}) = ${r.toFixed(2)}`);
       }
       // hover ko'rinadigan bo'lishi kerak: qator foni sirtdan farq qiladi
       assert.ok(contrast(back, surfaces[sn]) > 1.05, `${theme}: hover foni ${sn} dan farq qilmaydi`);
-    }
-  });
+    });
+  }
 
   test(`${theme}: asosiy tugma — urg'u fonidagi matn ≥ ${MIN}:1`, () => {
     const r = contrast(c('--c-on-accent'), c('--c-blue'));
