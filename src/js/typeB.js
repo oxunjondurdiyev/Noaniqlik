@@ -31,14 +31,18 @@ const TypeB = (() => {
      Jonli "u = a/√3 = …" — dvigatel funksiyalari orqali (Calc.typeB, Calc.getDivisorLabel); UI da formula takrorlanmaydi. */
   const MAIN_DISTS = ['normal', 'rect', 'triang', 'ushape', 'resol'];
   let openId = null;        // ochiq varaqdagi manba
-  let returnFocus = null;   // yopilganda fokus qaytadigan tugma (data-tb-edit)
-  function openSheet(id) {
+  function openSheet(id, field) {
     openId = id;
     render();
     const card = document.querySelector('.typeb-card.is-open');
-    const first = card && card.querySelector('[data-field="halfWidth"]');
+    const first = card && card.querySelector(`[data-field="${field === 'unit' ? 'unit' : 'halfWidth'}"]`);
     if (first) first.focus();
   }
+
+  /* P22-4 (audit UX-13): ≥ 720 px — ixcham jadval (<table>), < 720 px — ixcham ro'yxat (<ul>). Qator faqat ko'rinish:
+     u(xᵢ) — o'sha compStd (→ Calc.typeB, Calc.valueOrExpr) dan; tahrirlash — avvalgi varaq (karta tanasi). */
+  const PHONE_MQ = '(max-width: 719px)';
+  const isPhone = () => !!(window.matchMedia && window.matchMedia(PHONE_MQ).matches);
   function closeSheet() {
     if (!openId) return;
     const id = openId;
@@ -49,7 +53,21 @@ const TypeB = (() => {
   }
 
   function init() {
-    document.getElementById('btn-add-typeb').addEventListener('click', addComponent);
+    document.getElementById('btn-add-typeb').addEventListener('click', () => addComponent());
+    if (window.matchMedia) {
+      const mq = window.matchMedia(PHONE_MQ);
+      const onMq = () => render();
+      if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+    }
+    // P22-4: "Ko'proq" menyusi bandlari (menyu mexanizmi — src/ui/results/menu.js)
+    document.addEventListener('click', e => {
+      const it = e.target && e.target.closest && e.target.closest('[data-tb-more]');
+      if (!it) return;
+      if (it.dataset.tbMore === 'settings') openSettings();
+      else if (it.dataset.tbMore === 'sources' && window.UCSources && window.UCSources.open) window.UCSources.open();
+    });
+    document.addEventListener('langchange', syncMore);
+    syncMore();
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) { e.preventDefault(); closeSheet(); } });
     document.addEventListener('tabchange', () => { if (openId) { openId = null; render(); } });
     document.getElementById('btn-calc-combined').addEventListener('click', calcCombined);
@@ -125,17 +143,26 @@ const TypeB = (() => {
           </svg>
           <p class="text-muted text-sm">${i18n.t('typeb_sub')}</p>
           <button class="btn btn-primary btn-sm" id="btn-add-typeb-empty">
-            + ${i18n.t('btn_add_component')}
+            + ${i18n.t('tb_add_source')}
           </button>
         </div>`;
       const btnEmpty = el.querySelector('#btn-add-typeb-empty');
-      if (btnEmpty) btnEmpty.addEventListener('click', addComponent);
+      if (btnEmpty) btnEmpty.addEventListener('click', () => addComponent());
       sumEl.innerHTML = '';
       openId = null;
       document.body.classList.remove('sheet-open');
     } else {
-      el.innerHTML = state.typeB.map(comp => renderComponent(comp, state)).join('');
+      if (openId && !state.typeB.some(c => c.id === openId)) openId = null;
+      const means = inputMeans(state);
+      const openComp = openId ? state.typeB.find(c => c.id === openId) : null;
+      el.innerHTML = (isPhone() ? renderList(state, means) : renderTable(state, means)) + (openComp ? renderComponent(openComp, state) : '');
       renderSummary(state);
+      // P22-4: qatorni bosish / Enter / Space — varaqni ochadi; "birlik?" — varaq va birlik maydoniga fokus
+      el.querySelectorAll('tr[data-tb-row]').forEach(tr => {
+        tr.addEventListener('click', e => { if (!e.target.closest('button,a,input,select')) openSheet(tr.dataset.tbRow); });
+        tr.addEventListener('keydown', e => { if (e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSheet(tr.dataset.tbRow); } });
+      });
+      el.querySelectorAll('[data-tb-unit]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openSheet(b.dataset.tbUnit, 'unit'); }));
 
       // Save on blur/commit only — re-rendering on every keystroke would drop focus
       el.querySelectorAll('[data-field]').forEach(inp => {
@@ -147,12 +174,11 @@ const TypeB = (() => {
         });
       });
       el.querySelectorAll('.btn-remove-tb').forEach(btn => {
-        btn.addEventListener('click', () => { if (openId === btn.dataset.id) openId = null; appState.removeTypeBComponent(btn.dataset.id); });
+        btn.addEventListener('click', e => { e.stopPropagation(); if (openId === btn.dataset.id) openId = null; appState.removeTypeBComponent(btn.dataset.id); });
       });
       // P16: varaq — ochish / yopish, taqsimot segmenti, jonli u, reestr
-      if (openId && !state.typeB.some(c => c.id === openId)) openId = null;
       el.insertAdjacentHTML('beforeend', `<div class="sheet-backdrop" data-tb-close="1"${openId ? '' : ' hidden'}></div>`);
-      el.querySelectorAll('[data-tb-edit]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.tbEdit)));
+      el.querySelectorAll('[data-tb-edit]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openSheet(b.dataset.tbEdit); }));
       el.querySelectorAll('[data-tb-close]').forEach(b => b.addEventListener('click', closeSheet));
       el.querySelectorAll('[data-tb-dist]').forEach(b => b.addEventListener('click', () => setField(b.dataset.id, 'distribution', b.dataset.tbDist)));
       el.querySelectorAll('[data-tb-registry]').forEach(b => b.addEventListener('click', () => { closeSheet(); const r = document.getElementById('btn-typeb-registry'); if (r) r.click(); }));
@@ -247,12 +273,12 @@ const TypeB = (() => {
           <label>${i18n.t('label_k_cert')}</label>
           <input type="text" inputmode="decimal" value="${escHtml(comp.kRequired && !(Number(comp.k) > 0) ? '' : String(comp.k || 2))}"
             data-id="${escHtml(comp.id)}" data-field="k" placeholder="${comp.kRequired ? escHtml(i18n.t('tpl_k_required')) : '2'}" autocomplete="off" />
-        </div>` : `
+        </div>` : ''}
         <div class="form-group">
-          <label>${i18n.t('label_unit')}</label>
-          <input type="text" value="${escHtml(comp.unit || '')}"
-            data-id="${escHtml(comp.id)}" data-field="unit" placeholder="g, mL, V…" />
-        </div>`}
+          <label for="tb-unit-${escHtml(comp.id)}">${i18n.t('label_unit')}</label>
+          <input type="text" id="tb-unit-${escHtml(comp.id)}" value="${escHtml(comp.unit || '')}"
+            data-id="${escHtml(comp.id)}" data-field="unit" placeholder="${escHtml(paramUnit(comp, state) || 'g, mL, V…')}" autocomplete="off" />
+        </div>
         ${comp.share === 'common' ? `
         <div class="form-group">
           <label>${escHtml(i18n.t('tpl_cert_U'))}</label>
@@ -284,6 +310,112 @@ const TypeB = (() => {
         <button type="button" class="btn btn-primary" data-tb-close="1">${escHtml(i18n.t('tb_done'))}</button>
       </div>` : ''}
     </div>`;
+  }
+
+  /* ─── P22-4: ixcham jadval / ro'yxat (faqat ko'rinish) ─── */
+  const distShort = dist => i18n.t((DIST_OPTIONS.find(d => d.value === dist) || DIST_OPTIONS[0]).labelKey).replace(/\s*\(.*$/, '');
+  const isWithK = dist => dist === 'normal' || dist === 'lognorm';
+  const symOf = dist => isWithK(dist) ? 'U' : dist === 'resol' ? 'd' : dist === 'exp' ? 'x' : 'a';
+  /** Kirish kattaligining birligi (Ma'lumotlar qadami, state.units) */
+  function paramUnit(comp, state) {
+    const p = (state.params || []).includes(comp.param) ? comp.param : (state.params || [])[0];
+    return String(((state.units || {})[p]) || '').trim();
+  }
+  /** Birlik qoidasi (P22-4 §2): comp.unit → state.units[param] → yo'q ("birlik?"); ikkalasi bor va farq qilsa — belgi */
+  function unitInfo(comp, state) {
+    const own = String(comp.unit || '').trim(), par = paramUnit(comp, state);
+    return { unit: own || par, missing: !own && !par, mismatch: !!(own && par && own !== par), own, par };
+  }
+  /** Kiritilgan qiymat: "a = 0.0005"; ifoda — "a = 0.0002*I + 0.002 = 3.1e-3" */
+  function valueText(comp, std) {
+    const raw = comp.halfWidth === undefined || comp.halfWidth === null ? '' : String(comp.halfWidth).trim();
+    const sym = symOf(comp.distribution);
+    if (raw === '') return sym + ' = —';
+    const isExpr = typeof comp.halfWidth === 'string' && !isFinite(Calc.toNum(comp.halfWidth));
+    return isExpr ? `${sym} = ${raw}${std.bad ? '' : ' = ' + Calc.fmtSci(std.a)}` : `${sym} = ${raw}`;
+  }
+  function divText(comp) {
+    if (comp.distribution === 'ctrap') return '√(a²/3 + d²/9)';
+    if (isWithK(comp.distribution)) return comp.kRequired && !(Number(comp.k) > 0) ? 'k = ?' : 'k = ' + String(comp.k || 2);
+    return Calc.getDivisorLabel(comp.distribution, comp.k);
+  }
+  const icon = (id, label, cls) => `<span class="tb-tag${cls ? ' ' + cls : ''}" role="img" title="${escHtml(label)}" aria-label="${escHtml(label)}"><svg class="ic" aria-hidden="true"><use href="#${id}"/></svg></span>`;
+  /** Manba ustunidagi kichik belgilar (to'liq matn — varaqda) */
+  function tagsHTML(comp, state) {
+    const t = [];
+    if (comp.registry) t.push(icon('ic-registry', i18n.t('tb_tag_registry').replace('{cert}', comp.registry.certificate || '—')));
+    if (comp.drift) t.push(icon('ic-regression', i18n.t('tb_tag_drift')));
+    if (comp.hint || comp.note) t.push(icon('ic-info', i18n.t('tb_tag_hint').replace('{text}', [comp.hint, comp.note].filter(Boolean).join(' — '))));
+    if (comp.optional) t.push(`<span class="tb-tag tb-tag-text" title="${escHtml(i18n.t('tpl_optional'))}">${escHtml(i18n.t('tb_tag_optional'))}</span>`);
+    if (comp.sourceId === 'ai_suggestion') t.push(icon('ic-special', i18n.t('tb_tag_ai')));
+    else if (comp.sourceId) t.push(icon('ic-templates', i18n.t('tb_tag_template')));
+    if (comp.share === 'point' && window.UCTemplates && window.UCTemplates.pointRowIgnored && window.UCTemplates.pointRowIgnored(comp, state)) t.push(icon('ic-alert', i18n.t('tpl_point_ignored'), 'tb-tag-warn'));
+    if (comp.kRequired && !(Number(comp.k) > 0)) t.push(icon('ic-alert', i18n.t('tpl_k_required'), 'tb-tag-warn'));
+    return t.length ? `<span class="tb-tags">${t.join('')}</span>` : '';
+  }
+  function unitHTML(comp, state, inButton) {
+    const ui = unitInfo(comp, state);
+    if (ui.missing) {
+      return inButton
+        ? `<span class="tb-unit-missing" aria-label="${escHtml(i18n.t('tb_unit_missing_aria'))}">${escHtml(i18n.t('tb_unit_missing'))}</span>`
+        : `<button type="button" class="tb-unit-missing" data-tb-unit="${escHtml(comp.id)}" aria-label="${escHtml(i18n.t('tb_unit_missing_aria'))}">${escHtml(i18n.t('tb_unit_missing'))}</button>`;
+    }
+    return `<span class="tb-unit">${escHtml(ui.unit)}</span>${ui.mismatch ? icon('ic-alert', i18n.t('tb_unit_mismatch').replace('{a}', ui.own).replace('{b}', ui.par), 'tb-tag-warn') : ''}`;
+  }
+  function uHTML(std) {
+    return `<span data-tb-u="1"${std.bad ? ' class="tb-bad"' : ''}>${escHtml(Calc.fmtSci(std.u))}</span>${std.mult !== 1 ? ` <span class="tb-mult" title="${escHtml(i18n.t('tb_mult').replace('{m}', Calc.fmtSci(std.mult)))}">×${escHtml(Calc.fmtSci(std.mult))}</span>` : ''}`;
+  }
+  const removeBtn = comp => `<button type="button" class="btn btn-sm btn-danger btn-remove-tb" data-id="${escHtml(comp.id)}" title="${escHtml(i18n.t('c_remove'))}" aria-label="${escHtml(i18n.t('c_remove') + ': ' + (comp.name || ''))}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
+
+  function renderTable(state, means) {
+    const rows = state.typeB.map(comp => {
+      const std = compStd(comp, state, means);
+      const name = comp.name || i18n.t('label_component');
+      return `<tr data-tb-row="${escHtml(comp.id)}" tabindex="0" aria-label="${escHtml(i18n.t('tb_row_open').replace('{name}', name))}"${openId === comp.id ? ' class="is-current"' : ''}>
+        <td class="tb-c-name"><span class="tb-name">${escHtml(name)}</span>${tagsHTML(comp, state)}</td>
+        <td class="tb-c-param mono">${escHtml(comp.param || '')}</td>
+        <td class="tb-c-dist">${escHtml(distShort(comp.distribution))}</td>
+        <td class="tb-c-val mono${std.bad ? ' tb-bad' : ''}"${std.bad ? ' aria-invalid="true"' : ''}>${escHtml(valueText(comp, std))}</td>
+        <td class="tb-c-div mono">${escHtml(divText(comp))}</td>
+        <td class="tb-c-u mono">${uHTML(std)}</td>
+        <td class="tb-c-unit">${unitHTML(comp, state, false)}</td>
+        <td class="tb-c-act"><button type="button" class="btn btn-sm btn-outline" data-tb-edit="${escHtml(comp.id)}" aria-haspopup="dialog">${escHtml(i18n.t('tb_edit'))}</button>${removeBtn(comp)}</td>
+      </tr>`;
+    }).join('');
+    const th = k => `<th scope="col">${escHtml(i18n.t(k))}</th>`;
+    return `<div class="tb-table-wrap"><table class="tb-table" data-tb-table="1">
+      <caption class="visually-hidden">${escHtml(i18n.t('tb_caption'))}</caption>
+      <thead><tr>${['tb_col_source', 'tb_col_param', 'tb_col_dist', 'tb_col_value', 'tb_col_div', 'tb_col_u', 'tb_col_unit', 'tb_col_actions'].map(th).join('')}</tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  function renderList(state, means) {
+    const items = state.typeB.map(comp => {
+      const std = compStd(comp, state, means);
+      const name = comp.name || i18n.t('label_component');
+      return `<li class="tb-item" data-tb-item="${escHtml(comp.id)}">
+        <button type="button" class="tb-item-btn" data-tb-edit="${escHtml(comp.id)}" aria-haspopup="dialog">
+          <span class="tb-item-l1"><span class="tb-name">${escHtml(name)}</span>${tagsHTML(comp, state)}</span>
+          <span class="tb-item-l2"><span>${escHtml(distShort(comp.distribution))}</span><span aria-hidden="true">·</span><span class="mono">${uHTML(std)}</span><span aria-hidden="true">·</span>${unitHTML(comp, state, true)}</span>
+        </button>${removeBtn(comp)}</li>`;
+    }).join('');
+    return `<ul class="tb-list" data-tb-list="1" aria-label="${escHtml(i18n.t('tb_caption'))}">${items}</ul>`;
+  }
+
+  /** "Ko'proq" → sozlamalar: ochiladigan bo'limni ochib, unga o'tadi */
+  function openSettings() {
+    const d = document.getElementById('typeb-settings-wrap');
+    if (d) d.open = true;
+    const s = document.getElementById('typeb-settings');
+    if (d && d.scrollIntoView) d.scrollIntoView({ block: 'start' });
+    const f = s && s.querySelector('input,select');
+    if (f) f.focus(); else if (d) { const sm = d.querySelector('summary'); if (sm) sm.focus(); }
+  }
+  /** P22-7 bandi — faqat o'sha modul (window.UCSources) yuklangan bo'lsa ko'rinadi */
+  function syncMore() {
+    const it = document.querySelector('[data-tb-more="sources"]');
+    if (it) it.hidden = !(window.UCSources && window.UCSources.open);
   }
 
   /** Varaqda yozilayotgan (hali saqlanmagan) qiymatlar bo'yicha jonli u — xuddi shu compStd (dvigatel) orqali */
@@ -319,7 +451,7 @@ const TypeB = (() => {
       return `
         <div class="stat-item">
           <span class="stat-label stat-label-plain">u_B(${escHtml(p)})</span>
-          <span class="stat-value tb-warn">${Calc.fmtSci(uB)}</span>
+          <span class="stat-value tb-warn">${Calc.fmtSci(uB)}${(state.units || {})[p] ? ' <span class="tb-sum-unit">' + escHtml(state.units[p]) + '</span>' : ''}</span>
         </div>`;
     }).join('');
 
@@ -617,7 +749,7 @@ const TypeB = (() => {
     components.forEach(c => addComponent(c));
   }
 
-  return { init, render, addComponent, loadPresetComponents, calculate: calcCombined };
+  return { init, render, addComponent, loadPresetComponents, calculate: calcCombined, openSettings };
 
 })();
 
