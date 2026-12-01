@@ -1,4 +1,4 @@
-/* P16: Kiritish — B tur manbasi varag'i (bottom sheet / yon panel), src/js/typeB.js. jsdom.
+/* P16 / P22-4: Kiritish — B tur manbasi varag'i (bottom sheet / yon panel), src/js/typeB.js. jsdom.
    Varaq yangi forma emas: kartaning o'z maydonlari; jonli u dvigatel funksiyalari (Calc.typeB, getDivisorLabel) orqali. */
 'use strict';
 const { test } = require('node:test');
@@ -31,19 +31,19 @@ function setup() {
 }
 const key = (w, k) => w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }));
 
-test('yopiq holat: ixcham kartalar, har birida haqiqiy "Tahrirlash" tugmasi va jonli u (dvigateldan); uslub atributi yo\'q', () => {
+test('yopiq holat (P22-4): ixcham jadval qatorlari, har birida haqiqiy "Tahrirlash" tugmasi va u (dvigateldan); varaq yopiq; uslub atributi yo\'q', () => {
   const { doc } = setup();
-  const cards = doc.querySelectorAll('.typeb-card');
-  assert.equal(cards.length, 2);
-  assert.equal(doc.querySelector('.typeb-card.is-open'), null);
+  const rows = doc.querySelectorAll('tr[data-tb-row]');
+  assert.equal(rows.length, 2);
+  assert.equal(doc.querySelector('.typeb-card'), null, 'yopiq holatda karta (varaq) yo\'q');
   assert.ok(doc.querySelector('.sheet-backdrop').hasAttribute('hidden'));
-  for (const c of cards) assert.equal(c.querySelector('[data-tb-edit]').tagName, 'BUTTON');
+  for (const r of rows) assert.equal(r.querySelector('[data-tb-edit]').tagName, 'BUTTON');
   // u = U / k = 0.6 / 2 (normal), u = a / √3 (to'g'ri burchakli) — Calc.typeB bilan bir xil
-  assert.ok(cards[0].querySelector('[data-tb-u]').textContent.includes(fmtSci(E.typeB(0.6, 'normal', 2, {}))));
-  assert.ok(cards[1].querySelector('[data-tb-u]').textContent.includes(fmtSci(E.typeB(0.3, 'rect', 2, {}))));
-  assert.ok(cards[1].querySelector('[data-tb-u]').textContent.includes(E.getDivisorLabel('rect', 2)));
+  assert.equal(rows[0].querySelector('[data-tb-u]').textContent, fmtSci(E.typeB(0.6, 'normal', 2, {})));
+  assert.equal(rows[1].querySelector('[data-tb-u]').textContent, fmtSci(E.typeB(0.3, 'rect', 2, {})));
+  assert.equal(rows[1].querySelector('.tb-c-div').textContent, E.getDivisorLabel('rect', 2));
   assert.ok(!/\sstyle=/.test(doc.getElementById('typeb-components').innerHTML));
-  assert.equal(doc.querySelector('.typeb-card img'), null, 'nom escape qilingan');
+  assert.equal(doc.querySelector('#typeb-components img'), null, 'nom escape qilingan');
 });
 
 test('varaq: ochiladi (dialog, fokus qiymat maydonida), Esc va "Tayyor" yopadi, fokus tugmaga qaytadi', () => {
