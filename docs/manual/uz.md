@@ -86,6 +86,8 @@ Birinchi beshtasi JCGM 100:2008 §4.3 va JCGM 101:2008 §6.4 bo'yicha; trapetsiy
 
 Yarim kenglik maydoniga son yoki ifoda yozish mumkin (masalan, `25 / sqrt(3)`). **Ko'paytuvchi** maydoni manbani parametr birligiga o'tkazadi; modelning sezgirlik koeffitsiyenti ∂y/∂x avtomatik hisoblanadi.
 
+**B tur jadvali.** "B tur" qadamida manbalar ixcham jadvalda ko'rsatiladi: manba, parametr, taqsimot, kiritilgan qiymat, k yoki bo'luvchi, u(xᵢ) va birlik. Qatorni bosing (yoki Enter) — manba varag'i ochiladi; Esc yopadi. Telefonda jadval o'rniga ixcham ro'yxat chiqadi. Birlik manbaning o'z birlik maydonidan, u bo'sh bo'lsa — Ma'lumotlar qadamidagi parametr birligidan olinadi; ikkalasi ham bo'lmasa "birlik?" belgisi ko'rinadi (bosilganda birlik maydoni ochiladi). Ikki birlik farq qilsa, qatorda ogohlantirish belgisi chiqadi — dastur birlikni o'zgartirmaydi. Reestrdan tanlash va korrelyatsiya / qamrov sozlamalari — sarlavhadagi "Ko'proq" menyusida.
+
 **Muhim qoida.** Kalibrlanayotgan asbobning ruxsat etilgan xatosi (MPE) hech qachon avtomatik ravishda noaniqlik manbai bo'lmaydi. MPE faqat muvofiqlikni baholash uchun kiritiladi (10-bo'lim). Etalon reestridagi MPE / tolerans ham manba sifatida taklif qilinmaydi.
 
 ### 3.3. Korrelyatsiya

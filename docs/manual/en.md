@@ -86,6 +86,8 @@ The first five follow JCGM 100:2008 §4.3 and JCGM 101:2008 §6.4; the trapezoid
 
 The half-width field accepts a number or an expression (for example, `25 / sqrt(3)`). The **Multiplier** field converts the source into the units of its parameter; the model sensitivity coefficient ∂y/∂x is calculated automatically.
 
+**Type B table.** On the "Type B" step, sources are shown in a compact table: source, parameter, distribution, entered value, k or divisor, u(xᵢ) and unit. Click a row (or press Enter) to open the source sheet; Esc closes it. On a phone a compact list replaces the table. The unit comes from the source's own unit field or, if that is empty, from the parameter unit on the Data step; if neither is set, a "unit?" marker is shown (clicking it opens the unit field). If the two units differ, a warning marker appears in the row — the program does not convert units. Selecting from the registry and the correlation / coverage settings are in the "More" menu in the header.
+
 **Important rule.** The maximum permissible error (MPE) of the instrument being calibrated never becomes an uncertainty source automatically. The MPE is entered only for conformity assessment (section 10). The MPE / tolerance held in the registry of standards is not offered as a source either.
 
 ### 3.3. Correlation
