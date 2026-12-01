@@ -14,11 +14,11 @@
 import { cleanRole } from './acceptance.js';
 
 export const AI_ENTITY = 'ai';
-export const AI_ACTIONS = Object.freeze(['ai_prepare', 'ai_copy', 'ai_send', 'ai_response', 'ai_accept', 'ai_reject', 'ai_save', 'ai_enable', 'ai_disable']);
+export const AI_ACTIONS = Object.freeze(['ai_prepare', 'ai_copy', 'ai_send', 'ai_response', 'ai_accept', 'ai_reject', 'ai_save', 'ai_enable', 'ai_disable', 'ai_uut']);
 export const AI_MODES = Object.freeze(['paste', 'api']);
 export const AI_EXCHANGE_STORE = 'ai_exchange';
-/** Almashinuv yozuvining yashash muddati (1 soat) */
-export const AI_EXCHANGE_TTL_MS = 3600000;
+/** Almashinuv yozuvining yashash muddati — 15 daqiqa (egasi qarori R-28 (4) b, 2026-11-30; avval 1 soat) */
+export const AI_EXCHANGE_TTL_MS = 900000;
 
 const HASH_RE = /^[0-9a-f]{64}$/;
 const CODE_RE = /^[A-Za-z0-9_.:\[\]/@-]{1,96}$/;
@@ -45,6 +45,16 @@ export async function aiAudit(store, ev) {
   if (field) after.field = field;
   if (outcome) after.outcome = outcome;
   return store.appendAudit({ action: ev.action, entity: AI_ENTITY, entityId: after.fn || 'settings', actor: role, reason: '', at: ev.at, before: null, after });
+}
+
+/** "Kalibrlanayotgan asbob" javobi audit maydoni: `uutInput:<shablon ID>` (qiymat — `inputs[i]` yoki `none`; belgi matni emas). */
+export const uutField = templateId => `uutInput:${templateId}`;
+
+/** Shu shablon uchun oxirgi qayd etilgan javob (`inputs[i]` | `none`) yoki '' — AI_DRAFT → DRAFT o'tishi shunga bog'liq (P22-7). */
+export async function uutAnswerFor(store, templateId) {
+  const f = uutField(templateId);
+  const hit = (await aiAuditTrail(store)).filter(e => e.action === 'ai_uut' && e.after && e.after.field === f && e.after.outcome).pop();
+  return hit ? hit.after.outcome : '';
 }
 
 /** AI audit yozuvlari (eskidan yangiga). */

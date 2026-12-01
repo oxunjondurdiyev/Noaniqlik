@@ -1,7 +1,8 @@
-/* P14: src/ai/payload.js — AI ga yuboriladigan ma'lumotning RUXSAT RO'YXATI (egasi qarori B, 2026-11-19;
-   docs/AI_DESIGN.md §4). Isbotlanadi: payload da o'lchov qiymati, natija, shaxs ismi, mijoz, rekvizit, hisob ID,
-   login yo'q — barcha tests/cases misollari (jumladan 9 etalon nuqta), P11 / P12 yozuvlari va "kanareyka"
-   qiymatlar bilan. Tarmoq chaqiruvi yo'q; haqiqiy API chaqirilmaydi. */
+/* P14 / P22-7: src/ai/payload.js — AI ga yuboriladigan ma'lumotning RUXSAT RO'YXATI (egasi qarori B, 2026-11-19;
+   docs/AI_DESIGN.md §4). P22-7 (egasi tasdiqlagan TORAYTIRISH, 2026-11-30): faqat a) shablon qoralamasi va b) sertifikat —
+   `explain` va `source_suggest` shakllari va quruvchilari OLIB TASHLANGAN. Isbotlanadi: hisob holati (model, manbalar,
+   topilmalar, natija) endi hech qaysi yo'l bilan payload ga kirmaydi — barcha tests/cases misollari (jumladan 9 etalon
+   nuqta) va "kanareyka" qiymatlar bilan. Tarmoq chaqiruvi yo'q; haqiqiy API chaqirilmaydi. */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -37,149 +38,87 @@ test('modul sof: import yo\'q, tarmoq / DOM / saqlash chaqiruvi yo\'q', () => {
   }
 });
 
-test('barcha GUM misollari (9 etalon nuqta bilan): payload da SON yo\'q, o\'lchov qiymati va natija yo\'q', () => {
+test('P22-7 kanareyka: ruxsat ro\'yxati — FAQAT template_draft va certificate_extract; kalitlar ro\'yxati aynan shu (yangi maydon yo\'q)', () => {
+  assert.deepEqual([...AI.AI_FUNCTIONS], ['template_draft', 'certificate_extract']);
+  assert.deepEqual([...AI.DOCUMENT_FUNCTIONS], ['template_draft', 'certificate_extract']);
+  assert.deepEqual(Object.keys(AI.PAYLOAD_SHAPES), ['template_draft', 'certificate_extract']);
+  // Kanareyka: shakllarning TO'LIQ kalit ro'yxati. Bu ro'yxat faqat egasi tasdig'i bilan o'zgaradi (CLAUDE.md).
+  const keysOf = (spec, pre = '') => (spec.t === 'object' ? Object.entries(spec.keys).flatMap(([k, v]) => [pre + k, ...keysOf(v, pre + k + '.')]) : spec.t === 'array' ? keysOf(spec.of, pre + '[].') : []);
+  const DOC = ['document', 'document.kind', 'document.text', 'document.mediaType', 'document.data', 'consent', 'consent.document'];
+  assert.deepEqual(keysOf(AI.PAYLOAD_SHAPES.template_draft), ['format', 'fn', 'lang', 'schemaId', ...DOC]);
+  assert.deepEqual(keysOf(AI.PAYLOAD_SHAPES.certificate_extract), ['format', 'fn', 'lang', ...DOC]);
+  // shakl tavsifida "number" turi umuman yo'q
+  const types = (spec, out = new Set()) => { out.add(spec.t); if (spec.keys) Object.values(spec.keys).forEach(v => types(v, out)); if (spec.of) types(spec.of, out); return out; };
+  for (const fn of AI.AI_FUNCTIONS) assert.deepEqual([...types(AI.PAYLOAD_SHAPES[fn])].sort(), ['object', 'string']);
+  // olib tashlangan quruvchilar va hisob holatini o'qiydigan kod — yo'q
+  for (const name of ['buildExplainPayload', 'buildSourceSuggestPayload']) assert.equal(AI[name], undefined, name);
+  const code = SRC.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  for (const re of [/explain/, /source_suggest/, /measurements/, /typeB/, /findings/, /budget/, /\.params\b/, /settings/]) assert.doesNotMatch(code, re);
+  // sxema fayllari ham olib tashlangan; qolgan promptlar — faqat ikkita
+  const dir = path.join(__dirname, '../../schemas/ai');
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['certificate.schema.json', 'template-draft.schema.json']);
+  const P = require('../../src/ai/prompts/index.js');
+  assert.deepEqual(Object.keys(P.PROMPTS), ['template_draft', 'certificate_extract']);
+  assert.deepEqual(Object.values(P.PROMPTS).map(p => [p.id, p.version, p.schemaId]), [['uc-ai/template_draft', '1.0.0', 'template-draft'], ['uc-ai/certificate_extract', '1.0.0', 'certificate']]);
+  assert.throws(() => P.buildPrompt({ fn: 'explain' }, {}), e => e.code === 'ai_payload_bad_function');
+});
+
+test('barcha GUM misollari (9 etalon nuqta bilan): hisob holati / natijasi hech qaysi shakl orqali payload ga o\'tmaydi', () => {
   assert.ok(gumCases.length >= 60, 'misollar soni: ' + gumCases.length);
-  const excel = gumCases.filter(c => /^excel-(density|gas-p[123]|term-p[1-5])$/.test(c.id));
-  assert.equal(excel.length, 9, '9 ta etalon nuqta');
-  let checked = 0;
+  assert.equal(gumCases.filter(c => /^excel-(density|gas-p[123]|term-p[1-5])$/.test(c.id)).length, 9, '9 ta etalon nuqta');
+  const base = () => AI.buildTemplateDraftPayload({ text: 'Metodika matni' }, { documentConsent: true, lang: 'uz' });
   for (const c of gumCases) {
     const state = c.modelSpec.state;
     let result = null;
     try { result = E.evaluate(state); } catch (_) { result = null; }
-    if (result && result.error) result = null;
-    const payloads = [AI.buildSourceSuggestPayload(state, { lang: 'uz' })];
-    if (result) payloads.push(AI.buildExplainPayload(state, result, { lang: 'ru' }));
-    // formula matnidagi konstantalar — ruxsat etilgan; qolgan har qanday son taqiqlangan
-    const formulaText = JSON.stringify([state.model, state.outputs, state.implicit && state.implicit.equations]);
-    const forbidden = new Set();
-    const add = v => { for (const n of numbers(v)) { const s = String(n); if (s.replace(/[-.]/g, '').length >= 5 && !formulaText.includes(s)) forbidden.add(s); } };
-    add(state.measurements); add((state.typeB || []).map(b => [b.halfWidth, b.k, b.nu, b.sensitivity, b.registry]));
-    add([state.settings, state.covB, state.implicit && state.implicit.unknowns.map(u => u.start)]);
-    if (result) add([result.y, result.uc, result.U, result.nuEff, result.k, result.mean, result.budget, result.outputs, result.conf, result.decision, result.cmc]);
-    for (const p of payloads) {
-      assert.equal(leaves(p).filter(v => typeof v === 'number').length, 0, c.id + ': son tipidagi qiymat');
-      const text = AI.serializePayload(p);
-      for (const s of forbidden) assert.ok(!text.includes(s), `${c.id}: payload da taqiqlangan qiymat ${s}`);
-      for (const b of state.typeB || []) if (b.name && b.name.length > 6) assert.ok(!text.includes(b.name), `${c.id}: manba nomi standart holatda yuborilmaydi`);
-      checked++;
+    // 1) olib tashlangan funksiyalar nomi bilan — rad
+    for (const fn of ['explain', 'source_suggest']) assert.throws(() => AI.serializePayload({ format: AI.AI_PAYLOAD_FORMAT, fn, lang: 'uz', model: { inputs: state.params.map(p => ({ symbol: p })), outputs: [] }, findings: (result && result.findings) || [] }), e => e.code === 'ai_payload_bad_function', c.id);
+    // 2) qolgan shakllarga hisob ma'lumotini "qo'shib" bo'lmaydi
+    for (const [k, v] of [['model', state.model], ['state', state], ['measurements', state.measurements], ['sources', state.typeB], ['typeB', state.typeB], ['findings', result && result.findings], ['result', result], ['budgetOrder', result && result.budget]]) {
+      assert.throws(() => AI.serializePayload({ ...base(), [k]: v || {} }), e => e.code === 'ai_payload_unknown_key', `${c.id}: ${k}`);
     }
-  }
-  assert.ok(checked >= gumCases.length);
-});
-
-/* "Kanareyka": taqiqlangan har bir joyga noyob qiymat qo'yiladi — birortasi ham payload ga o'tmasligi kerak. */
-const CANARY = {
-  meas: 918273.645, half: 7.7713e-5, halfExpr: '0.00031337 * x', srcName: 'Ivanov I.I. sertifikati 424242', mpe: '0.0452781 * abs(x)', nominal: 63.63271,
-  cmc: 0.0871731, cov: 0.00918171, cert: 'CERT-889911', calibrator: 'Kanareyka Metrologiya MChJ', accreditation: 'UZ.CAL.556677',
-  pointLabel: 'Buyurtmachi OOO Kanareyka-Trade', start: 41.41417, y: 12.3456789, U: 0.0456789, nu: 17.2345, k: 2.1098765, share: 42.7714129,
-  value: 'n = 31337', calcId: 'calc-7f3a9c11', hash: 'a'.repeat(64), login: 'kanareyka_user', person: 'Karimov Bobur', lab: 'Kanareyka sinov laboratoriyasi',
-  accr: 'O\'ZAK.SL.0909', address: 'Toshkent sh., Kanareyka ko\'chasi 7', pt: 3.1415927,
-};
-const canaryState = () => ({
-  n: 3, params: ['x', 'T'], measurements: { x: [CANARY.meas, CANARY.meas + 1, CANARY.meas + 2], T: ['', '', ''] }, units: { x: 'mg', T: '°C' },
-  model: { formula: 'y = x * (1 + 0.5 * T)', unit: 'mg' },
-  settings: { paired: false, P: 0.9545, modelKind: 'error', mpe: CANARY.mpe, nominal: CANARY.nominal, cmc: CANARY.cmc, cmcRows: [{ from: 0, to: 1, U: CANARY.cmc }], cmcX: CANARY.nominal, measurementDate: '2026-11-19', decisionRule: 'guarded', guardR: 0.7654321 },
-  covB: { 'x|T': CANARY.cov },
-  typeB: [
-    { id: 'b1', name: CANARY.srcName, param: 'x', halfWidth: CANARY.half, distribution: 'normal', k: 2, unit: 'mg',
-      registry: { id: 'std:k1', version: 3, certificate: CANARY.cert, calibrator: CANARY.calibrator, accreditation: CANARY.accreditation, U: CANARY.half, k: 2, date: '2026-01-15', validUntil: '2027-01-15', enteredBy: 'guest' } },
-    { id: 'b2', name: 'Harorat ta\'siri', param: 'T', halfWidth: CANARY.halfExpr, distribution: 'rect', kind: 'environment', sensitivity: 1.23456789 },
-  ],
-  points: [{ id: 'p1', label: CANARY.pointLabel, snapshot: { measurements: { x: [CANARY.meas] } }, result: { y: CANARY.y, U: CANARY.U } }],
-  currentPoint: 'p1', acceptances: { 'X1/mpe_in_budget:x': { comment: 'Izoh: ' + CANARY.person, role: 'admin', at: '2026-11-19T10:00:00.000Z', value: CANARY.value } },
-  implicit: undefined, calcId: CANARY.calcId, hash: CANARY.hash, user: { login: CANARY.login, name: CANARY.person },
-  lab: { name: CANARY.lab, accreditation: CANARY.accr, address: CANARY.address }, customer: CANARY.pointLabel,
-});
-const canaryResult = () => ({
-  engineVersion: '2.10.0', y: CANARY.y, uc: CANARY.U / 2, U: CANARY.U, nuEff: CANARY.nu, k: CANARY.k, mean: { x: CANARY.meas }, hash: CANARY.hash,
-  budget: [
-    { kind: 'A', name: 'x', param: 'x', n: 3, nu: 2, u: 0.1234567, c: 1.7654321, contrib: 0.001, share: 1.2345678 },
-    { kind: 'B', name: CANARY.srcName, param: 'x', dist: 'normal', u: CANARY.half / 2, c: 1.7654321, contrib: 0.5, share: CANARY.share },
-    { kind: 'B', name: 'Harorat ta\'siri', param: 'T', dist: 'rect', u: 0.0001809, c: 3.3334441, contrib: 0.2, share: 17.1234567 },
-    { kind: 'corr', name: 'x|T', contrib: -0.05, share: -4.2345678 },
-  ],
-  findings: [
-    { id: 'X1/mpe_in_budget:x', rule: 'X1', code: 'mpe_in_budget', severity: 'warning', ref: 'ILAC P14:09/2020 §5.4', param: 'x', source: CANARY.srcName, value: CANARY.value, mode: 'GUM' },
-    { id: 'L1/standard_expiring', rule: 'L1', code: 'standard_expiring', severity: 'info', ref: 'ISO/IEC 17025:2017 §6.4 (unverified)', source: CANARY.calibrator, value: CANARY.cert, mode: 'GUM' },
-    { id: 'L3/pt_last_unsatisfactory', rule: 'L3', code: 'pt_last_unsatisfactory', severity: 'info', ref: 'ISO 13528 (unverified)', value: 'z = ' + CANARY.pt, mode: 'GUM' },
-  ],
-  decision: { statement: 'pass', pc: 0.9876543, w: 0.0319752 }, conf: { simple: 'pass' }, cmcCheck: { cmc: CANARY.cmc, below: false },
-});
-const TEXTS = { mpe_in_budget: { what: '{p}: "{s}" — kalibrlanayotgan asbobning MPE si byudjetda', why: 'MPE noaniqlik manbai emas', fix: 'Manbani olib tashlang' } };
-
-test('kanareyka: taqiqlangan maydonlarning birortasi ham payload ga o\'tmaydi (c va d funksiyalar; P11 / P12 yozuvlari bilan)', () => {
-  const state = canaryState(), result = canaryResult();
-  // qo'shimcha "tashqi" kontekst — quruvchi buni umuman o'qimasligi kerak
-  const opts = { lang: 'uz', findingTexts: TEXTS, lab: state.lab, user: state.user, calcId: CANARY.calcId, customer: CANARY.pointLabel,
-    registry: [{ id: 'std:k1', kind: 'standard', name: 'Etalon', serial: 'SN-' + CANARY.cert, calibrations: [{ certificate: CANARY.cert, calibrator: CANARY.calibrator, points: [{ x: 1, correction: CANARY.cov, U: CANARY.half, k: 2 }] }] }],
-    ptRounds: [{ id: 'pt:1', scheme: CANARY.lab, x: CANARY.pt, score: { z: CANARY.pt } }] };
-  const ex = AI.buildExplainPayload(state, result, opts);
-  const sg = AI.buildSourceSuggestPayload(state, opts);
-  for (const p of [ex, sg]) {
-    const text = AI.serializePayload(p);
-    assert.equal(AI.previewPayload(p).text, text);                    // foydalanuvchi ko'rgan matn = yuboriladigan matn
+    // 3) quruvchi hujjat obyektidagi begona maydonlarni (jumladan hisob holatini) ko'chirmaydi
+    const p = AI.buildTemplateDraftPayload({ text: 'Metodika matni', state, result, measurements: state.measurements }, { documentConsent: true, state, result });
+    assert.deepEqual(p, { ...base(), lang: 'en' }, c.id);
     assert.equal(leaves(p).filter(v => typeof v === 'number').length, 0);
-    for (const [k, v] of Object.entries(CANARY)) {
-      for (const s of typeof v === 'number' ? [String(v), String(v).replace('.', ',')] : [v, ...v.split(/\s+/).filter(w => w.length > 6)]) {
-        assert.ok(!text.includes(s), `kanareyka "${k}" (${s}) payload ga chiqib ketdi`);
-      }
-    }
-    for (const s of ['0.9545', '2026-11-19', '2026-01-15', 'std:k1', 'guest', 'admin', 'p1']) assert.ok(!text.includes(`"${s}"`) && !text.includes(`: ${s}`), s);
   }
-  // nima KETADI — aynan shu (to'liq ro'yxat)
-  assert.deepEqual(sg, {
-    format: 'uc-ai-payload/1', fn: 'source_suggest', lang: 'uz',
-    model: { kind: 'error', outputs: [{ symbol: 'y', formula: 'y = x * (1 + 0.5 * T)', unit: 'mg' }], inputs: [{ symbol: 'x', typeA: true, unit: 'mg' }, { symbol: 'T', typeA: false, unit: '°C' }], correlated: true },
-    sources: [{ ref: 'B1', input: 'x', distribution: 'normal', unit: 'mg', fromRegistry: true }, { ref: 'B2', input: 'T', distribution: 'rect', kind: 'environment' }],
-  });
-  assert.deepEqual(ex.findings, [
-    { code: 'mpe_in_budget', severity: 'warning', rule: 'X1', ref: 'ILAC P14:09/2020 §5.4', input: 'x', accepted: true },
-    { code: 'standard_expiring', severity: 'info', rule: 'L1', ref: 'ISO/IEC 17025:2017 §6.4 (unverified)' },
-    { code: 'pt_last_unsatisfactory', severity: 'info', rule: 'L3', ref: 'ISO 13528 (unverified)' },
-  ]);
-  assert.deepEqual(ex.findingTexts, [{ code: 'mpe_in_budget', ...TEXTS.mpe_in_budget }]);       // shablon — {p}, {s} to'ldirilmagan
-  // hissalar TARTIBI — raqamsiz: B1 (0,5) > B2 (0,2) > korrelyatsiya (|−0,05|) > A (0,001)
-  assert.deepEqual(ex.budgetOrder, [{ kind: 'B', input: 'x', source: 'B1' }, { kind: 'B', input: 'T', source: 'B2' }, { kind: 'corr' }, { kind: 'A', input: 'x' }]);
-  assert.equal(ex.mode, 'GUM');
 });
 
-test('manba nomi — faqat aniq ruxsat bilan (includeSourceNames); standart holatda neytral belgi', () => {
-  const state = { params: ['m'], measurements: {}, model: { formula: 'y = m' }, settings: {}, typeB: [{ name: 'Tarozi diskretligi', param: 'm', halfWidth: 0.001, distribution: 'resol' }] };
-  assert.equal(AI.buildSourceSuggestPayload(state).sources[0].name, undefined);
-  assert.deepEqual(AI.buildSourceSuggestPayload(state, { includeSourceNames: true }).sources[0], { ref: 'B1', input: 'm', distribution: 'resol', name: 'Tarozi diskretligi' });
-  // ruxsat bilan ham: nomda email / telefon bo'lsa — rad etiladi
-  state.typeB[0].name = 'Sertifikat, aloqa: metrolog@example.uz';
-  assert.throws(() => AI.buildSourceSuggestPayload(state, { includeSourceNames: true }), e => e.code === 'ai_payload_sensitive');
+/* "Kanareyka" qiymatlar: quruvchiga har qanday qo'shimcha kontekst berilsa ham — hech biri payload ga o'tmaydi. */
+test('kanareyka: quruvchilar faqat hujjat matnini / rasmini oladi; boshqa hech narsa (holat, reestr, PT, rekvizit) ko\'chirilmaydi', () => {
+  const CANARY = { meas: 918273.645, srcName: 'Ivanov I.I. sertifikati 424242', cert: 'CERT-889911', calibrator: 'Kanareyka Metrologiya MChJ', calcId: 'calc-7f3a9c11', login: 'kanareyka_user', person: 'Karimov Bobur', lab: 'Kanareyka sinov laboratoriyasi', y: 12.3456789, U: 0.0456789 };
+  const extra = { state: { params: ['x'], measurements: { x: [CANARY.meas] }, typeB: [{ name: CANARY.srcName, halfWidth: CANARY.U }] }, result: { y: CANARY.y, U: CANARY.U, findings: [{ code: 'mpe_in_budget', source: CANARY.srcName }] },
+    registry: [{ certificate: CANARY.cert, calibrator: CANARY.calibrator }], user: { login: CANARY.login, name: CANARY.person }, lab: { name: CANARY.lab }, calcId: CANARY.calcId, fileName: CANARY.cert + '.pdf' };
+  const payloads = [
+    AI.buildTemplateDraftPayload({ text: 'Usul matni', ...extra }, { documentConsent: true, lang: 'ru', ...extra }),
+    AI.buildCertificatePayload({ text: 'Sertifikat matni', ...extra }, { documentConsent: true, lang: 'uz', ...extra }),
+    AI.buildCertificatePayload({ data: 'iVBORw0KGgo=', mediaType: 'image/png', ...extra }, { documentConsent: true, ...extra }),
+  ];
+  for (const p of payloads) {
+    const text = AI.serializePayload(p);
+    assert.equal(leaves(p).filter(v => typeof v === 'number').length, 0);
+    for (const [k, v] of Object.entries(CANARY)) for (const s of typeof v === 'number' ? [String(v)] : [v]) assert.ok(!text.includes(s), `kanareyka "${k}" payload ga chiqib ketdi`);
+    assert.deepEqual(Object.keys(p).sort(), p.fn === 'template_draft' ? ['consent', 'document', 'fn', 'format', 'lang', 'schemaId'] : ['consent', 'document', 'fn', 'format', 'lang']);
+  }
 });
 
-test('oshkor bo\'lmagan va ko\'p chiqishli model: tenglamalar va nomlar ketadi, y⁽⁰⁾ (start) ketmaydi', () => {
-  const state = { params: ['R0', 'r'], measurements: {}, settings: { modelKind: 'value' }, typeB: [],
-    outputs: [{ formula: 'Y1 = R0 + r', unit: 'Ω' }, { formula: 'Y2 = R0 - r', unit: 'Ω' }],
-    implicit: { unknowns: [{ name: 'θ', start: 20.123456, unit: '°C' }], equations: ['(1 + A*θ + B*θ^2)*R0 - r*RS'] } };
-  const p = AI.buildSourceSuggestPayload(state);
-  assert.deepEqual(p.model.outputs.map(o => o.symbol), ['Y1', 'Y2']);
-  assert.deepEqual(p.model.implicit, { unknowns: [{ symbol: 'θ', unit: '°C' }], equations: ['(1 + A*θ + B*θ^2)*R0 - r*RS'] });
-  assert.ok(!AI.serializePayload(p).includes('20.123456'));
-});
-
-test('qo\'riqchi: noma\'lum kalit, son, noto\'g\'ri qiymat, juda uzun matn, shaxsiy ma\'lumot — rad etiladi', () => {
-  const ok = () => AI.buildSourceSuggestPayload({ params: ['x'], measurements: {}, model: { formula: 'y = x', unit: 'mg' }, settings: {}, typeB: [{ param: 'x', distribution: 'rect' }] });
+test('qo\'riqchi: noma\'lum kalit, son, noto\'g\'ri qiymat, juda uzun matn — rad etiladi', () => {
+  const ok = () => AI.buildCertificatePayload({ text: 'Sertifikat № 1' }, { documentConsent: true });
   const bad = (mut, code) => { const p = JSON.parse(JSON.stringify(ok())); mut(p); assert.throws(() => AI.serializePayload(p), e => e.code === code, code); };
   AI.serializePayload(ok());
   bad(p => { p.result = { y: '1' }; }, 'ai_payload_unknown_key');
-  bad(p => { p.model.inputs[0].observations = ['1', '2']; }, 'ai_payload_unknown_key');
-  bad(p => { p.sources[0].halfWidth = '0.01'; }, 'ai_payload_unknown_key');
-  bad(p => { p.document = { kind: 'text', text: 'x' }; }, 'ai_payload_unknown_key');                 // c / d da hujjat yo'q
-  bad(p => { p.model.outputs[0].unit = 5; }, 'ai_payload_number');
-  bad(p => { p.sources[0].distribution = 'gauss'; }, 'ai_payload_bad_value');
-  bad(p => { p.model.inputs[0].symbol = 'x y; DROP'; }, 'ai_payload_bad_value');
-  bad(p => { p.model.outputs[0].formula = 'y = x'.padEnd(AI.AI_LIMITS.formula + 1, ' '); }, 'ai_payload_too_long');
-  bad(p => { p.model.outputs[0].formula = 'y = x  // a.b@example.com'; }, 'ai_payload_sensitive');
-  bad(p => { p.model.outputs[0].unit = '+998 90 123 45 67'; }, 'ai_payload_sensitive');
+  bad(p => { p.document.fileName = 'mijoz.pdf'; }, 'ai_payload_unknown_key');
+  bad(p => { p.schemaId = 'methodology.schema.json'; }, 'ai_payload_unknown_key');                  // b) da sxema identifikatori yo'q
+  bad(p => { p.document.text = 5; }, 'ai_payload_number');
+  bad(p => { p.consent.document = 'maybe'; }, 'ai_payload_bad_value');
   bad(p => { p.fn = 'evaluate'; }, 'ai_payload_bad_function');
+  bad(p => { p.fn = 'explain'; }, 'ai_payload_bad_function');
+  bad(p => { p.fn = 'source_suggest'; }, 'ai_payload_bad_function');
   bad(p => { p.lang = 'de'; }, 'ai_payload_bad_value');
-  bad(p => { delete p.model; }, 'ai_payload_missing_key');
+  bad(p => { delete p.document; }, 'ai_payload_missing_key');
   assert.throws(() => AI.assertAllowed(null), e => e.code === 'ai_payload_bad_type');
+  assert.deepEqual(AI.findSensitive('oddiy matn 12345'), []);
+  assert.deepEqual(AI.findSensitive('STIR: 123456789').map(x => x.category), ['tax_id']);
 });
 
 test('hujjat (a, b funksiyalar): faqat alohida tasdiq bilan; fayl nomi va boshqa maydon yo\'q; API kaliti ketmaydi', () => {
@@ -208,13 +147,4 @@ test('hujjat (a, b funksiyalar): faqat alohida tasdiq bilan; fayl nomi va boshqa
   // tasdiq belgisini qo'lda olib tashlab bo'lmaydi
   const q = JSON.parse(JSON.stringify(p)); delete q.consent;
   assert.throws(() => AI.serializePayload(q), e => e.code === 'ai_payload_missing_key');
-});
-
-test('GUM dan boshqa rejim (holatsiz): faqat topilma kodlari; chiqish determinik', () => {
-  const result = { findings: [{ id: 'X11/x11_double:1', rule: 'X11', code: 'x11_double_counting', severity: 'warning', ref: 'Nordtest TR 537 ed. 4 §6', value: '12.345678 %', mode: 'TOP_DOWN' }] };
-  const p = AI.buildExplainPayload(null, result, { lang: 'xx' });
-  assert.deepEqual(p, { format: 'uc-ai-payload/1', fn: 'explain', lang: 'en', mode: 'TOP_DOWN', findings: [{ code: 'x11_double_counting', severity: 'warning', rule: 'X11', ref: 'Nordtest TR 537 ed. 4 §6' }] });
-  assert.equal(AI.serializePayload(p), AI.serializePayload(JSON.parse(JSON.stringify(p, Object.keys(p).reverse().concat(['code', 'severity', 'rule', 'ref'])))));
-  assert.deepEqual(AI.findSensitive('oddiy matn 12345'), []);
-  assert.deepEqual(AI.findSensitive('STIR: 123456789').map(x => x.category), ['tax_id']);
 });

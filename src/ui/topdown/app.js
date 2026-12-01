@@ -61,8 +61,10 @@ function resultHTML() {
   const r = last.result;
   const notice = state.template && window.UCTemplates && !r.error ? window.UCTemplates.reportNoticeHTML(state.template, r) : '';
   // Bo'lim mazmuni src/js/report.js da (i18n matnlari va escHtml bilan yig'iladi)
-  return `<h3 class="rg-card-title">${esc(t('td_result_title'))}</h3>${notice}${window.Results.topdownSection(r)}`;
+  return `<h3 class="rg-card-title">${esc(t('td_result_title'))}</h3>${notice}${window.Results.topdownSection(r)}${explainBlock(r, 'topdown')}`;
 }
+/* P22-7: natija ostida "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; faqat ekranda */
+function explainBlock(r, key) { return window.UCExplain && r && !r.error ? window.UCExplain.html(r, null, { key }) : ''; }
 
 function render() {
   const root = $('topdown-root');
