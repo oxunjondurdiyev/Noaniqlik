@@ -118,7 +118,7 @@ label { color: var(--c-text-2); }
 .math-head th, .rg-table th, .rg-report th, .td-report th { text-transform: none; letter-spacing: 0; font-family: var(--font-mono); }
 .data-table td { border-bottom: 1px solid var(--c-border); }
 .data-table tr:nth-child(even) td { background: transparent; }
-.data-table tbody tr:hover td { background: var(--c-blue-soft); }
+.data-table tbody tr:hover td { background: var(--c-row-hover); }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
 /* Topilmalar: to'liq chegara + nishon (chap chiziq o'rniga) */

@@ -508,7 +508,7 @@
 }
 
 .emp-table tr:hover td {
-  background: var(--bg-hover);
+  background: var(--c-row-hover);
 }
 
 .cred-box {

@@ -4,6 +4,14 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Qorong'i mavzuda jadval qatori hover kontrasti (2026-12-01)
+
+**HISOB O'ZGARMAGAN, FAQAT KO'RINISH.** `ENGINE_VERSION` o'zgarmagan (2.15.0); `src/engine/` va `src/report/` ga tegilmagan.
+
+- Yangi token **`--c-row-hover`** (`src/css/tokens.css`, ikkala mavzuda): jadval qatori hover / tanlangan qator foni. Qorong'i mavzuda avvalgi och urg'u foni (`--c-blue-soft`) sirt ustida `--c-text-3` ni 4,15:1 ga, `--c-red` ni 3,93:1 ga (modal sirtida 4,00 / 3,80) tushirar edi; yangi qiymat qatorni qoraytiradi — eng yomon holat 5,15:1. Yorug' mavzuda qiymat avvalgidek (ko'rinish o'zgarmagan).
+- Hover qoidalari (`.data-table`, `.tb-table`, `.emp-table`) faqat shu tokendan foydalanadi; CSS fayllarida rang yozilmagan.
+- `tests/ui/contrast.test.js`: hover holati uchun test (barcha matn va urg'u ranglari, qorong'i mavzuda barcha sirtlarda ≥ 4,5:1) va hover qoidalari faqat tokendan foydalanishi testi.
+
 ## [ilova] — P22-4: B tur ixcham jadvali va birliklar (audit 21.11.2026: UX-13) (2026-12-01)
 
 **HISOB O'ZGARMAGAN, FAQAT KO'RINISH.** `ENGINE_VERSION` o'zgarmagan (2.15.0); `src/engine/` va `src/report/` ga tegilmagan (`git diff` bo'sh; `tests/security/engine.sha256.json` o'zgarmagan); `cases-snapshot --compare`: 91 / 91 bit darajasida bir xil. `appState` API (`addTypeBComponent`, `removeTypeBComponent`, `updateTypeBComponent`) va saqlash formati o'zgarmagan — eski saqlangan hisoblar o'zgarishsiz ochiladi.

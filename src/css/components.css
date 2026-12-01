@@ -204,7 +204,7 @@ select {
 }
 
 .data-table tbody tr:hover td {
-  background: var(--bg-hover);
+  background: var(--c-row-hover);
 }
 
 .data-table tfoot td {
