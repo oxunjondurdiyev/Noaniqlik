@@ -14,6 +14,9 @@
        shablondan), scroll = 0: natija kartasi birinchi ekranda to'liq; telefonda karta va suzuvchi tugma kesishmaydi; topilmalar
        kartadan keyin va byudjetdan oldin (o'ng panelda takrorlanmaydi); "Hisobot" so'zli ko'rinadigan tugma — bitta (qadam
        ko'rsatkichi — stepper — hisobga kirmaydi); "Ko'proq" menyusi klaviatura bilan ishlaydi.
+     • P22-4 (audit UX-13): "B tur" qadami uch holatda (tests/crossbrowser/typeb-cases.js — zichlik, termometr, T-01),
+       scroll = 0: keng ekranda (≥ 720 px) 5-qator birinchi ekranda; har qatorda u(xᵢ) va birlik (yoki "birlik?");
+       telefonda ro'yxat (jadval yo'q); sarlavhada panel-sub yo'q; bitta asosiy tugma; "Ko'proq" menyusi ochiladi / Esc yopadi.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
      node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] */
 import fs from 'node:fs';
@@ -22,6 +25,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
 import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
+import { TYPEB_CASES, showTypeB } from './typeb-cases.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -374,6 +378,7 @@ async function run(name, playwright, server) {
         const id = `${name} ${s.key} ${tag}`;
         if (s.skip && await s.skip(page)) continue;
         try {
+          await page.mouse.move(0, 0);     // P22-4: oldingi bosishdan qolgan hover holati o'lchovga ta'sir qilmaydi
           await s.go(page);
           await page.waitForTimeout(350);
           await page.screenshot({ path: path.join(OUT, `${name}-${s.key}-${tag}.png`) });
@@ -473,6 +478,58 @@ async function run(name, playwright, server) {
           rows.push({ screen: 'results-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, heroBottom: m.heroBottom, statusBottom: m.statusBottom, fabTop: m.fabTop, innerHeight: h, fab: m.fab, reportButtons: m.reports });
         } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
       }
+      // P22-4: "B tur" qadami — ixcham jadval / ro'yxat (uch holat; scroll = 0 da o'lchanadi)
+      for (const c of TYPEB_CASES) {
+        const id = `${name} typeb-${c.key} ${tag}`;
+        try {
+          await c.load(page);
+          await showTypeB(page);
+          await page.screenshot({ path: path.join(OUT, `${name}-typeb-${c.key}-${tag}.png`) });
+          const m = await page.evaluate(async () => {
+            const bad = [];
+            const wait = ms => new Promise(r => setTimeout(r, ms));
+            const shown = el => { if (!el) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+            const root = document.getElementById('typeb-components');
+            const wide = innerWidth >= 720;
+            const rows = [...root.querySelectorAll(wide ? 'tr[data-tb-row]' : 'ul[data-tb-list] > li')];
+            const n = window.appState.get('typeB').length;
+            if (rows.length !== n) bad.push(`qatorlar soni ${rows.length} (manbalar ${n})`);
+            if (wide && root.querySelector('ul[data-tb-list]')) bad.push('keng ekranda ro\'yxat');
+            if (!wide && root.querySelector('table[data-tb-table]')) bad.push('telefonda jadval');
+            let lastBottom = null;
+            if (wide && rows.length) {
+              const r5 = rows[Math.min(5, rows.length) - 1].getBoundingClientRect();
+              lastBottom = Math.round(r5.bottom);
+              if (r5.bottom > innerHeight + 0.5) bad.push(`${Math.min(5, rows.length)}-qator birinchi ekranga sig'madi (${lastBottom} > ${innerHeight})`);
+            }
+            rows.forEach((r, i) => {
+              const u = r.querySelector('[data-tb-u]');
+              if (!u || !/\d/.test(u.textContent)) bad.push(`${i + 1}-qatorda u(xᵢ) yo'q`);
+              if (!r.querySelector('.tb-unit, .tb-unit-missing')) bad.push(`${i + 1}-qatorda birlik yo'q`);
+            });
+            if (document.querySelector('#tab-typeb .panel-sub')) bad.push('sarlavhada panel-sub qolgan');
+            const inPanel = [...document.querySelectorAll('#tab-typeb .panel-footer [data-primary]')].filter(shown), fab = document.getElementById('fab-primary');
+            const prim = inPanel.concat(shown(fab) && !fab.hidden ? [fab] : []);
+            if (prim.length !== 1) bad.push('asosiy tugmalar soni ' + prim.length);
+            const btn = document.getElementById('btn-typeb-more'), menu = document.getElementById('typeb-more-menu');
+            btn.click(); await wait(40);
+            if (menu.hidden || btn.getAttribute('aria-expanded') !== 'true') bad.push('"Ko\'proq" menyusi ochilmadi');
+            for (const it of [...menu.querySelectorAll('[role="menuitem"]')].filter(shown)) { const r = it.getBoundingClientRect(); if (r.height < 43.5) bad.push('menyu bandi < 44 px'); if (r.left < 0 || r.right > innerWidth + 0.5) bad.push('menyu bandi ekrandan tashqarida: ' + it.textContent.trim()); }
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await wait(40);
+            if (!menu.hidden || document.activeElement !== btn) bad.push('Esc menyuni yopmadi yoki fokus tugmaga qaytmadi');
+            btn.blur();
+            window.scrollTo(0, 0);
+            return { bad, rows: rows.length, lastBottom };
+          });
+          for (const msg of m.bad) problems.push(`${id}: ${msg}`);
+          const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
+          if (au.tap.length) problems.push(`${id}: < ${MIN_TAP}px: ${au.tap.slice(0, 6).join('; ')}`);
+          if (au.contrast.length) problems.push(`${id}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
+          if (au.overflow > 1) problems.push(`${id}: gorizontal surilish ${au.overflow}px`);
+          if (au.nullAttr && au.nullAttr.length) problems.push(`${id}: ${au.nullAttr.slice(0, 4).join('; ')}`);
+          rows.push({ screen: 'typeb-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, rows: m.rows, row5Bottom: m.lastBottom, innerHeight: h });
+        } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
+      }
       // P22-3: ko'p chiqishli natija (MULTIVARIATE; JCGM 102:2011 §9.2.2) — "Hisobot" so'zli ko'rinadigan tugma bu yerda ham bitta
       {
         const id = `${name} results-${VECTOR_CASE.key} ${tag}`;
@@ -567,7 +624,7 @@ const server = await startServer(ROOT);
 const results = [];
 try { for (const b of browsers) results.push(await run(b, playwright, server)); } finally { await server.close(); }
 const problems = results.flatMap(r => r.problems);
-fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, 'ai'], results, ok: problems.length === 0 }, null, 2));
+fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
 if (problems.length) { console.log(`XATO: ${problems.length} ta muammo`); process.exit(1); }
