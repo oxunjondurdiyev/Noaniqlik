@@ -17,6 +17,8 @@
      • P22-4 (audit UX-13): "B tur" qadami uch holatda (tests/crossbrowser/typeb-cases.js — zichlik, termometr, T-01),
        scroll = 0: keng ekranda (≥ 720 px) 5-qator birinchi ekranda; har qatorda u(xᵢ) va birlik (yoki "birlik?");
        telefonda ro'yxat (jadval yo'q); sarlavhada panel-sub yo'q; bitta asosiy tugma; "Ko'proq" menyusi ochiladi / Esc yopadi.
+     • Jadval qatori hover holati (--c-row-hover): "B tur" jadvali qatoriga page.hover(), hisoblangan matn va fon rangi —
+       kontrast ≥ 4,5:1, ikkala mavzuda (≥ 720 px; uch holat).
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
      node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] */
 import fs from 'node:fs';
@@ -522,12 +524,27 @@ async function run(name, playwright, server) {
             return { bad, rows: rows.length, lastBottom };
           });
           for (const msg of m.bad) problems.push(`${id}: ${msg}`);
+          // Jadval qatori hover holati (--c-row-hover): haqiqiy page.hover() dan keyin qatordagi har bir matnning hisoblangan
+          // rangi va (ajdodlar bo'yicha ustma-ust qo'yilgan) foni — kontrast ≥ MIN_CONTRAST. Faqat jadvalda (≥ 720 px).
+          let hoverMin = null;
+          if (w >= 720) {
+            await page.hover('#typeb-components tr[data-tb-row]');
+            await page.waitForTimeout(350);
+            const hv = await page.evaluate(hoverContrastInPage, '#typeb-components tr[data-tb-row]');
+            await page.mouse.move(0, 0);
+            if (!hv.hovered) problems.push(`${id}: jadval qatori hover holatiga o'tmadi`);
+            else if (!hv.changed) problems.push(`${id}: hover foni qo'llanmadi (${hv.bg})`);
+            else if (hv.theme !== theme) problems.push(`${id}: hover tekshiruvida mavzu ${hv.theme}`);
+            else if (!hv.count) problems.push(`${id}: hover qatorida matn topilmadi`);
+            else if (hv.min < MIN_CONTRAST) problems.push(`${id}: jadval qatori hover kontrasti ${hv.min.toFixed(2)} < ${MIN_CONTRAST} (${hv.who})`);
+            hoverMin = hv.count ? Math.round(hv.min * 100) / 100 : null;
+          }
           const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
           if (au.tap.length) problems.push(`${id}: < ${MIN_TAP}px: ${au.tap.slice(0, 6).join('; ')}`);
           if (au.contrast.length) problems.push(`${id}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
           if (au.overflow > 1) problems.push(`${id}: gorizontal surilish ${au.overflow}px`);
           if (au.nullAttr && au.nullAttr.length) problems.push(`${id}: ${au.nullAttr.slice(0, 4).join('; ')}`);
-          rows.push({ screen: 'typeb-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, rows: m.rows, row5Bottom: m.lastBottom, innerHeight: h });
+          rows.push({ screen: 'typeb-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, rows: m.rows, row5Bottom: m.lastBottom, innerHeight: h, hoverContrast: hoverMin });
         } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
       }
       // P22-3: ko'p chiqishli natija (MULTIVARIATE; JCGM 102:2011 §9.2.2) — "Hisobot" so'zli ko'rinadigan tugma bu yerda ham bitta
@@ -624,6 +641,29 @@ const server = await startServer(ROOT);
 const results = [];
 try { for (const b of browsers) results.push(await run(b, playwright, server)); } finally { await server.close(); }
 const problems = results.flatMap(r => r.problems);
+/** Sahifa ichida: `sel` qatori (hover holatida) dagi har bir ko'rinadigan matn tugunining kontrasti. Fon — ildizdan boshlab
+    ajdodlarning hisoblangan `background-color` lari ustma-ust qo'yiladi (shaffof sirtlar hisobga olinadi).
+    Ref: WCAG 2.1 — relative luminance, contrast ratio (tests/tools/css-tokens.js bilan bir xil formula). */
+function hoverContrastInPage(sel) {
+  const parse = s => { const m = s.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; };
+  const over = (f, k) => [0, 1, 2].map(i => f[i] * f[3] + k[i] * (1 - f[3])).concat(1);
+  const lum = c => { const f = v => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const con = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.push(parse(getComputedStyle(e).backgroundColor)); let c = [255, 255, 255, 1]; for (const x of chain.reverse()) if (x[3] > 0) c = over(x, c); return c; };
+  const row = document.querySelector(sel);
+  const rowBg = getComputedStyle(row).backgroundColor, cell = row.querySelector('td, th'), cellBg = cell ? getComputedStyle(cell).backgroundColor : '';
+  let min = Infinity, who = '', count = 0;
+  for (const el of row.querySelectorAll('*')) {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || !el.getClientRects().length) continue;
+    const back = bgOf(el), r = con(over(parse(cs.color), back), back);
+    count++;
+    if (r < min) { min = r; who = el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).trim().split(/\s+/).join('.') : '') + ' "' + el.textContent.trim().slice(0, 24) + '"'; }
+  }
+  return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), min, who, count };
+}
+
 fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
