@@ -51,8 +51,10 @@ function resultHTML() {
   if (!r) return `<div class="empty-state"><p>${esc(t('sp_empty'))}</p></div>`;
   const meta = state.template && MODE_OF[state.template.mode] === state.mode ? state.template : null;
   const notice = meta && window.UCTemplates && !r.error ? window.UCTemplates.reportNoticeHTML(meta, r) : '';
-  return `<h3 class="rg-card-title">${esc(t('sp_result_title'))}</h3>${notice}${window.Results.specialSection(r)}`;
+  return `<h3 class="rg-card-title">${esc(t('sp_result_title'))}</h3>${notice}${window.Results.specialSection(r)}${explainBlock(r, 'special-' + state.mode)}`;
 }
+/* P22-7: natija ostida "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; faqat ekranda */
+function explainBlock(r, key) { return window.UCExplain && r && !r.error ? window.UCExplain.html(r, null, { key }) : ''; }
 
 function render() {
   const root = $('special-root');

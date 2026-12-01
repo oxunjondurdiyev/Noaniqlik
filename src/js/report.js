@@ -333,6 +333,7 @@ const Results = (() => {
       el.innerHTML = `
         ${renderVectorPoints()}
         ${sec().multivariateSection(mv, { mc: lastMC && !lastMC.error ? lastMC : null })}
+        ${explainBlock(mv)}
         ${renderMC(mv)}`;
       bindPoints(el);
       bindMC(el);
@@ -372,6 +373,7 @@ const Results = (() => {
           ${pointsSection()}
           <div class="results-block" data-results-block="conformity">${renderConformity(r)}</div>
           <div class="results-block results-card" data-results-block="findings">${fnd}</div>
+          ${explainBlock(r)}
           <div class="results-block" data-results-block="kpi">${sec().kpiTiles(r)}</div>
           <div class="results-block results-budget" data-results-block="budget">
             <div class="seg" role="tablist" aria-label="${escHtml(i18n.t('rs_views'))}" data-budget-seg="1">${seg('table', 'rs_view_table')}${seg('pareto', 'rs_view_pareto')}</div>
@@ -410,6 +412,16 @@ const Results = (() => {
     bindBudgetView(el);
     const mr = el.querySelector('[data-mcm-run]');
     if (mr) mr.addEventListener('click', () => startMc({ auto: true }));
+  }
+
+  /* ─── P22-7: "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; topilmalardan keyin, standart holatda yopiq.
+     Faqat ekranda (bosma hisobotga kirmaydi). Ko'p nuqtali hisobda — FAQAT joriy (holat chizig'ida tanlangan) nuqta uchun;
+     nuqta almashsa natija ekrani qayta chiziladi va blok yangilanadi (egasi qarori 2026-12-01). */
+  function explainBlock(r) {
+    if (!window.UCExplain) return '';
+    const st = appState.get();
+    const mcmState = r.mcm && r.mcm.required ? (mcJob ? 'running' : Calc.mcmState(r, mcFor(r))) : '';
+    return `<div class="results-block" data-results-block="explain">${window.UCExplain.html(r, st, { key: 'gum', mcmState })}</div>`;
   }
 
   /* ─── P22-3: natija kartasi ostidagi bir qatorli holat chizig'i ───────────
@@ -691,10 +703,6 @@ const Results = (() => {
   }
 
   /* P08: regressiya yorlig'ida hisob bajarilgan bo'lsa, u umumiy hisobotga alohida sahifa bo'lib qo'shiladi */
-  /* P14: AI izohi — FAQAT foydalanuvchi tanlasa, alohida ichki ilova sifatida, "rasmiy emas" belgisi bilan.
-     AI moduli yuklanmagan bo'lsa (standart holat) — bo'sh. Hisob hujjati (uc-calc/1) va uning xeshiga kirmaydi. */
-  function aiAppendix() { return window.UCAINote && typeof window.UCAINote.appendixHTML === 'function' ? window.UCAINote.appendixHTML() : ''; }
-
   function regressionAppendix() {
     const rg = window.UCRegression && window.UCRegression.current();
     if (!rg || !rg.result || rg.result.error) return '';
@@ -825,7 +833,7 @@ const Results = (() => {
     const build = footer => Calc.buildReport({
       form: opt.form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: opt.requisites, mode: 'GUM',
       ...(rows.length ? { rows, uniformK } : { result: r, snapshot: snap, mc }),
-      marksHTML: officialMarksHtml(statuses), noticeHTML: templateNotice(), extraHTML: regressionAppendix() + aiAppendix(), footer,
+      marksHTML: officialMarksHtml(statuses), noticeHTML: templateNotice(), extraHTML: regressionAppendix(), footer,
     });
     const tm = state.template || null;
     return show(build, 'gum', () => {
