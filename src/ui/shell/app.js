@@ -68,7 +68,7 @@ function openSettings(then) {
 function runAction(action) {
   if (action === 'home') { if (window.App) window.App.showScreen('dash'); }
   else if (action === 'new') newCalc();
-  else if (action === 'templates') { if (window.UCTemplates) window.UCTemplates.openCatalog(); }
+  else if (action === 'templates') go('templates');          // moslik: P22-5 dan katalog — yorliq (`#tab-templates`)
   else if (action === 'saved') { if (window.App) window.App.showScreen('dash'); setTimeout(() => focusEl($('home-recent-title')), 0); }
   else if (action === 'settings') openSettings();
   else if (action === 'valreport') openSettings(() => focusEl(document.querySelector('[data-program-validation]')));
@@ -205,9 +205,9 @@ function baseItems() {
   const act = [
     ['sh_a_calc_c', () => { goStep('typeb'); click('btn-calc-combined'); }],
     ['btn_report', () => goStep('report')],
-    ['sh_a_templates', () => window.UCTemplates && window.UCTemplates.openCatalog()],
+    ['sh_a_templates', () => go('templates')],
     ['sh_a_labsettings', () => { const b = document.querySelector('[data-open-lab]'); if (b) b.click(); }],
-    ['sh_a_data', () => { const b = document.querySelector('[data-open-data]'); if (b) b.click(); }],
+    ['sh_a_data', () => window.UCTemplates && window.UCTemplates.openData()],
     ['sh_a_theme', () => click('btn-theme')],
     ['btn_new', () => click('btn-reset')],
   ].map(([key, run]) => ({ id: 'act:' + key, kind: 'action', label: t(key), run }));
