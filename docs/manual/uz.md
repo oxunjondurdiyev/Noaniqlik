@@ -56,6 +56,8 @@ Yangi hisobni boshlash uchun — **Yangi sessiya**.
 
 **Shablonlar katalogi** da metodika shablonlari turadi. Kartochkadagi **Hisoblash** tugmasi shablonni hisobga yuklaydi, **Muharrir** shablonni tahrirlash uchun ochadi, **Yangi shablon** va **Shablonni import (JSON)** o'z shabloningizni qo'shadi.
 
+Katalog ilova ichida ochiladi — chap menyu va qidiruv (Ctrl+K) o'z joyida qoladi. Qidiruv maydoni ostidagi **filtrlar** ro'yxatni toraytiradi: **Soha**, **Laboratoriya turi**, **Holat** va **Usul**; har bir qiymat yonida mos shablonlar soni turadi, tanlovni **Filtrlarni tozalash** bekor qiladi (telefonda filtrlar **Filtrlar** bo'limida). Kartochkada model formulasi o'qiladigan ko'rinishda chiqadi, masalan `σ = F / (π · d₀² / 4)` — bu faqat ko'rinish, shablondagi formula o'zgarmaydi. Kirish kattaliklari, B tur manbalari soni va validatsiya holatining to'liq matni **Batafsil** ichida.
+
 Shablon holati: `DRAFT` → `REVIEWED` → `APPROVED`. Dastur bilan birga keladigan barcha shablonlar hozir `DRAFT` holatida va ularda raqamli qiymatlar (yarim kenglik, U, k) yo'q — bu qiymatlarni laboratoriya o'z sertifikatlari va metodikasidan kiritadi. Shablon tuzish tartibi — [shablon yo'riqnomasi](../TEMPLATE_GUIDE.md) da.
 
 **Laboratoriya sozlamalari** oynasida laboratoriya uchun standart qiymatlar belgilanadi (P, k usuli, ν_eff qoidasi, yaxlitlash, standart qaror qoidasi, Monte-Karlo sozlamalari va boshqalar). Ustunlik tartibi: dastur standarti, keyin laboratoriya, keyin shablon, keyin hisob sahifasida foydalanuvchi kiritgan qiymat.

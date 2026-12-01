@@ -4,6 +4,7 @@
    Ajratish FAQAT dvigatel tokenizatori orqali (src/engine/parser.js::splitFormula, tokenize): tokenlar turi va tartibi
    dvigateldan olinadi, bu yerda faqat har bir tokenga mos manba matni chiziladi. Tokenizator formulani qabul qilmasa
    yoki tokenlar manba matniga mos kelmasa — xom matn `ctx.esc` orqali qaytariladi (hech narsa o'ylab topilmaydi).
+   Manbadagi bo'sh joylar aynan saqlanadi (faqat belgi almashadi); yagona istisno — <sup> ga aylangan daraja oldidagi bo'sh joy.
    Teglar faqat shu funksiya qo'yadigan <sub> va <sup>; har bir matn bo'lagi `ctx.esc` dan o'tadi.
 ═══════════════════════════════════════════════════════════════ */
 import { splitFormula, tokenize, FUNCS, FUNCS2 } from '../../engine/parser.js';
@@ -49,16 +50,15 @@ function exprHTML(expr, params, esc) {
   const src = norm(expr);
   const out = [];          // { ws: true, s } | { s }
   const trimWs = () => { while (out.length && out[out.length - 1].ws) out.pop(); };
-  let i = 0, depth = 0, skipWs = false;
+  let i = 0;
   const space = () => {
     const m = src.slice(i).match(/^\s+/);
     if (!m) return;
-    if (!skipWs) out.push({ ws: true, s: esc(expr.slice(i, i + m[0].length)) });
+    out.push({ ws: true, s: esc(expr.slice(i, i + m[0].length)) });
     i += m[0].length;
   };
   for (let k = 0; k < tokens.length; k++) {
     space();
-    skipWs = false;
     const tk = tokens[k], ch = src[i];
     if (ch === undefined) return null;
     if (tk.t === 'op') {
@@ -81,14 +81,10 @@ function exprHTML(expr, params, esc) {
         out.push({ s: '^' }); i += 1;
         continue;
       }
-      if (tk.v === '*') {
-        // qavs ichida ko'paytirish zich yoziladi (π·d₀²), tashqarida manbadagi bo'sh joylar saqlanadi (V / I · cos(φ))
-        if (depth > 0) { trimWs(); skipWs = true; }
-        out.push({ s: DOT }); i += 1;
-        continue;
-      }
+      // Egasi qarori (2026-12-01): manbadagi bo'sh joylar AYNAN saqlanadi — faqat belgi almashadi; zich yoki bo'sh joyni
+      // dastur o'zi qo'ymaydi (ko'rinish amallar tartibini noto'g'ri ko'rsatmasligi kerak: "V / I·cos(φ)" emas).
+      if (tk.v === '*') { out.push({ s: DOT }); i += 1; continue; }
       if (tk.v === '-') { out.push({ s: MINUS }); i += 1; continue; }
-      if (tk.v === '(') depth += 1; else if (tk.v === ')') depth = Math.max(0, depth - 1);
       out.push({ s: esc(expr[i]) }); i += 1;          // '+', '/', qavslar — manbadagi belgi
       continue;
     }
@@ -115,7 +111,6 @@ function exprHTML(expr, params, esc) {
     }
     return null;
   }
-  skipWs = false;
   space();
   if (i !== src.length) return null;
   while (out.length && out[out.length - 1].ws) out.pop();
@@ -137,7 +132,9 @@ export function formulaHTML(text, ctx) {
     const body = exprHTML(expr, wordsOf(expr, Array.isArray(ctx.params) ? ctx.params : []), esc);
     if (body === null) return esc(raw);
     if (!symbol) return raw.includes('=') ? esc(raw) : body;
-    return (WORD_ONLY.test(symbol) ? identHTML(symbol, esc) : esc(symbol)) + ' = ' + body;
+    // "=" atrofidagi bo'sh joylar ham manbadagidek
+    const eq = raw.indexOf('='), left = raw.slice(0, eq), right = raw.slice(eq + 1);
+    return (WORD_ONLY.test(symbol) ? identHTML(symbol, esc) : esc(symbol)) + esc(left.slice(left.trimEnd().length)) + '=' + esc(right.slice(0, right.length - right.trimStart().length)) + body;
   } catch (_) {
     return esc(raw);
   }

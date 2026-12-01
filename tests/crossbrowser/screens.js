@@ -430,7 +430,7 @@ async function run(name, playwright, server) {
           if (total !== 45) bad.push('kartalar soni ' + total + ' (45 kutilgan)');
           // o'qiladigan formula; xom matn atributda
           const f = document.querySelector('[data-tpl-card^="T-01@"] .tpl-card-formula');
-          if (!f || f.innerHTML !== 'σ = F / (π·d<sub>0</sub><sup>2</sup> / 4)' || f.dataset.formulaRaw !== 'σ = F / (pi * d0^2 / 4)') bad.push('T-01 formulasi: ' + (f ? f.innerHTML : 'yo\'q'));
+          if (!f || f.innerHTML !== 'σ = F / (π · d<sub>0</sub><sup>2</sup> / 4)' || f.dataset.formulaRaw !== 'σ = F / (pi * d0^2 / 4)') bad.push('T-01 formulasi: ' + (f ? f.innerHTML : 'yo\'q'));
           // karta: uzun validatsiya matni ko'rinmaydi ("Batafsil" yopiq); ixcham belgi bor
           const c1 = document.querySelector('[data-tpl-card^="T-01@"]');
           if ([...document.querySelectorAll('#tpl-catalog details.tpl-more')].some(d => d.open) || [...c1.querySelectorAll('.tpl-validation')].some(v => !v.closest('details.tpl-more'))) bad.push('"Batafsil" standart holatda ochiq');
@@ -462,6 +462,8 @@ async function run(name, playwright, server) {
           search.value = '10180'; search.dispatchEvent(new Event('input', { bubbles: true })); await wait(60);
           const empty = document.querySelector('#tpl-catalog [data-tpl-empty]');
           if (!empty || cards().length) bad.push('bo\'sh natija holati chizilmadi');
+          else if (empty.querySelector('[data-tpl-filter-clear]').textContent !== 'Qidiruv va filtrlarni tozalash') bad.push('bo\'sh natija tugmasi yozuvi: ' + empty.querySelector('[data-tpl-filter-clear]').textContent);
+          if (document.querySelector('#tab-templates .panel-sub')) bad.push('sarlavhada panel-sub qolgan');
           else { empty.querySelector('[data-tpl-filter-clear]').click(); await wait(60); if (cards().length !== total || search.value) bad.push('"Filtrlarni tozalash" katalogni tiklamadi'); }
           if (document.getElementById('tpl-filters').querySelector('[data-tpl-filter-clear]')) bad.push('tozalangach "Filtrlarni tozalash" qolgan');
           // filtr holati saqlanmaydi
