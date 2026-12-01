@@ -44,7 +44,7 @@
 | R-29 | Interfeys 2.0 (P16): dizayn qarorlari va qoldiq — MCM gistogrammasi (dvigatel namunalarni qaytarmaydi), Kragten ko'rinishi yo'q, `style-src 'unsafe-inline'` uch sahifada qolgan, Space Grotesk da kirill yo'q, o'ng panel chegarasi 1180 px, 12 pt bosma hajmi; Safari va real qurilmalar qo'lda ko'rilmagan | P | P16 → egasi qarorlari |
 | R-30 | Audit (21.11.2026) bo'yicha P0 tuzatishlar (P20, 2.11.0): LPU → MCM qaror qoidasi (chegaralar — loyiha qarori; 9 etalon nuqtaning hammasida MCM talab qilinadi), "QORALAMA" belgisi, rozilik va huquqiy sahifalar (yurist tasdig'ini kutadi); P18 (M9) dan oldin bajarildi — birlashtirishda ziddiyat bo'lishi mumkin | O | P20 (bajarildi; qoldiq ochiq) |
 | R-31 | M9 (P18, 2.12.0): ISO/TS 20914:2019 PDF repoda yo'q — etalon qiymatlar egasidan (G1–G11); **D-23** (G9: ikki qatorda oxirgi xona — egasi qabul qildi 24.11.2026, manba nuansi); manba misolisiz qismlar (proporsional bias — loyiha talqini, egasi qabul qildi; vaznli pooling, sanoq — ochiq); loyiha parametrlari (n < 20, lot nisbati 2, eng yaqin o'rtacha) | O | P18 → egasi |
-| R-32 | Yagona "Yangi hisob" oqimi (P22-1, hisob o'zgarmagan): sessiya paneli olib tashlandi, P formuladan, N jadvaldan; ochiq — parametr nomi faqat formulada, shablonda formula qulflangan (ajratish — `detachState`, 2026-11-24), oshkormas modelda sinxronlanmaydi, eski CSS / i18n kalitlari tozalanmagan, Firefox / Safari da ko'rilmagan; **P22-2:** menyu 9 band, usul maslahatchisi (faqat tavsiya) — qarorlar tasdiqlangan (2026-11-27); **P22-3:** natija ekrani tartibi va "Ko'proq" menyusi — qarorlar tasdiqlangan (2026-11-30) | P | P22-1 → P22-6 |
+| R-32 | Yagona "Yangi hisob" oqimi (P22-1, hisob o'zgarmagan): sessiya paneli olib tashlandi, P formuladan, N jadvaldan; ochiq — parametr nomi faqat formulada, shablonda formula qulflangan (ajratish — `detachState`, 2026-11-24), oshkormas modelda sinxronlanmaydi, eski CSS / i18n kalitlari tozalanmagan, Firefox / Safari da ko'rilmagan; **P22-2:** menyu 9 band, usul maslahatchisi (faqat tavsiya) — qarorlar tasdiqlangan (2026-11-27); **P22-3:** natija ekrani tartibi va "Ko'proq" menyusi — qarorlar tasdiqlangan (2026-11-30); **P22-4:** B tur jadvali va birliklar — egasi qarorlari 2026-12-01 | P | P22-1 → P22-6 |
 | R-33 | Standartlar yangilanishi (P23, 2.13.0): ISO 11352:2025, ISO 21748:2017, ISO 28037:2026, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, repoda yo'q; **D-24** (ISO 28037:2026 E.3.2 — WTLS da u(a), u(b), u(a, b) ≈ 1 % kichik, todo); 3 ta savolga egasi javob berdi (2026-11-29): standart qiymat `ISO 11352:2025`, farqda "legacy" rejim, D-24 → P23b; ISO/IEC Guide 98-5:2026 (GUM-5) — nashr tasdiqlandi, matn kutilmoqda | O | P23 (ochiq: D-24 → P23b, Table 5–6 solishtiruvi, ISO 21748 §7.3) |
 | R-34 | Regressiya x₀ ± U va GUM ga mos x–y regressiya (P23b, 2.14.0): D-24 yopildi; avvalgi yaqinlashuv "legacy" (eski hisoblarda ≈ 1 % kichik noaniqlik — belgi bilan); ν — yagona qoida (guruhlangan Welch–Satterthwaite) va kartaning joyi — egasi qarorlari 2026-11-29; 9-band yo'q | O | P23b (ochiq: polinom uchun karta; 9-band; x₀ ni GUM modeliga uzatish) |
 
@@ -570,6 +570,27 @@ Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)
 - Namuna shablonlaridagi izoh ("P03 dagi src/data/presets.js … ko'chirilgan") texnik matn — 6-bosqichda.
 - "Eski ma'lumot (uc_state_v2) IndexedDB ga ko'chirildi" bildirishnomasi — texnik matn, 6-bosqichda.
 - **Qo'lda ko'rilmagan:** Firefox, Safari (macOS / iOS), real telefon / planshet (faqat Chromium — `test:screens`); ekran o'quvchisi bilan jadvalga kiritish.
+
+**P22-4 (2026-12-01, ENGINE 2.15.0 — hisob o'zgarmagan): B tur ixcham jadvali va birliklar — qarorlar, chetlanish va qoldiq**
+
+**Egasi qarorlari (2026-12-01):**
+
+1. Birliklar farq qilganda — faqat belgi yetarli; "Parametr birligini olish" tugmasi qo'shilmaydi.
+2. ν ustuni qo'shilmaydi; ν chekli bo'lsa (≠ ∞) u(xᵢ) katagida kichik "ν = …" belgisi, ∞ / bo'sh — hech narsa (`src/js/typeB.js::nuOf`; test `tests/ui/typeb-table.test.js`).
+3. Branch nomi (sessiya branch'i) va `test:screens` dagi sichqoncha o'zgarishi — maqul. Commit xabarlari — PR squash bilan birlashtiriladi.
+4. Ma'lumotlar jadvalidagi hover qatori kontrasti (qorong'i mavzu, 3,93–4,15) — P22-4 dan keyin alohida kichik PR: faqat token tuzatish, `test:screens` hover holatini ham tekshiradi.
+
+**P22-7 bilan ulanish:** menyu bandi `#btn-typeb-suggest` (`data-tb-more="sources"`) — P22-7 moduli (`src/ui/sources/app.js`) shu id ga o'zi bog'lanadi (P22-4 kodi `open()` ni chaqirmaydi); global `window.UCSourceSuggest` yo'q bo'lsa band yashiriladi (`syncMore`). P22-7 birlashtirilgach band matni — `ss_btn`, boshlang'ich `hidden` atributisiz (P22-7 testi).
+
+**Loyiha qarorlari (shu bosqichda; tasdiq so'raladi):**
+
+- Jadval va ro'yxat DOM da birga emas — `matchMedia('(max-width: 719px)')` bo'yicha bittasi chiziladi (ikki nusxa tugma / fokus bo'lmasligi uchun); chegara o'zgarganda qayta chiziladi.
+- Yopiq holatda karta DOM da yo'q — varaq ochilganda o'sha `renderComponent` (karta tanasi) chiziladi; `[data-tb-edit]`, `.btn-remove-tb`, `[data-tb-close]` va boshqa hook'lar saqlangan.
+- "Kiritilgan qiymat" ustunida xom kiritilgan matn (nuqta o'nlik belgisi bilan — kiritish maydonidagi kabi), ifodada — qo'shimcha "= qiymat" (`Calc.fmtSci`, 4 qiymatli raqam).
+- Shablon manbalarida (`sourceId`) har qatorda "Shablon manbasi" ikonkasi; `sourceId: 'ai_suggestion'` — "AI taklifi". "Ixtiyoriy" — matnli kichik belgi (`title` — `tpl_optional` to'liq matni).
+- `test:screens`: har ekrandan oldin sichqoncha (0, 0) ga olinadi. Sabab: jadval qisqargach "Hisoblash" tugmasi yuqoriroqda, sichqoncha o'sha joyda qolib, keyingi "Ma'lumotlar" ekranida qatorni hover holatiga keltirgan; qorong'i mavzuda hover qatorida `text-muted` kontrasti 4,15 va manfiy og'ish (qizil) 3,93 — **avvaldan bor**, alohida tuzatish taklif qilinadi (bu bosqich doirasidan tashqari).
+
+**Qoldiq:** `T-01` shabloni B tur qadamida 4 manba ko'rsatadi (ma'lumot faqat F va d0 da; avvalgi xatti-harakat, o'zgartirilmagan); `btn_add_component` kaliti lug'atda qolgan (bo'sh holat va sarlavha endi `tb_add_source`); Firefox / Safari, real telefon — qo'lda ko'rilmagan (faqat Chromium, `test:screens`).
 
 **P22-3 (2026-11-30, ENGINE 2.15.0 — hisob o'zgarmagan): natija ekrani — qarorlar, chetlanish va qoldiq**
 
