@@ -283,6 +283,8 @@ test('P22-5: katalog — qobiq ichidagi yorliq (#tab-templates); menyuda "Shablo
   assert.equal(panel.querySelector('.btn-primary, [data-primary]'), null, 'statik panelda yangi btn-primary yo\'q (asosiy tugma — kartadagi "Hisoblash")');
   assert.ok(panel.querySelector('#tpl-filters') && panel.querySelector('#tpl-catalog'));
   assert.equal(panel.querySelector('[style]'), null, 'inline uslub yo\'q');
+  assert.equal(panel.querySelector('.panel-sub'), null, 'sarlavha ostida izoh yo\'q (P22-3 / P22-4 bilan bir xil)');
+  assert.ok(!/tpl_catalog_sub/.test(read('index.html') + read('src/js/i18n-templates.js')), 'kalit lug\'atdan ham o\'chirilgan');
   // kirish nuqtalari: Bosh sahifa kartasi va Model qadamidagi tugma — data-open-templates; menyu — data-nav
   assert.ok(doc.querySelector('#dash-screen [data-home-templates][data-open-templates]'));
   assert.ok(doc.querySelector('#tab-model [data-model-template][data-open-templates]'));

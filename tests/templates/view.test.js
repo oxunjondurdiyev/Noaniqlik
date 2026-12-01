@@ -197,7 +197,7 @@ test('P22-5 karta: validatsiya belgisi ixcham — uzun sabab kartada ko\'rinmayd
 test('P22-5 karta: formula o\'qiladigan ko\'rinishda; xom matn title / aria-label / data-formula-raw da; bo\'sh formula — o\'lchanuvchi belgisi', () => {
   const f = id => frag(V.cardHTML({ tpl: byId[id], local: false }, vctx('uz'))).querySelector('.tpl-card-formula');
   const t1 = f('T-01');
-  assert.equal(t1.innerHTML, 'σ = F / (π·d<sub>0</sub><sup>2</sup> / 4)');
+  assert.equal(t1.innerHTML, 'σ = F / (π · d<sub>0</sub><sup>2</sup> / 4)');
   for (const a of ['title', 'aria-label', 'data-formula-raw']) assert.equal(t1.getAttribute(a), 'σ = F / (pi * d0^2 / 4)', a);
   assert.equal(t1.getAttribute('role'), 'math');
   const len = f('legacy-length');
@@ -270,7 +270,10 @@ test('P22-5 katalog: filtr + qidiruv; bo\'sh bo\'lim chiqmaydi; bo\'sh natija �
   const none = frag(V.catalogHTML(entries, '10180', c, { ...F.emptyFilters(), section: 'electrical' }));
   assert.equal(none.querySelector('.tpl-card'), null);
   assert.equal(none.querySelector('[data-tpl-empty] p').textContent, 'Mos shablon topilmadi');
-  assert.equal(none.querySelector('[data-tpl-empty] [data-tpl-filter-clear="all"]').textContent, 'Filtrlarni tozalash');
+  // egasi qarori (2026-12-01): qidiruv matni bo'sh bo'lmasa — "Qidiruv va filtrlarni tozalash", aks holda "Filtrlarni tozalash"
+  assert.equal(none.querySelector('[data-tpl-empty] [data-tpl-filter-clear="all"]').textContent, 'Qidiruv va filtrlarni tozalash');
+  for (const q of ['', '   ']) assert.equal(frag(V.catalogHTML(entries, q, c, { ...F.emptyFilters(), status: 'APPROVED' })).querySelector('[data-tpl-filter-clear="all"]').textContent, 'Filtrlarni tozalash');
+  for (const l of ['ru', 'en']) assert.equal(frag(V.catalogHTML(entries, '10180', vctx(l), { ...F.emptyFilters(), section: 'electrical' })).querySelector('[data-tpl-filter-clear="all"]').textContent, TR[l].tpl_f_clear_all);
   assert.equal(frag(V.catalogHTML(entries, '', vctx('ru'), { ...F.emptyFilters(), status: 'APPROVED' })).querySelector('[data-tpl-empty] p').textContent, TR.ru.tpl_f_none);
   // har bo'lim ichida: sortEntries tartibi (DRAFT — labCount kamayishida, keyin Namuna)
   const all = frag(V.catalogHTML(entries, '', c));

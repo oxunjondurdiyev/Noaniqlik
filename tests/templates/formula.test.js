@@ -22,7 +22,10 @@ const ofTpl = id => formulaHTML(byId[id].model.formula, { esc: escHtml, params: 
 const MINUS = '−', DOT = '·';
 
 test('kutilgan ko\'rinish (aynan): T-01, T-14, TD-01, MV-01', () => {
-  assert.equal(ofTpl('T-01'), 'σ = F / (π·d<sub>0</sub><sup>2</sup> / 4)');
+  // QOIDA (egasi qarori 2026-12-01): manbadagi bo'sh joylar AYNAN saqlanadi — faqat belgi almashadi (`*` → `·`, `-` → `−`);
+  // zich yoki bo'sh joyni dastur o'zi qo'ymaydi. Sabab: "V / I·cos(φ)" ko'zga V/(I·cos φ) bo'lib ko'rinadi, aslida (V/I)·cos φ —
+  // ko'rinish amallar tartibini noto'g'ri ko'rsatmasligi kerak.
+  assert.equal(ofTpl('T-01'), 'σ = F / (π · d<sub>0</sub><sup>2</sup> / 4)');
   assert.equal(ofTpl('T-14'), 'Δ = x − x<sub>loyiha</sub>');
   assert.ok(ofTpl('T-14').includes(MINUS) && !ofTpl('T-14').includes('-'), 'ayirish belgisi U+2212');
   assert.equal(ofTpl('TD-01'), 'u<sub>c</sub> = √(u<sub>Rw</sub><sup>2</sup> + u<sub>bias</sub><sup>2</sup>)');
@@ -34,7 +37,9 @@ test('kutilgan ko\'rinish (aynan): T-01, T-14, TD-01, MV-01', () => {
 
 test('qoidalar: * → ·, - → −, pi → π, sqrt → √, ^n → <sup>, indeks → <sub>, yunoncha nomlar; /, qavslar va bo\'sh joylar o\'zgarmaydi', () => {
   assert.equal(fh('y = a * b'), 'y = a · b');
-  assert.equal(fh('y = (a * b) * c'), 'y = (a·b) · c', 'qavs ichida zich, tashqarida manbadagi bo\'sh joylar bilan');
+  assert.equal(fh('y = (a * b) * c'), 'y = (a · b) · c', 'qavs ichida ham manbadagi bo\'sh joylar saqlanadi');
+  assert.equal(fh('y = (a*b) * c'), 'y = (a·b) · c', 'manbada zich yozilgan — zich qoladi');
+  assert.equal(fh('R = V / I * cos(phi)'), 'R = V / I · cos(φ)', 'amallar tartibi: (V/I)·cos φ — zichlashtirilmaydi');
   assert.equal(fh('y = a*b'), 'y = a·b');
   assert.equal(fh('y = a - b'), 'y = a − b');
   assert.equal(fh('y = -a * (b - -c)'), 'y = −a · (b − −c)', 'unar minus ham U+2212');
@@ -55,11 +60,13 @@ test('qoidalar: * → ·, - → −, pi → π, sqrt → √, ^n → <sup>, inde
   assert.equal(fh('y = alpha1 + u_alpha'), 'y = α<sub>1</sub> + u<sub>α</sub>');
   assert.equal(fh('y = alphabet'), 'y = alphabet', 'faqat butun nom almashtiriladi');
   assert.equal(fh('y = a / b'), 'y = a / b');
-  assert.equal(fh('y  =  a   /   ( b + c )'), 'y = a   /   ( b + c )', 'ifodadagi bo\'sh joylar o\'zgarmaydi');
+  assert.equal(fh('y  =  a   /   ( b + c )'), 'y  =  a   /   ( b + c )', 'bo\'sh joylar o\'zgarmaydi ("=" atrofida ham)');
+  assert.equal(fh('y=a*b'), 'y=a·b');
   assert.equal(fh('y = ln(a) + log10(b) + cos(phi) + atan2(a; b)'), 'y = ln(a) + log10(b) + cos(φ) + atan2(a; b)', 'funksiya nomlari o\'zgarmaydi');
   assert.equal(fh('E = (I - 4) * 1.25 - Ce'), 'E = (I − 4) · 1.25 − Ce', 'sonlar manbadagidek');
   assert.equal(fh('y = 1,5 * a + 2e-3'), 'y = 1,5 · a + 2e-3', 'o\'nlik vergul va eksponenta saqlanadi');
   assert.equal(fh('y = √(a×b) ÷ c'), 'y = √(a·b) ÷ c');
+  assert.equal(fh('y = √(a × b)'), 'y = √(a · b)');
   assert.equal(fh('a * b'), 'a · b', 'tenglik belgisisiz ifoda');
   assert.equal(fh('y = exp(-x) * e'), 'y = exp(−x) · e');
   assert.equal(identHTML('d0', escHtml), 'd<sub>0</sub>');

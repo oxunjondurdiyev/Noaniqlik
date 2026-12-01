@@ -404,7 +404,6 @@ a.topbar-brand { text-decoration: none; color: var(--c-text); }
 .tpl-validation .badge { white-space: normal; text-align: left; border-radius: var(--r-control); font-family: var(--font-text); font-weight: 500; line-height: 1.35; padding: var(--s-1) var(--s-2); }
 
 /* ─── P22-5: shablonlar katalogi qobiq ichida (#tab-templates) — filtrlar, ixcham karta, o'qiladigan formula ─── */
-.tpl-header .panel-sub { max-width: 72ch; margin: 0; }
 #tab-templates .tpl-toolbar { margin: 0 0 var(--s-3); gap: var(--s-2); }
 #tab-templates .tpl-toolbar input[type="search"] { flex: 1 1 260px; min-height: var(--tap); padding: 0 var(--s-3); }
 .tpl-filters { margin: 0 0 var(--s-4); }

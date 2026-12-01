@@ -185,7 +185,7 @@ export function catalogHTML(entries, query, ctx, filters) {
   const shown = applyFilters(entries, filters || emptyFilters(), query, ctx);
   if (!shown.length) {
     return `<div class="tpl-empty" data-tpl-empty="1"><p class="text-muted">${ctx.esc(ctx.t('tpl_f_none'))}</p>` +
-      `<button type="button" class="btn btn-outline btn-sm" data-tpl-filter-clear="all">${ctx.esc(ctx.t('tpl_f_clear'))}</button></div>`;
+      `<button type="button" class="btn btn-outline btn-sm" data-tpl-filter-clear="all">${ctx.esc(ctx.t(String(query || '').trim() ? 'tpl_f_clear_all' : 'tpl_f_clear'))}</button></div>`;
   }
   const groups = SECTION_ORDER.map(sec => [sec, sortEntries(shown.filter(e => sectionOf(e.tpl) === sec))]).filter(([, l]) => l.length);
   return groups.map(([sec, list]) => `
