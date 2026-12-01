@@ -17,8 +17,9 @@
      • P22-4 (audit UX-13): "B tur" qadami uch holatda (tests/crossbrowser/typeb-cases.js — zichlik, termometr, T-01),
        scroll = 0: keng ekranda (≥ 720 px) 5-qator birinchi ekranda; har qatorda u(xᵢ) va birlik (yoki "birlik?");
        telefonda ro'yxat (jadval yo'q); sarlavhada panel-sub yo'q; bitta asosiy tugma; "Ko'proq" menyusi ochiladi / Esc yopadi.
-     • Jadval qatori hover holati (--c-row-hover): "B tur" jadvali qatoriga page.hover(), hisoblangan matn va fon rangi —
-       kontrast ≥ 4,5:1, ikkala mavzuda (≥ 720 px; uch holat).
+     • Jadval qatori hover holati (--c-row-hover): "B tur" jadvalining HAR BIR qatoriga page.hover(), hisoblangan matn / ikonka
+       va fon rangi — kontrast ≥ 4,5:1, rang bo'yicha alohida (asosiy matn, "ν = …" belgisi, ikonkalar) + xira va urg'u
+       tokenlari (--c-text-3, --c-green, --c-red …) o'sha haqiqiy hover foni ustida; ikkala mavzuda (≥ 720 px; uch holat).
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
      node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] */
 import fs from 'node:fs';
@@ -36,6 +37,8 @@ const OUT = path.resolve(a.out || '_screens');
 const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter(Boolean);
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
+// Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
+const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
 
 /* Brauzer ichida bajariladigan tekshiruvlar */
@@ -524,27 +527,49 @@ async function run(name, playwright, server) {
             return { bad, rows: rows.length, lastBottom };
           });
           for (const msg of m.bad) problems.push(`${id}: ${msg}`);
-          // Jadval qatori hover holati (--c-row-hover): haqiqiy page.hover() dan keyin qatordagi har bir matnning hisoblangan
-          // rangi va (ajdodlar bo'yicha ustma-ust qo'yilgan) foni — kontrast ≥ MIN_CONTRAST. Faqat jadvalda (≥ 720 px).
-          let hoverMin = null;
+          // Jadval qatori hover holati (--c-row-hover): HAR BIR qatorga haqiqiy page.hover(); qatordagi har bir matn va belgi
+          // (ikonka) ning hisoblangan rangi va (ajdodlar bo'yicha ustma-ust qo'yilgan) foni — kontrast ≥ MIN_CONTRAST. Natija
+          // rang bo'yicha alohida yoziladi (`colors` — qatorda haqiqatan bor ranglar: asosiy matn, "ν = …" belgisi, ikonkalar …).
+          // Jadvalda hozir uchramaydigan xira / urg'u tokenlari (--c-text-3, --c-green, --c-red …) ham o'sha HAQIQIY hover
+          // foni ustida o'lchanadi (`tokens` — brauzer hisoblagan token rangi; muammo aynan shu ranglarda edi). Faqat ≥ 720 px.
+          let hoverInfo = null;
           if (w >= 720) {
-            await page.hover('#typeb-components tr[data-tb-row]');
-            await page.waitForTimeout(350);
-            const hv = await page.evaluate(hoverContrastInPage, '#typeb-components tr[data-tb-row]');
+            const sel = '#typeb-components tr[data-tb-row]';
+            const nRows = await page.locator(sel).count();
+            const colors = {}, tokens = {};
+            let nu = false, bad = false, nuRatio = null;
+            for (let i = 0; i < nRows && !bad; i++) {
+              const row = page.locator(sel).nth(i);
+              await row.scrollIntoViewIfNeeded();
+              await row.hover({ position: { x: 6, y: 6 } });
+              await page.waitForTimeout(250);
+              const hv = await page.evaluate(hoverContrastInPage, { sel, index: i, tokenNames: HOVER_TOKENS });
+              if (!hv.hovered) { problems.push(`${id}: ${i + 1}-qator hover holatiga o'tmadi`); bad = true; }
+              else if (!hv.changed) { problems.push(`${id}: ${i + 1}-qatorda hover foni qo'llanmadi (${hv.bg})`); bad = true; }
+              else if (hv.theme !== theme) { problems.push(`${id}: hover tekshiruvida mavzu ${hv.theme}`); bad = true; }
+              nu = nu || hv.nu;
+              if (hv.nuRatio !== null && (nuRatio === null || hv.nuRatio < nuRatio)) nuRatio = hv.nuRatio;
+              for (const [k, v] of Object.entries(hv.colors)) if (!colors[k] || v.ratio < colors[k].ratio) colors[k] = { ratio: v.ratio, who: `${i + 1}-qator ${v.who}` };
+              for (const [k, v] of Object.entries(hv.tokens)) if (tokens[k] === undefined || v < tokens[k]) tokens[k] = v;
+            }
             await page.mouse.move(0, 0);
-            if (!hv.hovered) problems.push(`${id}: jadval qatori hover holatiga o'tmadi`);
-            else if (!hv.changed) problems.push(`${id}: hover foni qo'llanmadi (${hv.bg})`);
-            else if (hv.theme !== theme) problems.push(`${id}: hover tekshiruvida mavzu ${hv.theme}`);
-            else if (!hv.count) problems.push(`${id}: hover qatorida matn topilmadi`);
-            else if (hv.min < MIN_CONTRAST) problems.push(`${id}: jadval qatori hover kontrasti ${hv.min.toFixed(2)} < ${MIN_CONTRAST} (${hv.who})`);
-            hoverMin = hv.count ? Math.round(hv.min * 100) / 100 : null;
+            await page.evaluate(() => window.scrollTo(0, 0));
+            const r2 = x => Math.round(x * 100) / 100;
+            if (!bad && c.key === 'template' && !nu) problems.push(`${id}: "ν = …" belgisi topilmadi (T-01 holatida chekli ν bor — hover tekshiruvi uni o'lchashi kerak)`);
+            if (!bad && !Object.keys(colors).length) problems.push(`${id}: hover qatorlarida matn topilmadi`);
+            for (const [k, v] of Object.entries(colors)) if (v.ratio < MIN_CONTRAST) problems.push(`${id}: jadval qatori hover kontrasti ${v.ratio.toFixed(2)} < ${MIN_CONTRAST} — ${k} (${v.who})`);
+            for (const [k, v] of Object.entries(tokens)) if (v < MIN_CONTRAST) problems.push(`${id}: jadval qatori hover fonida ${k} = ${v.toFixed(2)} < ${MIN_CONTRAST}`);
+            const all = [...Object.values(colors).map(v => v.ratio), ...Object.values(tokens)];
+            hoverInfo = { rows: nRows, nuBadge: nuRatio === null ? null : r2(nuRatio), min: all.length ? r2(Math.min(...all)) : null,
+              colors: Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, { ratio: r2(v.ratio), who: v.who }])),
+              tokens: Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, r2(v)])) };
           }
           const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
           if (au.tap.length) problems.push(`${id}: < ${MIN_TAP}px: ${au.tap.slice(0, 6).join('; ')}`);
           if (au.contrast.length) problems.push(`${id}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
           if (au.overflow > 1) problems.push(`${id}: gorizontal surilish ${au.overflow}px`);
           if (au.nullAttr && au.nullAttr.length) problems.push(`${id}: ${au.nullAttr.slice(0, 4).join('; ')}`);
-          rows.push({ screen: 'typeb-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, rows: m.rows, row5Bottom: m.lastBottom, innerHeight: h, hoverContrast: hoverMin });
+          rows.push({ screen: 'typeb-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, rows: m.rows, row5Bottom: m.lastBottom, innerHeight: h, hoverContrast: hoverInfo });
         } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
       }
       // P22-3: ko'p chiqishli natija (MULTIVARIATE; JCGM 102:2011 §9.2.2) — "Hisobot" so'zli ko'rinadigan tugma bu yerda ham bitta
@@ -641,27 +666,43 @@ const server = await startServer(ROOT);
 const results = [];
 try { for (const b of browsers) results.push(await run(b, playwright, server)); } finally { await server.close(); }
 const problems = results.flatMap(r => r.problems);
-/** Sahifa ichida: `sel` qatori (hover holatida) dagi har bir ko'rinadigan matn tugunining kontrasti. Fon — ildizdan boshlab
-    ajdodlarning hisoblangan `background-color` lari ustma-ust qo'yiladi (shaffof sirtlar hisobga olinadi).
+/** Sahifa ichida: `sel` ning `index`-qatori (hover holatida). Qatordagi har bir ko'rinadigan matn tugunli element va ikonka
+    (`svg.ic` — currentColor) ning kontrasti RANG BO'YICHA alohida (`colors`: token nomi yoki rgb → eng past nisbat);
+    `tokens` — berilgan tokenlarning brauzer hisoblagan rangi shu qatorning HAQIQIY hover foni ustida.
+    Fon — ildizdan boshlab ajdodlarning hisoblangan `background-color` lari ustma-ust qo'yiladi (shaffof sirtlar hisobga olinadi).
     Ref: WCAG 2.1 — relative luminance, contrast ratio (tests/tools/css-tokens.js bilan bir xil formula). */
-function hoverContrastInPage(sel) {
+function hoverContrastInPage({ sel, index, tokenNames }) {
   const parse = s => { const m = s.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; };
   const over = (f, k) => [0, 1, 2].map(i => f[i] * f[3] + k[i] * (1 - f[3])).concat(1);
   const lum = c => { const f = v => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const con = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
   const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.push(parse(getComputedStyle(e).backgroundColor)); let c = [255, 255, 255, 1]; for (const x of chain.reverse()) if (x[3] > 0) c = over(x, c); return c; };
-  const row = document.querySelector(sel);
-  const rowBg = getComputedStyle(row).backgroundColor, cell = row.querySelector('td, th'), cellBg = cell ? getComputedStyle(cell).backgroundColor : '';
-  let min = Infinity, who = '', count = 0;
+  const row = document.querySelectorAll(sel)[index];
+  const cell = row.querySelector('td, th');
+  const rowBg = getComputedStyle(row).backgroundColor, cellBg = cell ? getComputedStyle(cell).backgroundColor : '';
+  // token → brauzer hisoblagan rang (vaqtinchalik tugun; o'lchovdan keyin olib tashlanadi)
+  const probe = document.createElement('span');
+  cell.appendChild(probe);
+  const tokenRgb = {};
+  for (const name of tokenNames) { probe.style.color = `var(${name})`; tokenRgb[name] = getComputedStyle(probe).color; }
+  probe.remove();
+  const nameOf = rgb => { const hit = tokenNames.filter(n => tokenRgb[n] === rgb); return hit.length ? hit.join(' / ') : rgb; };
+  const colors = {};
   for (const el of row.querySelectorAll('*')) {
-    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const icon = el.matches('svg.ic');
+    if (!icon && ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || !el.getClientRects().length) continue;
-    const back = bgOf(el), r = con(over(parse(cs.color), back), back);
-    count++;
-    if (r < min) { min = r; who = el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).trim().split(/\s+/).join('.') : '') + ' "' + el.textContent.trim().slice(0, 24) + '"'; }
+    const back = bgOf(el), ratio = con(over(parse(cs.color), back), back), key = nameOf(cs.color);
+    const who = (icon ? 'ikonka ' : '') + el.tagName.toLowerCase() + (el.getAttribute('class') ? '.' + el.getAttribute('class').trim().split(/\s+/).join('.') : '') + (icon ? '' : ' "' + el.textContent.trim().slice(0, 24) + '"');
+    if (!colors[key] || ratio < colors[key].ratio) colors[key] = { ratio, who };
   }
-  return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), min, who, count };
+  const nuEl = row.querySelector('[data-tb-nu]');
+  let nuRatio = null;
+  if (nuEl) { const nb = bgOf(nuEl); nuRatio = con(over(parse(getComputedStyle(nuEl).color), nb), nb); }
+  const back = bgOf(cell), tokens = {};
+  for (const name of tokenNames) tokens[name] = con(over(parse(tokenRgb[name]), back), back);
+  return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), colors, tokens, nu: !!nuEl, nuRatio };
 }
 
 fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai'], results, ok: problems.length === 0 }, null, 2));
