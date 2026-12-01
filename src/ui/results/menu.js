@@ -9,16 +9,27 @@
      "Hisobot shakli va rekvizitlar" → #rs-report-dialog (mazmuni — src/ui/report/app.js, [data-report-bar]).
    • Natija qadamida yuqori paneldagi "Hisobot" (#btn-print) ko'rsatilmaydi: "Hisobot" ga o'tish — qadamning yagona
      asosiy tugmasi (takror tugma bo'lmasligi uchun; joyi saqlanadi — visibility).
+   • P22-4: xuddi shu mexanizm boshqa `[data-more-menu]` konteynerlari uchun ham (masalan, "B tur" sarlavhasi — `typeb`):
+     tugma `.more-btn`, ro'yxat `.more-list[role="menu"]`; bir vaqtda faqat bitta menyu ochiq. Natija menyusining
+     identifikatorlari va API si (window.UCResultsMenu) o'zgarmagan; yangi menyu komponenti yozilmagan.
    CSP: inline skript / onclick yo'q. Global: window.UCResultsMenu.
 ═══════════════════════════════════════════════════════════════ */
 (function () {
   const $ = id => document.getElementById(id);
-  const btn = () => $('btn-results-more');
-  const list = () => $('results-more-menu');
+  /* Joriy (ochiq yoki oxirgi bosilgan) menyu konteyneri; standart — natija menyusi */
+  let cur = null;
+  const resultsBox = () => { const b = $('btn-results-more'); return b && b.closest('[data-more-menu]'); };
+  const box = () => cur || resultsBox();
+  const btnOf = m => m && m.querySelector('.more-btn');
+  const listOf = m => m && m.querySelector('.more-list');
+  const btn = () => btnOf(box());
+  const list = () => listOf(box());
   const items = () => [...list().querySelectorAll('[role="menuitem"]')].filter(el => !el.hidden && !el.disabled);
   const isOpen = () => !!list() && !list().hidden;
 
-  function open(focus) {
+  function open(focus, menu) {
+    if (menu && menu !== box()) close(false);
+    if (menu) cur = menu; else if (!isOpen()) cur = resultsBox();
     if (!btn() || !list()) return;
     list().hidden = false;
     btn().setAttribute('aria-expanded', 'true');
@@ -45,7 +56,7 @@
   function openDialog() {
     const d = dialog();
     if (!d) return;
-    dialogOpener = btn();
+    dialogOpener = $('btn-results-more');
     d.hidden = false;
     const first = d.querySelector('select, button:not([data-rs-dialog-close])') || $('rs-report-dialog-close');
     if (first) first.focus();
@@ -69,11 +80,13 @@
   function onClick(e) {
     const t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#btn-results-more')) { if (isOpen()) close(false); else open('first'); return; }
-    const item = t.closest('#results-more-menu [role="menuitem"]');
+    const mb = t.closest('[data-more-menu] .more-btn');
+    if (mb) { const m = mb.closest('[data-more-menu]'); if (isOpen() && m === box()) close(false); else open('first', m); return; }
+    const item = t.closest('[data-more-menu] .more-list [role="menuitem"]');
     if (item) {
       const action = item.dataset.rsMore;
-      close(!action);                              // eksport / import: fokus tugmaga qaytadi; o'z amali bor bandlar fokusni o'zi boshqaradi
+      const own = action || item.dataset.moreOwnFocus;   // o'z amali fokusni o'zi boshqaradi
+      close(!own);                                 // eksport / import: fokus tugmaga qaytadi
       if (action) run(action);
       return;
     }
@@ -104,7 +117,8 @@
       else if (e.key === 'Tab') close(false);
       return;
     }
-    if (document.activeElement === btn() && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(e.key === 'ArrowUp' ? 'last' : 'first'); }
+    const ab = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-more-menu] .more-btn');
+    if (ab && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(e.key === 'ArrowUp' ? 'last' : 'first', ab.closest('[data-more-menu]')); }
   }
 
   /* Natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (joyi saqlanadi) */
@@ -120,6 +134,12 @@
     const active = document.querySelector('.tab-panel.active');
     syncTopbar(active ? active.id.replace(/^tab-/, '') : '');
   }
-  window.UCResultsMenu = Object.freeze({ open, close, isOpen, openDialog, closeDialog });
+  /* Natija menyusi API si (P22-3) — avvalgidek faqat natija menyusiga tegishli */
+  const resOpen = focus => open(focus, resultsBox());
+  const resIsOpen = () => { const m = resultsBox(); return !!m && !listOf(m).hidden; };
+  const resClose = rf => { if (resIsOpen()) { cur = resultsBox(); close(rf); } };
+  window.UCResultsMenu = Object.freeze({ open: resOpen, close: resClose, isOpen: resIsOpen, openDialog, closeDialog });
+  /* P22-4: umumiy "Ko'proq" menyusi (har qanday [data-more-menu] konteyneri) */
+  window.UCMoreMenu = Object.freeze({ open: (menu, focus) => open(focus || 'first', menu), close, isOpen });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

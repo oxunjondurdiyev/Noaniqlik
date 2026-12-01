@@ -499,7 +499,8 @@ const Results = (() => {
     if (go) go.addEventListener('click', gotoSettings);
   }
   /** Hisob sozlamalari (B tur qadamidagi sozlamalar bo'limi) — o'ng paneldagi tugma va "Ko'proq" menyusi */
-  function gotoSettings() { switchTab('typeb'); const s = document.getElementById('typeb-settings'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); }
+  // P22-4: B tur sozlamalari — ochiladigan bo'lim (#typeb-settings-wrap) ichida
+  function gotoSettings() { switchTab('typeb'); const d = document.getElementById('typeb-settings-wrap'); if (d) d.open = true; const s = document.getElementById('typeb-settings'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); }
 
   /* ── Monte-Karlo paneli (P06) ─────────────────────────────────────
      Hisob Web Worker'da (window.UCMonteCarlo — src/ui/mc/); worker bo'lmasa asosiy oqimda bo'laklab. Progress va
