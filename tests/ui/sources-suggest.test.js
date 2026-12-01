@@ -178,8 +178,11 @@ test('ulash: B tur qadamida tugma (asosiy tugma emas); AI ga bog\'liq emas; qo\'
   const doc = new JSDOM(INDEX).window.document;
   const btn = doc.querySelector('#tab-typeb #btn-typeb-suggest');
   assert.ok(btn);
-  assert.deepEqual([btn.dataset.i18n, btn.classList.contains('btn-primary'), btn.hasAttribute('data-primary'), btn.hidden, btn.hasAttribute('data-ai-open')], ['ss_btn', false, false, false, false]);
-  assert.equal(TR.uz.ss_btn, 'O\'xshash shablonlardan manba taklifi');
+  // P22-4 dan: tugma B tur sarlavhasidagi "Ko'proq" menyusining bandi (menuitem); manbada yashirin — src/js/typeB.js uni
+  // window.UCSourceSuggest yuklangan bo'lsa ko'rsatadi (AI ga bog'liq emas)
+  assert.deepEqual([btn.dataset.i18n, btn.getAttribute('role'), !!btn.closest('#typeb-more-menu'), btn.classList.contains('btn-primary'), btn.hasAttribute('data-primary'), btn.hasAttribute('data-ai-open')], ['tb_more_sources', 'menuitem', true, false, false, false]);
+  assert.equal(TR.uz.tb_more_sources, 'O\'xshash shablonlardan taklif');
+  assert.match(read('src/js/typeB.js'), /it\.hidden = !\(window\.UCSourceSuggest && window\.UCSourceSuggest\.open\);/);
   assert.equal(doc.querySelectorAll('#tab-typeb .panel-footer [data-primary]').length, 1);       // har qadamda bitta asosiy tugma (P22-1)
   assert.match(INDEX, /<script type="module" src="src\/ui\/sources\/app\.js"><\/script>/);
   const app = read('src/ui/sources/app.js'), code = app.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');

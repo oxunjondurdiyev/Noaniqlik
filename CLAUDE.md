@@ -44,7 +44,7 @@ Asosiy hujjatlar: [docs/PLAN.md](docs/PLAN.md) (bosqichlar), [docs/ARCHITECTURE.
 - Pullik ISO standartlariga tayanadigan funksiyalar uchun test manbasi: ochiq manbalar (GTC/MSL, NIST), egasi bergan laboratoriya misollari yoki mustaqil qo'lda hisob (Excel). Manba aniq bo'lmaguncha `unverified`.
 - Brauzerlar: ES modules (2018+); eski brauzerga faqat oddiy ogohlantirish.
 
-## Joriy holat bo'yicha eslatmalar (2026-11-30, P02, P01, P03, P04, P08, P09, P10, P05a, P05b, P06, P07, P11, P12, P13, P14, P16, P20, P18, P22-1, P23, P23b, P22-2, P22-3, P22-7 va P22-4 dan keyin)
+## Joriy holat bo'yicha eslatmalar (2026-12-01, P02, P01, P03, P04, P08, P09, P10, P05a, P05b, P06, P07, P11, P12, P13, P14, P16, P20, P18, P22-1, P23, P23b, P22-2, P22-3, P22-7 va P22-4 dan keyin)
 
 Bu bo'lim qoidalarni bekor qilmaydi — faqat ular hozir qayerda bajarilmasligini ko'rsatadi. Tegishli bosqich tugagach yangilanadi.
 
