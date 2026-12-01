@@ -4968,5 +4968,37 @@
   ],
   "status": "verified",
   "note": "jsdom — uch holat (o'z / parametr / yo'q) va farq belgisi; varaqda birlik maydoni normal va log-normal da"
+ },
+ "REQ-UXF-016": {
+  "code": [
+   "src/ui/tpl/filter.js::applyFilters",
+   "src/ui/tpl/filter.js::facetCounts",
+   "src/ui/tpl/filter.js::sortEntries",
+   "src/ui/tpl/view.js::filtersHTML",
+   "src/ui/tpl/view.js::catalogHTML",
+   "src/ui/tpl/view.js::cardHTML",
+   "src/ui/tpl/app.js::openCatalog",
+   "src/ui/shell/model.js::activeNav"
+  ],
+  "tests": [
+   "tests/templates/filter.test.js",
+   "tests/templates/view.test.js",
+   "tests/ui/shell.test.js"
+  ],
+  "status": "verified",
+  "note": "sof funksiyalar — Node; DOM tuzilmasi — jsdom; haqiqiy brauzerda (1440×900, 1024×768, 834×1194, 390×844; ikki mavzu) — npm run test:screens (CI validation job)"
+ },
+ "REQ-UXF-017": {
+  "code": [
+   "src/ui/tpl/formula.js::formulaHTML",
+   "src/ui/tpl/formula.js::identHTML",
+   "src/ui/tpl/view.js::cardFormulaHTML"
+  ],
+  "tests": [
+   "tests/templates/formula.test.js",
+   "tests/templates/view.test.js"
+  ],
+  "status": "verified",
+  "note": "kutilgan ko'rinishlar aynan (T-01, T-14, TD-01, MV-01); chizishdan keyin 45 builtin shablonning templateHashOf qiymati o'zgarmagan; validate:templates --check toza"
  }
 }
