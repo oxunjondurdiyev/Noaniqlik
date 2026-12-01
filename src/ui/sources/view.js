@@ -18,7 +18,7 @@ export function suggestHTML(m, ctx) {
     const act = done ? `<span data-ss-state="added">${esc(t('ss_added'))}</span>`
       : it.needsUut ? `<button type="button" class="btn btn-outline btn-sm" data-ss="add" data-n="${i}" disabled aria-describedby="ss-uut-hint">${esc(t('ss_add'))}</button> <span class="text-xs text-muted" data-ss-wait="1">${esc(t('ss_uut_wait'))}</span>`
         : `<button type="button" class="btn btn-outline btn-sm" data-ss="add" data-n="${i}">${esc(t('ss_add'))}</button>`;
-    return `<tr data-ss-item="${i}"><td class="mono">${esc(it.input)}</td><td>${esc(it.name)}</td>
+    return `<tr data-ss-item="${i}"><td class="mono">${esc(it.input)}</td><td>${esc(it.name)}${it.unitUnchecked ? ` <span class="badge badge-orange" data-ss-unit="1">${esc(t('ss_unit_unchecked'))}</span>` : ''}</td>
       <td class="mono">${esc(it.kind)}${it.distribution ? ' / ' + esc(it.distribution) : ''}</td>
       <td><span class="mono">${esc(it.fromTemplate.id)}</span>${it.fromTemplate.status === 'DRAFT' ? ` <span class="badge badge-orange" data-ss-draft="1">${esc(t('ss_draft'))}</span>` : ` <span class="badge">${esc(it.fromTemplate.status)}</span>`}</td>
       <td>${act}</td></tr>`;

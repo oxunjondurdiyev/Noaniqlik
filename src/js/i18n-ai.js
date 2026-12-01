@@ -8,6 +8,9 @@
 (function () {
   const EXT = {
     uz: {
+      ai_uut_draft_wait: "Qoralamani saqlash mumkin; DRAFT ga o'tkazish — «kalibrlanayotgan asbob» savoliga javobdan keyin.",
+      ed_uut_required: "AI_DRAFT → DRAFT: avval «Qaysi kirish — kalibrlanayotgan asbob?» savoliga javob bering.",
+      ed_uut_hint: "AI qoralamasi uchun majburiy. Ko'rib chiqishda javob berilgan bo'lsa, bo'sh qoldirish mumkin. Tanlangan kirishga bog'langan MPE / pasport xatosi manbalari shablondan chiqariladi.",
       ai_open_template_draft: "AI yordamida qoralama",
       ai_open_certificate_extract: "AI yordamida sertifikatdan yozuv",
       ai_setup_link: "AI yordamida qoralama (sozlamada yoqiladi)",
@@ -23,7 +26,6 @@
       ai_uut_none: "Yo'q — sinov / to'g'ridan-to'g'ri o'lchash",
       ai_uut_hint: "Kalibrlanayotgan asbobning MPE si, aniqlik klassi yoki pasport xatosi noaniqlik manbai bo'la olmaydi: shu kirishga bog'langan bunday manbalar qoralamadan chiqariladi. Boshqa kirishlardagi pasport xatosi (masalan, etalonniki) qoladi.",
       ai_uut_wait: "avval «kalibrlanayotgan asbob» savoliga javob bering",
-      ai_err_uut_required: "Avval «Qaysi kirish — kalibrlanayotgan asbob?» savoliga javob bering.",
       ai_rej_mpe_source_uut: "kalibrlanayotgan asbobning MPE si / pasport xatosi manba bo'la olmaydi",
       ai_title: "AI yordamchi — faqat qoralama",
       ai_principle: "AI hech narsa hisoblamaydi va natijani o'zgartirmaydi. Har bir taklif sizning tasdig'ingizdan o'tadi; tasdiqlanmagan taklif hisobga, shablonga, reestrga va hisobotga kirmaydi.",
@@ -154,6 +156,9 @@
       ai_own_disabled: "AI yordamchi laboratoriya sozlamalarida o'chirilgan.",
     },
     ru: {
+      ai_uut_draft_wait: "Черновик можно сохранить; перевод в DRAFT — после ответа на вопрос о калибруемом приборе.",
+      ed_uut_required: "AI_DRAFT → DRAFT: сначала ответьте на вопрос «Какая входная величина — калибруемый прибор?».",
+      ed_uut_hint: "Обязательно для черновика AI. Если ответ дан при проверке, можно оставить пустым. Источники MPE / паспортной погрешности, привязанные к выбранной величине, исключаются из шаблона.",
       ai_open_template_draft: "Черновик с помощью AI",
       ai_open_certificate_extract: "Запись из сертификата с помощью AI",
       ai_setup_link: "Черновик с помощью AI (включается в настройках)",
@@ -169,7 +174,6 @@
       ai_uut_none: "Нет — испытание / прямое измерение",
       ai_uut_hint: "MPE, класс точности или паспортная погрешность калибруемого прибора не может быть источником неопределённости: такие источники, привязанные к этой величине, исключаются из черновика. Паспортная погрешность по другим величинам (например, эталона) остаётся.",
       ai_uut_wait: "сначала ответьте на вопрос о калибруемом приборе",
-      ai_err_uut_required: "Сначала ответьте на вопрос «Какая входная величина — калибруемый прибор?».",
       ai_rej_mpe_source_uut: "MPE / паспортная погрешность калибруемого прибора не может быть источником",
       ai_title: "AI-помощник — только черновики",
       ai_principle: "AI ничего не вычисляет и не изменяет результат. Каждое предложение проходит ваше подтверждение; неподтверждённое предложение не попадает в расчёт, шаблон, реестр и отчёт.",
@@ -300,6 +304,9 @@
       ai_own_disabled: "AI-помощник выключен в настройках лаборатории.",
     },
     en: {
+      ai_uut_draft_wait: "The draft can be saved; moving it to DRAFT requires an answer to the “instrument under calibration” question.",
+      ed_uut_required: "AI_DRAFT → DRAFT: first answer the question “Which input is the instrument under calibration?”.",
+      ed_uut_hint: "Required for an AI draft. If it was answered during review, it may be left empty. MPE / specification-error sources bound to the selected input are removed from the template.",
       ai_open_template_draft: "Draft with AI",
       ai_open_certificate_extract: "Entry from a certificate with AI",
       ai_setup_link: "Draft with AI (enabled in settings)",
@@ -315,7 +322,6 @@
       ai_uut_none: "None — testing / direct measurement",
       ai_uut_hint: "The MPE, accuracy class or specification error of the instrument under calibration cannot be an uncertainty source: such sources bound to that input are removed from the draft. A specification error on other inputs (for example, of the reference standard) is kept.",
       ai_uut_wait: "answer the “instrument under calibration” question first",
-      ai_err_uut_required: "First answer the question “Which input is the instrument under calibration?”.",
       ai_rej_mpe_source_uut: "the MPE / specification error of the instrument under calibration cannot be a source",
       ai_title: "AI assistant — drafts only",
       ai_principle: "The AI calculates nothing and never changes a result. Every suggestion needs your confirmation; an unconfirmed suggestion never enters a calculation, a template, the registry or a report.",

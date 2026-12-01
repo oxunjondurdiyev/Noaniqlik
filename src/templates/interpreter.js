@@ -966,9 +966,12 @@ export function canTransition(from, to) {
 }
 
 /** Holatni o'zgartirish (yangi obyekt). APPROVED dan keyin tahrir — faqat newVersion orqali. */
-export function transition(tpl, to, { by = '', at = new Date().toISOString(), note = '' } = {}) {
+export function transition(tpl, to, { by = '', at = new Date().toISOString(), note = '', uutAnswered = false } = {}) {
   if (!canTransition(tpl.status, to)) return { error: 'bad_transition', detail: `${tpl.status} → ${to}` };
   if (tpl.status === 'AI_DRAFT' && String(note || '').trim().length < AI_DRAFT_NOTE_MIN) return { error: 'ai_draft_note_required', detail: `>= ${AI_DRAFT_NOTE_MIN}` };
+  // P22-7 (egasi qarori 2026-12-01): "Qaysi kirish — kalibrlanayotgan asbob?" savoliga javob berilmaguncha AI_DRAFT → DRAFT bloklanadi
+  // (qoralamani SAQLASH bloklanmaydi). Javob shablonga yozilmaydi — chaqiruvchi uni audit izidan yoki muharrirdan oladi.
+  if (tpl.status === 'AI_DRAFT' && uutAnswered !== true) return { error: 'ai_draft_uut_required', detail: 'uutInput' };
   const t = clone(tpl);
   t.status = to;
   if (to === 'APPROVED' && !t.locked) t.locked = [...DEFAULT_LOCKED];

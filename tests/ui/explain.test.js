@@ -1,5 +1,5 @@
 /* P22-7 (audit AI-01): "Tushuntirish" bloki — DETERMINISTIK, AI'siz (src/ui/explain/). Har rejim uchun kamida bitta manba misoli:
-   GUM (zichlik — Excel etaloni), ko'p nuqta (termometr), ko'p chiqishli (JCGM 102:2011 §9.2.2), regressiya (QUAM:2012 A5),
+   GUM (zichlik — Excel etaloni), ko'p nuqta (termometr MS-MK-3, 5 nuqta — faqat joriy nuqta), ko'p chiqishli (JCGM 102:2011 §9.2.2), regressiya (QUAM:2012 A5),
    top-down (Nordtest TR 537 NH₄-N), namuna olish (UfS:2019 A1), sifatli test (AQA:2021 E3), tibbiy (ISO/TS 20914 G1).
    Tekshiriladi: bandlar faqat mavjud ma'lumotdan; matnda "null" / "undefined" yo'q; funksiya kirishni o'zgartirmaydi; AI o'chiq
    holatda ishlaydi (AI moduliga bog'liq emas); natija ekranida — topilmalardan keyin, standart holatda yopiq; bosmaga kirmaydi.
@@ -122,19 +122,18 @@ test('GUM: MCM talab qilinmasa — "talab qilinmaydi"; qaror qoidasi kutilayotga
   assert.equal(one(acc, 'zero_s').accepted, undefined);
 });
 
-test('ko\'p nuqta (termometr): saqlangan nuqtalar yorlig\'i bilan; ko\'p chiqishli (JCGM 102 §9.2.2): har chiqish alohida', () => {
-  const p1 = run('excel-term-p1'), p2 = run('excel-term-p2'), p3 = run('excel-term-p3');
-  const m = explain(p1, null, { t: T('uz'), points: [{ label: '20 °C', result: p2 }, { label: '30 °C', result: p3 }, { label: 'xato', result: { error: 'x' } }, { label: 'bo\'sh' }] });
-  assert.deepEqual([...new Set(m.items.map(i => i.scope || ''))], ['', '20 °C', '30 °C']);
-  for (const s of ['', '20 °C', '30 °C']) assert.ok(m.items.some(i => (i.scope || '') === s && i.code === 'budget_dominant') && m.items.some(i => (i.scope || '') === s && i.code === 'k_reason'));
-  const top2 = p2.budget.reduce((a, b) => (Math.abs(b.share) > Math.abs(a.share) ? b : a));
-  assert.ok(one(m, 'budget_dominant', '20 °C').text.includes(top2.name));
+test('ko\'p chiqishli (JCGM 102 §9.2.2): har chiqish alohida; model faqat berilgan (joriy) natijani tushuntiradi', () => {
+  const p1 = run('excel-term-p1'), p2 = run('excel-term-p2');
+  // `points` kabi qo'shimcha parametr e'tiborga olinmaydi — ko'p nuqtada chaqiruvchi faqat joriy nuqta natijasini beradi
+  const m = explain(p1, null, { t: T('uz'), points: [{ label: '20 °C', result: p2 }] });
+  assert.ok(m.items.every(i => i.scope === undefined));
+  assert.deepEqual(m, explain(p1, null, { t: T('uz') }));
   const mv = RESULTS.multivariate();
   assert.equal(mv.mode, 'MULTIVARIATE');
   const v = explain(mv, null, { t: T('uz') });
   assert.deepEqual([...new Set(v.items.map(i => i.scope))], [...mv.symbols]);
   for (const s of mv.symbols) {
-    assert.ok(one(v, 'k_reason', s).text.includes('ν_eff = ∞') || one(v, 'k_reason', s).text.includes('∞'));
+    assert.ok(one(v, 'k_reason', s).text.includes('∞'));
     assert.ok(one(v, 'budget_dominant', s));
   }
 });
@@ -268,15 +267,36 @@ test('natija ekrani: "Tushuntirish" — topilmalardan keyin, KPI dan oldin, asos
   doc.querySelector('#results-content details[data-explain="gum"]').dispatchEvent(new w.Event('toggle'));
 });
 
-test('ko\'p nuqtali hisob: saqlangan boshqa nuqtalar yorlig\'i bilan; ko\'p chiqishli natija ekranida ham blok bor', () => {
-  const c1 = caseOf('excel-term-p1').modelSpec.state, c2 = caseOf('excel-term-p2').modelSpec.state;
-  const r1 = E.evaluate(c1), r2 = E.evaluate(c2);
-  w.appState.set({ template: null, acceptances: {}, ...c1, settings: { ...c1.settings, autoMcm: false }, combined: r1,
-    points: [{ id: 'p1', label: '10 °C', result: r1, snapshot: {} }, { id: 'p2', label: '20 °C', result: r2, snapshot: {} }], currentPoint: 'p1' });
-  const scopes = [...doc.querySelectorAll('#results-content [data-explain] .explain-scope')].map(x => x.textContent);
-  assert.deepEqual([...new Set(scopes)], ['20 °C']);                                           // joriy nuqta — yorliqsiz, takrorlanmaydi
-  const mvCase = caseOf('jcgm102-9-2-2-guf');
-  const mvState = mvCase.modelSpec.state;
+test('ko\'p nuqtali hisob (termometr MS-MK-3, 5 nuqta): "Tushuntirish" FAQAT joriy nuqta uchun; nuqta almashsa yangilanadi', () => {
+  const ids = [1, 2, 3, 4, 5].map(n => 'excel-term-p' + n);
+  const states = ids.map(id => caseOf(id).modelSpec.state);
+  w.appState.set({ points: [], currentPoint: null, template: null, acceptances: {} });
+  states.forEach((st, n) => {
+    w.appState.set({ template: null, acceptances: {}, ...st, settings: { ...st.settings, autoMcm: false }, combined: E.evaluate(st), currentPoint: null });
+    const res = w.Points.save('P' + (n + 1));
+    assert.ok(!res || !res.error);
+  });
+  const pts = w.appState.get('points');
+  assert.equal(pts.length, 5);
+  const block = () => doc.querySelector('#results-content [data-results-block="explain"] details[data-explain="gum"]');
+  const texts = () => [...block().querySelectorAll('.explain-item .explain-text')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
+  const expected = n => explain(pts[n].result, null, { t: T('uz'), mcmState: E.mcmState(pts[n].result, null) }).items;
+  const seen = [];
+  for (const n of [0, 3, 1, 4, 2]) {                                                            // nuqta almashtirish — istalgan tartibda
+    w.Points.load(pts[n].id);
+    assert.equal(w.appState.get('currentPoint'), pts[n].id);
+    assert.equal(doc.querySelector('#results-content [data-status-chip="point"]').textContent, `Nuqta ${n + 1} / 5`);
+    const exp = expected(n);
+    assert.equal(block().querySelectorAll('.explain-item').length, exp.length, 'faqat joriy nuqta bandlari');
+    assert.equal(block().querySelector('.explain-scope'), null, 'boshqa nuqtalar bandlari yo\'q');
+    exp.forEach((it, k) => assert.ok(texts()[k].includes(it.text), `P${n + 1}: ${it.code}`));
+    seen.push(texts().join('|'));
+  }
+  assert.ok(new Set(seen).size >= 2, 'nuqta almashganda blok mazmuni o\'zgaradi');
+  // bitta nuqtaning bandlari soni — 5 nuqta yig'indisi emas
+  assert.ok(block().querySelectorAll('.explain-item').length <= 8);
+  // ko'p chiqishli natija ekranida ham blok bor
+  const mvState = caseOf('jcgm102-9-2-2-guf').modelSpec.state;
   const mv = E.evaluate(mvState);
   w.appState.set({ points: [], currentPoint: null, template: null, acceptances: {}, ...mvState, settings: { ...(mvState.settings || {}), autoMcm: false }, combined: mv });
   const blk = doc.querySelector('#results-content [data-results-block="explain"] details[data-explain]');

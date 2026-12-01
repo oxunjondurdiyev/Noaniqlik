@@ -19,3 +19,21 @@ export function isMpeFlagged(source) {
 
 /** "Kalibrlanayotgan asbob yo'q" javobi (sinov / to'g'ridan-to'g'ri o'lchash). */
 export const UUT_NONE = '@none';   // belgi (symbol) bo'la olmaydigan qiymat — kirish nomi bilan to'qnashmaydi
+
+/**
+ * "Kalibrlanayotgan asbob" javobini shablonga qo'llash (yangi obyekt): O'SHA kirishga bog'langan belgili manbalar
+ * (MPE kalit so'zi yoki `specification`) chiqariladi. UUT_NONE / bo'sh / noma'lum belgi — hech narsa chiqarilmaydi.
+ * Javob shablonga YOZILMAYDI.
+ * @returns {{template:object, dropped:string[]}}  dropped — chiqarilgan manbalar `id` lari
+ */
+export function dropUutSources(tpl, uutInput) {
+  const t = JSON.parse(JSON.stringify(tpl));
+  const list = Array.isArray(t.typeBSources) ? t.typeBSources : [];
+  const known = (t.inputs || []).some(i => i.symbol === uutInput);
+  const dropped = known ? list.filter(s => s.input === uutInput && isMpeFlagged(s)).map(s => s.id) : [];
+  t.typeBSources = list.filter(s => !dropped.includes(s.id));
+  return { template: t, dropped };
+}
+
+/** Javob yaroqlimi: kirish belgilaridan biri yoki UUT_NONE. */
+export const isUutAnswer = (tpl, v) => v === UUT_NONE || ((tpl && tpl.inputs) || []).some(i => i.symbol === v);

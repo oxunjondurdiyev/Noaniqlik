@@ -14,11 +14,11 @@ document.addEventListener('toggle', e => {
 }, true);
 
 window.UCExplain = Object.freeze({
-  /** @param {{key?:string, mcmState?:string, points?:object[]}} [opts] */
+  /** @param {{key?:string, mcmState?:string}} [opts] */
   html(result, spec, opts = {}) {
     const ctx = { t: k => window.i18n.t(k), esc: window.escHtml };
     const key = opts.key || 'gum';
-    return explainHTML(explain(result, spec, { lang: window.i18n.lang, t: ctx.t, mcmState: opts.mcmState, points: opts.points }), ctx, { key, open: open.has(key) });
+    return explainHTML(explain(result, spec, { lang: window.i18n.lang, t: ctx.t, mcmState: opts.mcmState }), ctx, { key, open: open.has(key) });
   },
 });
 
