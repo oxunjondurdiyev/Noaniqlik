@@ -752,7 +752,7 @@
       <!-- TAB: TYPE B -->
       <div class="tab-panel" id="tab-typeb">
         <!-- P22-4: sarlavha bir qator — "+ Manba qo'shish" va "Ko'proq" menyusi (mexanizm — src/ui/results/menu.js, umumiy
-             [data-more-menu]). "Reestrdan tanlash" (src/ui/lab/app.js) menyu ichida; P22-7 bandi faqat window.UCSources bo'lsa. -->
+             [data-more-menu]). "Reestrdan tanlash" (src/ui/lab/app.js) menyu ichida; P22-7 bandi (#btn-typeb-suggest; bosish — src/ui/sources/app.js) faqat window.UCSourceSuggest bo'lsa ko'rinadi. -->
         <div class="panel-header typeb-header">
           <h2 class="panel-title" data-i18n="typeb_title">Type B Uncertainty</h2>
           <div class="typeb-actions">
@@ -766,7 +766,7 @@
               </button>
               <div class="more-list" id="typeb-more-menu" role="menu" aria-labelledby="btn-typeb-more" hidden>
                 <button type="button" role="menuitem" tabindex="-1" class="more-item" id="btn-typeb-registry" data-more-own-focus="1" data-i18n="lb_pick_btn">Select from registry</button>
-                <button type="button" role="menuitem" tabindex="-1" class="more-item" data-tb-more="sources" data-more-own-focus="1" data-i18n="tb_more_sources" hidden>Suggest from similar templates</button>
+                <button type="button" role="menuitem" tabindex="-1" class="more-item" id="btn-typeb-suggest" data-tb-more="sources" data-more-own-focus="1" data-i18n="tb_more_sources" hidden>Suggest from similar templates</button>
                 <button type="button" role="menuitem" tabindex="-1" class="more-item" data-tb-more="settings" data-more-own-focus="1" data-i18n="tb_more_settings">Correlation and coverage settings</button>
               </div>
             </div>
