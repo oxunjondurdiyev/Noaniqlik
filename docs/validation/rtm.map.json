@@ -4900,5 +4900,32 @@
   ],
   "status": "verified",
   "note": "jsdom — menyu klaviaturasi, eksport bandi haqiqiy src/ui/io/app.js delegatsiyasi bilan; \"Hisobot\" so'zli ko'rinadigan tugmalar soni haqiqiy brauzerda — npm run test:screens"
+ },
+ "REQ-UXF-014": {
+  "code": [
+   "src/js/typeB.js::renderTable",
+   "src/js/typeB.js::renderList",
+   "src/js/typeB.js::openSettings",
+   "src/ui/results/menu.js",
+   "index.html",
+   "src/css/sheet.css"
+  ],
+  "tests": [
+   "tests/ui/typeb-table.test.js",
+   "tests/ui/sheet.test.js"
+  ],
+  "status": "verified",
+  "note": "jsdom — u(xᵢ) dvigatel bilan aynan teng (9 taqsimot, ifoda, β, d, ko'paytuvchi); 5-qator 1440×900 da, kontrast, ≥ 44 px, surilish — haqiqiy brauzerda (npm run test:screens, uch holat)"
+ },
+ "REQ-UXF-015": {
+  "code": [
+   "src/js/typeB.js::unitInfo",
+   "src/js/typeB.js::paramUnit"
+  ],
+  "tests": [
+   "tests/ui/typeb-table.test.js"
+  ],
+  "status": "verified",
+  "note": "jsdom — uch holat (o'z / parametr / yo'q) va farq belgisi; varaqda birlik maydoni normal va log-normal da"
  }
 }
