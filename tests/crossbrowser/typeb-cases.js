@@ -3,7 +3,8 @@
      density  — `legacy-density` namunasi (6 manba, birliklar g / cm³);
      multi    — termometr MS-MK-3 (`legacy-thermometer`, 8 manba, ko'p nuqta);
      template — `T-01` shabloni (normal taqsimotli sertifikat manbalari, kRequired; quyidagi qiymatlar FAQAT ekran sinovi
-                uchun o'quv namunasi — metrologik test emas, kutilgan natija tekshirilmaydi; results-cases.js bilan bir xil). */
+                uchun o'quv namunasi — metrologik test emas, kutilgan natija tekshirilmaydi; results-cases.js bilan bir xil;
+                + bitta manbada chekli ν = 12 — u(xᵢ) katagidagi "ν = …" belgisi hover kontrasti tekshiruvida o'lchanishi uchun). */
 async function useTemplate(page, id) {
   await page.evaluate(() => window.UCTemplates.openCatalog());
   await page.waitForSelector(`[data-tpl-use^="${id}@"]`);
@@ -30,7 +31,7 @@ export const TYPEB_CASES = [
       const half = { F_cert: '150', F_res: '10', d0_cert: '0.004', d0_res: '0.001' };
       window.appState.set({
         n: 3, measurements: { F: ['52010', '52080', '51950'], d0: ['10.002', '10.004', '9.998'] },
-        typeB: st.typeB.map(b => ({ ...b, halfWidth: half[b.sourceId] || '', ...(b.kRequired ? { k: '2' } : {}) })),
+        typeB: st.typeB.map(b => ({ ...b, halfWidth: half[b.sourceId] || '', ...(b.kRequired ? { k: '2' } : {}), ...(b.sourceId === 'F_res' ? { nu: '12' } : {}) })),
       });
       window.UCShell.goStep('model'); window.UCShell.goStep('data');
     });
