@@ -163,7 +163,9 @@ test('P22-7 kirish nuqtalari: faqat shablonlar katalogi (a) va etalonlar reestri
   const doc = new JSDOM(read('index.html')).window.document;
   const open = [...doc.querySelectorAll('[data-ai-open]')];
   assert.deepEqual(open.map(b => [b.dataset.aiOpen, b.hidden, !!b.closest('.tpl-toolbar')]), [['template_draft', true, true]]);
-  assert.equal(doc.querySelector('.topbar-right [data-ai-open], #app [data-ai-open]'), null);    // yuqori panelda AI tugmasi yo'q
+  // yuqori panelda va boshqa yorliqlarda AI tugmasi yo'q (P22-5: katalog qobiq ichida — `#tab-templates`; kirish nuqtasi o'sha bitta)
+  assert.equal(doc.querySelector('.topbar [data-ai-open], #side-nav [data-ai-open]'), null);
+  assert.deepEqual([...doc.querySelectorAll('#app [data-ai-open]')].map(b => b.closest('.tab-panel').id), ['tab-templates']);
   const setup = [...doc.querySelectorAll('[data-ai-setup]')];
   assert.deepEqual(setup.map(b => [b.dataset.aiSetup, b.hasAttribute('data-open-lab'), b.dataset.i18n, !!b.closest('.tpl-toolbar')]), [['template_draft', true, 'ai_setup_link', true]]);
   assert.equal(TR.uz.ai_setup_link, 'AI yordamida qoralama (sozlamada yoqiladi)');

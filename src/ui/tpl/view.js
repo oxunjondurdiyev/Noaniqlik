@@ -5,9 +5,11 @@
    Hodisalar — data-* atributlari, ulash src/ui/tpl/app.js da (inline handler yo'q, CSP).
    Node'da test qilinadi: tests/templates/view.test.js.
 ═══════════════════════════════════════════════════════════════ */
-import { tr, matchTemplate } from '../../templates/interpreter.js';
+import { tr } from '../../templates/interpreter.js';
+import { SECTION_ORDER, FACETS, FACET_KEYS, BETA_MODES, emptyFilters, cleanFilters, activeCount, applyFilters, facetCounts, sortEntries, sectionOf, modeOf, isExampleQuery } from './filter.js';
+import { formulaHTML, identHTML } from './formula.js';
 
-export const SECTION_ORDER = ['construction', 'food_chem', 'electrical', 'calibration', 'general'];
+export { SECTION_ORDER, isExampleQuery };
 
 export function hasDemo(tpl) {
   return !!((tpl.sampleData && tpl.sampleData.demo) || (tpl.points || []).some(p => p.demo) || (tpl.regression && tpl.regression.demo));
@@ -61,6 +63,40 @@ export function validationLineHTML(v, ctx) {
   return `<div class="tpl-report-validation" data-report-validation="${ctx.esc(v.status)}" data-report-validation-reason="${ctx.esc(v.reason || '')}">${ctx.esc(text)}</div>`;
 }
 
+/** P22-5: kartadagi IXCHAM validatsiya belgisi — to'liq matn (sabab, manba, Δ) `title` da va "Batafsil" ichida (`descId`). */
+export function validationChip(tpl, local, ctx, descId) {
+  const v = ctx.validationOf ? ctx.validationOf(tpl, local) : null;
+  const desc = descId ? ` aria-describedby="${ctx.esc(descId)}"` : '';
+  if (!v || v.status !== 'verified') {
+    const reason = v && v.reason ? v.reason : 'no_record';
+    const tip = ctx.t('tplv_unverified') + (reason !== 'no_record' ? ' (' + ctx.t('tplv_why_' + reason) + ')' : '');
+    return `<span class="badge tpl-vchip" data-tpl-vchip="unverified" data-tpl-vchip-reason="${ctx.esc(reason)}" title="${ctx.esc(tip)}"${desc}>${ctx.esc(ctx.t('tpl_v_unverified'))}</span>`;
+  }
+  const tip = fillText(ctx.t('tplv_verified'), { source: v.source, clause: v.clause, d: deltaText(v.relDiff) }) +
+    (v.known.length ? '; ' + fillText(ctx.t('tplv_known'), { ids: v.known.join(', ') }) : '');
+  return `<span class="badge badge-green tpl-vchip" data-tpl-vchip="verified" title="${ctx.esc(tip)}"${desc}>${ctx.esc(ctx.t('tpl_v_verified'))}</span>`;
+}
+
+/** Usul belgisi (filtrdagi nom bilan); mikrobiologiya — BETA belgisi va izoh (P22-2 `mt_beta_note`). */
+export function modeLabelHTML(mode, ctx) {
+  const beta = BETA_MODES.includes(mode);
+  return ctx.esc(ctx.t('tpl_mode_' + mode)) + (beta ? ` <span class="tpl-beta" data-tpl-beta="1">${ctx.esc(ctx.t('mt_beta'))}</span>` : '');
+}
+const modeTitle = (mode, ctx) => (BETA_MODES.includes(mode) ? ` title="${ctx.esc(ctx.t('mt_beta_note'))}"` : '');
+
+/** DOM identifikatori uchun xavfsiz kalit (aria-describedby) */
+const domId = key => 'tplv-' + String(key).replace(/[^A-Za-z0-9_-]/g, c => '_' + c.charCodeAt(0).toString(16));
+
+/** Kartadagi formula: o'qiladigan ko'rinish (src/ui/tpl/formula.js); xom matn — title, aria-label va data-formula-raw da.
+    Formula bo'sh bo'lsa — o'lchanuvchi belgisi (avvalgidek). */
+export function cardFormulaHTML(tpl, ctx) {
+  const raw = (tpl.model && tpl.model.formula) || '';
+  if (!raw) return `<div class="tpl-card-formula mono">${ctx.esc((tpl.measurand || {}).symbol)}</div>`;
+  const params = (tpl.inputs || []).map(i => i.symbol).filter(x => typeof x === 'string' && x);
+  return `<div class="tpl-card-formula mono" role="math" title="${ctx.esc(raw)}" aria-label="${ctx.esc(raw)}" data-formula-raw="${ctx.esc(raw)}">${formulaHTML(raw, { esc: ctx.esc, params })}</div>`;
+}
+
+/** Katalog kartasi (P22-5): ko'rinadigan qism ixcham; qolgani — "Batafsil" ichida. */
 export function cardHTML(entry, ctx) {
   const { tpl, local } = entry;
   const key = `${tpl.id}@${tpl.version}`;
@@ -71,6 +107,10 @@ export function cardHTML(entry, ctx) {
           `<option value="${ctx.esc(v.id)}" ${v.id === (tpl.defaultVariant || variants[0].id) ? 'selected' : ''}>${ctx.esc(tr(v.title, ctx.lang))}</option>`).join('')}</select></label>`
     : '';
   const oq = (tpl.openQuestions || []).length;
+  const inputs = tpl.inputs || [];
+  const nB = (tpl.typeBSources || []).length;
+  const mode = modeOf(tpl);
+  const descId = domId(key);
   return `
     <article class="tpl-card" data-tpl-card="${ctx.esc(key)}">
       <header class="tpl-card-head">
@@ -78,16 +118,28 @@ export function cardHTML(entry, ctx) {
         <span class="tpl-card-badges">${tpl.origin === 'example' ? `<span class="badge badge-blue" data-tpl-example="1" title="${ctx.esc(ctx.t('tpl_example_hint'))}">${ctx.esc(ctx.t('tpl_example_badge'))}</span>` : ''}${statusBadge(tpl.status, ctx)}</span>
       </header>
       <h3 class="tpl-card-title">${ctx.esc(tr(tpl.title, ctx.lang))}</h3>
-      <div class="tpl-card-formula mono">${ctx.esc(tpl.model.formula || tpl.measurand.symbol)}</div>
+      ${cardFormulaHTML(tpl, ctx)}
       <dl class="tpl-meta">
         <dt>${ctx.esc(ctx.t('tpl_standards'))}</dt><dd>${standardsLine(tpl, ctx)}</dd>
         <dt>${ctx.esc(ctx.t('tpl_labs'))}</dt><dd>${tpl.labCount === null || tpl.labCount === undefined ? '—' : ctx.esc(tpl.labCount)}</dd>
-        ${oq ? `<dt>${ctx.esc(ctx.t('tpl_open_q'))}</dt><dd>${ctx.esc(oq)}</dd>` : ''}
       </dl>
-      ${validationBadge(tpl, local, ctx)}
-      ${hasDemo(tpl) ? `<div class="tpl-demo" data-demo-warning="1">⚠ ${ctx.esc(ctx.t('tpl_demo_badge'))}</div>` : ''}
-      ${local ? `<div class="text-xs text-muted">${ctx.esc(ctx.t('tpl_local_copy'))}</div>` : ''}
+      <div class="tpl-card-tags">
+        <span class="badge tpl-mode" data-tpl-mode="${ctx.esc(mode)}"${modeTitle(mode, ctx)}>${modeLabelHTML(mode, ctx)}</span>
+        ${validationChip(tpl, local, ctx, descId)}
+      </div>
       ${variantSel}
+      <details class="tpl-more" data-tpl-more="1">
+        <summary>${ctx.esc(ctx.t('tpl_more'))}</summary>
+        <div class="tpl-more-body">
+          <div id="${ctx.esc(descId)}">${validationBadge(tpl, local, ctx)}</div>
+          ${inputs.length ? `<div class="tpl-more-row" data-tpl-inputs="1"><span class="tpl-more-key">${ctx.esc(ctx.t('tpl_inputs'))}</span>
+            <ul class="tpl-inputs">${inputs.map(i => `<li><span class="mono">${identHTML(i.symbol, ctx.esc)}</span>${i.unit ? `<span class="text-muted">, ${ctx.esc(i.unit)}</span>` : ''}</li>`).join('')}</ul></div>` : ''}
+          <div class="tpl-more-row" data-tpl-typeb-count="${ctx.esc(nB)}"><span class="tpl-more-key">${ctx.esc(ctx.t('tpl_typeb_count'))}</span> <span>${ctx.esc(nB)}</span></div>
+          <div class="tpl-more-row" data-tpl-open-q="${ctx.esc(oq)}"><span class="tpl-more-key">${ctx.esc(ctx.t('tpl_open_q'))}</span> <span>${ctx.esc(oq)}</span></div>
+          ${hasDemo(tpl) ? `<div class="tpl-demo" data-demo-warning="1">⚠ ${ctx.esc(ctx.t('tpl_demo_badge'))}</div>` : ''}
+          ${local ? `<div class="text-xs text-muted" data-tpl-local="1">${ctx.esc(ctx.t('tpl_local_copy'))}</div>` : ''}
+        </div>
+      </details>
       <footer class="tpl-card-actions">
         <button type="button" class="btn btn-primary btn-sm" data-tpl-use="${ctx.esc(key)}" ${tpl.status === 'RETIRED' ? 'disabled' : ''}>${ctx.esc(ctx.t('tpl_btn_use'))}</button>
         <button type="button" class="btn btn-ghost btn-sm" data-tpl-edit="${ctx.esc(key)}">${ctx.esc(ctx.t('tpl_btn_edit'))}</button>
@@ -95,18 +147,47 @@ export function cardHTML(entry, ctx) {
     </article>`;
 }
 
-/** P22-1: "Namuna" belgisi matni bo'yicha so'rov (istalgan tilda, kamida 3 harf) — o'quv namunalarini (`origin: 'example'`) topadi.
-    @param {string[]} words belgi matni uch tilda (ctx.exampleWords — i18n dan) */
-export function isExampleQuery(query, words) {
-  const q = String(query || '').trim().toLowerCase();
-  return q.length >= 3 && (words || []).some(w => { const x = String(w).toLowerCase(); return x.startsWith(q) || q.startsWith(x); });
+/* ─── P22-5: filtrlar ─── */
+const FACET_LABEL = { section: v => 'tpl_fs_' + v, domain: v => 'tpl_fd_' + v, status: v => 'tpl_fst_' + v, mode: v => 'tpl_mode_' + v };
+
+/** Bitta filtr guruhi: <fieldset> + <legend>, tugmalar aria-pressed bilan; har qiymat yonida soni; 0 — ko'rinadi, lekin disabled. */
+function facetHTML(key, filters, counts, ctx) {
+  const cur = filters[key];
+  const btn = (value, labelHTML, extra = '') => {
+    const n = counts[key][value], on = cur === value;
+    return `<button type="button" class="tpl-chip" data-tpl-filter="${ctx.esc(key)}" data-value="${ctx.esc(value)}" aria-pressed="${on}"${n === 0 && !on ? ' disabled' : ''}${extra}>` +
+      `<span class="tpl-chip-label">${labelHTML}</span> <span class="tpl-chip-n">${ctx.esc(n)}</span></button>`;
+  };
+  return `<fieldset class="tpl-facet" data-tpl-facet="${ctx.esc(key)}"><legend>${ctx.esc(ctx.t('tpl_f_' + key))}</legend><div class="tpl-facet-list">` +
+    btn('', ctx.esc(ctx.t('tpl_f_all'))) +
+    FACETS[key].map(v => (key === 'mode' ? btn(v, modeLabelHTML(v, ctx), modeTitle(v, ctx)) : btn(v, ctx.esc(ctx.t(FACET_LABEL[key](v)))))).join('') +
+    '</div></fieldset>';
 }
 
-/** Bo'limlarga ajratilgan katalog (qidiruv standart shifri, ID yoki nomi bo'yicha) */
-export function catalogHTML(entries, query, ctx) {
-  const shown = entries.filter(e => matchTemplate(e.tpl, query) || (e.tpl.origin === 'example' && isExampleQuery(query, ctx.exampleWords)));
-  if (!shown.length) return `<p class="text-muted tpl-empty">${ctx.esc(ctx.t('tpl_empty'))}</p>`;
-  const groups = SECTION_ORDER.map(sec => [sec, shown.filter(e => (e.tpl.section || 'general') === sec)]).filter(([, l]) => l.length);
+/**
+ * Filtrlar paneli. `ctx.compact` (telefon, < 720 px) — <details> ichida: "Filtrlar (tanlanganlar soni)"; `ctx.filtersOpen` — ochiqligi.
+ * "Filtrlarni tozalash" faqat biror filtr tanlanganda.
+ */
+export function filtersHTML(entries, filters, query, ctx) {
+  const f = cleanFilters(filters);
+  const counts = facetCounts(entries, f, query, ctx);
+  const n = activeCount(f);
+  const body = `<div class="tpl-facets">${FACET_KEYS.map(k => facetHTML(k, f, counts, ctx)).join('')}</div>` +
+    (n ? `<button type="button" class="btn btn-ghost btn-sm tpl-filter-clear" data-tpl-filter-clear="filters">${ctx.esc(ctx.t('tpl_f_clear'))}</button>` : '');
+  if (!ctx.compact) return `<div class="tpl-filters" data-tpl-filters="wide" data-tpl-filter-count="${n}">${body}</div>`;
+  return `<details class="tpl-filters" data-tpl-filters="compact" data-tpl-filter-count="${n}"${ctx.filtersOpen ? ' open' : ''}>` +
+    `<summary>${ctx.esc(ctx.t('tpl_f_title'))} (${n})</summary>${body}</details>`;
+}
+
+/** Bo'limlarga ajratilgan katalog: qidiruv (standart shifri, ID yoki nomi) VA filtrlar; har bo'lim ichida saralangan;
+    filtrdan keyin bo'sh qolgan bo'lim chiqmaydi. */
+export function catalogHTML(entries, query, ctx, filters) {
+  const shown = applyFilters(entries, filters || emptyFilters(), query, ctx);
+  if (!shown.length) {
+    return `<div class="tpl-empty" data-tpl-empty="1"><p class="text-muted">${ctx.esc(ctx.t('tpl_f_none'))}</p>` +
+      `<button type="button" class="btn btn-outline btn-sm" data-tpl-filter-clear="all">${ctx.esc(ctx.t('tpl_f_clear'))}</button></div>`;
+  }
+  const groups = SECTION_ORDER.map(sec => [sec, sortEntries(shown.filter(e => sectionOf(e.tpl) === sec))]).filter(([, l]) => l.length);
   return groups.map(([sec, list]) => `
     <section class="tpl-section" data-section="${ctx.esc(sec)}">
       <h2 class="tpl-section-title">${ctx.esc(ctx.t('tpl_sec_' + sec))} <span class="text-muted text-sm">${list.length} ${ctx.esc(ctx.t('tpl_count'))}</span></h2>

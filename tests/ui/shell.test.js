@@ -153,7 +153,8 @@ test('Ctrl+K (P22-2): eski nomlar bilan ham topiladi — uch tilda; usul bandlar
     }
     // har bir usul va menyu bandi qidiruvda bor
     for (const m of METHODS.filter(x => x.key !== 'AUTO')) assert.ok(items.some(i => i.target.method === m.key), m.key);
-    for (const a of ['home', 'new', 'templates', 'saved', 'settings', 'manual']) assert.ok(items.some(i => i.target.action === a), a);
+    for (const a of ['home', 'new', 'saved', 'settings', 'manual']) assert.ok(items.some(i => i.target.action === a), a);
+    assert.ok(items.some(i => i.target.nav === 'templates'), 'P22-5: "Shablonlar" — yorliq (nav), amal emas');
   }
 });
 
@@ -225,7 +226,9 @@ test('chap menyu (P22-2): amal bandlari mavjud ishlovchilar orqali; 1-qadamda "S
   const doc = new JSDOM(read('index.html')).window.document;
   const act = k => doc.querySelector(`#side-nav [data-nav-action="${k}"]`);
   assert.ok(act('home').hasAttribute('data-go-home'), 'Bosh sahifa — mavjud ishlovchi (src/ui/home/app.js)');
-  assert.ok(act('templates').hasAttribute('data-open-templates'), 'Shablonlar — openCatalog');
+  // P22-5: "Shablonlar" — amal bandi emas, qobiq ichidagi yorliq (`#tab-templates`); switchTab orqali ochiladi
+  assert.equal(act('templates'), null);
+  assert.ok(doc.querySelector('#side-nav [data-nav="templates"]'), 'Shablonlar — data-nav (go → switchTab)');
   assert.ok(act('settings').hasAttribute('data-open-lab'), 'Sozlamalar va ma\'lumotlar — mavjud laboratoriya sozlamalari oynasi');
   assert.ok(act('new') && act('saved') && act('manual'));
   // amal bandlari yorliq almashtirmaydi (data-nav yo'q); har birida ikonka va qisqa nom (tor ustun uchun)
@@ -252,6 +255,67 @@ test('chap menyu (P22-2): amal bandlari mavjud ishlovchilar orqali; 1-qadamda "S
   const tplApp = read('src/ui/tpl/app.js');
   assert.match(tplApp, /closest\('\[data-open-templates\]'\)\) \{ openCatalog\(\)/);
   assert.equal((tplApp.match(/closest\('\[data-open-templates\]'\)/g) || []).length, 1, 'ishlovchi bir marta ulangan');
+});
+
+test('P22-5: katalog — qobiq ichidagi yorliq (#tab-templates); menyuda "Shablonlar" faol; stepper yo\'q; menyu 9 band', async () => {
+  const { NAV, MENU, WORKFLOW_TABS, activeNav, activeStep, sectionLabelKey } = await load();
+  assert.equal(MENU.length, 9);
+  const item = NAV.find(n => n.key === 'templates');
+  assert.deepEqual([item.tab, item.action, item.menu], ['templates', undefined, undefined]);
+  for (const last of ['gum', 'home', 'lab-qc', undefined]) assert.equal(activeNav('templates', 'standards', last), 'templates');
+  assert.ok(!WORKFLOW_TABS.includes('templates'), 'GUM qadamlari stepper\'i bu yorliqda ko\'rinmaydi');
+  assert.equal(activeStep('templates', 'model'), null);
+  assert.equal(sectionLabelKey('templates', 'qc'), 'sh_n_templates');
+  const doc = new JSDOM(read('index.html')).window.document;
+  const panel = doc.getElementById('tab-templates');
+  assert.ok(panel && panel.classList.contains('tab-panel') && panel.closest('#app #main-content'), 'katalog — #app qobig\'i ichidagi yorliq paneli');
+  assert.equal(doc.getElementById('templates-screen'), null, 'alohida ekran olib tashlangan');
+  assert.equal(doc.querySelector('.overlay-screen #tpl-catalog'), null);
+  assert.ok(doc.querySelector('.tab-btn[data-tab="templates"]'), 'switchTab uchun yorliq tugmasi');
+  // "← Orqaga" va katalog ichidagi til tanlovi yo'q (menyu bor, til yuqori panelda)
+  assert.equal(doc.getElementById('tpl-btn-back'), null);
+  assert.equal(panel.querySelector('.lang-switcher, [data-lang]'), null);
+  // asboblar qatori: qidiruv, "Yangi shablon", "Import", AI (P22-7 dagidek); "Laboratoriya sozlamalari" / "Ma'lumotlar" tugmalari yo'q
+  const bar = panel.querySelector('.tpl-toolbar');
+  assert.deepEqual([...bar.children].map(el => el.id || (el.dataset.aiOpen ? 'ai-open' : el.dataset.aiSetup ? 'ai-setup' : '?')), ['tpl-search', 'tpl-btn-new', 'tpl-btn-import', 'ai-open', 'ai-setup']);
+  assert.equal(panel.querySelector('[data-open-data]'), null);
+  assert.equal(panel.querySelector('[data-i18n="tpl_btn_lab"], [data-i18n="tpl_btn_data"]'), null);
+  assert.equal(panel.querySelector('.btn-primary, [data-primary]'), null, 'statik panelda yangi btn-primary yo\'q (asosiy tugma — kartadagi "Hisoblash")');
+  assert.ok(panel.querySelector('#tpl-filters') && panel.querySelector('#tpl-catalog'));
+  assert.equal(panel.querySelector('[style]'), null, 'inline uslub yo\'q');
+  // kirish nuqtalari: Bosh sahifa kartasi va Model qadamidagi tugma — data-open-templates; menyu — data-nav
+  assert.ok(doc.querySelector('#dash-screen [data-home-templates][data-open-templates]'));
+  assert.ok(doc.querySelector('#tab-model [data-model-template][data-open-templates]'));
+  // katalog FAQAT switchTab orqali ochiladi; chizish — tabchange hodisasida; filtr holati saqlanmaydi
+  const tplApp = read('src/ui/tpl/app.js');
+  assert.match(tplApp, /if \(!catalogActive\(\)\) window\.switchTab\(CATALOG_TAB\)/);
+  assert.match(tplApp, /addEventListener\('tabchange', e => \{ if \(e\.detail && e\.detail\.tab === CATALOG_TAB\) \{ window\.scrollTo\(0, 0\); showCatalog\(\); \} \}\)/);
+  assert.ok(!/showScreen\('templates'\)/.test(tplApp));
+  const code = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  assert.ok(!/localStorage|sessionStorage|location\.(hash|search)|history\./.test(code(read('src/ui/tpl/filter.js')) + code(tplApp.slice(tplApp.indexOf('const CATALOG_TAB'), tplApp.indexOf('/* ─── Shablonni hisob sahifasiga yuklash')))), 'filtr holati URL / localStorage ga yozilmaydi');
+  const shellApp = read('src/ui/shell/app.js');
+  assert.match(shellApp, /action === 'templates'\) go\('templates'\)/, 'moslik: runAction(\'templates\')');
+});
+
+test('P22-5 moslik: App.showScreen(\'templates\') → showScreen(\'app\') + switchTab(\'templates\')', () => {
+  const app = read('src/js/app.js');
+  const src = app.slice(app.indexOf('function showScreen(name) {'), app.indexOf('/* Trial tekshiruvi'));
+  assert.ok(src.length > 100 && src.length < 2000);
+  const dom = new JSDOM('<!doctype html><body><div id="home-screen"></div><div id="app" class="hidden"></div><div id="dash-screen" class="hidden"></div></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
+  const w = dom.window, doc = w.document;
+  const tabs = [], screens = [];
+  w.switchTab = t => tabs.push(t);
+  w.scrollTo = () => {};
+  doc.addEventListener('screenchange', e => screens.push(e.detail.screen));
+  const showScreen = w.eval(`(function (homeScreen, appShell) { ${src}; return showScreen; })`)(doc.getElementById('home-screen'), doc.getElementById('app'));
+  const visible = () => ['home-screen', 'app', 'dash-screen'].filter(id => !doc.getElementById(id).classList.contains('hidden'));
+  showScreen('templates');
+  assert.deepEqual(visible(), ['app']);
+  assert.deepEqual(tabs, ['templates']);
+  assert.deepEqual(screens, ['app'], 'ekran hodisasi — "app" (alohida "templates" ekrani yo\'q)');
+  showScreen('dash');
+  assert.deepEqual(visible(), ['dash-screen']);
+  assert.deepEqual(tabs, ['templates'], 'boshqa ekranlar yorliq almashtirmaydi');
 });
 
 test('"Yangi hisob" tasdig\'i (egasi qarori 2026-11-27): ilova ichidagi dialog — fokus "Bekor qilish" da, Esc yopadi, uch tilda', async () => {
