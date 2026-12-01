@@ -586,6 +586,8 @@
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.790A9 9 0 1 1 11.210 3 7 7 0 0 0 21 12.790z"/></symbol>
       <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
       <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+      <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+      <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
       <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
     </defs>
@@ -751,23 +753,33 @@
 
       <!-- TAB: TYPE B -->
       <div class="tab-panel" id="tab-typeb">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title" data-i18n="typeb_title">Type B Uncertainty</h2>
-            <p class="panel-sub text-muted" data-i18n="typeb_sub">Add uncertainty components from certificates, specifications, or experience</p>
+        <!-- P22-4: sarlavha bir qator — "+ Manba qo'shish" va "Ko'proq" menyusi (mexanizm — src/ui/results/menu.js, umumiy
+             [data-more-menu]). "Reestrdan tanlash" (src/ui/lab/app.js) menyu ichida; P22-7 bandi (#btn-typeb-suggest; bosish — src/ui/sources/app.js) faqat window.UCSourceSuggest bo'lsa ko'rinadi. -->
+        <div class="panel-header typeb-header">
+          <h2 class="panel-title" data-i18n="typeb_title">Type B Uncertainty</h2>
+          <div class="typeb-actions">
+            <button type="button" class="btn btn-sm btn-outline" id="btn-add-typeb">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="tb_add_source">Add source</span>
+            </button>
+            <div class="more-menu" data-more-menu="typeb">
+              <button type="button" class="btn btn-outline more-btn" id="btn-typeb-more" aria-haspopup="menu" aria-expanded="false" aria-controls="typeb-more-menu">
+                <span data-i18n="rs_more">More</span><svg class="ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+              </button>
+              <div class="more-list" id="typeb-more-menu" role="menu" aria-labelledby="btn-typeb-more" hidden>
+                <button type="button" role="menuitem" tabindex="-1" class="more-item" id="btn-typeb-registry" data-more-own-focus="1" data-i18n="lb_pick_btn">Select from registry</button>
+                <button type="button" role="menuitem" tabindex="-1" class="more-item" id="btn-typeb-suggest" data-tb-more="sources" data-more-own-focus="1" data-i18n="tb_more_sources" hidden>Suggest from similar templates</button>
+                <button type="button" role="menuitem" tabindex="-1" class="more-item" data-tb-more="settings" data-more-own-focus="1" data-i18n="tb_more_settings">Correlation and coverage settings</button>
+              </div>
+            </div>
           </div>
-          <!-- P11: B tur manbasini etalonlar reestridan tanlash (src/ui/lab/app.js) -->
-          <button type="button" class="btn btn-sm btn-outline" id="btn-typeb-registry" data-i18n="lb_pick_btn">Select from registry</button>
-          <!-- P22-7: o'xshash shablonlardan manba taklifi — deterministik, AI'siz, qiymatsiz (src/ui/sources/app.js) -->
-          <button type="button" class="btn btn-sm btn-outline" id="btn-typeb-suggest" data-i18n="ss_btn">Suggest sources from similar templates</button>
-          <button class="btn btn-sm btn-outline" id="btn-add-typeb">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span data-i18n="btn_add_component">Add Component</span>
-          </button>
         </div>
         <div class="typeb-scroll">
           <div id="typeb-components" class="typeb-components"></div>
-          <div id="typeb-settings"></div>
+          <details class="tb-settings" id="typeb-settings-wrap">
+            <summary data-i18n="tb_settings_title">Correlation and coverage settings</summary>
+            <div id="typeb-settings"></div>
+          </details>
         </div>
         <div class="typeb-summary" id="typeb-summary"></div>
         <div class="panel-footer">
