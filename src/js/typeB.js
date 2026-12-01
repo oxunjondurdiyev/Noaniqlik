@@ -64,8 +64,10 @@ const TypeB = (() => {
       const it = e.target && e.target.closest && e.target.closest('[data-tb-more]');
       if (!it) return;
       if (it.dataset.tbMore === 'settings') openSettings();
-      else if (it.dataset.tbMore === 'sources' && window.UCSources && window.UCSources.open) window.UCSources.open();
+      // 'sources' (#btn-typeb-suggest) — bosishni P22-7 moduli (src/ui/sources/app.js) o'zi bog'laydi
     });
+    // menyu ochilishidan oldin P22-7 bandining ko'rinishi yangilanadi (modul kechroq yuklanishi mumkin)
+    document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#btn-typeb-more')) syncMore(); }, true);
     document.addEventListener('langchange', syncMore);
     syncMore();
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) { e.preventDefault(); closeSheet(); } });
@@ -348,6 +350,7 @@ const TypeB = (() => {
     if (comp.hint || comp.note) t.push(icon('ic-info', i18n.t('tb_tag_hint').replace('{text}', [comp.hint, comp.note].filter(Boolean).join(' — '))));
     if (comp.optional) t.push(`<span class="tb-tag tb-tag-text" title="${escHtml(i18n.t('tpl_optional'))}">${escHtml(i18n.t('tb_tag_optional'))}</span>`);
     if (comp.sourceId === 'ai_suggestion') t.push(icon('ic-special', i18n.t('tb_tag_ai')));
+    else if (comp.sourceId === 'template_suggestion') t.push(icon('ic-templates', i18n.t('tb_tag_suggested')));   // P22-7: o'xshash shablondan, qiymatsiz
     else if (comp.sourceId) t.push(icon('ic-templates', i18n.t('tb_tag_template')));
     if (comp.share === 'point' && window.UCTemplates && window.UCTemplates.pointRowIgnored && window.UCTemplates.pointRowIgnored(comp, state)) t.push(icon('ic-alert', i18n.t('tpl_point_ignored'), 'tb-tag-warn'));
     if (comp.kRequired && !(Number(comp.k) > 0)) t.push(icon('ic-alert', i18n.t('tpl_k_required'), 'tb-tag-warn'));
@@ -362,8 +365,16 @@ const TypeB = (() => {
     }
     return `<span class="tb-unit">${escHtml(ui.unit)}</span>${ui.mismatch ? icon('ic-alert', i18n.t('tb_unit_mismatch').replace('{a}', ui.own).replace('{b}', ui.par), 'tb-tag-warn') : ''}`;
   }
-  function uHTML(std) {
-    return `<span data-tb-u="1"${std.bad ? ' class="tb-bad"' : ''}>${escHtml(Calc.fmtSci(std.u))}</span>${std.mult !== 1 ? ` <span class="tb-mult" title="${escHtml(i18n.t('tb_mult').replace('{m}', Calc.fmtSci(std.mult)))}">×${escHtml(Calc.fmtSci(std.mult))}</span>` : ''}`;
+  /** ν chekli bo'lsa (≠ ∞) — kichik "ν = …" belgisi (egasi qarori 2026-12-01: alohida ustun yo'q); bo'sh / ∞ — hech narsa */
+  function nuOf(comp) {
+    const v = comp.nu;
+    if (v === undefined || v === null || v === '') return null;
+    const n = Number(v);
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function uHTML(std, comp) {
+    const nu = nuOf(comp);
+    return `<span data-tb-u="1"${std.bad ? ' class="tb-bad"' : ''}>${escHtml(Calc.fmtSci(std.u))}</span>${std.mult !== 1 ? ` <span class="tb-mult" title="${escHtml(i18n.t('tb_mult').replace('{m}', Calc.fmtSci(std.mult)))}">×${escHtml(Calc.fmtSci(std.mult))}</span>` : ''}${nu === null ? '' : ` <span class="tb-nu" data-tb-nu="1">ν = ${escHtml(String(nu))}</span>`}`;
   }
   const removeBtn = comp => `<button type="button" class="btn btn-sm btn-danger btn-remove-tb" data-id="${escHtml(comp.id)}" title="${escHtml(i18n.t('c_remove'))}" aria-label="${escHtml(i18n.t('c_remove') + ': ' + (comp.name || ''))}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
@@ -378,7 +389,7 @@ const TypeB = (() => {
         <td class="tb-c-dist">${escHtml(distShort(comp.distribution))}</td>
         <td class="tb-c-val mono${std.bad ? ' tb-bad' : ''}"${std.bad ? ' aria-invalid="true"' : ''}>${escHtml(valueText(comp, std))}</td>
         <td class="tb-c-div mono">${escHtml(divText(comp))}</td>
-        <td class="tb-c-u mono">${uHTML(std)}</td>
+        <td class="tb-c-u mono">${uHTML(std, comp)}</td>
         <td class="tb-c-unit">${unitHTML(comp, state, false)}</td>
         <td class="tb-c-act"><button type="button" class="btn btn-sm btn-outline" data-tb-edit="${escHtml(comp.id)}" aria-haspopup="dialog">${escHtml(i18n.t('tb_edit'))}</button>${removeBtn(comp)}</td>
       </tr>`;
@@ -397,7 +408,7 @@ const TypeB = (() => {
       return `<li class="tb-item" data-tb-item="${escHtml(comp.id)}">
         <button type="button" class="tb-item-btn" data-tb-edit="${escHtml(comp.id)}" aria-haspopup="dialog">
           <span class="tb-item-l1"><span class="tb-name">${escHtml(name)}</span>${tagsHTML(comp, state)}</span>
-          <span class="tb-item-l2"><span>${escHtml(distShort(comp.distribution))}</span><span aria-hidden="true">·</span><span class="mono">${uHTML(std)}</span><span aria-hidden="true">·</span>${unitHTML(comp, state, true)}</span>
+          <span class="tb-item-l2"><span>${escHtml(distShort(comp.distribution))}</span><span aria-hidden="true">·</span><span class="mono">${uHTML(std, comp)}</span><span aria-hidden="true">·</span>${unitHTML(comp, state, true)}</span>
         </button>${removeBtn(comp)}</li>`;
     }).join('');
     return `<ul class="tb-list" data-tb-list="1" aria-label="${escHtml(i18n.t('tb_caption'))}">${items}</ul>`;
@@ -412,10 +423,10 @@ const TypeB = (() => {
     const f = s && s.querySelector('input,select');
     if (f) f.focus(); else if (d) { const sm = d.querySelector('summary'); if (sm) sm.focus(); }
   }
-  /** P22-7 bandi — faqat o'sha modul (window.UCSources) yuklangan bo'lsa ko'rinadi */
+  /** P22-7 bandi (#btn-typeb-suggest) — faqat o'sha modul (window.UCSourceSuggest) yuklangan bo'lsa ko'rinadi */
   function syncMore() {
     const it = document.querySelector('[data-tb-more="sources"]');
-    if (it) it.hidden = !(window.UCSources && window.UCSources.open);
+    if (it) it.hidden = !(window.UCSourceSuggest && window.UCSourceSuggest.open);
   }
 
   /** Varaqda yozilayotgan (hali saqlanmagan) qiymatlar bo'yicha jonli u — xuddi shu compStd (dvigatel) orqali */

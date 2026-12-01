@@ -32,7 +32,7 @@ const COMPS = [
 function setup({ phone = false, comps = COMPS, units = { m: 'g' } } = {}) {
   const dom = new JSDOM(`<!doctype html><body>
     <button id="btn-add-typeb"></button><button id="btn-calc-combined"></button><button id="btn-typeb-registry"></button>
-    <button data-tb-more="sources" hidden></button><button data-tb-more="settings"></button>
+    <button id="btn-typeb-suggest" data-tb-more="sources"></button><button data-tb-more="settings"></button>
     <div id="typeb-components"></div><details id="typeb-settings-wrap"><summary>s</summary><div id="typeb-settings"></div></details>
     <div id="typeb-summary"></div></body>`, { url: 'https://example.test/', runScripts: 'outside-only' });
   const w = dom.window;
@@ -85,6 +85,31 @@ test('u(xᵢ) — dvigatel bilan AYNAN bir xil (har taqsimot, ifodali a, trap β
   // ko'paytuvchi ≠ 1 — kichik "×m" belgisi; = 1 — belgi yo'q
   assert.equal(row(doc, 'xe').querySelector('.tb-mult').textContent, '×' + fmtSci(3));
   assert.equal(row(doc, 'n1').querySelector('.tb-mult'), null);
+});
+
+test('ν (egasi qarori 2026-12-01): chekli ν — u(xᵢ) katagida kichik "ν = …" belgisi; bo\'sh / ∞ — belgi yo\'q; ν ustuni yo\'q', () => {
+  const comps = [
+    { id: 'a', name: 'Chekli', param: 'm', halfWidth: 0.2, distribution: 'normal', k: 2, nu: 9, unit: 'g' },
+    { id: 'b', name: 'Bo\'sh', param: 'm', halfWidth: 0.2, distribution: 'rect', nu: '' },
+    { id: 'c', name: 'Yo\'q', param: 'm', halfWidth: 0.2, distribution: 'rect' },
+    { id: 'd', name: 'Kasr', param: 'm', halfWidth: 0.2, distribution: 'rect', nu: 12.5 },
+  ];
+  const { w, doc } = setup({ comps });
+  const nu = id => row(doc, id).querySelector('.tb-c-u [data-tb-nu]');
+  assert.equal(nu('a').textContent, 'ν = 9');
+  assert.equal(nu('b'), null);
+  assert.equal(nu('c'), null);
+  assert.equal(nu('d').textContent, 'ν = 12.5');
+  assert.equal(doc.querySelectorAll('table[data-tb-table] thead th').length, 8, 'alohida ν ustuni qo\'shilmagan');
+  // u(xᵢ) qiymati belgidan alohida va o'zgarmagan
+  assert.equal(row(doc, 'a').querySelector('[data-tb-u]').textContent, fmtSci(E.typeB(0.2, 'normal', 2, {})));
+  // varaqda ν o'zgartirilsa — belgi yangilanadi; tozalansa (∞) — yo'qoladi
+  row(doc, 'a').querySelector('[data-tb-edit]').click();
+  const inp = doc.querySelector('.typeb-card.is-open [data-field="nu"]');
+  inp.value = '';
+  inp.dispatchEvent(new w.Event('change', { bubbles: true }));
+  key(w, doc, 'Escape');
+  assert.equal(nu('a'), null);
 });
 
 test('kiritilgan qiymat va k / bo\'luvchi ustunlari; xato ifoda — tb-bad + aria-invalid', () => {
@@ -186,6 +211,7 @@ test('belgilar: reestr, drift, shablon izohi, ixtiyoriy, AI / shablon taklifi, t
     { id: 'b', name: 'Drift', param: 'm', halfWidth: 0.1, distribution: 'rect', drift: { deltaC: 0.2, divisorLabel: '√3' } },
     { id: 'c', name: 'Shablon', param: 'm', halfWidth: '', distribution: 'normal', k: '', kRequired: true, sourceId: 'F_cert', hint: 'Sertifikatdan', optional: true },
     { id: 'd', name: 'AI', param: 'm', halfWidth: 0.1, distribution: 'rect', sourceId: 'ai_suggestion' },
+    { id: 'e', name: 'Taklif', param: 'm', halfWidth: '', distribution: 'rect', sourceId: 'template_suggestion' },
   ];
   const { w, doc } = setup({ comps });
   const tags = id => [...row(doc, id).querySelectorAll('.tb-tag')].map(t => t.getAttribute('aria-label') || t.getAttribute('title'));
@@ -197,6 +223,7 @@ test('belgilar: reestr, drift, shablon izohi, ixtiyoriy, AI / shablon taklifi, t
   assert.ok(tags('c').includes(w.i18n.t('tpl_k_required')));
   assert.equal(row(doc, 'c').querySelector('.tb-c-div').textContent, 'k = ?');
   assert.ok(tags('d').includes(w.i18n.t('tb_tag_ai')));
+  assert.ok(tags('e').includes(w.i18n.t('tb_tag_suggested')));
   // to'liq matn — varaqda
   row(doc, 'a').querySelector('[data-tb-edit]').click();
   assert.ok(doc.querySelector('.typeb-card.is-open [data-registry-link]'));
@@ -240,12 +267,10 @@ test('jadval ostida u_B yig\'indisi birligi bilan; "Ko\'proq" → sozlamalar och
   doc.querySelector('[data-tb-more="settings"]').click();
   assert.equal(d.open, true);
   assert.ok(d.contains(doc.activeElement), 'fokus sozlamalar ichida');
-  assert.equal(doc.querySelector('[data-tb-more="sources"]').hidden, true);
-  w.UCSources = { open() { w.__src = 1; } };
+  assert.equal(doc.querySelector('[data-tb-more="sources"]').hidden, true, 'P22-7 modulisiz yashirin');
+  w.UCSourceSuggest = { open() {} };
   doc.dispatchEvent(new w.Event('langchange'));
-  assert.equal(doc.querySelector('[data-tb-more="sources"]').hidden, false);
-  doc.querySelector('[data-tb-more="sources"]').click();
-  assert.equal(w.__src, 1);
+  assert.equal(doc.querySelector('[data-tb-more="sources"]').hidden, false, 'window.UCSourceSuggest bo\'lsa ko\'rinadi');
 });
 
 test('index.html: sarlavhada panel-sub yo\'q; "Ko\'proq" menyusi (reestr, sozlamalar); pastki panelda bitta [data-primary]', () => {
@@ -260,7 +285,7 @@ test('index.html: sarlavhada panel-sub yo\'q; "Ko\'proq" menyusi (reestr, sozlam
   assert.ok(list.hidden);
   assert.ok(list.querySelector('#btn-typeb-registry[role="menuitem"]'));
   assert.ok(list.querySelector('[data-tb-more="settings"][role="menuitem"]'));
-  assert.ok(list.querySelector('[data-tb-more="sources"][hidden]'));
+  assert.ok(list.querySelector('#btn-typeb-suggest[data-tb-more="sources"][role="menuitem"]'), 'P22-7 bandi — src/ui/sources/app.js bog\'lanadigan id bilan');
   assert.ok(tab.querySelector('details#typeb-settings-wrap > summary'));
   assert.ok(tab.querySelector('#typeb-settings-wrap #typeb-settings'));
   assert.equal(tab.querySelectorAll('[data-primary]').length, 1);
@@ -277,8 +302,9 @@ test('"Ko\'proq" menyusi (umumiy mexanizm, src/ui/results/menu.js): ochiladi, Es
   assert.equal(list.hidden, false);
   assert.equal(btn.getAttribute('aria-expanded'), 'true');
   assert.equal(doc.activeElement, doc.getElementById('btn-typeb-registry'));
+  const visible = [...list.querySelectorAll('[role="menuitem"]')].filter(el => !el.hidden);
   doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-  assert.equal(doc.activeElement.dataset.tbMore, 'settings', 'yashirin band o\'tkazib yuboriladi');
+  assert.equal(doc.activeElement, visible[1], 'keyingi ko\'rinadigan band (yashirini o\'tkazib yuboriladi)');
   doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   assert.equal(list.hidden, true);
   assert.equal(doc.activeElement, btn);
@@ -294,7 +320,7 @@ test('yangi matn kalitlari uch tilda', () => {
   dom.window.eval(I18N.map(read).join('\n;\n'));
   const keys = ['tb_caption', 'tb_col_source', 'tb_col_param', 'tb_col_dist', 'tb_col_value', 'tb_col_div', 'tb_col_u', 'tb_col_unit', 'tb_col_actions',
     'tb_add_source', 'tb_unit_missing', 'tb_unit_missing_aria', 'tb_unit_mismatch', 'tb_tag_registry', 'tb_tag_drift', 'tb_tag_optional', 'tb_tag_hint',
-    'tb_tag_ai', 'tb_tag_template', 'tb_mult', 'tb_row_open', 'tb_more_sources', 'tb_more_settings', 'tb_settings_title'];
+    'tb_tag_ai', 'tb_tag_template', 'tb_tag_suggested', 'tb_mult', 'tb_row_open', 'tb_more_sources', 'tb_more_settings', 'tb_settings_title'];
   for (const k of keys) {
     const all = dom.window.i18n.all(k);
     for (const lang of ['uz', 'ru', 'en']) assert.ok(all[lang] && all[lang] !== k, lang + ': ' + k);
