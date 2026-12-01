@@ -8,6 +8,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import * as Store from '../../storage/index.js';
 import { buildApiRequest, callApi, MODELS, modelOf } from '../../ai/transport-api.js';
+import { AI_FUNCTIONS as ALLOWED_FN } from '../../ai/payload.js';
 import { getKey, setKey, clearKey } from './key.js';
 
 const $ = id => document.getElementById(id);
@@ -64,7 +65,9 @@ async function init() {
   let id = '';
   try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { id = ''; }
   rec = /^aix:[a-z0-9-]+$/.test(id) ? await Store.getExchange(db, id) : null;
-  if (!rec || rec.status !== 'pending' || typeof rec.promptText !== 'string') { rec = null; say('ai_own_no_request', true); return; }
+  if (!rec || rec.status !== 'pending' || typeof rec.promptText !== 'string' || !ALLOWED_FN.includes(rec.fn)) {
+    // P22-7: olib tashlangan funksiyalar (explain, source_suggest) yozuvi o'qilmaydi — muddati (15 daqiqa) bilan o'chadi
+    rec = null; say('ai_own_no_request', true); return; }
   $('ai-own-prompt').value = rec.promptText;                    // textarea.value — matn sifatida
   if (rec.attachment && rec.attachment.kind === 'image' && rec.attachment.mediaType !== 'application/pdf') {
     const img = $('ai-own-image');
