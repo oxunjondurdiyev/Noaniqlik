@@ -56,6 +56,8 @@ To start a new calculation, press **New Session**.
 
 The **Template catalogue** holds method templates. The **Calculate** button on a card loads the template into a calculation, **Editor** opens the template for editing, and **New template** and **Import template (JSON)** add your own template.
 
+The catalogue opens inside the application — the left menu and search (Ctrl+K) stay in place. The **filters** below the search field narrow the list: **Field**, **Laboratory type**, **Status** and **Method**; each value shows the number of matching templates, and **Clear filters** resets the selection (on a phone the filters are in the **Filters** section). The card shows the model formula in a readable form, for example `σ = F / (π · d₀² / 4)` — this is display only, the formula in the template is not changed. Input quantities, the number of Type B sources and the full validation status text are under **Details**.
+
 Template status: `DRAFT` → `REVIEWED` → `APPROVED`. All templates supplied with the program currently have the status `DRAFT` and contain no numerical values (half-width, U, k) — the laboratory enters these values from its own certificates and method. How to write a template is described in the [template guide](../TEMPLATE_GUIDE.md).
 
 The **Laboratory settings** window sets the laboratory defaults (P, k method, ν_eff rule, rounding, default decision rule, Monte Carlo settings and others). Order of precedence: the program default, then the laboratory, then the template, then the value entered by the user on the calculation page.
