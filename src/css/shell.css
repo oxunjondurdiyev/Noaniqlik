@@ -403,6 +403,48 @@ a.topbar-brand { text-decoration: none; color: var(--c-text); }
 .tpl-validation { margin: var(--s-2) 0; }
 .tpl-validation .badge { white-space: normal; text-align: left; border-radius: var(--r-control); font-family: var(--font-text); font-weight: 500; line-height: 1.35; padding: var(--s-1) var(--s-2); }
 
+/* ─── P22-5: shablonlar katalogi qobiq ichida (#tab-templates) — filtrlar, ixcham karta, o'qiladigan formula ─── */
+#tab-templates .tpl-toolbar { margin: 0 0 var(--s-3); gap: var(--s-2); }
+#tab-templates .tpl-toolbar input[type="search"] { flex: 1 1 260px; min-height: var(--tap); padding: 0 var(--s-3); }
+.tpl-filters { margin: 0 0 var(--s-4); }
+.tpl-facets { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); }
+.tpl-facet { border: 0; padding: 0; margin: 0; min-width: 0; }
+.tpl-facet > legend { padding: 0; margin-bottom: var(--s-1); font-size: .78rem; font-weight: 600; color: var(--c-text-2); }
+.tpl-facet-list { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.tpl-chip {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); padding: 0 var(--s-3);
+  border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-surface); color: var(--c-text);
+  font: inherit; font-size: .84rem; cursor: pointer; white-space: nowrap;
+}
+.tpl-chip:hover:not(:disabled) { border-color: var(--c-border-strong); }
+.tpl-chip[aria-pressed="true"] { border-color: var(--c-blue-line); background: var(--c-blue-soft); font-weight: 600; }
+.tpl-chip:disabled { cursor: default; color: var(--c-text-3); background: transparent; }
+.tpl-chip-n { font-family: var(--font-mono); font-size: .74rem; color: var(--c-text-2); }
+.tpl-chip:disabled .tpl-chip-n { color: inherit; }
+.tpl-beta { font-family: var(--font-mono); font-size: .68rem; font-weight: 600; padding: 0 var(--s-1); border: 1px solid var(--c-amber-line); border-radius: var(--r-control); color: var(--c-amber); }
+.tpl-filter-clear { margin-top: var(--s-2); }
+details.tpl-filters > summary { padding: calc((var(--tap) - 1.4rem) / 2) 0; line-height: 1.4rem; cursor: pointer; font-weight: 600; }
+details.tpl-filters[open] > summary { margin-bottom: var(--s-2); }
+.tpl-empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
+.tpl-empty p { margin: 0; }
+#tab-templates .tpl-section:first-child { margin-top: 0; }
+.tpl-card-formula { font-size: .9rem; color: var(--c-text); line-height: 1.5; }
+.tpl-card-formula sub, .tpl-card-formula sup, .tpl-inputs sub { font-size: .72em; line-height: 0; }
+.tpl-card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.tpl-mode, .tpl-vchip { font-family: var(--font-text); font-weight: 500; font-size: .74rem; padding: 0 var(--s-2); line-height: 1.7; border-color: var(--c-border); color: var(--c-text-2); background: transparent; }
+.tpl-mode { display: inline-flex; align-items: center; gap: var(--s-1); }
+.tpl-vchip.badge-green { background: var(--c-green-soft); color: var(--c-green-text); border-color: var(--c-green-line); }
+.tpl-more > summary { padding: calc((var(--tap) - 1.4rem) / 2) 0; line-height: 1.4rem; cursor: pointer; font-size: .82rem; color: var(--c-text-2); }
+.tpl-more-body { display: grid; gap: var(--s-2); padding-bottom: var(--s-2); font-size: .8rem; }
+.tpl-more-body .tpl-validation { margin: 0; }
+.tpl-more-key { color: var(--c-text-2); }
+.tpl-inputs { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: var(--s-1) 0 0; padding: 0; list-style: none; }
+@media (max-width: 719px) {
+  #tab-templates .tpl-toolbar .btn { flex: 1 1 auto; }
+  .tpl-facets { flex-direction: column; gap: var(--s-3); }
+  .tpl-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* 1-qadam (Model): "Shablondan boshlash" — shablonlar katalogiga kirish (chap menyu telefonda yashirin) */
 .model-start { display: flex; justify-content: flex-end; margin-bottom: var(--s-3); }
 .model-start .btn { display: inline-flex; align-items: center; gap: var(--s-2); }

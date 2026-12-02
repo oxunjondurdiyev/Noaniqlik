@@ -20,6 +20,9 @@
      • Jadval qatori hover holati (--c-row-hover): "B tur" jadvalining HAR BIR qatoriga page.hover(), hisoblangan matn / ikonka
        va fon rangi — kontrast ≥ 4,5:1, rang bo'yicha alohida (asosiy matn, "ν = …" belgisi, ikonkalar) + xira va urg'u
        tokenlari (--c-text-3, --c-green, --c-red …) o'sha haqiqiy hover foni ustida; ikkala mavzuda (≥ 720 px; uch holat).
+     • P22-5 (audit UX-12): shablonlar katalogi qobiq ichida (`#tab-templates`) — 1440×900, 1024×768 va 390×844, ikkala mavzu:
+       chap menyu ko'rinadi (≥ 980 px) va "Shablonlar" bandi faol; stepper yo'q; gorizontal surish yo'q; filtrlar ishlaydi
+       (telefonda <details> ichida); formula o'qiladigan ko'rinishda; `App.showScreen('templates')` mosligi.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
      node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] */
 import fs from 'node:fs';
@@ -143,6 +146,8 @@ const SCREENS = [
   }); await p.waitForSelector('#rg-result [data-rg-eval-result]', { timeout: 15000 });
   const txt = await p.evaluate(() => document.getElementById('regression-root').textContent);
   if (/\bnull\b|undefined|NaN/.test(txt)) throw new Error('regressiya ekranida "null" / "undefined" / "NaN" matni'); } },
+  // P22-5: shablonlar katalogi — qobiq ichidagi yorliq (menyu, yuqori panel va Ctrl+K saqlanadi)
+  { key: 'templates', label: 'Shablonlar katalogi', go: async p => { await p.evaluate(() => window.UCShell.go('templates')); await p.waitForSelector('#tab-templates.active #tpl-catalog [data-tpl-card]', { timeout: 15000 }); } },
   // P16 davomi: Bosh sahifa (so'nggi sessiyalar ro'yxati bilan) va kirish / ro'yxatdan o'tish ekrani
   { key: 'home', label: 'Bosh sahifa', go: async p => { await p.evaluate(() => window.App.showScreen('dash')); await p.waitForSelector('#dash-screen [data-home-session]', { timeout: 15000 }); await p.waitForSelector('#home-foot [data-home-validation]'); },
     after: async p => { await p.evaluate(() => window.App.showScreen('app')); } },
@@ -224,8 +229,10 @@ async function seed(page, bad) {
     ta: !!window.appState.get('typeA').a }));
   if (auto.tab !== 'tab-data' || auto.params !== 'a,b' || auto.a !== '1.5|1.7|' || auto.n !== 3 || auto.rows !== 3 || auto.focus !== '2' || !auto.ta) bad.push('P / N avtomatik emas: ' + JSON.stringify(auto));
   // shablondan natijagacha: katalog → "Hisoblash" (1) → "Keyingi: B tur" (2) → "Hisoblash: Natija" (3)
-  await page.evaluate(() => window.UCTemplates.openCatalog());
-  await page.waitForSelector('[data-tpl-use^="legacy-density@"]');
+  // P22-5: Bosh sahifadagi "Shablonlar" kartasi → katalog qobiq ichida (`#tab-templates`); bosishlar "Hisoblash" dan sanaladi (P22-1)
+  await page.evaluate(() => window.App.showScreen('dash'));
+  await page.click('#dash-screen [data-home-templates]');
+  await page.waitForSelector('#app:not(.hidden) #tab-templates.active [data-tpl-use^="legacy-density@"]');
   if (!(await page.locator('[data-tpl-card^="legacy-density@"] [data-tpl-example]').count())) bad.push('katalog: namuna shablonida "Namuna" belgisi yo\'q');
   let clicks = 0;
   await page.click('[data-tpl-use^="legacy-density@"]'); clicks++;
@@ -396,6 +403,110 @@ async function run(name, playwright, server) {
           if (au.animations) problems.push(`${id}: prefers-reduced-motion da ${au.animations} ta animatsiya ishlayapti`);
           rows.push({ screen: s.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow });
           if (s.after) await s.after(page);
+        } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
+      }
+      // P22-5: shablonlar katalogi — qobiq ichida; filtrlar; o'qiladigan formula; moslik (showScreen('templates'))
+      {
+        const id = `${name} templates ${tag}`;
+        const catalogCheck = () => page.evaluate(async () => {
+          const bad = [];
+          const wait = ms => new Promise(r => setTimeout(r, ms));
+          const shown = el => { if (!el) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+          const cards = () => [...document.querySelectorAll('#tpl-catalog [data-tpl-card]')];
+          const panel = document.getElementById('tab-templates');
+          if (!panel.classList.contains('active') || document.getElementById('app').classList.contains('hidden')) return { bad: ['katalog yorlig\'i ochilmadi'] };
+          if (document.getElementById('templates-screen')) bad.push('#templates-screen qolgan');
+          const side = document.querySelector('.side-nav'), sideOn = side && getComputedStyle(side).display !== 'none';
+          if (innerWidth >= 980 && !(sideOn && shown(side))) bad.push('chap menyu ko\'rinmaydi');
+          const act = [...document.querySelectorAll('.side-nav .nav-item.active')];
+          if (act.length !== 1 || act[0].dataset.nav !== 'templates' || act[0].getAttribute('aria-current') !== 'page') bad.push('menyuda "Shablonlar" bandi faol emas');
+          if (document.querySelectorAll('.side-nav .nav-item').length !== 9) bad.push('menyu 9 band emas');
+          if (shown(document.getElementById('stepper'))) bad.push('GUM stepper\'i katalogda ko\'rinadi');
+          if (shown(document.getElementById('fab-primary'))) bad.push('suzuvchi asosiy tugma katalogda ko\'rinadi');
+          if (document.getElementById('tpl-btn-back') || panel.querySelector('.lang-switcher')) bad.push('"Orqaga" yoki ichki til tanlovi qolgan');
+          if (panel.querySelector('.tpl-toolbar [data-open-data]') || [...panel.querySelectorAll('.tpl-toolbar [data-open-lab]')].some(b => !b.hasAttribute('data-ai-setup'))) bad.push('asboblar qatorida "Sozlamalar" / "Ma\'lumotlar" tugmasi qolgan');
+          if (!shown(document.querySelector('.topbar')) || !shown(document.getElementById('btn-cmdk'))) bad.push('yuqori panel / qidiruv ko\'rinmaydi');
+          const total = cards().length;
+          if (total !== 45) bad.push('kartalar soni ' + total + ' (45 kutilgan)');
+          // o'qiladigan formula; xom matn atributda
+          const f = document.querySelector('[data-tpl-card^="T-01@"] .tpl-card-formula');
+          if (!f || f.innerHTML !== 'σ = F / (π · d<sub>0</sub><sup>2</sup> / 4)' || f.dataset.formulaRaw !== 'σ = F / (pi * d0^2 / 4)') bad.push('T-01 formulasi: ' + (f ? f.innerHTML : 'yo\'q'));
+          // karta: uzun validatsiya matni ko'rinmaydi ("Batafsil" yopiq); ixcham belgi bor
+          const c1 = document.querySelector('[data-tpl-card^="T-01@"]');
+          if ([...document.querySelectorAll('#tpl-catalog details.tpl-more')].some(d => d.open) || [...c1.querySelectorAll('.tpl-validation')].some(v => !v.closest('details.tpl-more'))) bad.push('"Batafsil" standart holatda ochiq');
+          if (!shown(c1.querySelector('[data-tpl-vchip]')) || !shown(c1.querySelector('[data-tpl-mode]'))) bad.push('ixcham validatsiya / usul belgisi ko\'rinmaydi');
+          const dens = document.querySelector('[data-tpl-card^="legacy-density@"] [data-tpl-vchip]');
+          if (!dens || dens.dataset.tplVchip !== 'verified') bad.push('legacy-density: "Manba bilan mos" belgisi yo\'q');
+          for (const c of cards().slice(0, 6)) { const r = c.getBoundingClientRect(); if (r.left < -0.5 || r.right > innerWidth + 0.5) bad.push('karta ekrandan chiqadi: ' + c.dataset.tplCard); }
+          // filtrlar: keng ekranda ochiq panel; telefonda <details> ("Filtrlar (n)"), standart holatda yopiq
+          const box = document.getElementById('tpl-filters');
+          const compact = innerWidth < 720;
+          let det = box.querySelector('details[data-tpl-filters]');
+          if (compact !== !!det) bad.push(compact ? 'telefonda filtrlar <details> ichida emas' : 'keng ekranda filtrlar <details> ichida');
+          if (det) { if (det.open) bad.push('telefonda filtrlar standart holatda ochiq'); if (!/\(0\)/.test(det.querySelector('summary').textContent)) bad.push('filtrlar sarlavhasi: ' + det.querySelector('summary').textContent); det.open = true; await wait(40); }
+          if (box.querySelectorAll('fieldset[data-tpl-facet] > legend').length !== 4) bad.push('filtr guruhlari 4 ta emas');
+          if (box.querySelector('[data-tpl-filter-clear]')) bad.push('"Filtrlarni tozalash" filtr tanlanmagan holda ko\'rinadi');
+          const chip = (k, v) => box.querySelector(`[data-tpl-filter="${k}"][data-value="${v}"]`);
+          for (const b of box.querySelectorAll('[data-tpl-filter]')) { if (shown(b) && b.getBoundingClientRect().height < 43.5) bad.push('filtr tugmasi < 44 px: ' + b.textContent.trim()); }
+          if (!chip('status', 'APPROVED').disabled || !shown(chip('status', 'APPROVED'))) bad.push('soni 0 qiymat: ko\'rinadi va disabled bo\'lishi kerak');
+          if (!chip('mode', 'MICROBIOLOGY').querySelector('[data-tpl-beta]') || !chip('mode', 'MICROBIOLOGY').title) bad.push('mikrobiologiya: BETA belgisi / izoh yo\'q');
+          const n = Number(chip('mode', 'TOP_DOWN').querySelector('.tpl-chip-n').textContent);
+          chip('mode', 'TOP_DOWN').click(); await wait(60);
+          if (cards().length !== n || n !== 4) bad.push(`Top-down filtri: ${cards().length} karta (soni ${n})`);
+          if (chip('mode', 'TOP_DOWN').getAttribute('aria-pressed') !== 'true' || document.activeElement !== chip('mode', 'TOP_DOWN')) bad.push('filtr tugmasi: aria-pressed / fokus saqlanmadi');
+          if ([...document.querySelectorAll('#tpl-catalog [data-section]')].some(s => !s.querySelector('[data-tpl-card]'))) bad.push('bo\'sh bo\'lim chiqdi');
+          det = box.querySelector('details[data-tpl-filters]');
+          if (det && (!det.open || !/\(1\)/.test(det.querySelector('summary').textContent))) bad.push('telefonda filtr tanlangach panel yopildi yoki soni yangilanmadi');
+          // qidiruv + filtr (VA) → bo'sh natija: xabar + "Filtrlarni tozalash" (hammasini tiklaydi)
+          const search = document.getElementById('tpl-search');
+          search.value = '10180'; search.dispatchEvent(new Event('input', { bubbles: true })); await wait(60);
+          const empty = document.querySelector('#tpl-catalog [data-tpl-empty]');
+          if (!empty || cards().length) bad.push('bo\'sh natija holati chizilmadi');
+          else if (empty.querySelector('[data-tpl-filter-clear]').textContent !== 'Qidiruv va filtrlarni tozalash') bad.push('bo\'sh natija tugmasi yozuvi: ' + empty.querySelector('[data-tpl-filter-clear]').textContent);
+          if (document.querySelector('#tab-templates .panel-sub')) bad.push('sarlavhada panel-sub qolgan');
+          else { empty.querySelector('[data-tpl-filter-clear]').click(); await wait(60); if (cards().length !== total || search.value) bad.push('"Filtrlarni tozalash" katalogni tiklamadi'); }
+          if (document.getElementById('tpl-filters').querySelector('[data-tpl-filter-clear]')) bad.push('tozalangach "Filtrlarni tozalash" qolgan');
+          // filtr holati saqlanmaydi
+          if (location.hash || location.search || Object.keys(localStorage).some(k => /filter|tpl_f/i.test(k))) bad.push('filtr holati URL / localStorage ga yozilgan');
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          window.scrollTo(0, 0);
+          return { bad, cards: total };
+        });
+        try {
+          // moslik: eski chaqiruv App.showScreen('templates') Bosh sahifadan ham katalog yorlig'ini ochadi
+          await page.evaluate(() => { window.UCShell.goStep('model'); window.App.showScreen('dash'); window.App.showScreen('templates'); });
+          await page.waitForSelector('#app:not(.hidden) #tab-templates.active #tpl-catalog [data-tpl-card]', { timeout: 15000 });
+          const m = await catalogCheck();
+          for (const msg of m.bad) problems.push(`${id}: ${msg}`);
+          // telefon: filtrlar ochiq holatda skrinshot (PR uchun) va tekshiruv
+          if (w < 720) {
+            await page.evaluate(() => { document.querySelector('#tpl-filters details').open = true; window.scrollTo(0, 0); });
+            await page.waitForTimeout(150);
+            await page.screenshot({ path: path.join(OUT, `${name}-templates-filters-${tag}.png`) });
+            const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
+            if (au.tap.length) problems.push(`${id} (filtrlar ochiq): < ${MIN_TAP}px: ${au.tap.slice(0, 6).join('; ')}`);
+            if (au.contrast.length) problems.push(`${id} (filtrlar ochiq): kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
+            if (au.overflow > 1) problems.push(`${id} (filtrlar ochiq): gorizontal surilish ${au.overflow}px`);
+            await page.evaluate(() => { document.querySelector('#tpl-filters details').open = false; });
+          }
+          // 1024×768 (keng ekran oqimida bir marta): menyu ko'rinadi, gorizontal surish yo'q
+          if (w >= 1440) {
+            await page.setViewportSize({ width: 1024, height: 768 });
+            await page.waitForTimeout(250);
+            await page.screenshot({ path: path.join(OUT, `${name}-templates-1024x768-${theme}.png`) });
+            const m2 = await catalogCheck();
+            for (const msg of m2.bad) problems.push(`${name} templates 1024x768-${theme}: ${msg}`);
+            const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
+            if (au.tap.length) problems.push(`${name} templates 1024x768-${theme}: < ${MIN_TAP}px: ${au.tap.slice(0, 6).join('; ')}`);
+            if (au.contrast.length) problems.push(`${name} templates 1024x768-${theme}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
+            if (au.overflow > 1) problems.push(`${name} templates 1024x768-${theme}: gorizontal surilish ${au.overflow}px`);
+            if (au.nav && au.nav.length) problems.push(`${name} templates 1024x768-${theme}: chap menyu: ${au.nav.slice(0, 4).join('; ')}`);
+            if (au.nullAttr && au.nullAttr.length) problems.push(`${name} templates 1024x768-${theme}: ${au.nullAttr.slice(0, 4).join('; ')}`);
+            rows.push({ screen: 'templates', size: '1024x768', theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, cards: m2.cards });
+            await page.setViewportSize({ width: w, height: h });
+            await page.waitForTimeout(150);
+          }
+          await page.evaluate(() => window.UCShell.goStep('model'));
         } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
       }
       // P22-3: "Natija" ekrani — qabul mezonlari (uch holat; har biri scroll = 0 da o'lchanadi)

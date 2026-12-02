@@ -9,14 +9,14 @@
 ═══════════════════════════════════════════════════════════════ */
 
 /* P22-2 (audit UX-03): menyuda AYNAN 9 band, 3 guruh — Hisob (calc), Laboratoriya (lab), Yordam (help).
-   • `action` — amal bandi (yorliq almashtirmaydi: mavjud ishlovchi — Bosh sahifa, katalog, sozlamalar oynasi …);
+   • `action` — amal bandi (yorliq almashtirmaydi: mavjud ishlovchi — Bosh sahifa, sozlamalar oynasi …);
    • `tab` (+ `lab`, `covers`) — mavjud yorliqni ochadi; `covers` — shu band qamraydigan laboratoriya ichki yorliqlari;
    • `menu: false` — menyuda ko'rinmaydi, lekin kalit SAQLANGAN: `UCShell.go('regression')`, eski havolalar va Ctrl+K
      ishlashda davom etadi. `method` — usul tanlovi kaliti (src/ui/method/model.js): qidiruv usul tanlovi orqali ochadi. */
 export const NAV = Object.freeze([
   { key: 'home', group: 'calc', action: 'home', labelKey: 'sh_n_home' },
   { key: 'new', group: 'calc', action: 'new', labelKey: 'sh_n_new' },
-  { key: 'templates', group: 'calc', action: 'templates', labelKey: 'sh_n_templates' },
+  { key: 'templates', group: 'calc', tab: 'templates', labelKey: 'sh_n_templates' },          // P22-5: katalog — qobiq ichidagi yorliq
   { key: 'saved', group: 'calc', action: 'saved', labelKey: 'sh_n_saved' },
   { key: 'lab-control', group: 'lab', tab: 'lab', lab: 'qc', covers: ['qc', 'standards', 'cmc'], labelKey: 'sh_n_labcontrol' },
   { key: 'lab-quality', group: 'lab', tab: 'lab', lab: 'pt', covers: ['pt', 'validation'], labelKey: 'sh_n_labquality' },

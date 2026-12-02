@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    TPL/APP.JS — shablonlar UI kontrolleri (P04), <script type="module">.
-   • katalog ekrani (bo'limlar, standart shifri bo'yicha qidiruv, kartalar);
+   • katalog — qobiq ichidagi `#tab-templates` yorlig'i (P22-5): bo'limlar, qidiruv, filtrlar (src/ui/tpl/filter.js), kartalar;
    • shablonni hisob sahifasiga yuklash (variant, o'zgarmaslar, korrelyatsiya savoli,
      standart holatda kiritilmaydigan manbalar, demo va DRAFT ogohlantirishlari);
    • shablon muharriri (DRAFT → REVIEWED → APPROVED, qulflash, yangi versiya, nusxa, JSON);
@@ -11,6 +11,7 @@
 import * as Interp from '../../templates/interpreter.js';
 import * as Store from '../../storage/index.js';
 import * as View from './view.js';
+import { emptyFilters, cleanFilters, FACETS } from './filter.js';
 import { templateValidation, templateHashOf } from '../../templates/validation-status.js';
 import { ENGINE_VERSION } from '../../engine/version.js';
 import { outputsHTML, addOutput, removeOutput, setOutputField } from './outputs.js';
@@ -86,22 +87,58 @@ function findByKey(key) {
   return locals.find(x => keyOf(x) === key) || builtins.find(x => keyOf(x) === key) || null;
 }
 
-/* ─── Katalog ekrani ─── */
-function renderCatalog() {
-  const el = $('tpl-catalog');
-  if (!el) return;
-  if (loadError) { el.innerHTML = `<p class="text-muted">${esc(t('tpl_load_error'))}: ${esc(loadError.message)}</p>`; return; }
-  el.innerHTML = View.catalogHTML(entries(), ($('tpl-search') || {}).value || '', ctx());
-}
+/* ─── Katalog: qobiq ichidagi `#tab-templates` yorlig'i (P22-5) ─── */
+const CATALOG_TAB = 'templates';
+let filters = emptyFilters();          // faqat xotirada (URL / localStorage ga yozilmaydi)
+let filtersOpen = false;               // telefonda <details> ochiqligi (qayta chizishda saqlanadi)
+const compactMq = () => (window.matchMedia ? window.matchMedia('(max-width: 719px)') : null);
+const query = () => ($('tpl-search') || {}).value || '';
 
-async function openCatalog() {
-  window.App.showScreen('templates');
+function renderCatalog() {
+  const el = $('tpl-catalog'), box = $('tpl-filters');
+  if (!el) return;
+  if (loadError) { if (box) box.textContent = ''; el.innerHTML = `<p class="text-muted">${esc(t('tpl_load_error'))}: ${esc(loadError.message)}</p>`; return; }
+  const list = entries(), c = ctx();
+  if (box) {
+    const old = box.querySelector('details[data-tpl-filters]');
+    if (old) filtersOpen = old.open;
+    const mq = compactMq();
+    box.innerHTML = View.filtersHTML(list, filters, query(), { ...c, compact: !!(mq && mq.matches), filtersOpen });
+  }
+  el.innerHTML = View.catalogHTML(list, query(), c, filters);
+}
+function setFilter(key, value) {
+  if (!FACETS[key]) return;
+  filters = cleanFilters({ ...filters, [key]: filters[key] === value ? '' : value });
+  renderCatalog();
+  // qayta chizilgach fokus o'sha tugmada qoladi (klaviatura bilan ishlash uzilmaydi)
+  const again = [...document.querySelectorAll('#tpl-filters [data-tpl-filter]')].find(b => b.dataset.tplFilter === key && b.dataset.value === value);
+  if (again && !again.disabled) again.focus();
+}
+function clearFilters(all) {
+  filters = emptyFilters();
+  const s = $('tpl-search');
+  if (all && s) s.value = '';
+  renderCatalog();
+  const back = all ? s : document.querySelector('#tpl-filters [data-tpl-filter]');
+  if (back) back.focus();
+}
+const catalogActive = () => { const p = $('tab-' + CATALOG_TAB); return !!p && p.classList.contains('active'); };
+async function showCatalog() {
   const el = $('tpl-catalog');
-  if (el) el.innerHTML = `<p class="text-muted">${esc(t('tpl_loading'))}</p>`;
+  if (el && !el.firstChild) el.innerHTML = `<p class="text-muted">${esc(t('tpl_loading'))}</p>`;
   await ready;
   renderCatalog();
   const s = $('tpl-data-status');
-  if (s) s.textContent = db ? '' : t('st_no_idb');
+  if (s) { s.textContent = db ? '' : t('st_no_idb'); s.hidden = !!db; }
+}
+
+/** Katalogni ochish: FAQAT mavjud `switchTab` orqali (yangi holat mashinasi yo'q); chizish — `tabchange` hodisasida. */
+function openCatalog() {
+  const app = $('app');
+  if (app && app.classList.contains('hidden')) window.App.showScreen('app');
+  if (!catalogActive()) window.switchTab(CATALOG_TAB); else { window.scrollTo(0, 0); showCatalog(); }
+  return ready;
 }
 
 /* ─── Shablonni hisob sahifasiga yuklash ─── */
@@ -628,7 +665,10 @@ function bind() {
     }
     const ed = e.target.closest('[data-tpl-edit]');
     if (ed) { ready.then(() => { const tpl = findByKey(ed.dataset.tplEdit); if (tpl) openEditor(tpl); }); return; }
-    if (e.target.closest('#tpl-btn-back')) { window.App.showScreen(window.UCFlow && window.UCFlow.hasSession(window.appState.get()) ? 'app' : 'dash'); return; }
+    const chip = e.target.closest('[data-tpl-filter]');
+    if (chip) { setFilter(chip.dataset.tplFilter, chip.dataset.value || ''); return; }
+    const clear = e.target.closest('[data-tpl-filter-clear]');
+    if (clear) { clearFilters(clear.dataset.tplFilterClear === 'all'); return; }
     if (e.target.closest('#tpl-btn-new')) { ready.then(() => openEditor(skeleton(), true)); return; }
     if (e.target.closest('#tpl-btn-import')) { importTemplate(); return; }
     if (e.target.closest('[data-open-lab]')) { openLab(); return; }
@@ -638,13 +678,17 @@ function bind() {
   const modal = $('tpl-modal');
   if (modal) modal.addEventListener('click', e => { onEditorAction(e); onLabAction(e); onDataAction(e); });
   // P14: AI oynasi qoralama shablon saqlaganda katalog yangilanadi
-  document.addEventListener('uc:templates-changed', async () => { if (db) { locals = migrateLocals(await db.list('templates')); renderCatalog(); } });
+  document.addEventListener('uc:templates-changed', async () => { if (db) { locals = migrateLocals(await db.list('templates')); if (catalogActive()) renderCatalog(); } });
   const search = $('tpl-search');
   if (search) search.addEventListener('input', renderCatalog);
+  // P22-5: katalog — yorliq; `tabchange` (src/js/app.js::switchTab) da chiziladi
+  document.addEventListener('tabchange', e => { if (e.detail && e.detail.tab === CATALOG_TAB) { window.scrollTo(0, 0); showCatalog(); } });
+  const mq = compactMq();
+  if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (catalogActive()) renderCatalog(); });
   const box = $('template-box');
   if (box) { box.addEventListener('change', onBannerChange); box.addEventListener('click', onBannerClick); }
   window.appState.subscribe(() => renderBanner());
-  document.addEventListener('langchange', () => { renderCatalog(); renderBanner(); });
+  document.addEventListener('langchange', () => { if (catalogActive()) renderCatalog(); renderBanner(); });
   renderBanner();
 }
 

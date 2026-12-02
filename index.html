@@ -516,37 +516,6 @@
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════
-     P04: SHABLONLAR KATALOGI (src/ui/tpl/app.js)
-══════════════════════════════════════════════════ -->
-<div id="templates-screen" class="overlay-screen hidden">
-  <div class="tpl-screen">
-    <div class="tpl-screen-head">
-      <button type="button" class="btn btn-ghost btn-sm" id="tpl-btn-back" data-i18n="tpl_btn_back">← Back</button>
-      <div class="lang-switcher">
-        <button class="lang-btn" data-lang="uz">UZ</button>
-        <button class="lang-btn" data-lang="ru">RU</button>
-        <button class="lang-btn active" data-lang="en">EN</button>
-      </div>
-    </div>
-    <h1 class="welcome-title" data-i18n="tpl_catalog_title">Methods (templates) catalogue</h1>
-    <p class="welcome-sub" data-i18n="tpl_catalog_sub">A template provides the model, inputs and uncertainty sources.</p>
-    <div class="tpl-toolbar">
-      <input type="search" id="tpl-search" data-i18n-ph="tpl_search_ph" placeholder="Standard code, ID or title" autocomplete="off" />
-      <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-new" data-i18n="tpl_btn_new">New template</button>
-      <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-import" data-i18n="tpl_btn_import">Import template (JSON)</button>
-      <!-- P22-7: AI faqat ikki joyda — bu yerda "Metodikadan shablon qoralamasi" (ikkinchisi — etalonlar reestrida).
-           AI o'chiq (standart) holatda tugma yashirin, o'rnida havola → laboratoriya sozlamalari (src/ui/ai-boot.js). -->
-      <button type="button" class="btn btn-outline btn-sm" data-ai-open="template_draft" data-i18n="ai_open_template_draft" hidden>Draft with AI</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-ai-setup="template_draft" data-open-lab="1" data-i18n="ai_setup_link">Draft with AI (enabled in settings)</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-open-lab="1" data-i18n="tpl_btn_lab">Laboratory settings</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-open-data="1" data-i18n="tpl_btn_data">Data: export / import / audit</button>
-    </div>
-    <p class="text-xs text-muted" id="tpl-data-status"></p>
-    <div id="tpl-catalog"></div>
-  </div>
-</div>
-
 <!-- P04: muharrir, laboratoriya sozlamalari, ma'lumotlar oynasi -->
 <div id="tpl-modal" class="tpl-modal" style="display:none">
   <div class="tpl-modal-panel">
@@ -654,7 +623,7 @@
       <ul class="nav-list" data-nav-group="calc">
         <li><button type="button" class="nav-item" data-go-home="1" data-nav-action="home"><svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg><span class="nav-label" data-i18n="sh_n_home"></span><span class="nav-short" data-i18n="sh_s_home" aria-hidden="true"></span></button></li>
         <li><button type="button" class="nav-item" data-nav-action="new"><svg class="ic" aria-hidden="true"><use href="#ic-gum"/></svg><span class="nav-label" data-i18n="sh_n_new"></span><span class="nav-short" data-i18n="sh_s_new" aria-hidden="true"></span></button></li>
-        <li><button type="button" class="nav-item" data-open-templates="1" data-nav-action="templates"><svg class="ic" aria-hidden="true"><use href="#ic-templates"/></svg><span class="nav-label" data-i18n="sh_n_templates"></span><span class="nav-short" data-i18n="sh_s_templates" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="nav-item" data-nav="templates"><svg class="ic" aria-hidden="true"><use href="#ic-templates"/></svg><span class="nav-label" data-i18n="sh_n_templates"></span><span class="nav-short" data-i18n="sh_s_templates" aria-hidden="true"></span></button></li>
         <li><button type="button" class="nav-item" data-nav-action="saved"><svg class="ic" aria-hidden="true"><use href="#ic-data"/></svg><span class="nav-label" data-i18n="sh_n_saved"></span><span class="nav-short" data-i18n="sh_s_saved" aria-hidden="true"></span></button></li>
       </ul>
       <p class="nav-group" data-i18n="sh_g_lab">Laboratory</p>
@@ -698,6 +667,7 @@
         <button class="tab-btn" data-tab="lab" data-i18n="tab_lab">Laboratory</button>
         <button class="tab-btn" data-tab="report" data-i18n="sh_st_report">Report</button>
         <button class="tab-btn" data-tab="vizlab" data-i18n="sh_n_vizlab">Visual lab</button>
+        <button class="tab-btn" data-tab="templates" data-i18n="sh_n_templates">Templates</button>
       </div>
 
       <!-- QADAM 1: MODEL (P22-1) — formula, birliklar; parametrlar formuladan (src/ui/flow/model.js) -->
@@ -870,6 +840,28 @@
         <div class="panel-footer">
           <button type="button" class="btn btn-primary" data-flow-next="print" data-primary="1" data-i18n="rp2_print">Print</button>
         </div>
+      </div>
+
+      <!-- TAB: SHABLONLAR KATALOGI (P04; P22-5 dan qobiq ichida — chap menyu, yuqori panel va Ctrl+K saqlanadi).
+           Ochish faqat switchTab('templates') orqali; filtrlar va kartalarni src/ui/tpl/app.js chizadi (view.js, filter.js, formula.js). -->
+      <div class="tab-panel" id="tab-templates">
+        <div class="panel-header tpl-header">
+          <div>
+            <h2 class="panel-title" data-i18n="tpl_catalog_title">Methods (templates) catalogue</h2>
+          </div>
+        </div>
+        <div class="tpl-toolbar">
+          <input type="search" id="tpl-search" data-i18n-ph="tpl_search_ph" placeholder="Standard code, ID or title" autocomplete="off" aria-label="Search templates" data-i18n-aria="tpl_search_ph" />
+          <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-new" data-i18n="tpl_btn_new">New template</button>
+          <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-import" data-i18n="tpl_btn_import">Import template (JSON)</button>
+          <!-- P22-7: AI faqat ikki joyda — bu yerda "Metodikadan shablon qoralamasi" (ikkinchisi — etalonlar reestrida).
+               AI o'chiq (standart) holatda tugma yashirin, o'rnida havola → laboratoriya sozlamalari (src/ui/ai-boot.js). -->
+          <button type="button" class="btn btn-outline btn-sm" data-ai-open="template_draft" data-i18n="ai_open_template_draft" hidden>Draft with AI</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-ai-setup="template_draft" data-open-lab="1" data-i18n="ai_setup_link">Draft with AI (enabled in settings)</button>
+        </div>
+        <p class="text-xs text-muted" id="tpl-data-status" hidden></p>
+        <div id="tpl-filters"></div>
+        <div id="tpl-catalog" aria-live="polite"></div>
       </div>
 
       <!-- TAB: VIZUAL LABORATORIYA (P16) — o'quv vositasi; modul birinchi ochilganda yuklanadi (src/ui/vizlab/app.js) -->

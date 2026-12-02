@@ -71,10 +71,11 @@
 
   /* ─── SCREEN NAVIGATION ──────────────────────────── */
   function showScreen(name) {
+    // P22-5: shablonlar katalogi — alohida ekran emas, qobiq ichidagi yorliq (`#tab-templates`). Eski chaqiruv
+    // `showScreen('templates')` (moslik) → ilova qobig'i + mavjud `switchTab`.
+    if (name === 'templates') { showScreen('app'); window.switchTab('templates'); return; }
     homeScreen   .classList.toggle('hidden', name !== 'home');
     appShell     .classList.toggle('hidden', name !== 'app');
-    const tplScreen = document.getElementById('templates-screen');
-    if (tplScreen) tplScreen.classList.toggle('hidden', name !== 'templates');
     const dash = document.getElementById('dash-screen');          // Bosh sahifa (src/ui/home/)
     if (dash) dash.classList.toggle('hidden', name !== 'dash');
     document.dispatchEvent(new CustomEvent('screenchange', { detail: { screen: name } }));
