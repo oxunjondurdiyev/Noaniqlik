@@ -7,8 +7,9 @@
      node tests/tools/report-snapshot.js --check     # solishtirish (npm test ham tekshiradi: tests/report/number-format.test.js)
    Qayta yozish FAQAT src/report/ markup'i ATAYLAB o'zgarganda (engine-hash --write bilan birga; CHANGELOG da "faqat
    ko'rinish") — o'nlik ajratgich kodi (src/report/number-format.js va uning chaqiruvlari) o'zgargan commit'da EMAS.
+   Lug'at matni barmoq iziga KIRMAYDI ("kalit-aks" muhiti — envOf): atama / uslub tahriri tayanchni buzmaydi.
    Qamrov: tests/cases dagi Monte-Karlodan boshqa barcha misollar (GUM, ko'p chiqishli, regressiya, top-down, maxsus
-   rejimlar) × uz / ru / en; GUM uchun ekran bo'limlari ham (natija kartasi, KPI, byudjet, kirishlar, qadamlar);
+   rejimlar); GUM uchun ekran bo'limlari ham (natija kartasi, KPI, byudjet, kirishlar, qadamlar);
    ko'p nuqtali hisobot (gazoanalizator, termometr) × 4 shakl; qat'iy M li MCM bo'limi. */
 'use strict';
 const fs = require('node:fs');
@@ -29,10 +30,15 @@ function dict() {
   DICT = dom.window.eval(I18N.map(f => fs.readFileSync(path.join(ROOT, 'src/js', f), 'utf8')).join('\n;\n') + '\n;TRANSLATIONS');
   return DICT;
 }
+/* Muhit. `lang` berilsa — haqiqiy lug'at (o'nlik vergul rejimini tekshirish uchun). Berilmasa — "kalit-aks" lug'ati:
+   t(kalit) = kalit + lug'atdagi o'rinbosarlar ({P}, {v} …), ya'ni barmoq izi matn TAHRIRIGA (atama, uslub) bog'liq emas,
+   lekin qolipga qo'yiladigan har bir son HTML da qoladi. Shu sabab lug'at o'zgarsa tayanch qayta yozilmaydi. */
 function envOf(lang, extra) {
   const { escHtml } = require('../../src/ui/escape.js');
   const D = dict();
-  return { t: k => (D[lang][k] !== undefined ? D[lang][k] : (D.en[k] !== undefined ? D.en[k] : k)), esc: escHtml, ...(extra || {}) };
+  const real = k => (D[lang][k] !== undefined ? D[lang][k] : (D.en[k] !== undefined ? D.en[k] : k));
+  const echo = k => { const v = D.uz[k]; return v === undefined ? k : k + [...new Set(String(v).match(/\{\w+\}/g) || [])].sort().join(''); };
+  return { t: lang ? real : echo, esc: escHtml, ...(extra || {}) };
 }
 
 const REQ = { labName: 'Namuna laboratoriyasi', labAddress: 'Toshkent', accreditation: 'O\'ZAK.KL.0000', reportNo: 'K-001', issueDate: '2026-11-18', customer: 'Buyurtmachi MChJ',
@@ -46,7 +52,7 @@ const GUARD = { decisionRule: 'guard_band', guardR: 1, decisionStatement: 'non_b
  * Barcha ko'rinishlar: { kalit: html }.
  * @param {object} [extraEnv]  createSections muhitiga qo'shimcha (masalan { decimalSep: ',' })
  */
-function render(extraEnv) {
+function render(extraEnv, langs) {
   const E = require('../../src/engine/index.js');
   const { loadCases, engine } = require('../cases/lib.js');
   const { runCase } = require('../crossbrowser/core.js');
@@ -56,7 +62,7 @@ function render(extraEnv) {
   const out = {};
   const cases = loadCases().filter(c => c.modelSpec && (c.run || {}).method !== 'monteCarlo');
   const results = cases.map(c => { try { return { c, r: runCase(engine, c).r }; } catch (e) { return { c, r: null }; } }).filter(x => x.r && !x.r.error);
-  for (const lang of LANGS) {
+  for (const lang of (langs || [''])) {
     const env = envOf(lang, extraEnv);
     const S = createSections(env);
     for (const { c, r } of results) {
@@ -78,7 +84,7 @@ function render(extraEnv) {
     const points = ids => ids.map((id, i) => { const spec = specOf(id, GUARD); return { id: 'p' + (i + 1), label: `${i + 1}`, snapshot: spec.state, result: E.evaluate(spec), acceptances: {} }; });
     for (const [name, ids] of [['gas', GAS], ['term', TERM]]) {
       const rows = summaryRows(points(ids), false);
-      for (const form of FM.REPORT_FORMS) out[`${lang}/multi-${name}/${form}`] = FM.buildReport({ form, lang, env, sections: S, requisites: REQ, mode: 'GUM', rows, uniformK: false });
+      for (const form of FM.REPORT_FORMS) out[`${lang}/multi-${name}/${form}`] = FM.buildReport({ form, lang: lang || 'uz', env, sections: S, requisites: REQ, mode: 'GUM', rows, uniformK: false });
     }
     // MCM bo'limi (qat'iy M — tez; urug' standart)
     const spec = specOf('excel-gas-p2', {});
@@ -90,8 +96,8 @@ function render(extraEnv) {
 }
 
 const sha = s => crypto.createHash('sha256').update(String(s), 'utf8').digest('hex');
-function hashes(extraEnv) {
-  const r = render(extraEnv);
+function hashes(extraEnv, langs) {
+  const r = render(extraEnv, langs);
   return Object.fromEntries(Object.keys(r).sort().map(k => [k, sha(r[k])]));
 }
 

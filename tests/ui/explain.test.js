@@ -114,7 +114,7 @@ test('GUM: MCM talab qilinmasa — "talab qilinmaydi"; qaror qoidasi kutilayotga
   // topilmasiz, lekin qaror kutilayotgan natija — alohida band
   const pend = explain({ ...r, findings: [] }, null, { t: T('uz') });
   assert.equal(one(pend, 'decision_pending').text, TR.uz.ex_dec_rule);
-  for (const p of ['limit', 'model_kind', 'nominal', 'rule']) assert.ok(explain({ decision: { pending: p } }, null, { t: T('en') }).items[0].text.startsWith('No conformity statement'));
+  for (const p of ['limit', 'model_kind', 'nominal', 'rule']) assert.ok(explain({ decision: { pending: p } }, null, { t: T('en') }).items[0].text.startsWith('No statement of conformity'))   // P22-6a: docs/GLOSSARY.md — "statement of conformity";
   assert.equal(explain({ ...r, mcm: { required: false, reasons: [] } }, null, { t: T('uz') }).items.find(i => i.code === 'mcm_not_required').text, TR.uz.ex_mcm_no);
   // qabul qilingan topilma belgisi (spec.acceptances — faqat o'qiladi)
   const acc = explain(r, { acceptances: { [r.findings[0].id]: { comment: 'Mijoz bilan kelishilgan qoida keyin kiritiladi', role: 'admin' } } }, { t: T('uz') });
