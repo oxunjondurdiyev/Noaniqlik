@@ -453,6 +453,8 @@ TUR bo'yicha topilmalar: TUR < 1 — ogohlantirish; 1 ≤ TUR < 4 — ma'lumot (
 
 **Rekvizitlar** oynasida laboratoriya va hujjat rekvizitlari to'ldiriladi. To'ldirilmagan rekvizitlar hisobotda ko'rsatiladi. Rekvizitlar ro'yxati ISO/IEC 17025 §7.8.2.1 ga tayanadi — tekshirilmagan (1.2-bo'lim). Rekvizitlar serverga yuborilmaydi (1.4-bo'lim).
 
+**Laboratoriya turi va o'nlik ajratgich.** **Sozlamalar va ma'lumotlar** oynasining yuqori qismida ikkita sozlama bor. *Laboratoriya turi* (sinov yoki kalibrlash) standart hisobot shaklini belgilaydi: sinov laboratoriyasi uchun — **Sinov protokoli bo'limi**, kalibrlash laboratoriyasi uchun — **Kalibrlash sertifikati ilovasi**; shaklni o'zingiz tanlagan bo'lsangiz, tanlovingiz saqlanadi. Shu tur shablonlar katalogidagi "Laboratoriya turi" filtriga ham qo'yiladi (filtrni tozalash mumkin). *O'nlik ajratgich* ekrandagi va hisobotdagi sonlar ko'rinishini belgilaydi: standart holatda til bo'yicha (o'zbek va rus tilida — vergul, ingliz tilida — nuqta), xohlasangiz — har doim vergul yoki har doim nuqta. Vergul tanlanganda sonlar ro'yxati nuqtali vergul bilan ajratiladi. Bu sozlama hisobga ta'sir qilmaydi; kiritish maydonlari vergulni ham, nuqtani ham qabul qiladi; eksport fayllari (11.3-bo'lim) o'zgarmaydi.
+
 ### 11.2. Hisobot pasti
 
 Har bir hisobot pastida quyidagilar chiqadi: dastur va dvigatel versiyasi (`ENGINE_VERSION`), **Build (dvigatel xeshi)**, shablon (yoki "shablonsiz"), **Hisob ID va sanasi**, **SHA-256 (kanonik JSON, RFC 8785)** va QR kod (hisob ID va shu xesh bilan). Xesh hisobning to'liq JSON eksportidan olinadi: kirishlar yoki natija o'zgarsa, xesh ham o'zgaradi.
@@ -531,6 +533,8 @@ Interfeys telefon, planshet va kompyuterga moslashadi. Hisoblash usullari va nat
 - **Chap menyu** (keng ekran) — 9 band, 3 guruh: "Hisob" (Bosh sahifa, Yangi hisob, Shablonlar, Saqlangan hisoblar), "Laboratoriya" (QC va etalonlar; Malaka sinovlari va validatsiya; Sozlamalar va ma'lumotlar), "Yordam" (Qo'llanma, O'quv laboratoriyasi). Usullar (GUM, Monte-Karlo, ko'p chiqishli model, regressiya, top-down, laboratoriyalararo ma'lumot, namuna olish, sifatli tahlil, mikrobiologiya, tibbiy laboratoriya) — "Model" qadamidagi "Usul" qatorida: standart holatda "Avtomatik" (dastur faqat tavsiya beradi, o'zi boshqa oynaga o'tmaydi), "O'zgartirish" tugmasi ro'yxatni ochadi. Eski nomlar buyruq qidiruvida (Ctrl+K) topiladi. Planshetda — ikonkali tor ustun; telefonda — pastki navigatsiya va asosiy amal tugmasi.
 - **Qadamlar:** Model → Ma'lumotlar → B tur → Natija → Hisobot. Bajarilgan qadam yashil belgi bilan, joriysi ajratib ko'rsatiladi. Har qadamda pastda bitta asosiy tugma bor (telefonda — suzuvchi tugma).
 - **Parametrlar va qatorlar soni** alohida kiritilmaydi: parametrlar formuladan, qatorlar jadvaldan olinadi. O'quv namunalari — shablonlar katalogida "Namuna" belgisi bilan.
+
+Yuqori paneldagi **ⓘ (Hisob haqida)** tugmasi texnik tafsilotlarni ko'rsatadi: hisob identifikatori, yaratilgan vaqti, hisoblash dvigateli versiyasi va build, ma'lumot qayerda saqlanishi, shablon va uning validatsiya holati. Oyna Esc tugmasi bilan yopiladi.
 
 ### 14.2. Natijalar ekrani
 
