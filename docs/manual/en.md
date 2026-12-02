@@ -453,6 +453,8 @@ The **Report form** list has four forms: **Annex to the calibration certificate*
 
 The **Report details** window is used to fill in the laboratory and document details. Details left empty are listed in the report. The list of details relies on ISO/IEC 17025 §7.8.2.1 — unverified (section 1.2). The details are not sent to a server (section 1.4).
 
+**Laboratory type and decimal separator.** The top of the **Settings and data** window has two settings. The *laboratory type* (testing or calibration) sets the default report form: **Test report section** for a testing laboratory, **Annex to the calibration certificate** for a calibration laboratory; a form you chose yourself is kept. The same type is applied to the "Laboratory type" filter of the template catalogue (the filter can be cleared). The *decimal separator* sets how numbers look on screen and in the report: by default it follows the language (Uzbek and Russian — comma, English — point), or you can force a comma or a point. With a comma, lists of numbers are separated by semicolons. The setting does not affect the calculation; input fields accept both a comma and a point; export files (section 11.3) do not change.
+
 ### 11.2. Report footer
 
 The bottom of every report shows: the software and engine version (`ENGINE_VERSION`), the **Build (engine hash)**, the template (or "no template"), the **Calculation ID and date**, the **SHA-256 (canonical JSON, RFC 8785)** and a QR code (with the calculation ID and that hash). The hash is taken from the full JSON export of the calculation: if the inputs or the result change, the hash changes too.
@@ -531,6 +533,8 @@ The interface adapts to phones, tablets and desktops. The calculation methods an
 - **Left menu** (wide screens) — 9 items in 3 groups: "Calculation" (Home, New calculation, Templates, Saved calculations), "Laboratory" (QC and standards; Proficiency testing and validation; Settings and data), "Help" (User manual, Learning lab). The methods (GUM, Monte Carlo, multi-output model, regression, top-down, interlaboratory data, sampling, qualitative analysis, microbiology, medical laboratory) are in the "Method" line of the "Model" step: the default is "Automatic" (the software only recommends and never switches the view by itself), and "Change" opens the list. The old names are still found by the command search (Ctrl+K). On tablets it becomes a narrow icon rail; on phones — a bottom navigation bar and a primary action button.
 - **Steps:** Model → Data → Type B → Result → Report. A completed step has a green mark, the current one is highlighted. Each step has one primary button at the bottom (a floating button on phones).
 - **The number of parameters and rows** is not entered separately: parameters come from the formula, rows from the table. Training examples are in the template catalogue, marked "Example".
+
+The **ⓘ (About this calculation)** button in the top bar shows technical details: the calculation identifier, creation time, engine version and build, where the data is stored, the template and its validation status. The window closes with Esc.
 
 ### 14.2. Results screen
 

@@ -5000,5 +5000,62 @@
   ],
   "status": "verified",
   "note": "kutilgan ko'rinishlar aynan (T-01, T-14, TD-01, MV-01); chizishdan keyin 45 builtin shablonning templateHashOf qiymati o'zgarmagan; validate:templates --check toza"
+ },
+ "REQ-UXF-018": {
+  "code": [
+   "docs/GLOSSARY.md",
+   "src/js/i18n.js",
+   "src/js/i18n-topdown.js"
+  ],
+  "tests": [
+   "tests/i18n.test.js"
+  ],
+  "status": "verified",
+  "note": "taqiqlangan sinonimlar docs/GLOSSARY.md jadvalidan o'qiladi; ingliz atamalari bandlari docs/references dagi PDF bilan solishtirilgan (2026-12-02); uz / ru shakllari — loyiha qarori, egasi tasdig'ini kutadi"
+ },
+ "REQ-UXF-019": {
+  "code": [
+   "src/ui/shell/model.js::calcInfoRows",
+   "src/ui/shell/app.js",
+   "index.html"
+  ],
+  "tests": [
+   "tests/i18n.test.js",
+   "tests/ui/shell.test.js"
+  ],
+  "status": "verified",
+  "note": "jsdom: klaviatura bilan ochish / yopish, fokus qaytishi; npm run test:screens (Chromium, 3 o'lcham × 2 mavzu): yuqori panelda hisob ID yo'q, Enter ochadi, Esc yopadi; \"o'zgartirilgan\" vaqti faqat joriy seansda (saqlanmaydi)"
+ },
+ "REQ-UXF-020": {
+  "code": [
+   "src/report/number-format.js::localizeNumber",
+   "src/report/number-format.js::resolveSep",
+   "src/report/number-format.js::listSep",
+   "src/report/number-format.js::localizeList",
+   "src/report/sections.js::createSections",
+   "src/js/calc.js"
+  ],
+  "tests": [
+   "tests/report/number-format.test.js",
+   "tests/storage/storage.test.js"
+  ],
+  "status": "verified",
+  "note": "nuqta rejimi: 95 ko'rinish barmoq izi asos commit (9bddb64) bilan aynan; vergul rejimi: son kataklarida nuqta yo'q, vergulli ro'yxat yo'q (uz, ru, en); 9 etalon nuqta va 10-test ajratgichni nuqtaga keltirib solishtiriladi; test:screens — uz (vergul) va en (nuqta) natija kartasi va hisobot"
+ },
+ "REQ-UXF-021": {
+  "code": [
+   "src/report/forms.js::resolveForm",
+   "src/report/forms.js::formForLabType",
+   "src/ui/tpl/filter.js::filtersForLabType",
+   "src/ui/report/app.js",
+   "src/storage/index.js::saveLabSettings"
+  ],
+  "tests": [
+   "tests/report/forms.test.js",
+   "tests/templates/filter.test.js",
+   "tests/storage/storage.test.js"
+  ],
+  "status": "verified",
+  "note": "migratsiya holatlari (formChosen yo'q) alohida tekshirilgan; real brauzerda sozlamalar oynasi qo'lda ko'rilmagan (jsdom / statik test)"
  }
 }

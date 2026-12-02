@@ -592,6 +592,32 @@ async function run(name, playwright, server) {
           if (au.overflow > 1) problems.push(`${id}: gorizontal surilish ${au.overflow}px`);
           if (au.nullAttr && au.nullAttr.length) problems.push(`${id}: ${au.nullAttr.slice(0, 4).join('; ')}`);
           rows.push({ screen: 'results-' + c.key, size: `${w}x${h}`, theme, tap: au.tap.length, contrast: au.contrast.length, overflow: au.overflow, heroBottom: m.heroBottom, statusBottom: m.statusBottom, fabTop: m.fabTop, innerHeight: h, fab: m.fab, reportButtons: m.reports });
+          // P22-6a (egasi qarori 2026-12-01): o'nlik ajratgich — uz: vergul, en: nuqta (natija kartasi va A4 hisobot); kiritish
+          // maydonlari va data-* o'zgarmaydi. Bitta holatda (zichlik namunasi) — til almashtirib o'lchanadi.
+          if (c.key === 'single') {
+            const setLang = async l => { await page.evaluate(x => document.querySelector(`.lang-btn[data-lang="${x}"]`).click(), l); await page.waitForFunction(x => document.documentElement.lang === x, l); };
+            const heroText = () => page.evaluate(() => document.querySelector('#results-content [data-hero-value]').textContent.replace(/\s+/g, ' '));
+            const reportText = async () => { await page.evaluate(() => window.UCShell.goStep('report')); await page.waitForSelector('#report-preview [data-report-frame]'); return page.evaluate(() => [...document.querySelectorAll('#report-preview td.num, #report-preview .print-lead')].map(e => e.textContent).join(' | ')); };
+            const uzHero = await heroText();
+            if (!/\d,\d/.test(uzHero) || /\d\.\d/.test(uzHero)) problems.push(`${id}: uz — natija kartasida o'nlik vergul kutilgan: ${uzHero.slice(0, 80)}`);
+            const uzRep = await reportText();
+            await page.screenshot({ path: path.join(OUT, `${name}-report-uz-comma-${tag}.png`) });
+            if (!/\d,\d/.test(uzRep) || /\d\.\d/.test(uzRep)) problems.push(`${id}: uz — hisobot son kataklarida o'nlik nuqta qolgan`);
+            await setLang('en');
+            const enRep = await reportText();
+            await page.screenshot({ path: path.join(OUT, `${name}-report-en-point-${tag}.png`) });
+            if (!/\d\.\d/.test(enRep) || /\d,\d/.test(enRep)) problems.push(`${id}: en — hisobot son kataklarida o'nlik vergul`);
+            if (enRep.replace(/,/g, '.').replace(/[^\d.|-]/g, '') !== uzRep.replace(/,/g, '.').replace(/[^\d.|-]/g, '')) problems.push(`${id}: uz va en hisobotidagi sonlar ajratgichdan boshqa narsa bilan farq qiladi`);
+            await page.evaluate(() => window.UCShell.goStep('results'));
+            await page.waitForSelector('#results-content [data-hero]');
+            const enHero = await heroText();
+            await page.screenshot({ path: path.join(OUT, `${name}-results-single-en-point-${tag}.png`) });
+            if (!/\d\.\d/.test(enHero) || /\d,\d/.test(enHero)) problems.push(`${id}: en — natija kartasida o'nlik nuqta kutilgan: ${enHero.slice(0, 80)}`);
+            // kiritish maydonlari ajratgichga bog'liq emas (qiymat o'zgarmaydi)
+            await setLang('uz');
+            await page.waitForSelector('#results-content [data-hero]');
+            if (await heroText() !== uzHero) problems.push(`${id}: tilni qaytargach natija kartasi avvalgi ko'rinishga qaytmadi`);
+          }
         } catch (e) { problems.push(`${id}: ${String(e && e.message || e).split('\n')[0]}`); }
       }
       // P22-4: "B tur" qadami — ixcham jadval / ro'yxat (uch holat; scroll = 0 da o'lchanadi)
@@ -764,6 +790,31 @@ async function run(name, playwright, server) {
       await page.keyboard.press('Tab');
       const ring = await page.evaluate(() => { const el = document.activeElement; if (!el || el === document.body) return 'none'; const cs = getComputedStyle(el); return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 1 ? 'ok' : 'no-outline ' + el.tagName + '#' + el.id; });
       if (ring !== 'ok') problems.push(`${name} ${tag}: fokus ko'rinmaydi (${ring})`);
+      // P22-6a: yuqori panelda hisob ID yo'q; "Hisob haqida" (ⓘ) — klaviatura bilan ochiladi va yopiladi
+      {
+        await page.evaluate(() => window.UCShell.goStep('results'));
+        if (await page.evaluate(() => !!document.getElementById('crumb-calc') || !!document.querySelector('.topbar .crumb-id'))) problems.push(`${name} ${tag}: yuqori panelda hisob ID (#crumb-calc) qolgan`);
+        const topText = await page.evaluate(() => document.querySelector('.topbar').innerText);
+        if (/calc-[a-z0-9]{4,}|IndexedDB|ENGINE_VERSION/.test(topText)) problems.push(`${name} ${tag}: yuqori panelda texnik matn: ${topText.replace(/\s+/g, ' ').slice(0, 80)}`);
+        await page.focus('#btn-calc-info');
+        await page.keyboard.press('Enter');
+        const st = await page.evaluate(() => ({ open: !document.getElementById('calc-info').hidden, focus: document.activeElement && document.activeElement.id,
+          rows: document.querySelectorAll('#calc-info-list dt').length, text: document.getElementById('calc-info-list').innerText }));
+        if (!st.open || st.focus !== 'calc-info-close') problems.push(`${name} ${tag}: "Hisob haqida" Enter bilan ochilmadi yoki fokus "Yopish" da emas (${st.focus})`);
+        if (st.rows !== 8 || !/IndexedDB/.test(st.text) || /null|undefined/.test(st.text)) problems.push(`${name} ${tag}: "Hisob haqida" mazmuni to'liq emas (${st.rows} qator)`);
+        await page.screenshot({ path: path.join(OUT, `${name}-calcinfo-${tag}.png`) });
+        const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
+        if (au.contrast.length) problems.push(`${name} calcinfo ${tag}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);
+        if (au.overflow > 1) problems.push(`${name} calcinfo ${tag}: gorizontal surilish ${au.overflow}px`);
+        const tap = await page.evaluate(() => { const r = document.getElementById('btn-calc-info').getBoundingClientRect(); return Math.min(r.width, r.height); });
+        if (tap > 0 && tap < MIN_TAP) problems.push(`${name} ${tag}: ⓘ tugmasi ${Math.round(tap)} px < ${MIN_TAP}`);
+        await page.keyboard.press('Tab');
+        if (await page.evaluate(() => document.activeElement.id) !== 'calc-info-close') problems.push(`${name} ${tag}: "Hisob haqida" — Tab oynadan chiqdi`);
+        await page.keyboard.press('Escape');
+        const back = await page.evaluate(() => ({ hidden: document.getElementById('calc-info').hidden, focus: document.activeElement && document.activeElement.id }));
+        if (!back.hidden) problems.push(`${name} ${tag}: Esc "Hisob haqida" oynasini yopmadi`);
+        if (back.focus !== 'btn-calc-info') problems.push(`${name} ${tag}: "Hisob haqida" yopilgach fokus qaytmadi (${back.focus})`);
+      }
       if (errors.length) problems.push(`${name} ${tag}: ${[...new Set(errors)].slice(0, 4).join(' | ')}`);
       await ctx.close();
     }
