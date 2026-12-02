@@ -342,7 +342,7 @@ test('src/report/ sof: DOM, global obyekt, brauzer xotirasi va tarmoq yo\'q', ()
 
 test('rekvizitlar faqat brauzerda: laboratoriya — localStorage, hujjat va shaxsga tegishli maydonlar — sessionStorage; Firebase / tarmoqqa yozilmaydi', () => {
   const ui = read('src/ui/report/app.js');
-  assert.match(ui, /write\(window\.localStorage, LAB_KEY, \{ \.\.\.lab, form \}\)/);
+  assert.match(ui, /write\(window\.localStorage, LAB_KEY, \{ \.\.\.lab, form, formChosen \}\)/);   // P22-6a: + "o'zi tanlagan" belgisi (shaxsiy ma'lumot emas)
   assert.match(ui, /write\(window\.sessionStorage, DOC_KEY, doc\)/);
   assert.ok(!/firebase|firestore|DB\.|AuthManager|XMLHttpRequest|sendBeacon|WebSocket/i.test(ui.replace(/\/\*[\s\S]*?\*\//g, '')));
   // P13: bu modulda fetch yo'q — build identifikatori window.UCBuild dan (src/ui/build/watcher.js: faqat shu saytdagi

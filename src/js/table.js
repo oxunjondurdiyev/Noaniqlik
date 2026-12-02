@@ -512,9 +512,10 @@ const Table = (() => {
       </tr>
       ${state.params.filter(p => stats[p] && stats[p].directional).map(p => {
         const r = stats[p];
+        const LS = window.UCDecimal ? window.UCDecimal.listSep() : ',';   // P22-6a: vergul rejimida sonlar orasida ';'
         return `<tr><td class="text-muted" colspan="${state.params.length + (dirOn ? 4 : 3)}" style="text-transform:none">
-          ${escHtml(p)}: x̄↑ = ${Calc.fmt(r.meanUp)} (n=${r.nUp}), x̄↓ = ${Calc.fmt(r.meanDn)} (n=${r.nDn}),
-          x̄ = ${Calc.fmt(r.mean)}, ${i18n.t('dir_h')} h = ${Calc.fmt(r.h)}, ν = ${r.nu}</td></tr>`;
+          ${escHtml(p)}: x̄↑ = ${Calc.fmt(r.meanUp)} (n=${r.nUp})${LS} x̄↓ = ${Calc.fmt(r.meanDn)} (n=${r.nDn})${LS}
+          x̄ = ${Calc.fmt(r.mean)}${LS} ${i18n.t('dir_h')} h = ${Calc.fmt(r.h)}${LS} ν = ${r.nu}</td></tr>`;
       }).join('')}`;
 
     body.querySelectorAll('.dir-btn').forEach(btn => {

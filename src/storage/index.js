@@ -45,7 +45,13 @@ export const LAB_DEFAULTS = Object.freeze({
   westgardGate: true,
   // P14 (egasi qarorlari 2026-11-20): AI yordamchi standart holatda O'CHIQ; standart model — hujjat tavsiyasi (S-2 a)
   aiEnabled: false, aiModel: 'claude-opus-5-5',
+  // P22-6a (VAL-03): laboratoriya turi ('' | 'testing' | 'calibration') — standart hisobot shakli va katalog filtri uchun;
+  // o'nlik ajratgich ('auto' — til bo'yicha: uz, ru — vergul; en — nuqta | 'comma' | 'point'; egasi qarori 2026-12-01).
+  // Ikkalasi ham FAQAT interfeys sozlamasi: labToEngineSettings ga kirmaydi, hisob hujjatiga (uc-calc/1) va Firebase'ga yozilmaydi.
+  labType: '', decimalSep: 'auto',
 });
+export const LAB_TYPES = Object.freeze(['', 'testing', 'calibration']);
+export const DECIMAL_SEPS = Object.freeze(['auto', 'comma', 'point']);
 export const LAB_SETTINGS_KEY = 'lab';
 
 export async function getLabSettings(store) {
@@ -56,6 +62,8 @@ export async function getLabSettings(store) {
 export async function saveLabSettings(store, value, ctx = {}) {
   const clean = {};
   for (const k of Object.keys(LAB_DEFAULTS)) if (value[k] !== undefined) clean[k] = value[k];
+  if (!LAB_TYPES.includes(clean.labType)) delete clean.labType;            // noma'lum qiymat — standart
+  if (!DECIMAL_SEPS.includes(clean.decimalSep)) delete clean.decimalSep;
   return store.save('settings', { key: LAB_SETTINGS_KEY, value: { ...LAB_DEFAULTS, ...clean } }, { reason: ctx.reason || 'lab settings', actor: ctx.actor });
 }
 

@@ -45,7 +45,8 @@ function renderFoot() {
   const el = $('home-foot');
   if (!el || !T()) return;
   const v = T().validationSummary();
-  el.innerHTML = `<span translate="no" data-home-engine="1">${esc(fill(t('hm_engine'), { v: v.engineVersion }))}</span><span data-home-validation="1">${esc(fill(t('hm_valid'), { v: v.verified, n: v.total }))}</span>`;
+  // P22-6a: dvigatel versiyasi (ENGINE_VERSION) bu yerda ko'rsatilmaydi — "Hisob haqida" oynasida (ⓘ, yuqori panel)
+  el.innerHTML = `<span data-home-validation="1">${esc(fill(t('hm_valid'), { v: v.verified, n: v.total }))}</span>`;
 }
 
 /* "Davom ettirish: <model>, <sana>" — brauzerda saqlangan joriy hisob (birinchi karta); "O'chirish" — ikki bosqichli tasdiq bilan */

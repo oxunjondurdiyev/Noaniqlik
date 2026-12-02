@@ -147,9 +147,6 @@ label { color: var(--c-text-2); }
 .topbar-brand { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; gap: var(--s-3); }
 .crumbs { display: flex; align-items: center; gap: var(--s-2); min-width: 0; color: var(--c-text-2); font-size: .86rem; }
 .crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.crumb-sep { color: var(--c-text-3); }
-.crumb-id { font-size: .78rem; color: var(--c-text-2); max-width: 18ch; }
-.crumb-empty { font-family: var(--font-text); color: var(--c-text-3); }
 
 .cmdk-trigger {
   display: flex; align-items: center; gap: var(--s-3);
@@ -307,7 +304,6 @@ label { color: var(--c-text-2); }
   .nav-build { display: none; }
   .content-area { padding: var(--s-4) var(--s-4) var(--s-12); }
   .cmdk-trigger { flex-basis: 260px; }
-  .crumb-sep, .crumb-id { display: none; }
 }
 
 /* ─── < 720 px: pastki navigatsiya ──────────────────── */
@@ -528,5 +524,10 @@ button.topbar-brand:focus-visible { outline: 2px solid var(--c-blue); outline-of
 .confirm-panel { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); max-width: 30rem; }
 .confirm-title { margin: 0; font-size: 1.1rem; color: var(--c-text); }
 .confirm-text { margin: 0; color: var(--c-text-2); line-height: 1.5; }
+.calc-info-panel { max-width: 34rem; }
+.calc-info-list { margin: 0; display: grid; grid-template-columns: minmax(9rem, auto) 1fr; gap: var(--s-2) var(--s-3); font-size: .9rem; }
+.calc-info-list dt { color: var(--c-text-2); }
+.calc-info-list dd { margin: 0; color: var(--c-text); overflow-wrap: anywhere; }
+@media (max-width: 479px) { .calc-info-list { grid-template-columns: 1fr; gap: var(--s-1); } .calc-info-list dd { margin-bottom: var(--s-2); } }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2); }
 .method-beta-note { margin: 0; color: var(--c-text-2); }

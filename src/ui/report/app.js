@@ -8,7 +8,7 @@
    CSP: inline skript / onclick yo'q; foydalanuvchi matni DOM ga faqat value / textContent / escHtml orqali.
    Global: window.UCReport.
 ═══════════════════════════════════════════════════════════════ */
-import { REPORT_FORMS, DEFAULT_FORM, requisiteFields } from '../../report/forms.js';
+import { REPORT_FORMS, DEFAULT_FORM, requisiteFields, formForLabType, resolveForm } from '../../report/forms.js';
 import { cleanRequisites, splitRequisites, missingRequisites, validLogo, MAX_LOGO_BYTES } from '../../report/requisites.js';
 
 const LAB_KEY = 'uc_report_lab_v1';        // laboratoriya nomi, manzili, akkreditatsiya, logotip, shakl turi
@@ -25,15 +25,19 @@ function write(storage, key, value) {
 }
 
 let form = DEFAULT_FORM;
+let formChosen = false;   // P22-6a: shaklni foydalanuvchi O'ZI tanlaganmi (aks holda — laboratoriya turidan)
 let requisites = {};
+// Laboratoriya turi — laboratoriya sozlamasi (IndexedDB; src/ui/tpl/app.js); hali yuklanmagan bo'lsa — '' (DEFAULT_FORM)
+const labType = () => { const l = window.UCTemplates && window.UCTemplates.labSettings ? window.UCTemplates.labSettings() : null; return (l && l.labType) || ''; };
 function load() {
   const lab = read(window.localStorage, LAB_KEY);
-  form = REPORT_FORMS.includes(lab.form) ? lab.form : DEFAULT_FORM;
+  const r = resolveForm(lab, labType());
+  form = r.form; formChosen = r.chosen;
   requisites = cleanRequisites({ ...lab, ...read(window.sessionStorage, DOC_KEY) });
 }
 function save() {
   const { lab, doc } = splitRequisites(requisites);
-  const ok = write(window.localStorage, LAB_KEY, { ...lab, form });
+  const ok = write(window.localStorage, LAB_KEY, { ...lab, form, formChosen });
   write(window.sessionStorage, DOC_KEY, doc);
   return ok;
 }
@@ -132,7 +136,7 @@ function onClick(e) {
 }
 function onChange(e) {
   const sel = e.target.closest('[data-report-form-select]');
-  if (sel) { form = REPORT_FORMS.includes(sel.value) ? sel.value : DEFAULT_FORM; save(); renderBar(); return; }
+  if (sel) { form = REPORT_FORMS.includes(sel.value) ? sel.value : DEFAULT_FORM; formChosen = true; save(); renderBar(); return; }
   if (e.target.matches && e.target.matches('[data-req-logo]')) onLogo(e.target);
 }
 
@@ -141,12 +145,14 @@ function bind() {
   renderBar();
   document.addEventListener('click', onClick);
   document.addEventListener('change', onChange);
+  // P22-6a: laboratoriya turi yuklansa / o'zgarsa — tanlanmagan shakl shu turga ergashadi
+  document.addEventListener('uc:lab-settings', () => { if (formChosen) return; const next = formForLabType(labType()); if (next !== form) { form = next; renderBar(); } });
   document.addEventListener('langchange', () => { renderBar(); if (!overlay().hidden) { collect(overlay()); openDialog(); } });
 }
 
 window.UCReport = Object.freeze({
   options, buildInfo, openRequisites: openDialog,
-  setForm: f => { form = REPORT_FORMS.includes(f) ? f : DEFAULT_FORM; save(); renderBar(); },
+  setForm: f => { form = REPORT_FORMS.includes(f) ? f : DEFAULT_FORM; formChosen = true; save(); renderBar(); },
   setRequisites: r => { requisites = cleanRequisites(r); save(); renderBar(); },
 });
 

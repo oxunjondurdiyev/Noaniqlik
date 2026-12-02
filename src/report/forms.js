@@ -20,6 +20,28 @@ import { mcmMissing } from '../engine/index.js';
 export { REPORT_FORMS };
 export const DEFAULT_FORM = 'calibration_certificate';
 
+/* P22-6a (VAL-03): laboratoriya turi → standart hisobot shakli. Foydalanuvchi shaklni O'ZI tanlagan bo'lsa (formChosen) — shu ustun.
+   Sinov laboratoriyasi — sinov protokoli (ISO/IEC 17025:2017 §7.8.3), kalibrlash laboratoriyasi — kalibrlash sertifikati
+   ilovasi (§7.8.4) — bandlar unverified (requisites.js dagi kabi); tur ko'rsatilmagan — DEFAULT_FORM (avvalgidek). */
+export const FORM_BY_LAB_TYPE = Object.freeze({ testing: 'test_report', calibration: 'calibration_certificate' });
+export function formForLabType(labType) {
+  return Object.prototype.hasOwnProperty.call(FORM_BY_LAB_TYPE, labType) ? FORM_BY_LAB_TYPE[labType] : DEFAULT_FORM;
+}
+/**
+ * Saqlangan tanlov + laboratoriya turi → amaldagi shakl.
+ * Migratsiya: P22-6a gacha `form` har doim yozilgan, `formChosen` esa yo'q edi — bunday yozuvda shakl faqat
+ * `form !== DEFAULT_FORM` bo'lganda "foydalanuvchi tanlagan" deb hisoblanadi.
+ * @param {{form?:string, formChosen?:boolean}} stored
+ * @param {string} [labType]
+ * @returns {{form:string, chosen:boolean}}
+ */
+export function resolveForm(stored, labType) {
+  const s = stored || {};
+  const valid = REPORT_FORMS.includes(s.form);
+  const chosen = valid && (s.formChosen === true || (s.formChosen === undefined && s.form !== DEFAULT_FORM));
+  return { form: chosen ? s.form : formForLabType(labType), chosen };
+}
+
 const HEAD_ROWS = ['reportNo', 'issueDate', 'customer', 'customerAddress', 'item', 'itemId', 'itemCondition', 'method', 'place', 'receiptDate', 'activityDate', 'conditions', 'traceability'];
 
 function headerHTML(o, form) {

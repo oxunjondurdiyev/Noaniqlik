@@ -14,20 +14,25 @@
 ═══════════════════════════════════════════════════════════════ */
 import { findingText } from '../../report/findings.js';
 import { roundHalfAway } from '../../report/rounding.js';
+import { localizeNumber } from '../../report/number-format.js';
+
+/* P22-6a: o'nlik ajratgich — explain() chaqiruvi davomida (opts.decimalSep; standart '.'). Sinxron va qayta kirishsiz. */
+let SEP = '.';
+const L = s => localizeNumber(s, SEP);
 
 const put = (text, map) => Object.entries(map).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), String(text));
 const num = v => typeof v === 'number' && Number.isFinite(v);
-const pct1 = v => roundHalfAway(v, 1).toFixed(1);
-const kText = k => Number(k).toFixed(2);
+const pct1 = v => L(roundHalfAway(v, 1).toFixed(1));
+const kText = k => L(Number(k).toFixed(2));
 const nuText = nu => (num(nu) ? String(Math.floor(nu)) : '∞');
-const pText = P => (P * 100).toFixed(2).replace(/\.?0+$/, '');
+const pText = P => L((P * 100).toFixed(2).replace(/\.?0+$/, ''));
 const str = v => (v === null || v === undefined ? '' : String(v));
 
 /** Topilmalar → bandlar (matn — hisobotdagi bilan AYNAN bir xil manbadan). */
 function findingItems(result, spec, t) {
   const acc = (spec && spec.acceptances) || {};
   return (Array.isArray(result.findings) ? result.findings : []).map(f => {
-    const tx = findingText(f, t);
+    const tx = findingText(f, t, SEP);
     const it = { code: str(f.code), level: ['error', 'warning', 'info'].includes(f.severity) ? f.severity : 'info', text: tx.what };
     const why = [tx.why, f.ref ? `[${f.ref}]` : ''].filter(Boolean).join(' ');
     if (why) it.why = why;
@@ -69,16 +74,16 @@ const distName = (d, t) => { const key = 'dist_' + d, v = t(key); return v === k
 function mcmReasonText(x, t) {
   const code = `(${x.code})`;
   if (x.code === 'a') {
-    return num(x.value) ? `${code} ${put(t('mcm_reason_a_index'), { v: Number(x.value).toPrecision(2), t: str(x.threshold) })}`
+    return num(x.value) ? `${code} ${put(t('mcm_reason_a_index'), { v: L(Number(x.value).toPrecision(2)), t: L(str(x.threshold)) })}`
       : `${code} ${put(t('mcm_reason_a_zero'), { p: str(x.param) })}`;
   }
-  if (x.code === 'b') return `${code} ${put(t('mcm_reason_b'), { p: str(x.param), s: str(x.source), v: Number(x.value).toFixed(2), t: Number(x.threshold).toFixed(2) })}`;
+  if (x.code === 'b') return `${code} ${put(t('mcm_reason_b'), { p: str(x.param), s: str(x.source), v: L(Number(x.value).toFixed(2)), t: L(Number(x.threshold).toFixed(2)) })}`;
   if (x.code === 'c') {
     return num(x.value)
-      ? `${code} ${put(t('mcm_reason_c_bound'), { b: t(x.source === 'lower' ? 'mcm_bound_lower' : 'mcm_bound_upper'), v: Number(x.value).toPrecision(2), t: Number(x.threshold).toPrecision(2) })}`
+      ? `${code} ${put(t('mcm_reason_c_bound'), { b: t(x.source === 'lower' ? 'mcm_bound_lower' : 'mcm_bound_upper'), v: L(Number(x.value).toPrecision(2)), t: L(Number(x.threshold).toPrecision(2)) })}`
       : `${code} ${put(t('mcm_reason_c_dist'), { s: str(x.source), d: distName(x.value, t) })}`;
   }
-  return `${code} ${put(t('mcm_reason_d'), { v: Number(x.value).toFixed(1), t: str(x.threshold) })}`;
+  return `${code} ${put(t('mcm_reason_d'), { v: L(Number(x.value).toFixed(1)), t: L(str(x.threshold)) })}`;
 }
 function mcmItems(r, t, state) {
   const m = r.mcm;
@@ -176,6 +181,7 @@ const scoped = (items, scope) => (scope ? items.map(it => (it.scope ? it : { ...
  */
 export function explain(result, spec, opts = {}) {
   const t = typeof opts.t === 'function' ? opts.t : k => k;
+  SEP = opts.decimalSep === ',' ? ',' : '.';
   const items = [];
   const one = (r, scope, o) => {
     if (!r || typeof r !== 'object' || r.error) return;
