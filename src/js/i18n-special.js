@@ -70,7 +70,7 @@
       sp_mi_pairs: "Dublikat natijalar: x₁ va x₂ (2 ustun)",
       sp_mi_pairs_hint: "Texnik noaniqlik uchun: bir xil namunaning ikki mustaqil tahlili (CFU). Bo'sh qoldirilsa — pastdagi tayyor s ishlatiladi.",
       sp_mi_tech_s: "Texnik noaniqlik (tayyor), log₁₀",
-      sp_mi_tech_s_hint: "Laboratoriya ichidagi takrorlanuvchanlik standart og'ishi, log₁₀ birligida",
+      sp_mi_tech_s_hint: "Laboratoriya ichidagi qayta tiklanuvchanlik standart og'ishi, log₁₀ birligida",
       sp_mi_matrix: "Matritsa hissasi, log₁₀",
       sp_mi_matrix_hint: "Ixtiyoriy: namunaning bir jinsli emasligi",
       sp_mi_interval: "Interval (oddiy shkala)",

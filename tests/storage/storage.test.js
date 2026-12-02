@@ -212,3 +212,19 @@ test('saqlash qatlami: DOM ga bog\'liq emas, shaxsiy ma\'lumot maydonlari yo\'q'
     assert.ok(!/firstName|lastName|phone|email|inn\b|stir/i.test(src), f);
   }
 });
+
+test('P22-6a: laboratoriya sozlamalari — labType va decimalSep saqlanadi; noma\'lum qiymat standartga qaytadi; eski yozuv (maydonsiz) — standart', async () => {
+  const db = await fresh();
+  assert.equal((await S.getLabSettings(db)).labType, '');
+  assert.equal((await S.getLabSettings(db)).decimalSep, 'auto');
+  await S.saveLabSettings(db, { labType: 'testing', decimalSep: 'comma' });
+  assert.deepEqual([(await S.getLabSettings(db)).labType, (await S.getLabSettings(db)).decimalSep], ['testing', 'comma']);
+  await S.saveLabSettings(db, { labType: 'factory', decimalSep: ';' });
+  assert.deepEqual([(await S.getLabSettings(db)).labType, (await S.getLabSettings(db)).decimalSep], ['', 'auto']);
+  // P22-6a gacha saqlangan yozuv (bu maydonlarsiz) — o'qilganda standart qiymatlar; boshqa sozlamalar o'zgarmaydi
+  await db.save('settings', { key: S.LAB_SETTINGS_KEY, value: { P: 0.99, kMethod: 'k2' } }, { reason: 'legacy' });
+  const old = await S.getLabSettings(db);
+  assert.deepEqual([old.P, old.kMethod, old.labType, old.decimalSep], [0.99, 'k2', '', 'auto']);
+  assert.deepEqual([...S.LAB_TYPES], ['', 'testing', 'calibration']);
+  assert.deepEqual([...S.DECIMAL_SEPS], ['auto', 'comma', 'point']);
+});
