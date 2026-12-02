@@ -20,7 +20,8 @@ const num = v => (Math.round(v * 100) / 100).toFixed(2);
  */
 export function ellipseSvg(o) {
   const W = 360, H = 300, L = 56, R = 14, T = 12, B = 40;
-  const esc = o.esc, fmt = o.fmt || (v => String(Number(v.toPrecision(4))));
+  const nf = o.nf || (s => s);   // P22-6a: o'q yozuvlaridagi o'nlik ajratgich (koordinatalar — har doim nuqta)
+  const esc = o.esc, fmt = o.fmt || (v => nf(String(Number(v.toPrecision(4)))));
   const [cx, cy] = o.y;
   // chegaralar: ellips(lar) va to'rtburchakni qamraydigan quti
   let hx = 0, hy = 0;

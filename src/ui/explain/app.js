@@ -18,7 +18,7 @@ window.UCExplain = Object.freeze({
   html(result, spec, opts = {}) {
     const ctx = { t: k => window.i18n.t(k), esc: window.escHtml };
     const key = opts.key || 'gum';
-    return explainHTML(explain(result, spec, { lang: window.i18n.lang, t: ctx.t, mcmState: opts.mcmState }), ctx, { key, open: open.has(key) });
+    return explainHTML(explain(result, spec, { lang: window.i18n.lang, t: ctx.t, mcmState: opts.mcmState, decimalSep: window.UCDecimal ? window.UCDecimal.sep() : '.' }), ctx, { key, open: open.has(key) });
   },
 });
 

@@ -10,8 +10,11 @@
    Har qanday qiymat env.esc orqali; matnlar env.t (src/js/i18n-lab.js) orqali.
 ═══════════════════════════════════════════════════════════════ */
 
-const num = (v, sig) => (typeof v === 'number' && Number.isFinite(v) ? String(Number(v.toPrecision(sig || 6))) : '—');
-const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
+import { localizeNumber, localizeList } from './number-format.js';
+/* P22-6a: o'nlik ajratgich — env.decimalSep (',' yoki standart '.'; '.' da matn avvalgidek) */
+const numOf = sep => (v, sig) => localizeNumber(typeof v === 'number' && Number.isFinite(v) ? String(Number(v.toPrecision(sig || 6))) : '—', sep);
+const fillOf = sep => (s, o) => localizeList(fillRaw(s, o), sep);
+const fillRaw = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
 
 /** Byudjetdagi reestr manbalari (takrorlanmas: reestr ID + versiya + nuqta). */
 export function registrySources(r) {
@@ -38,6 +41,7 @@ export function driftSources(r) {
  */
 export function labSectionHTML(env, r, opt = {}) {
   const { t, esc } = env;
+  const num = numOf(env.decimalSep), fill = fillOf(env.decimalSep);
   if (!r || r.error) return '';
   const cls = opt.print ? 'print-table' : 'data-table';
   const head = k => (opt.print ? `<div class="print-section">${esc(t(k))}</div>` : `<div class="section-title">${esc(t(k))}</div>`);

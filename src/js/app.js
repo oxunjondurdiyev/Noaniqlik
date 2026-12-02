@@ -133,6 +133,8 @@
   function initLang() {
     i18n.apply();
     document.addEventListener('langchange', updateTrialBanner);
+    // P22-6a: o'nlik ajratgich o'zgarsa (laboratoriya sozlamasi) — sonli ko'rinishlar qayta chiziladi
+    document.addEventListener('decimalsepchange', () => { Table.render(); TypeB.render(); Results.render(); });
     document.addEventListener('click', e => {
       const btn = e.target.closest('.lang-btn');
       if (!btn || !btn.dataset.lang) return;

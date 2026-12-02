@@ -196,7 +196,7 @@ test('modul sof va AI ga bog\'liq emas: DOM / tarmoq / saqlash / dvigatel chaqir
     for (const re of [/\bfetch\s*\(/, /XMLHttpRequest/, /\blocalStorage\b/, /\bsessionStorage\b/, /\bindexedDB\b/, /(?<![.\w$])document\./, /(?<![.\w$])window\./, /\bevaluate\s*\(/, /\/ai\//, /engine\//]) assert.doesNotMatch(code, re, f + ' ' + re);
   }
   const imports = [...read('src/ui/explain/model.js').matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]);
-  assert.deepEqual(imports, ['../../report/findings.js', '../../report/rounding.js']);        // sonlar — faqat hisobot qatlami yaxlitlashi orqali
+  assert.deepEqual(imports, ['../../report/findings.js', '../../report/rounding.js', '../../report/number-format.js']);        // sonlar — faqat hisobot qatlami yaxlitlashi va o'nlik ajratgichi (P22-6a) orqali
   assert.doesNotMatch(read('src/ui/explain/app.js'), /\/ai\/|aiEnabled|UCAI\b/);
   // dvigatel va hisobot qatlami bu modulni bilmaydi (o'zgarmagan)
   const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
