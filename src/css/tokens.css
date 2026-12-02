@@ -117,6 +117,10 @@
   --c-on-accent:     #10203c;   /* urg'u fonidagi matn */
 
   --c-blue-soft:     rgba(90, 169, 255, .10);
+  /* Jadval qatori hover / tanlangan qator foni. Qorong'i mavzuda QORAYTIRADI: och urg'u foni (--c-blue-soft) sirt ustida
+     --c-text-3 (4,15:1) va --c-red (3,93:1) ni 4,5:1 dan pastga tushirar edi; bu qiymat bilan eng yomon holat 5,15:1
+     (tests/ui/contrast.test.js — hover holati). */
+  --c-row-hover:     rgba(10, 13, 28, .30);
   --c-amber-soft:    rgba(243, 191, 114, .14);
   --c-green-soft:    rgba(69, 211, 154, .14);
   --c-red-soft:      rgba(232, 112, 122, .14);
@@ -155,6 +159,10 @@
   --c-on-accent:     #ffffff;
 
   --c-blue-soft:     rgba(28, 98, 196, .09);
+  /* Jadval qatori hover / tanlangan qator foni. Avvalgi qiymat (--c-blue-soft, .09) sahifa foni (--c-bg) ustida --c-text-3 (4,43:1)
+     va --c-green (4,40:1) ni 4,5:1 dan pastga tushirar edi; .06 bilan eng yomon holat 4,59:1 (--c-green, sahifa foni), qator esa
+     oq sirtda ham ko'rinadi (fon farqi 1,09:1). Global matn tokenlari o'zgarmagan (tests/ui/contrast.test.js — hover holati). */
+  --c-row-hover:     rgba(28, 98, 196, .06);
   --c-amber-soft:    rgba(138, 90, 0, .10);
   --c-green-soft:    rgba(13, 122, 82, .10);
   --c-red-soft:      rgba(192, 48, 60, .09);

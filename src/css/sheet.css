@@ -83,7 +83,7 @@ body.sheet-open { overflow: hidden; }
 .tb-table > tbody > tr > td { padding: var(--s-1) var(--s-3); border-bottom: 1px solid var(--c-border); vertical-align: middle; color: var(--c-text); }
 .tb-table > tbody > tr:last-child > td { border-bottom: 0; }
 .tb-table > tbody > tr { cursor: pointer; }
-.tb-table > tbody > tr:hover, .tb-table > tbody > tr.is-current { background: var(--c-blue-soft); }
+.tb-table > tbody > tr:hover, .tb-table > tbody > tr.is-current { background: var(--c-row-hover); }
 .tb-table > tbody > tr:focus-visible { outline: 2px solid var(--c-blue); outline-offset: -2px; }
 .tb-c-name { min-width: 12em; }
 .tb-name { font-weight: 600; }

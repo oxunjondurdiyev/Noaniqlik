@@ -58,6 +58,24 @@ for (const theme of ['dark', 'light']) {
     }
   });
 
+  // Jadval qatori hover holati (--c-row-hover): qatordagi HAR QANDAY matn / belgi rangi — asosiy, ikkinchi darajali, xira
+  // (--c-text-3) va urg'u ranglari (xato, ogohlantirish, belgilar) — hover fonida ham ≥ 4,5:1. IKKALA mavzuda va jadval turishi
+  // mumkin bo'lgan UCHALA fonda: sahifa (--c-bg), karta (--c-surface; + kiritish sirti --c-sunken) va oyna (--c-surface-solid).
+  // Global matn tokenlari bu test uchun o'zgartirilmaydi — faqat --c-row-hover tanlanadi.
+  const HOVER_TEXT = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
+  const HOVER_BACKS = { 'sahifa (--c-bg)': 'bg', 'karta (--c-surface)': 'surface', 'kiritish sirti (--c-sunken)': 'sunken', 'oyna (--c-surface-solid)': 'solid' };
+  for (const [label, sn] of Object.entries(HOVER_BACKS)) {
+    test(`${theme}: jadval qatori hover — ${label} ustida matn va urg'u ranglari ≥ ${MIN}:1`, () => {
+      const back = over(c('--c-row-hover'), surfaces[sn]);
+      for (const name of HOVER_TEXT) {
+        const r = contrast(c(name), back);
+        assert.ok(r >= MIN, `${theme}: ${name} / hover (${sn}) = ${r.toFixed(2)}`);
+      }
+      // hover ko'rinadigan bo'lishi kerak: qator foni sirtdan farq qiladi
+      assert.ok(contrast(back, surfaces[sn]) > 1.05, `${theme}: hover foni ${sn} dan farq qilmaydi`);
+    });
+  }
+
   test(`${theme}: asosiy tugma — urg'u fonidagi matn ≥ ${MIN}:1`, () => {
     const r = contrast(c('--c-on-accent'), c('--c-blue'));
     assert.ok(r >= MIN, `${theme}: on-accent / blue = ${r.toFixed(2)}`);
@@ -71,4 +89,20 @@ test('loyiha qoidasi: qorong\'i fon #1e2235, sof qora (#000) fon tokenlarda yo\'
 
 test('ikkala mavzuda bir xil tokenlar to\'plami', () => {
   assert.deepEqual(Object.keys(T.dark).sort(), Object.keys(T.light).sort());
+});
+
+test('jadval qatori hover qoidalari faqat --c-row-hover tokenidan foydalanadi (qattiq rang yoki boshqa fon tokeni yo\'q)', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = path.join(__dirname, '..', '..', 'src', 'css');
+  const rules = [];
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.css'))) {
+    const css = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/([^{}]*\btr(?:\.[\w-]+)?:hover[^{}]*)\{([^}]*)\}/g)) rules.push([f, m[1].trim().replace(/\s+/g, ' '), m[2]]);
+  }
+  assert.ok(rules.length >= 4, 'hover qoidalari: ' + rules.length);
+  for (const [f, sel, body] of rules) {
+    const bg = /background(?:-color)?\s*:\s*([^;]+)/.exec(body);
+    assert.ok(bg, `${f}: ${sel} — fon yo'q`);
+    assert.equal(bg[1].trim(), 'var(--c-row-hover)', `${f}: ${sel}`);
+  }
 });
