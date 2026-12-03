@@ -1,0 +1,33 @@
+/* ═══════════════════════════════════════════════════════════════
+   TOUR.CSS — P22-6b (UX-16): birinchi kirish yo'riqnomasi (<dialog id="tour">).
+   Faqat tokenlar (src/css/tokens.css) — qattiq yozilgan rang yo'q; soya, gradient, emoji va animatsiya yo'q.
+   Oddiy markaziy dialog: element ustiga qo'yiladigan popover va ekranni yorituvchi qatlam ishlatilmaydi.
+═══════════════════════════════════════════════════════════════ */
+.tour {
+  width: calc(100% - 2 * var(--s-4)); max-width: 30rem; margin: auto; padding: var(--s-6);
+  color: var(--c-text); background: var(--c-surface-solid);
+  border: 1px solid var(--c-border-strong); border-radius: var(--r-hero);
+}
+.tour:not([open]) { display: none; }
+.tour::backdrop { background: var(--c-overlay); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+.tour-icon { width: 32px; height: 32px; color: var(--c-blue); }
+.tour-count { font-size: .85rem; color: var(--c-text-2); }
+.tour-title { margin: 0 0 var(--s-2); font-family: var(--font-display); font-size: 1.25rem; line-height: 1.25; color: var(--c-text); }
+.tour-title:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 4px; border-radius: var(--r-control); }
+.tour-text { margin: 0 0 var(--s-6); min-height: 4.5em; color: var(--c-text-2); line-height: 1.5; }
+.tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.tour-actions .btn { min-height: var(--tap); }
+.tour-actions .btn:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.tour-actions [hidden] { display: none; }
+.tour-spacer { flex: 1 1 auto; }
+
+/* Telefon: "O'tkazib yuborish" alohida qatorda (DOM tartibi = ko'rinish tartibi), ostida "Orqaga" va "Keyingi" teng ikki ustunda */
+@media (max-width: 719px) {
+  .tour { padding: var(--s-4); }
+  .tour-text { min-height: 6em; }
+  .tour-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tour-spacer { display: none; }
+  .tour-actions #tour-skip { grid-column: 1 / -1; justify-self: start; }
+  .tour-actions #tour-back[hidden] + #tour-next { grid-column: 1 / -1; }
+}
