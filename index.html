@@ -575,8 +575,6 @@
       </button>
       <nav class="crumbs" aria-label="Breadcrumb" data-i18n-aria="sh_crumbs">
         <span class="crumb" id="crumb-section"></span>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb crumb-id mono" id="crumb-calc"></span>
       </nav>
     </div>
     <button type="button" class="cmdk-trigger" id="btn-cmdk" aria-haspopup="dialog" aria-keyshortcuts="Control+K" aria-label="Search" data-i18n-aria="sh_search">
@@ -588,6 +586,10 @@
         <button class="lang-btn" data-lang="ru">RU</button>
         <button class="lang-btn active" data-lang="en">EN</button>
       </div>
+      <!-- P22-6a: "Hisob haqida" (ⓘ) — hisob ID, sana, dvigatel versiyasi, build, saqlash joyi, shablon, validatsiya holati -->
+      <button type="button" class="icon-btn" id="btn-calc-info" aria-haspopup="dialog" aria-controls="calc-info" title="About this calculation" data-i18n-title="sh_ci_open" aria-label="About this calculation" data-i18n-aria="sh_ci_open">
+        <svg class="ic" aria-hidden="true"><use href="#ic-info"/></svg>
+      </button>
       <button class="icon-btn theme-toggle" id="btn-theme" title="Toggle theme" data-i18n-title="c_theme_toggle" aria-label="Toggle theme" data-i18n-aria="c_theme_toggle">
         <svg class="ic icon-sun" aria-hidden="true"><use href="#ic-sun"/></svg>
         <svg class="ic icon-moon" aria-hidden="true"><use href="#ic-moon"/></svg>
@@ -916,6 +918,18 @@
       <div class="confirm-actions">
         <button type="button" class="btn btn-outline" id="confirm-new-cancel" data-confirm-cancel="1" data-i18n="sh_cn_cancel">Cancel</button>
         <button type="button" class="btn btn-danger" id="confirm-new-ok" data-i18n="sh_cn_ok">Start new</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- P22-6a: "Hisob haqida" oynasi — texnik tafsilotlar (hisob ID, ENGINE_VERSION, IndexedDB) faqat shu yerda; Esc yopadi -->
+  <div class="cmdk confirm" id="calc-info" hidden>
+    <div class="cmdk-backdrop" data-calc-info-close="1"></div>
+    <div class="cmdk-panel confirm-panel calc-info-panel" role="dialog" aria-modal="true" aria-labelledby="calc-info-title">
+      <h2 class="confirm-title" id="calc-info-title" data-i18n="sh_ci_title">About this calculation</h2>
+      <dl class="calc-info-list" id="calc-info-list"></dl>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="calc-info-close" data-calc-info-close="1" data-i18n="sh_ci_close">Close</button>
       </div>
     </div>
   </div>

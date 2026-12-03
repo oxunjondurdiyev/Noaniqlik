@@ -136,6 +136,28 @@ export function stepStates(state, current) {
 }
 
 /** Qidiruv uchun me'yorlashtirish: kichik harf, diakritika va apostrof turlarisiz. */
+/* ─── P22-6a: "Hisob haqida" oynasi (ⓘ) — qatorlar modeli (sof) ───────────────────────────────
+   Texnik tafsilotlar (hisob ID, ENGINE_VERSION, build, saqlash joyi) ekranning boshqa joylarida ko'rsatilmaydi — faqat shu oynada.
+   @param {object} state  appState (calcMeta {id, createdAt}, template {id, version})
+   "O'zgartirilgan" sanasi YO'Q (egasi qarori 2026-12-03): holatda bunday maydon yo'q, seans vaqti ko'rsatilmaydi; doimiy sana —
+   alohida vazifa (holat sxemasi + migratsiya, eski yozuvlarda null).
+   @param {{engineVersion?:string, build?:string, validationText?:string}} env
+   @returns {{key:string, labelKey:string, value?:string, valueKey?:string, mono?:boolean}[]}  value yo'q bo'lsa — valueKey (i18n) */
+const stamp = iso => { const m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?/.exec(String(iso || '')); return m ? (m[2] ? `${m[1]} ${m[2]}` : m[1]) : ''; };
+export function calcInfoRows(state, env = {}) {
+  const st = state || {}, meta = st.calcMeta || {}, tpl = st.template || null;
+  const row = (key, value, emptyKey, mono) => (value ? { key, labelKey: 'sh_ci_' + key, value: String(value), mono: !!mono } : { key, labelKey: 'sh_ci_' + key, valueKey: emptyKey });
+  return [
+    row('id', typeof meta.id === 'string' ? meta.id : '', 'sh_ci_no_calc', true),
+    row('created', stamp(meta.createdAt), 'sh_ci_no_calc'),
+    row('engine', env.engineVersion || '', 'sh_ci_no_build', true),
+    row('build', env.build || '', 'sh_ci_no_build', true),
+    { key: 'storage', labelKey: 'sh_ci_storage', valueKey: 'sh_ci_storage_value' },
+    tpl && tpl.id ? { key: 'template', labelKey: 'sh_ci_template', value: String(tpl.id), version: tpl.version ? String(tpl.version) : '', mono: true } : { key: 'template', labelKey: 'sh_ci_template', valueKey: 'sh_ci_no_template' },
+    row('validation', tpl && tpl.id ? env.validationText || '' : '', tpl && tpl.id ? 'tplv_unverified' : 'sh_ci_no_validation'),
+  ];
+}
+
 export function fold(text) {
   return String(text ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[ʻʼ‘’`']/g, '').replace(/\s+/g, ' ').trim();
 }

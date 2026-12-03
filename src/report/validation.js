@@ -5,11 +5,15 @@
    Matnlar env.t (src/js/i18n-pt.js), qiymatlar env.esc orqali. Natija yaxlitlanmaydi (ko'rsatish: 5–6 qiymatli raqam).
 ═══════════════════════════════════════════════════════════════ */
 
-const num = (v, sig) => (typeof v === 'number' && Number.isFinite(v) ? String(Number(v.toPrecision(sig || 6))) : (v === Infinity ? '∞' : '—'));
-const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
+import { localizeNumber, localizeList } from './number-format.js';
+/* P22-6a: o'nlik ajratgich — env.decimalSep (',' yoki standart '.'; '.' da matn avvalgidek) */
+const numOf = sep => (v, sig) => localizeNumber(typeof v === 'number' && Number.isFinite(v) ? String(Number(v.toPrecision(sig || 6))) : (v === Infinity ? '∞' : '—'), sep);
+const fillOf = sep => (s, o) => localizeList(fillRaw(s, o), sep);
+const fillRaw = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
 
 function lines(env, x) {
   const { t } = env;
+  const num = numOf(env.decimalSep), fill = fillOf(env.decimalSep);
   const L = [];
   const add = (k, o) => L.push(fill(t(k), o || {}));
   switch (x.type) {
@@ -64,6 +68,7 @@ function lines(env, x) {
  */
 export function validationSectionHTML(env, r, opt = {}) {
   const { t, esc } = env;
+  const num = numOf(env.decimalSep), fill = fillOf(env.decimalSep);
   if (!r) return '';
   if (r.error) return `<div class="warn-box" data-vl-error="${esc(r.error)}">⚠ ${esc(t('vl_err_' + r.error))}</div>`;
   const head = (k, lvl) => (opt.print ? `<div class="print-section">${esc(t(k))}</div>` : `<div class="${lvl ? 'rg-card-title' : 'section-title'}">${esc(t(k))}</div>`);

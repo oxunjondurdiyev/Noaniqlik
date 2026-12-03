@@ -342,7 +342,7 @@ test('src/report/ sof: DOM, global obyekt, brauzer xotirasi va tarmoq yo\'q', ()
 
 test('rekvizitlar faqat brauzerda: laboratoriya — localStorage, hujjat va shaxsga tegishli maydonlar — sessionStorage; Firebase / tarmoqqa yozilmaydi', () => {
   const ui = read('src/ui/report/app.js');
-  assert.match(ui, /write\(window\.localStorage, LAB_KEY, \{ \.\.\.lab, form \}\)/);
+  assert.match(ui, /write\(window\.localStorage, LAB_KEY, \{ \.\.\.lab, form, formChosen \}\)/);   // P22-6a: + "o'zi tanlagan" belgisi (shaxsiy ma'lumot emas)
   assert.match(ui, /write\(window\.sessionStorage, DOC_KEY, doc\)/);
   assert.ok(!/firebase|firestore|DB\.|AuthManager|XMLHttpRequest|sendBeacon|WebSocket/i.test(ui.replace(/\/\*[\s\S]*?\*\//g, '')));
   // P13: bu modulda fetch yo'q — build identifikatori window.UCBuild dan (src/ui/build/watcher.js: faqat shu saytdagi
@@ -356,4 +356,36 @@ test('rekvizitlar faqat brauzerda: laboratoriya — localStorage, hujjat va shax
   assert.ok(!/onclick=|javascript:/.test(ui));
   // hisob JSON eksporti va xeshiga rekvizitlar kirmaydi
   assert.ok(!/requisites|labName|customer/.test(read('src/io/calc-json.js')));
+});
+
+/* ─── P22-6a (VAL-03): laboratoriya turi → standart hisobot shakli ─── */
+test('P22-6a: laboratoriya turi standart shaklni belgilaydi; foydalanuvchi O\'ZI tanlagan shakl ustun; eski yozuv migratsiyasi', () => {
+  assert.equal(FM.formForLabType('testing'), 'test_report');
+  assert.equal(FM.formForLabType('calibration'), 'calibration_certificate');
+  assert.equal(FM.formForLabType(''), FM.DEFAULT_FORM);
+  assert.equal(FM.formForLabType(undefined), FM.DEFAULT_FORM);
+  assert.equal(FM.formForLabType('toString'), FM.DEFAULT_FORM);
+  for (const f of Object.values(FM.FORM_BY_LAB_TYPE)) assert.ok(FM.REPORT_FORMS.includes(f));
+  // tanlanmagan: turdan
+  assert.deepEqual(FM.resolveForm({}, 'testing'), { form: 'test_report', chosen: false });
+  assert.deepEqual(FM.resolveForm({}, 'calibration'), { form: 'calibration_certificate', chosen: false });
+  assert.deepEqual(FM.resolveForm({}, ''), { form: FM.DEFAULT_FORM, chosen: false });
+  assert.deepEqual(FM.resolveForm(null, 'testing'), { form: 'test_report', chosen: false });
+  // o'zi tanlagan: shu ustun (tur qanday bo'lmasin)
+  assert.deepEqual(FM.resolveForm({ form: 'budget', formChosen: true }, 'testing'), { form: 'budget', chosen: true });
+  assert.deepEqual(FM.resolveForm({ form: 'calibration_certificate', formChosen: true }, 'testing'), { form: 'calibration_certificate', chosen: true });
+  // tanlanmagan deb yozilgan: saqlangan `form` e'tiborsiz — turdan
+  assert.deepEqual(FM.resolveForm({ form: 'calibration_certificate', formChosen: false }, 'testing'), { form: 'test_report', chosen: false });
+  // MIGRATSIYA (P22-6a gacha `form` har doim yozilgan, formChosen yo'q): faqat form !== DEFAULT_FORM bo'lsa "tanlangan"
+  assert.deepEqual(FM.resolveForm({ form: 'conformity' }, 'testing'), { form: 'conformity', chosen: true });
+  assert.deepEqual(FM.resolveForm({ form: FM.DEFAULT_FORM }, 'testing'), { form: 'test_report', chosen: false });
+  assert.deepEqual(FM.resolveForm({ form: FM.DEFAULT_FORM }, ''), { form: FM.DEFAULT_FORM, chosen: false });
+  // noma'lum shakl — tanlov emas
+  assert.deepEqual(FM.resolveForm({ form: 'nope', formChosen: true }, 'calibration'), { form: 'calibration_certificate', chosen: false });
+  // UI: tanlov belgisi alohida saqlanadi; shakl tanlansa / setForm — chosen; laboratoriya turi o'zgarsa tanlanmagan shakl ergashadi
+  const ui = read('src/ui/report/app.js');
+  assert.match(ui, /const r = resolveForm\(lab, labType\(\)\);/);
+  assert.match(ui, /sel\.value : DEFAULT_FORM; formChosen = true; save\(\);/);
+  assert.match(ui, /setForm: f => \{ form = REPORT_FORMS\.includes\(f\) \? f : DEFAULT_FORM; formChosen = true; save\(\);/);
+  assert.match(ui, /addEventListener\('uc:lab-settings', \(\) => \{ if \(formChosen\) return; const next = formForLabType\(labType\(\)\);/);
 });

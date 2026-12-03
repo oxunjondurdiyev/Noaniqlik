@@ -451,6 +451,105 @@ test('R-13: sozlama (preset) nomlari va TypeB komponent nomlari uch tilda (Prese
    (lug'at fayllari src/js/i18n*.js, src/engine, vendor/ va testlar — yo'q) tekshiriladi.
    Evristika tests/tools/hardcoded-text.js boshida yozilgan. Quyidagi ISTISNOLAR ro'yxatining har bir
    bandida sabab bor; ro'yxatni kengaytirishdan oldin matnni i18n'ga ko'chirish mumkinligini tekshiring. */
+/* ─── P22-6a (audit UX-10): atamalar lug'ati — docs/GLOSSARY.md ────────────────────────────────
+   Taqiqlangan sinonimlar ro'yxati kodda YO'Q: jadvalning 4-ustunidan avtomatik o'qiladi ("uz: a, b; ru: c; en: d").
+   Solishtiruv — butun so'z bo'yicha (harf / raqam chegarasi), katta-kichik harf farqlanadi. */
+function readGlossary() {
+  const md = fs.readFileSync(path.join(ROOT, 'docs/GLOSSARY.md'), 'utf8');
+  const rows = md.split('\n').filter(l => /^\|/.test(l)).map(l => l.split('|').slice(1, -1).map(c => c.trim()));
+  const head = rows.findIndex(r => /^Atama \(uz\)$/.test(r[0]));
+  assert.ok(head >= 0 && /^-+$/.test(rows[head + 1][0]), 'GLOSSARY.md: jadval sarlavhasi topilmadi');
+  assert.deepEqual(rows[head].map(c => c.replace(/\s*\(.*$/, '')), ['Atama', 'ru', 'en', 'Taqiqlangan sinonimlar', 'Manba']);
+  return rows.slice(head + 2).map(r => {
+    assert.equal(r.length, 5, `GLOSSARY.md: 5 ustun kerak — ${r[0]}`);
+    const forbidden = { uz: [], ru: [], en: [] };
+    for (const part of r[3].split(';')) {
+      const m = /^\s*(uz|ru|en):\s*(.*)$/.exec(part);
+      assert.ok(m, `GLOSSARY.md: "${r[0]}" — taqiq ustuni "uz: …; ru: …; en: …" ko'rinishida bo'lishi kerak (${part})`);
+      forbidden[m[1]] = m[2].split(',').map(x => x.trim()).filter(x => x && x !== '—');
+    }
+    return { uz: r[0], ru: r[1], en: r[2], forbidden, source: r[4] };
+  });
+}
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const wholeWord = term => new RegExp(`(?<![\\p{L}\\p{N}])${reEsc(term)}(?![\\p{L}\\p{N}])`, 'u');
+// Istisnolar: FAQAT kalit nomi bilan va izoh bilan (masalan, eski fayldan import xabari). Hozir — yo'q.
+const GLOSSARY_EXCEPTIONS = Object.freeze({});
+
+test('P22-6a: docs/GLOSSARY.md — majburiy atamalar bor, har birida manba; ru / uz shakllari uchun o\'ylab topilgan standart raqami yo\'q', () => {
+  const G = readGlossary();
+  const must = ["o'lchanuvchi kattalik", 'kirish kattaligi', "o'lchash modeli", "A tur bo'yicha baholash", "B tur bo'yicha baholash", 'standart noaniqlik', "yig'indi standart noaniqlik",
+    'kengaytirilgan noaniqlik', 'qamrov koeffitsiyenti', 'qamrov ehtimoli', 'effektiv erkinlik darajasi', 'sezgirlik koeffitsiyenti', 'noaniqlik byudjeti', 'Monte-Karlo usuli',
+    'qaror qoidasi', 'muvofiqlik bayonoti', 'himoya zonasi', 'CMC', 'etalon', 'kalibrlash sertifikati', 'takrorlanuvchanlik', 'laboratoriya ichidagi qayta tiklanuvchanlik',
+    'laboratoriyalararo qayta tiklanuvchanlik', 'siljish', 'shablon', 'namuna', 'qoralama', 'metodika'];
+  for (const term of must) assert.ok(G.some(g => g.uz === term || g.uz.startsWith(term + ' ')), `GLOSSARY.md da atama yo'q: ${term}`);
+  for (const g of G) {
+    assert.ok(g.ru && g.en && g.source, `${g.uz}: ru / en / manba bo'sh`);
+    // repoda yo'q me'yoriy hujjatlarga havola qilinmaydi (VIM, GOST, O'z DSt) — faqat docs/references dagilar yoki "loyiha"
+    // istisno: egasi bergan havola — aniq belgi bilan ("egasi bergan, sana; standart repoda yo'q")
+    const owner = /ГОСТ ISO\/IEC 17025-2019, [\d., ]+\(egasi bergan, \d{4}-\d{2}-\d{2}; standart repoda yo'q\)/;
+    assert.doesNotMatch(g.source.replace(owner, ''), /GOST|ГОСТ|O'z DSt|JCGM 200\b/, `${g.uz}: repoda yo'q manba`);
+    assert.match(g.source, /JCGM 10[0126]:20(08|11|12)|ILAC (P14|G8):09\/20(20|19)|Nordtest TR 537|QUAM:2012|loyiha|repoda ta'rif manbasi yo'q/, `${g.uz}: manba`);
+  }
+  // kanonik shakl: "A tur" / "B tur" (CLAUDE.md va hisobot bilan bir xil)
+  const a = G.find(g => g.uz.startsWith("A tur bo'yicha"));
+  assert.ok(a.forbidden.uz.includes('A-tip') && a.forbidden.uz.includes('A turi') && a.forbidden.ru.includes('A-тип') && a.forbidden.en.includes('A-type'));
+});
+
+test('P22-6a: lug\'at qiymatlarida taqiqlangan sinonim yo\'q (ro\'yxat docs/GLOSSARY.md dan o\'qiladi; uz / ru / en alohida)', () => {
+  const G = readGlossary();
+  const total = G.reduce((n, g) => n + LANGS.reduce((m, l) => m + g.forbidden[l].length, 0), 0);
+  assert.ok(total >= 40, `taqiqlangan shakllar soni kam: ${total}`);
+  const bad = [];
+  for (const l of LANGS) {
+    const terms = G.flatMap(g => g.forbidden[l].map(term => ({ term, re: wholeWord(term), canon: g[l] })));
+    for (const [k, v] of Object.entries(T[l])) {
+      if (GLOSSARY_EXCEPTIONS[k]) continue;
+      for (const x of terms) if (x.re.test(v)) bad.push(`${l}.${k}: "${x.term}" → "${x.canon}"`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  // skaner o'zini tekshiradi: butun so'z, katta-kichik harf
+  assert.ok(wholeWord('A turi').test('r (juftlangan ma\'lumot, A turi)'));
+  assert.ok(!wholeWord('A turi').test('Laboratoriya turi') && !wholeWord('A turi').test('Karta turi'));
+  assert.ok(wholeWord('тип А').test('Оценка тип А') && !wholeWord('тип А').test('Оценка типа A'));   // kirill А taqiqlangan, lotin A — kanonik
+  // ru: kanonik — «заключение о соответствии» (ГОСТ ISO/IEC 17025-2019 7.1.3, 7.8.6 — egasi qarori 2026-12-03); «заявление …» — taqiqlangan
+  const conf = G.find(g => g.uz === 'muvofiqlik bayonoti');
+  assert.equal(conf.ru, 'заключение о соответствии');
+  assert.ok(conf.forbidden.ru.includes('заявление о соответствии') && /ГОСТ ISO\/IEC 17025-2019, 7\.1\.3, 7\.8\.6/.test(conf.source));
+  assert.ok(Object.values(T.ru).some(v => /заключени[а-я]+ о соответствии/.test(v)));
+  // «промежуточная прецизионность» / "intermediate precision" — R_w ning standart ekvivalenti: TAQIQLANMAGAN
+  for (const l of LANGS) for (const g of G) for (const x of g.forbidden[l]) assert.doesNotMatch(x, /промежуточная прецизионность|intermediate precision|oraliq aniqlik/);
+  assert.ok(wholeWord('type A').test('a type A source') && !wholeWord('type A').test('Type A evaluation'));
+});
+
+/* ─── P22-6a (audit UX-11): ekrandagi texnik so'zlar ────────────────────────────────
+   "IndexedDB", "ENGINE_VERSION", "localStorage", "sessionStorage" foydalanuvchi ekrani matnlarida uchramaydi — ular "Hisob
+   haqida" oynasida (ⓘ). Ruxsat etilgan kalitlar — izoh bilan: */
+const TECH_WORDS = /IndexedDB|ENGINE_VERSION|localStorage|sessionStorage/;
+const TECH_ALLOWED = [
+  [/^sh_ci_/, '"Hisob haqida" oynasi (P22-6a) — texnik tafsilotlar aynan shu yerda ko\'rsatiladi'],
+  [/^tplv_report_/, 'A4 hisobotidagi validatsiya qatori (egasi qarori 2026-11-20: holat + manba + ENGINE_VERSION)'],
+  [/^val_/, '"Dastur validatsiyasi" sahifasi (validation.html)'],
+  [/^(rf_|ft_|rp_)/, 'bosma hisobot pasti / rekvizitlar (ENGINE_VERSION, xesh — CLAUDE.md talabi)'],
+  [/^(lg_|adm_|sa_|su_)/, 'huquqiy sahifalar (maxfiylik siyosati saqlash joyini aniq aytishi shart), admin / super-admin sahifalari'],
+];
+test('P22-6a: ekran matnlarida "IndexedDB" / "ENGINE_VERSION" / "localStorage" / "sessionStorage" yo\'q (ruxsat etilgan kalitlar — izohli ro\'yxat)', () => {
+  const bad = [];
+  for (const l of LANGS) for (const [k, v] of Object.entries(T[l])) {
+    if (!TECH_WORDS.test(v) || TECH_ALLOWED.some(([re]) => re.test(k))) continue;
+    bad.push(`${l}.${k}: ${v.slice(0, 80)}`);
+  }
+  assert.deepEqual(bad, []);
+  for (const [re, why] of TECH_ALLOWED) assert.ok(re instanceof RegExp && why.length > 10);
+  // yuqori paneldagi hisob ID olib tashlangan; "Hisob haqida" tugmasi va oynasi bor (index.html)
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /crumb-calc/);
+  assert.match(html, /<button type="button" class="icon-btn" id="btn-calc-info"[^>]*aria-haspopup="dialog"[^>]*data-i18n-aria="sh_ci_open"/);
+  assert.match(html, /id="calc-info" hidden>[\s\S]*?role="dialog" aria-modal="true" aria-labelledby="calc-info-title"/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src/ui/home/app.js'), 'utf8').replace(/\/\/.*$/gm, ''), /hm_engine|data-home-engine/);
+});
+
 const HT = require('./tools/hardcoded-text.js');
 
 // (1) Butun so'z sifatida olib tashlanadigan iboralar (tarjima qilinmaydigan atamalar)

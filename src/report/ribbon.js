@@ -53,7 +53,8 @@ export function ribbonSvg(o) {
     d += `${d ? 'L' : 'M'}${f2(px)} ${f2(base - hgt * Math.exp(-0.5 * z * z))}`;
   }
   const rr = roundResult(y, U, o.roundUp);
-  const show = v => (Object.is(roundHalfAway(v, rr.decimals), -0) ? 0 : roundHalfAway(v, rr.decimals)).toFixed(rr.digits);
+  const nf = o.nf || (s => s);   // P22-6a: yozuvlardagi o'nlik ajratgich (koordinatalar — har doim nuqta)
+  const show = v => nf((Object.is(roundHalfAway(v, rr.decimals), -0) ? 0 : roundHalfAway(v, rr.decimals)).toFixed(rr.digits));
   const xl = X(-U), xr = X(U);
   const tick = (x, label, value, anchor) =>
     `<line class="ribbon-tick" x1="${f2(x)}" x2="${f2(x)}" y1="${base}" y2="${base + 6}"/>` +

@@ -4,6 +4,19 @@
 > Maqsadli arxitektura va bosqichlar: [PLAN.md](PLAN.md). Xavflar: [RISKS.md](RISKS.md).
 > Qator raqamlari shu commit bo'yicha; kod o'zgarsa yangilansin.
 
+> **Yangilanish — P22-6a (2026-12-02).** Atamalar lug'ati, o'nlik ajratgich, "Hisob haqida" oynasi (hisob o'zgarmagan):
+>
+> | Fayl | Vazifasi (P22-6a) |
+> |---|---|
+> | `docs/GLOSSARY.md` | atamalar lug'ati; taqiqlangan sinonimlar `tests/i18n.test.js` tomonidan shu fayldan o'qiladi |
+> | `src/report/number-format.js` | o'nlik ajratgich — sof, faqat ko'rsatish (`localizeNumber`, `resolveSep`, `listSep`, `localizeList`, `localizeCount`) |
+> | `src/report/sections.js` (+ `lab.js`, `pt.js`, `validation.js`, `findings.js`, `ribbon.js`, `ellipse.js`) | `env.decimalSep` (standart `'.'`) — son matnlari `nf()` orqali; atributlar va koordinatalar kanonik |
+> | `src/js/calc.js` | `window.UCDecimal` (sozlama + til → ajratgich; `decimalsepchange`), `Calc.fmt` / `fmtSci` mahalliylashtirilgan |
+> | `src/report/forms.js` | `formForLabType`, `resolveForm` — laboratoriya turi → standart hisobot shakli (`formChosen` migratsiyasi) |
+> | `src/ui/shell/model.js::calcInfoRows`, `src/ui/shell/app.js` | "Hisob haqida" oynasi (`#btn-calc-info` → `#calc-info`); `#crumb-calc` olib tashlangan |
+> | `src/ui/tpl/app.js::applyLab`, `src/ui/tpl/filter.js::filtersForLabType` | laboratoriya sozlamalari: `labType`, `decimalSep` (faqat interfeys) |
+> | `tests/tools/report-snapshot.js`, `tests/report/point-mode.sha256.json` | nuqta rejimida hisobot HTML'i barmoq izi (asos commit `9bddb64`) |
+
 > **Yangilanish — P16 (2026-11-20, `feat/p16-ui2`).** Interfeys 2.0 — UI qatlami (hisoblash dvigateli o'zgarmagan):
 >
 > | Fayl | Vazifasi (P16) |

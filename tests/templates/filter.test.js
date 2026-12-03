@@ -173,3 +173,28 @@ test('shablon obyektlari o\'zgarmaydi (filtr, sanash, saralash — faqat o\'qiyd
   F.sortEntries(entries);
   assert.equal(JSON.stringify(templates.map(x => x.tpl)), frozen);
 });
+
+/* ─── P22-6a (VAL-03): laboratoriya turi → katalog ochilishidagi "Laboratoriya turi" filtri ─── */
+test('P22-6a filtersForLabType: sinov → TESTING, kalibrlash → CALIBRATION, ko\'rsatilmagan — filtrsiz; foydalanuvchi tozalashi mumkin', () => {
+  assert.deepEqual(F.filtersForLabType('testing'), { ...F.emptyFilters(), domain: 'TESTING' });
+  assert.deepEqual(F.filtersForLabType('calibration'), { ...F.emptyFilters(), domain: 'CALIBRATION' });
+  assert.deepEqual(F.filtersForLabType(''), F.emptyFilters());
+  assert.deepEqual(F.filtersForLabType(undefined), F.emptyFilters());
+  assert.deepEqual(F.filtersForLabType('other'), F.emptyFilters());
+  // filtr haqiqatan shu turdagi shablonlarni beradi (son fixture'dan hisoblanadi)
+  for (const [type, domain] of [['testing', 'TESTING'], ['calibration', 'CALIBRATION']]) {
+    const got = F.applyFilters(entries, F.filtersForLabType(type), '', ctx);
+    assert.equal(got.length, count(t => t.domain === domain));
+    assert.ok(got.length > 0 && got.every(e => e.tpl.domain === domain));
+  }
+  // UI: filtr laboratoriya turi uchun BIR MARTA qo'yiladi (tozalangandan keyin qayta qo'yilmaydi); holat faqat xotirada
+  const fs = require('node:fs'), path = require('node:path');
+  const app = fs.readFileSync(path.join(__dirname, '..', '..', 'src/ui/tpl/app.js'), 'utf8');
+  assert.match(app, /if \(type !== labTypeApplied\) \{\s*labTypeApplied = type;\s*if \(type\) \{ filters = cleanFilters\(\{ \.\.\.filters, \.\.\.filtersForLabType\(type\) \}\);/);
+  assert.match(app, /function clearFilters\(all\) \{\s*filters = emptyFilters\(\);/);
+  // sozlamalar oynasi: laboratoriya turi va o'nlik ajratgich ro'yxatning ENG TEPASIDA
+  const lab = app.slice(app.indexOf('function labHTML'), app.indexOf('async function openLab'));
+  assert.ok(lab.indexOf('id="lab-labType"') > 0 && lab.indexOf('id="lab-labType"') < lab.indexOf('id="lab-decimalSep"') && lab.indexOf('id="lab-decimalSep"') < lab.indexOf('id="lab-P"'));
+  assert.match(app, /labType: \$\('lab-labType'\)\.value, decimalSep: \$\('lab-decimalSep'\)\.value,/);
+  assert.equal(JSON.stringify(templates.map(x => x.tpl)), frozen, 'shablonlar o\'zgarmagan');
+});

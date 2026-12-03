@@ -7,8 +7,11 @@
 ═══════════════════════════════════════════════════════════════ */
 import { ptChartSVG, ptChartFamilies, scoreText } from './pt-chart.js';
 
-const num = (v, sig) => (typeof v === 'number' && Number.isFinite(v) ? String(Number(v.toPrecision(sig || 6))) : '—');
-const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
+import { localizeNumber, localizeList } from './number-format.js';
+/* P22-6a: o'nlik ajratgich — env.decimalSep (',' yoki standart '.'; '.' da matn avvalgidek) */
+const numOf = sep => (v, sig) => localizeNumber(typeof v === 'number' && Number.isFinite(v) ? String(Number(v.toPrecision(sig || 6))) : '—', sep);
+const fillOf = sep => (s, o) => localizeList(fillRaw(s, o), sep);
+const fillRaw = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
 const SCORE_KEYS = ['z', 'zPrime', 'zeta', 'En'];
 export { scoreText };
 
@@ -19,6 +22,7 @@ export { scoreText };
  */
 export function ptSectionHTML(env, r, opt = {}) {
   const { t, esc } = env;
+  const num = numOf(env.decimalSep), fill = fillOf(env.decimalSep);
   if (!r) return '';
   if (r.error) return `<div class="warn-box" data-pt-error="${esc(r.error)}">⚠ ${esc(t('pt_err_' + r.error))}${r.detail ? ' (' + esc(r.detail) + ')' : ''}</div>`;
   const cls = opt.print ? 'print-table' : 'data-table';
@@ -29,7 +33,7 @@ export function ptSectionHTML(env, r, opt = {}) {
     const u = x.unit ? ' ' + x.unit : '';
     const scores = SCORE_KEYS.map(k => {
       const v = x.scores[k];
-      const cell = v === null ? `<span class="text-muted" title="${esc(t('pt_reason_' + x.reasons[k]))}">—</span>` : esc(scoreText(v));
+      const cell = v === null ? `<span class="text-muted" title="${esc(t('pt_reason_' + x.reasons[k]))}">—</span>` : esc(localizeNumber(scoreText(v), env.decimalSep));
       return `<td class="num"${k === x.primary ? ' data-pt-primary="1"' : ''}>${k === x.primary ? `<strong>${cell}</strong>` : cell}</td>`;
     }).join('');
     return `<tr data-pt-round="${esc(x.id)}" data-pt-verdict="${esc(x.verdict)}">

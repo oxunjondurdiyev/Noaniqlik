@@ -8,11 +8,15 @@
 const Results = (() => {
 
   /* Bo'limlar (src/report/sections.js) — birinchi murojaatda yaratiladi (Calc modul skripti keyinroq yuklanadi) */
-  let _sections = null;
+  let _sections = null, _sectionsSep = null;
+  // P22-6a: o'nlik ajratgich (window.UCDecimal — src/js/calc.js); o'zgarsa bo'lim quruvchilari qayta yaratiladi
+  const decSep = () => (window.UCDecimal ? window.UCDecimal.sep() : '.');
+  const nf = s => (window.UCDecimal ? window.UCDecimal.number(s) : s);
   function sec() {
-    if (!_sections) {
+    if (!_sections || _sectionsSep !== decSep()) {
+      _sectionsSep = decSep();
       _sections = Calc.createSections({
-        t: k => i18n.t(k), esc: escHtml,
+        t: k => i18n.t(k), esc: escHtml, decimalSep: _sectionsSep,
         acceptances: scope => acceptancesOf(scope),
         canAccept: () => !!window.UCFindings,
         lab: () => (window.UCTemplates ? window.UCTemplates.labSettings() : null),
@@ -54,6 +58,7 @@ const Results = (() => {
     });
     document.addEventListener('tabchange', e => { if (e.detail && e.detail.tab === 'report') renderReportTab(); });
     document.addEventListener('langchange', () => { if (reportTabActive()) renderReportTab(); });
+    document.addEventListener('decimalsepchange', () => { if (reportTabActive()) renderReportTab(); });
     // P16 (egasi qarori 2026-11-20): asosiy sahifada Ctrl+P ham shu A4 hisobot va bosma CSS dan foydalanadi (GUM ish oqimi
     // yorliqlarida, natija bo'lsa). Brauzer menyusidagi "Chop etish" — beforeprint: oxirgi qurilgan hujjat qo'yiladi.
     document.addEventListener('keydown', e => {
@@ -256,11 +261,11 @@ const Results = (() => {
             <tbody>
               ${rows.map(x => `<tr class="${x.id === st.currentPoint ? 'row-active' : ''}">
                 <td><strong>${escHtml(x.label)}</strong></td>
-                <td class="cell-num mono">${x.rr.yround.toFixed(x.rr.digits)}</td>
-                <td class="cell-num mono">${x.rr.Uround.toFixed(x.rr.digits)}</td>
-                <td class="cell-num mono">${x.k.toFixed(2)}</td>
+                <td class="cell-num mono">${nf(x.rr.yround.toFixed(x.rr.digits))}</td>
+                <td class="cell-num mono">${nf(x.rr.Uround.toFixed(x.rr.digits))}</td>
+                <td class="cell-num mono">${nf(x.k.toFixed(2))}</td>
                 <td class="cell-num mono">${nuText(x.r.nuEff)}</td>
-                ${anyGamma ? `<td class="cell-num mono">${x.r.gamma !== null && x.r.gamma !== undefined ? x.r.gamma.toFixed(3) : '—'}</td>` : ''}
+                ${anyGamma ? `<td class="cell-num mono">${x.r.gamma !== null && x.r.gamma !== undefined ? nf(x.r.gamma.toFixed(3)) : '—'}</td>` : ''}
                 ${anyConf ? `<td class="cell-num mono">${x.conf && x.conf.mpe > 0 ? Calc.fmtSci(x.conf.mpe, 3) : '—'}</td>
                   <td>${x.conf && x.conf.pending ? `<span class="badge badge-orange" data-conf-pending="1">${escHtml(i18n.t('mk_pending_short'))}</span>` : sec().decisionCell(x.r, x.decision)}</td>` : ''}
                 <td class="u-nowrap">
@@ -540,7 +545,8 @@ const Results = (() => {
     return o;
   }
   function mcProgressText(info) {
-    return info ? `M = ${Number(info.M).toLocaleString()}` + (info.expected ? ` / ≈ ${Number(info.expected).toLocaleString()}` : '') : '';
+    const cnt = n => (window.UCDecimal ? window.UCDecimal.count(Number(n)) : Number(n).toLocaleString());
+    return info ? `M = ${cnt(info.M)}` + (info.expected ? ` / ≈ ${cnt(info.expected)}` : '') : '';
   }
   function bindMC(el) {
     const box = el.querySelector('[data-mc-panel]');

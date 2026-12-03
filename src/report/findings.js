@@ -10,27 +10,31 @@
    Har bir topilmada: nima topildi (manba nomi va raqam), nima uchun (manba bandi), qanday tuzatish kerak.
 ═══════════════════════════════════════════════════════════════ */
 
+import { localizeNumber } from './number-format.js';
+
 const ICON = { error: '⛔', warning: '⚠', info: 'ⓘ' };
 /** Ichki ko'prik qoidalari (W1, W2) belgisi ko'rsatilmaydi — ularning kodlari modullardan o'zgarishsiz keladi. */
 const showRule = rule => !!rule && !/^W\d+$/.test(rule);
 
-function fill(text, f) {
+/* P22-6a: {v} — dvigatel tayyorlagan son matni; o'nlik ajratgich faqat shu yerda (sep — env.decimalSep; '.' da o'zgarmaydi).
+   Qabul qilishni solishtirish (attach) xom f.value bilan — o'zgarmagan. */
+function fill(text, f, sep) {
   return String(text)
     .replace(/\{p\}/g, f.param === undefined ? '' : f.param)
     .replace(/\{s\}/g, f.source === undefined ? '' : f.source)
-    .replace(/\{v\}/g, f.value === undefined ? '' : f.value);
+    .replace(/\{v\}/g, f.value === undefined ? '' : localizeNumber(f.value, sep));
 }
 
 /**
  * Topilma matnlari (escape qilinmagan): nima topildi / nima uchun / qanday tuzatish.
  * Kalitlar: w_<code> (nima), why_<code> (nima uchun — ixtiyoriy; bo'lmasa faqat manba bandi), fix_<code> (tuzatish).
  */
-export function findingText(f, t) {
+export function findingText(f, t, sep) {
   const get = key => { const v = t(key); return v === key ? '' : v; };
   return {
-    what: fill(get('w_' + f.code) || f.code, f),
-    why: fill(get('why_' + f.code), f),
-    fix: fill(get('fix_' + f.code), f),
+    what: fill(get('w_' + f.code) || f.code, f, sep),
+    why: fill(get('why_' + f.code), f, sep),
+    fix: fill(get('fix_' + f.code), f, sep),
   };
 }
 
@@ -56,7 +60,7 @@ export function findingsStatus(findings, acceptances) {
 
 function itemHTML(f, o) {
   const { t, esc } = o;
-  const tx = findingText(f, t);
+  const tx = findingText(f, t, o.sep);
   const legacyItem = o.legacy && o.legacyOn !== 'what' ? ` data-${o.legacy}-warning="${esc(f.code)}"` : '';
   const legacyWhat = o.legacy && o.legacyOn === 'what' ? ` data-${o.legacy}-warning="${esc(f.code)}"` : '';
   const badge = showRule(f.rule) ? `<span class="badge finding-rule finding-rule-${esc(f.severity)}">${esc(f.rule)}</span> ` : '';
@@ -163,9 +167,9 @@ export function reportMarks(r, o) {
 }
 
 /** Model turi satri (RISKS R-07): hisobotda har doim ko'rsatiladi. */
-export function modelKindText(r, t) {
+export function modelKindText(r, t, sep) {
   const kind = r && ['error', 'value'].includes(r.modelKind) ? r.modelKind : 'unknown';
   let text = `${t('mk_label')}: ${t('mk_' + kind)}`;
-  if (kind === 'value' && r.nominal !== null && r.nominal !== undefined) text += `; ${t('mk_nominal')} = ${r.nominal}`;
+  if (kind === 'value' && r.nominal !== null && r.nominal !== undefined) text += `; ${t('mk_nominal')} = ${localizeNumber(String(r.nominal), sep)}`;
   return { kind, text };
 }
