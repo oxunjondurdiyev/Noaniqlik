@@ -801,7 +801,7 @@ async function run(name, playwright, server) {
         const st = await page.evaluate(() => ({ open: !document.getElementById('calc-info').hidden, focus: document.activeElement && document.activeElement.id,
           rows: document.querySelectorAll('#calc-info-list dt').length, text: document.getElementById('calc-info-list').innerText }));
         if (!st.open || st.focus !== 'calc-info-close') problems.push(`${name} ${tag}: "Hisob haqida" Enter bilan ochilmadi yoki fokus "Yopish" da emas (${st.focus})`);
-        if (st.rows !== 8 || !/IndexedDB/.test(st.text) || /null|undefined/.test(st.text)) problems.push(`${name} ${tag}: "Hisob haqida" mazmuni to'liq emas (${st.rows} qator)`);
+        if (st.rows !== 7 || !/IndexedDB/.test(st.text) || /null|undefined/.test(st.text)) problems.push(`${name} ${tag}: "Hisob haqida" mazmuni to'liq emas (${st.rows} qator)`);
         await page.screenshot({ path: path.join(OUT, `${name}-calcinfo-${tag}.png`) });
         const au = await page.evaluate(auditInPage, { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE });
         if (au.contrast.length) problems.push(`${name} calcinfo ${tag}: kontrast: ${au.contrast.slice(0, 6).join('; ')}`);

@@ -414,18 +414,19 @@ test('toast: bir xil xabar ekranda turganida ikkinchi nusxa qo\'shilmaydi; A tur
 test('P22-6a calcInfoRows: hisob ID, sanalar, dvigatel versiyasi, build, saqlash joyi, shablon va validatsiya holati — sof model', async () => {
   const { calcInfoRows } = await load();
   const empty = calcInfoRows({}, {});
-  assert.deepEqual(empty.map(r => r.key), ['id', 'created', 'changed', 'engine', 'build', 'storage', 'template', 'validation']);
+  assert.deepEqual(empty.map(r => r.key), ['id', 'created', 'engine', 'build', 'storage', 'template', 'validation']);
+  assert.equal(empty.some(r => r.key === 'changed'), false, "o'zgartirilgan vaqti ko'rsatilmaydi (egasi qarori 2026-12-03)");
   assert.ok(empty.every(r => /^sh_ci_/.test(r.labelKey)));
   assert.equal(empty.find(r => r.key === 'id').valueKey, 'sh_ci_no_calc');
   assert.equal(empty.find(r => r.key === 'template').valueKey, 'sh_ci_no_template');
   assert.equal(empty.find(r => r.key === 'validation').valueKey, 'sh_ci_no_validation');
   assert.equal(empty.find(r => r.key === 'storage').valueKey, 'sh_ci_storage_value');
   const full = calcInfoRows({ calcMeta: { id: 'calc-abc123', createdAt: '2026-12-02T09:15:30.000Z' }, template: { id: 'T-01', version: '1.2.0' } },
-    { engineVersion: '2.15.0', build: 'abcdef012345', changedAt: '2026-12-02T10:01:00.000Z', validationText: 'Manba bilan mos: X' });
+    { engineVersion: '2.15.0', build: 'abcdef012345', changedAt: '2026-12-02T10:01:00.000Z' /* e'tiborsiz */, validationText: 'Manba bilan mos: X' });
   const by = k => full.find(r => r.key === k);
   assert.equal(by('id').value, 'calc-abc123');
   assert.equal(by('created').value, '2026-12-02 09:15');
-  assert.equal(by('changed').value, '2026-12-02 10:01');
+  assert.equal(by('changed'), undefined);
   assert.equal(by('engine').value, '2.15.0');
   assert.equal(by('build').value, 'abcdef012345');
   assert.deepEqual([by('template').value, by('template').version], ['T-01', '1.2.0']);
@@ -440,7 +441,7 @@ test('P22-6a "Hisob haqida": yuqori panelda hisob ID yo\'q; ⓘ tugmasi klaviatu
   const w = dom.window, doc = w.document;
   w.eval(read('src/ui/escape.js'));
   const TR = w.eval(['i18n.js', 'i18n-ext.js', 'i18n-templates.js', 'i18n-regression.js', 'i18n-topdown.js', 'i18n-shell.js', 'i18n-p20.js', 'i18n-flow.js', 'i18n-advisor.js'].map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
-  const KEYS = ['sh_ci_open', 'sh_ci_title', 'sh_ci_close', 'sh_ci_id', 'sh_ci_created', 'sh_ci_changed', 'sh_ci_engine', 'sh_ci_build', 'sh_ci_storage', 'sh_ci_storage_value', 'sh_ci_template',
+  const KEYS = ['sh_ci_open', 'sh_ci_title', 'sh_ci_close', 'sh_ci_id', 'sh_ci_created', 'sh_ci_engine', 'sh_ci_build', 'sh_ci_storage', 'sh_ci_storage_value', 'sh_ci_template',
     'sh_ci_validation', 'sh_ci_no_calc', 'sh_ci_no_template', 'sh_ci_no_build', 'sh_ci_no_validation', 'sh_ci_version'];
   for (const lang of ['uz', 'ru', 'en']) for (const k of KEYS) assert.ok(TR[lang][k] && TR[lang][k].trim(), `${lang}: ${k}`);
   assert.equal(TR.uz.sh_ci_open, 'Hisob haqida');
@@ -480,18 +481,19 @@ test('P22-6a "Hisob haqida": yuqori panelda hisob ID yo\'q; ⓘ tugmasi klaviatu
   assert.match(cell('storage'), /IndexedDB/);
   assert.match(cell('template'), /^T-07 · .*1\.0\.0$/);
   assert.match(cell('validation'), /JCGM 100:2008, H\.1/);
-  assert.equal(doc.querySelectorAll('#calc-info-list dt').length, 8);
+  assert.equal(doc.querySelectorAll('#calc-info-list dt').length, 7);
   await Promise.resolve(); await Promise.resolve();
   assert.equal(cell('build'), 'abc123def456');
   key('Tab'); assert.equal(doc.activeElement, close, 'Tab oynadan chiqmaydi');
   key('Escape');
   assert.ok(box.hidden);
   assert.equal(doc.activeElement, btn, 'fokus ochgan tugmaga qaytadi');
-  // fon va "Yopish" ham yopadi; holat o'zgarsa "o'zgartirilgan" vaqti paydo bo'ladi (faqat shu seansda — saqlanmaydi)
+  // fon va "Yopish" ham yopadi; holat o'zgarsa ham "o'zgartirilgan" qatori YO'Q (egasi qarori 2026-12-03 — seans vaqti ko'rsatilmaydi)
   btn.click(); box.querySelector('.cmdk-backdrop').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); assert.ok(box.hidden);
   subs.forEach(fn => fn());
   btn.click();
-  assert.match(cell('changed'), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+  assert.equal(doc.querySelector('#calc-info-list [data-calc-info="changed"]'), null);
+  for (const lang of ['uz', 'ru', 'en']) assert.equal(TR[lang].sh_ci_changed, undefined);
   close.click(); assert.ok(box.hidden);
   // hisob yo'q: bo'sh qiymatlar matn bilan (null / undefined emas)
   state = {};

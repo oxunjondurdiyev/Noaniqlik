@@ -5011,7 +5011,7 @@
    "tests/i18n.test.js"
   ],
   "status": "verified",
-  "note": "taqiqlangan sinonimlar docs/GLOSSARY.md jadvalidan o'qiladi; ingliz atamalari bandlari docs/references dagi PDF bilan solishtirilgan (2026-12-02); uz / ru shakllari — loyiha qarori, egasi tasdig'ini kutadi"
+  "note": "taqiqlangan sinonimlar docs/GLOSSARY.md jadvalidan o'qiladi; ingliz atamalari bandlari docs/references dagi PDF bilan solishtirilgan (2026-12-02); uz / ru shakllari — egasi qarorlari 2026-12-03 (s_R, R_w, qamrov ehtimoli; ru «заключение о соответствии» — ГОСТ ISO/IEC 17025-2019)"
  },
  "REQ-UXF-019": {
   "code": [
@@ -5024,7 +5024,7 @@
    "tests/ui/shell.test.js"
   ],
   "status": "verified",
-  "note": "jsdom: klaviatura bilan ochish / yopish, fokus qaytishi; npm run test:screens (Chromium, 3 o'lcham × 2 mavzu): yuqori panelda hisob ID yo'q, Enter ochadi, Esc yopadi; \"o'zgartirilgan\" vaqti faqat joriy seansda (saqlanmaydi)"
+  "note": "jsdom: klaviatura bilan ochish / yopish, fokus qaytishi; npm run test:screens (Chromium, 3 o'lcham × 2 mavzu): yuqori panelda hisob ID yo'q, Enter ochadi, Esc yopadi; \"o'zgartirilgan\" qatori yo'q (egasi qarori 2026-12-03)"
  },
  "REQ-UXF-020": {
   "code": [

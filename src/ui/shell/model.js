@@ -139,7 +139,9 @@ export function stepStates(state, current) {
 /* ─── P22-6a: "Hisob haqida" oynasi (ⓘ) — qatorlar modeli (sof) ───────────────────────────────
    Texnik tafsilotlar (hisob ID, ENGINE_VERSION, build, saqlash joyi) ekranning boshqa joylarida ko'rsatilmaydi — faqat shu oynada.
    @param {object} state  appState (calcMeta {id, createdAt}, template {id, version})
-   @param {{engineVersion?:string, build?:string, changedAt?:string, validationText?:string}} env
+   "O'zgartirilgan" sanasi YO'Q (egasi qarori 2026-12-03): holatda bunday maydon yo'q, seans vaqti ko'rsatilmaydi; doimiy sana —
+   alohida vazifa (holat sxemasi + migratsiya, eski yozuvlarda null).
+   @param {{engineVersion?:string, build?:string, validationText?:string}} env
    @returns {{key:string, labelKey:string, value?:string, valueKey?:string, mono?:boolean}[]}  value yo'q bo'lsa — valueKey (i18n) */
 const stamp = iso => { const m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?/.exec(String(iso || '')); return m ? (m[2] ? `${m[1]} ${m[2]}` : m[1]) : ''; };
 export function calcInfoRows(state, env = {}) {
@@ -148,7 +150,6 @@ export function calcInfoRows(state, env = {}) {
   return [
     row('id', typeof meta.id === 'string' ? meta.id : '', 'sh_ci_no_calc', true),
     row('created', stamp(meta.createdAt), 'sh_ci_no_calc'),
-    row('changed', stamp(env.changedAt), 'sh_ci_no_calc'),
     row('engine', env.engineVersion || '', 'sh_ci_no_build', true),
     row('build', env.build || '', 'sh_ci_no_build', true),
     { key: 'storage', labelKey: 'sh_ci_storage', valueKey: 'sh_ci_storage_value' },
