@@ -59,6 +59,7 @@ const Results = (() => {
     document.addEventListener('tabchange', e => { if (e.detail && e.detail.tab === 'report') renderReportTab(); });
     document.addEventListener('langchange', () => { if (reportTabActive()) renderReportTab(); });
     document.addEventListener('decimalsepchange', () => { if (reportTabActive()) renderReportTab(); });
+    document.addEventListener('uc:report-options', () => { if (reportTabActive()) renderReportTab(); });   // P22-9: ilova belgisi
     // P16 (egasi qarori 2026-11-20): asosiy sahifada Ctrl+P ham shu A4 hisobot va bosma CSS dan foydalanadi (GUM ish oqimi
     // yorliqlarida, natija bo'lsa). Brauzer menyusidagi "Chop etish" — beforeprint: oxirgi qurilgan hujjat qo'yiladi.
     document.addEventListener('keydown', e => {
@@ -427,6 +428,36 @@ const Results = (() => {
     const st = appState.get();
     const mcmState = r.mcm && r.mcm.required ? (mcJob ? 'running' : Calc.mcmState(r, mcFor(r))) : '';
     return `<div class="results-block" data-results-block="explain">${window.UCExplain.html(r, st, { key: 'gum', mcmState })}</div>`;
+  }
+
+  /* ─── P22-9: "Tushuntirish" — bosma hisobotga IXTIYORIY ilova (egasi qarori 2026-12-01) ───
+     Standart holatda o'chiq (window.UCReport.options().explainAnnex — sessionStorage, hujjat darajasida). Mazmun — ekrandagi
+     blok bilan AYNAN bir xil model (UCExplain.annexHTML; ko'p chiqishli va oshkormas modelda ham — har chiqish uchun, ekrandagidek).
+     Ko'p nuqtali hisobda — FAQAT joriy nuqta (holat chizig'idagidek). Hisob hujjatiga (uc-calc/1), uning xeshiga va QR ga KIRMAYDI:
+     pastki qism (footerFor) ilovadan mustaqil quriladi. Ekranda tushuntirish yo'q holat (ko'p chiqishli vektor nuqtalar, joriy
+     natijasiz; UCExplain yuklanmagan) — belgi disabled, ilova qo'shilmaydi. */
+  const explainReady = () => !!(window.UCExplain && typeof window.UCExplain.annexHTML === 'function');
+  function explainAnnexSupported() { return explainReady() && !(vectorPoints().length && !currentMulti()); }
+  function annexWanted() { return explainReady() && reportOptions().explainAnnex === true; }
+  /** GUM ish oqimi (bitta / ko'p chiqishli; ko'p nuqtali — joriy nuqta). mv — ko'p chiqishli joriy natija (bo'lsa). */
+  function gumAnnex(state, mv) {
+    if (!annexWanted() || !explainAnnexSupported()) return null;
+    const pts = state.points || [];
+    const idx = pts.findIndex(p => p.id === state.currentPoint);
+    let r = mv || current(), spec = state;
+    if (!r && idx >= 0 && pts[idx].result && !pts[idx].result.error) { r = pts[idx].result; spec = { acceptances: pts[idx].acceptances || {} }; }
+    if (!r || r.error) return null;
+    const mcmState = r.mcm && r.mcm.required ? (mcJob ? 'running' : Calc.mcmState(r, mcFor(r))) : '';
+    const html = window.UCExplain.annexHTML(r, spec, { mcmState });
+    const point = pts.length ? (idx >= 0 ? { i: idx + 1, n: pts.length } : { isNew: true, n: pts.length }) : undefined;
+    return html ? { kind: 'explain', html, ...(point ? { point } : {}) } : null;
+  }
+  /** Boshqa rejimlar — faqat ekranda tushuntirish bor yorliqlar (regressiya, top-down, maxsus); malaka sinovi / validatsiya — yo'q */
+  const ANNEX_SCOPES = ['regression', 'topdown', 'special'];
+  function modeAnnex(r, scope) {
+    if (!ANNEX_SCOPES.includes(scope) || !annexWanted() || !r || r.error) return null;
+    const html = window.UCExplain.annexHTML(r, null, {});
+    return html ? { kind: 'explain', html } : null;
   }
 
   /* ─── P22-3: natija kartasi ostidagi bir qatorli holat chizig'i ───────────
@@ -816,7 +847,7 @@ const Results = (() => {
     if (mv) {
       const mc = lastMC && !lastMC.error ? lastMC : null;
       return printMode(mv, { input: Points.snapshot(state), meta: state.template || null }, { scope: 'gum', emptyKey: 'results_empty', mode: () => 'MULTIVARIATE',
-        body: x => sec().multivariateSection(x, { print: true, mc }) });
+        body: x => sec().multivariateSection(x, { print: true, mc }), annex: x => gumAnnex(state, x) });
     }
     const r     = current();
     const pts   = (state.points || []).filter(p => p.result && !p.result.error);
@@ -837,10 +868,12 @@ const Results = (() => {
     const opt = reportOptions();
     const mc = lastMC && !lastMC.error ? lastMC : null;
     const snap = Points.snapshot(state);
+    const annex = gumAnnex(state);
     const build = footer => Calc.buildReport({
       form: opt.form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: opt.requisites, mode: 'GUM',
       ...(rows.length ? { rows, uniformK } : { result: r, snapshot: snap, mc }),
       marksHTML: officialMarksHtml(statuses), noticeHTML: templateNotice(), extraHTML: regressionAppendix(), footer,
+      ...(annex ? { annex } : {}),
     });
     const tm = state.template || null;
     return show(build, 'gum', () => {
@@ -863,9 +896,12 @@ const Results = (() => {
     const main = rows[rows.length - 1];
     const notice = tm && window.UCTemplates ? window.UCTemplates.reportNoticeHTML(tm, main.r) : '';
     const form = ro.form === 'calibration_certificate' ? 'test_report' : ro.form;
+    const mv = currentMulti();
+    const annex = mv ? gumAnnex(state, mv) : null;                  // P22-9: joriy nuqta (ekranda ko'rsatilgan natija) uchun
     const build = footer => Calc.buildReport({
       form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: ro.requisites, mode: 'MULTIVARIATE',
       bodyHTML: sec().vectorPointsSection(rows, { print: true }), marksHTML: officialMarksHtml(statuses), noticeHTML: notice, footer,
+      ...(annex ? { annex } : {}),
     });
     return show(build, 'gum', () => {
       const meta = Calc.metaFor(main.r, main.point.meta);
@@ -884,9 +920,11 @@ const Results = (() => {
     const ro = reportOptions();
     const notice = opt.meta && window.UCTemplates ? window.UCTemplates.reportNoticeHTML(opt.meta, r) : '';
     const form = ro.form === 'calibration_certificate' ? 'test_report' : ro.form;   // bu rejimlar — sinov / validatsiya ma'lumoti
+    const annex = cfg.annex ? cfg.annex(r) : modeAnnex(r, cfg.scope);               // P22-9: ilova (tushuntirish bor rejimlar)
     const build = footer => Calc.buildReport({
       form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: ro.requisites, mode: cfg.mode(r),
       bodyHTML: cfg.body(r, opt) + marksHtml(r), marksHTML: officialMarksHtml(statuses), noticeHTML: notice, footer,
+      ...(annex ? { annex } : {}),
     });
     return show(build, cfg.scope, () => { const m = Calc.metaFor(r); return { id: m.id, createdAt: m.createdAt, input: opt.input || { format: r.format }, result: r, template: opt.meta || null }; });
   }
@@ -914,7 +952,7 @@ const Results = (() => {
 
   const escHtml = window.escHtml;
 
-  return { init, render, openPoints, gotoSettings, printReport, preview, renderReportTab, currentMC, regressionSection, printRegression, topdownSection, printTopdown, specialSection, printSpecial, printPT, printValidation, findingsOf, findingsHtml, statusOf };
+  return { init, render, openPoints, gotoSettings, printReport, preview, renderReportTab, currentMC, explainAnnexSupported, regressionSection, printRegression, topdownSection, printTopdown, specialSection, printSpecial, printPT, printValidation, findingsOf, findingsHtml, statusOf };
 
 
 })();
