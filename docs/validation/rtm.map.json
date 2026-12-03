@@ -5057,5 +5057,32 @@
   ],
   "status": "verified",
   "note": "migratsiya holatlari (formChosen yo'q) alohida tekshirilgan; real brauzerda sozlamalar oynasi qo'lda ko'rilmagan (jsdom / statik test)"
+ },
+ "REQ-UXF-022": {
+  "code": [
+   "src/ui/tour/model.js::shouldShowTour",
+   "src/ui/tour/model.js::nextStep",
+   "src/ui/tour/model.js::prevStep",
+   "src/ui/tour/app.js",
+   "src/css/tour.css"
+  ],
+  "tests": [
+   "tests/ui/tour.test.js"
+  ],
+  "status": "verified",
+  "note": "test:screens (tests/crossbrowser/onboarding-cases.js): avtomatik ochilish, 4 qadam skrinshoti (3 o'lcham, ikkala mavzu), o'tkazib yuborish + qayta yuklash, havola orqali qayta ochish, Tab — fokus dialog ichida, Esc, #lab, brauzer xotirasi o'chirilgan holat"
+ },
+ "REQ-UXF-023": {
+  "code": [
+   "src/ui/home/model.js::audienceBlocks",
+   "src/ui/home/model.js::methodCatalog",
+   "src/ui/home/app.js",
+   "src/css/home.css"
+  ],
+  "tests": [
+   "tests/ui/home.test.js"
+  ],
+  "status": "verified",
+  "note": "test:screens: tanishtiruv sahifasi 3 o'lcham × 2 mavzu (ustunlar soni, gorizontal surish yo'q, kontrast, ≥ 44 px)"
  }
 }
