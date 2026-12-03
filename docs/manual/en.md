@@ -559,3 +559,7 @@ Direct link: add `#lab` to the page address. A teaching tool: live Monte Carlo v
 ### 14.6. Accessibility
 
 Everything can be operated from the keyboard, and focus is visible. Clickable elements are at least 44 px tall. When the system setting "reduce motion" is on, animations are switched off. The theme choice is stored in the browser.
+
+### 14.7. Quick tour
+
+On the first visit to the Home page a four-step quick tour opens: Home, Model, Data and Type B, Result and Report. **Next** and **Back** move between steps; **Skip**, **Finish** or Esc close the window, and it does not open by itself again (the mark is kept in this browser only). To see it again, use **Quick tour** under "Quick links" on the Home page.

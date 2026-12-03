@@ -12,7 +12,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const doc = new JSDOM(read('index.html')).window.document;
 const DICT = (() => {
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
-  return dom.window.eval(['i18n.js', 'i18n-ext.js', 'i18n-templates.js', 'i18n-admin.js', 'i18n-shell.js', 'i18n-access.js'].map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
+  return dom.window.eval(['i18n.js', 'i18n-ext.js', 'i18n-templates.js', 'i18n-report.js', 'i18n-admin.js', 'i18n-shell.js', 'i18n-advisor.js', 'i18n-access.js'].map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
 })();
 const keysIn = root => [...root.querySelectorAll('[data-i18n], [data-i18n-ph], [data-i18n-title], [data-i18n-aria]')]
   .flatMap(el => ['i18n', 'i18nPh', 'i18nTitle', 'i18nAria'].map(k => el.dataset[k]).filter(Boolean));
@@ -81,7 +81,9 @@ test('Bosh sahifa: ikkita asosiy karta, so\'nggi sessiyalar, tezkor havolalar, p
   assert.ok(cards.every(c => c.tagName === 'BUTTON'));
   assert.ok(dash.querySelector('#home-sessions') && dash.querySelector('#home-foot'));
   const links = [...dash.querySelectorAll('.home-links .home-link')];
-  assert.deepEqual(links.map(l => l.dataset.homeLab || (l.hasAttribute('data-open-lab') ? 'settings' : l.getAttribute('href'))), ['settings', 'lab-standards', 'lab-qc', 'validation/validation-report.html']);
+  assert.deepEqual(links.map(l => l.dataset.homeLab || (l.hasAttribute('data-open-lab') ? 'settings' : l.hasAttribute('data-tour-open') ? 'tour' : l.getAttribute('href'))),
+    // P22-6b: + 'tour' — "Qisqa yo'riqnoma" (yo'riqnomani qayta ko'rsatish; chap menyuga band qo'shilmagan)
+    ['settings', 'lab-standards', 'lab-qc', 'validation/validation-report.html', 'tour']);
   assert.equal((dash.outerHTML.match(/\sstyle="/g) || []).length, 0);
   for (const k of keysIn(dash)) for (const lang of ['uz', 'ru', 'en']) assert.ok(DICT[lang][k], `${lang}: ${k}`);
   const app = read('src/ui/home/app.js');
@@ -217,4 +219,151 @@ test('qobiqdagi logotip — Bosh sahifaga olib boradigan haqiqiy tugma (klaviatu
   for (const lang of ['uz', 'ru', 'en']) assert.ok(DICT[lang].sh_n_home, lang);
   assert.match(read('src/ui/home/app.js'), /if \(q\('\[data-go-home\]'\)\) \{ window\.App\.showScreen\('dash'\); return; \}/);
   assert.match(read('src/css/shell.css'), /button\.topbar-brand \{ min-height: var\(--tap\);/);
+});
+
+/* ── P22-6b (audit UX-14): kirish sahifasi — auditoriya bo'yicha 3 blok; "Qanday ishlaydi" — P22-1 oqimi ── */
+const LANGS = ['uz', 'ru', 'en'];
+const audKeys = () => Object.keys(DICT.uz).filter(k => /^aud_/.test(k));
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
+
+test('P22-6b: auditoriya bloklari ma\'lumotdan quriladi — usullar METHODS dan, holat dvigatel maslahatchisidan, shablonlar soni landingStats dan', async () => {
+  const M = await import(path.join(ROOT, 'src/ui/home/model.js'));
+  const { METHODS } = await import(path.join(ROOT, 'src/ui/method/model.js'));
+  const E = require('../../src/engine/index.js');
+  const cat = M.methodCatalog();
+  // ro'yxat — aynan METHODS (Avtomatiksiz); BETA belgisi METHODS dan
+  assert.deepEqual(cat.map(m => m.key), METHODS.filter(m => m.key !== 'AUTO').map(m => m.key));
+  assert.deepEqual(cat.filter(m => m.beta).map(m => m.key), METHODS.filter(m => m.beta).map(m => m.key));
+  // holat — maslahatchi sabablaridagi `verified` dan: har bir ma'lumot turi uchun aynan solishtiriladi
+  const { methodForSuggestion } = await import(path.join(ROOT, 'src/ui/method/model.js'));
+  for (const kind of E.DATA_KINDS) {
+    const s = E.suggestMethod({ settings: { dataKind: kind } });
+    const key = methodForSuggestion(s).key;
+    if (key === 'GUM') continue;                                   // 'model' — umumiy GUM qoidasi
+    assert.equal(cat.find(m => m.key === key).verified, s.reasons.every(r => r.verified !== false), kind);
+  }
+  assert.deepEqual(cat.filter(m => !m.verified).map(m => m.key), ['MICRO'], 'hozir manba bilan solishtirilmagan yagona usul — mikrobiologiya (ISO 19036, P19)');
+  // maslahatchi tavsiya bermagan usul "tekshirilgan" deb ko'rsatilmaydi (holat o'ylab topilmaydi)
+  assert.equal(M.methodCatalog([{ key: 'NEW', labelKey: 'x' }])[0].verified, false);
+  assert.equal(M.methodCatalog(METHODS, () => ({ method: 'GUM', reasons: [{ code: 'x', verified: false }] })).find(m => m.key === 'GUM').verified, false);
+
+  const blocks = M.audienceBlocks(M.landingStats({ templates: 35 }), cat);
+  assert.deepEqual(blocks.map(b => b.id), ['calibration', 'testing', 'medical']);
+  // egasi qarori 2026-12-03: namuna olish (UfS) — sinov blokida; QC / Westgard — sinov VA tibbiy bloklarda
+  const inBlock = id => blocks.find(b => b.id === id).items.map(i => i.key);
+  assert.ok(inBlock('testing').includes('sampling') && !inBlock('medical').includes('sampling'), 'sampling → testing');
+  assert.ok(inBlock('testing').includes('qc') && inBlock('medical').includes('qc'), 'qc — testing va medical');
+  for (const b of blocks) assert.equal(new Set(inBlock(b.id)).size, inBlock(b.id).length, `${b.id}: blok ichida takror band`);
+  const item = k => blocks.flatMap(b => b.items).find(i => i.key === k);
+  for (const b of blocks) for (const i of b.items) assert.deepEqual(Object.keys(i).slice(0, 4), ['key', 'textKey', 'verified', 'beta']);
+  // shablonlar soni — statistikadan; noma'lum bo'lsa son o'ylab topilmaydi
+  assert.equal(item('templates').n, '35');
+  assert.equal(M.audienceBlocks(M.landingStats({}), cat)[1].items.find(i => i.key === 'templates').n, '—');
+  // mikrobiologiya — BETA + mavjud izoh; malaka sinovlari — dvigateldagi havola "unverified" ekan, "(tekshirilmagan)"
+  assert.deepEqual([item('micro').beta, item('micro').verified, item('micro').noteKey], [true, false, 'mt_beta_note']);
+  assert.equal(item('pt').verified, !/unverified/i.test(E.PT_LIMITS_REF));
+  assert.equal(item('pt').verified, false, 'ISO 13528 hali solishtirilmagan (P12) — holat o\'zgarsa bu qator ham o\'zgaradi');
+  assert.equal(blocks.flatMap(b => b.items).filter(i => i.beta).length, 1);
+  // ro'yxatda yo'q usul bandi chiqmaydi (faqat haqiqatda mavjud imkoniyatlar); usul bo'lmagan bandlar qoladi
+  const noReg = M.audienceBlocks({}, cat.filter(m => m.key !== 'REGRESSION' && m.key !== 'MICRO'));
+  assert.ok(!noReg.flatMap(b => b.items).some(i => i.key === 'regression' || i.key === 'micro'));
+  assert.ok(noReg[0].items.some(i => i.key === 'cmc'));
+  assert.deepEqual(M.audienceBlocks(undefined, undefined).map(b => b.items.every(i => i.verified !== true || ['cmc', 'decision'].includes(i.key))), [true, true, true]);
+});
+
+test('P22-6b: standart shifrlari konstantalardan — matnda qo\'lda yozilmagan; nashrlar maslahatchi havolalari va CLAUDE.md bilan mos', async () => {
+  const M = await import(path.join(ROOT, 'src/ui/home/model.js'));
+  const S = await import(path.join(ROOT, 'src/engine/topdown/standards.js'));
+  const E = require('../../src/engine/index.js');
+  // top-down standartlari — dvigatel konstantalarining o'zi
+  assert.deepEqual([M.LANDING_STD.ISO_11352, M.LANDING_STD.ISO_21748, M.LANDING_STD.NORDTEST], [S.STD_ISO_11352, S.STD_ISO_21748, S.STD_NORDTEST]);
+  // qolganlari: maslahatchi sabablaridagi havolada yoki CLAUDE.md "nashrlar" ro'yxatida aynan shu nashr bor
+  const refs = [[{}], [{ outputs: [{}, {}] }], ...E.DATA_KINDS.map(k => [{ settings: { dataKind: k } }])].flatMap(a => E.suggestMethod(...a).reasons.map(r => r.ref)).join(' | ');
+  const claude = read('CLAUDE.md');
+  for (const k of ['JCGM_100', 'JCGM_102', 'ISO_28037', 'ISO_TS_20914', 'UFS', 'AQA']) assert.ok(refs.includes(M.LANDING_STD[k]), `${k}: ${M.LANDING_STD[k]} maslahatchi havolalarida yo'q`);
+  for (const k of ['JCGM_100', 'JCGM_101', 'JCGM_102', 'JCGM_106', 'ILAC_P14', 'ILAC_G8', 'ISO_28037', 'ISO_11352', 'ISO_21748']) assert.ok(claude.includes(M.LANDING_STD[k]), `${k}: ${M.LANDING_STD[k]} CLAUDE.md da yo'q`);
+  // blok matnlari: standart shifri va son yo'q — faqat {std}, {n}, {form} o'rinbosarlari
+  const keys = audKeys();
+  assert.ok(keys.length >= 20, String(keys.length));
+  for (const l of LANGS) for (const k of keys) {
+    const v = DICT[l][k];
+    assert.ok(v && v.trim(), `${l}.${k}`);
+    assert.ok(!/ISO[\s /]*(\/IEC|\/TS)?[\s ]*\d|JCGM|ILAC|EURACHEM|Nordtest|NT TR/i.test(v), `${l}.${k}: standart shifri qo'lda yozilgan — ${v}`);
+    assert.ok(!/\d/.test(v), `${l}.${k}: matnda qo'lda yozilgan son — ${v}`);
+  }
+  // har bir band matni uch tilda bor; shifrli bandda {std}, sonli bandda {n}, shaklda {form} o'rinbosari bor
+  const blocks = M.audienceBlocks(M.landingStats({ templates: 35 }), M.methodCatalog());
+  for (const b of blocks) {
+    for (const l of LANGS) assert.ok(DICT[l][b.titleKey], `${l}.${b.titleKey}`);
+    for (const i of b.items) for (const l of LANGS) {
+      const v = DICT[l][i.textKey];
+      assert.ok(v, `${l}.${i.textKey}`);
+      assert.equal(/\{std\}/.test(v), !!i.std, `${l}.${i.textKey}: {std}`);
+      assert.equal(/\{n\}/.test(v), i.n !== null, `${l}.${i.textKey}: {n}`);
+      assert.equal(/\{form\}/.test(v), !!i.formKey, `${l}.${i.textKey}: {form}`);
+      if (i.formKey) assert.ok(DICT[l][i.formKey], `${l}.${i.formKey}`);
+      if (i.noteKey) assert.ok(DICT[l][i.noteKey], `${l}.${i.noteKey}`);
+      const out = fill(v, { std: i.std, n: i.n === null ? undefined : i.n, form: i.formKey ? DICT[l][i.formKey] : undefined });
+      assert.ok(!/[{}]/.test(out), `${l}.${i.textKey}: to'ldirilmagan o'rinbosar — ${out}`);
+    }
+  }
+  assert.equal(fill(DICT.uz.aud_i_regression, { std: M.LANDING_STD.ISO_28037 }), "Kalibrlash egri chizig'i va x₀ ± U, ISO 28037:2026");
+  assert.equal(fill(DICT.en.aud_i_templates, { n: '35' }), 'Template catalogue: 35 templates');
+});
+
+test('P22-6b: kirish sahifasi — "Everything a Metrologist Needs" o\'rnida 3 blok uchun bo\'sh konteyner (HTML da son / shifr yo\'q); P20 iboralari', () => {
+  const html = read('index.html');
+  assert.ok(!/home_feat_heading|home_f\d_(title|desc)|features-grid|feat-card/.test(html), 'eski bo\'lim olib tashlangan');
+  for (const l of LANGS) for (const k of ['home_feat_heading', 'home_f1_title', 'home_f6_desc']) assert.equal(DICT[l][k], undefined, `${l}.${k}`);
+  const sec = doc.getElementById('landing-audience');
+  assert.ok(sec && sec.closest('#home-screen'));
+  assert.equal(sec.querySelector('h2').dataset.i18n, 'aud_heading');
+  const grid = doc.getElementById('landing-audience-grid');
+  assert.equal(grid.children.length, 0, 'mazmunni skript ma\'lumotdan quradi');
+  assert.equal((sec.outerHTML.match(/\sstyle="/g) || []).length, 0);
+  // tartib: hero → auditoriya bloklari → "Qanday ishlaydi" → standartlar
+  const order = ['landing-hero', 'id="landing-audience"', 'id="landing-how"', 'home_std_heading', 'home_about_heading'].map(x => html.indexOf(x));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.ok(order.every(i => i > 0));
+  // chizish: model orqali, matn escape qilinadi, til almashganda qayta chiziladi; inline uslub yo'q
+  const app = read('src/ui/home/app.js');
+  assert.match(app, /audienceBlocks\(lastStats \|\| landingStats\(\{\}\), methodCatalog\(\)\)/);
+  assert.match(app, /data-aud-item="\$\{esc\(it\.key\)\}">\$\{esc\(text\)\}/);
+  assert.match(app, /document\.addEventListener\('langchange', \(\) => renderAudience\(\)\);/);
+  assert.match(app, /it\.verified === false \? ` <span class="aud-note" data-aud-unverified="1">\$\{esc\(t\('aud_unverified'\)\)\}/);
+  // P20 qoidalari bloklarga ham: "bepul", "ochiq kod", "MIT", "to'liq mos" yo'q; "talablari asosida ishlab chiqilgan" qolgan
+  const banned = /bepul|ochiq kod|ochiq manba|to'liq mos|бесплатн|открыты[йм] (исходны[йм] )?кодо?м?|полностью соответствует|\bfree\b|open source|fully compliant|\bMIT\b/i;
+  for (const l of LANGS) for (const k of [...audKeys(), 'home_how_heading', 'home_s1_title', 'home_s1_desc', 'home_s2_title', 'home_s2_desc', 'home_s3_title', 'home_s3_desc', 'mt_beta_note']) assert.ok(!banned.test(DICT[l][k]), `${l}.${k}: ${DICT[l][k]}`);
+  assert.equal(DICT.uz.home_hero_sub, 'ISO/IEC 17025:2017 va JCGM 100:2008 (GUM) talablari asosida ishlab chiqilgan.');
+  // uslub: 3 → 2 → 1 ustun (1440 / 720–1179 / telefon)
+  const css = read('src/css/home.css');
+  assert.match(css, /\.aud-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  assert.match(css, /@media \(max-width: 1179px\) \{ \.aud-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/);
+  assert.match(css, /@media \(max-width: 719px\) \{ \.aud-grid \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
+});
+
+test('P22-6b: "Qanday ishlaydi" — P22-1 oqimi (Model yoki shablon → Ma\'lumotlar va B tur → Natija va hisobot); eskirgan qadamlar yo\'q', () => {
+  const how = doc.getElementById('landing-how');
+  assert.deepEqual([...how.querySelectorAll('.step-card h3')].map(h => h.dataset.i18n), ['home_s1_title', 'home_s2_title', 'home_s3_title']);
+  assert.deepEqual(['home_s1_title', 'home_s2_title', 'home_s3_title'].map(k => DICT.uz[k]), ['Model yoki shablon', "Ma'lumotlar va B tur", 'Natija va hisobot']);
+  assert.deepEqual(['home_s1_title', 'home_s2_title', 'home_s3_title'].map(k => DICT.ru[k]), ['Модель или шаблон', 'Данные и тип B', 'Результат и отчёт']);
+  assert.deepEqual(['home_s1_title', 'home_s2_title', 'home_s3_title'].map(k => DICT.en[k]), ['Model or template', 'Data and Type B', 'Result and report']);
+  const stale = /sozlash oynasi|sonini belgilang|Sozlamani yuklang|N va P|preset|пресет|число измерений|окно настройки|number of measurements|setup window|ISO[\s /]*(\/IEC)?[\s ]*\d/i;
+  for (const l of LANGS) for (const k of ['home_s1_title', 'home_s1_desc', 'home_s2_title', 'home_s2_desc', 'home_s3_title', 'home_s3_desc']) {
+    assert.ok(DICT[l][k] && !stale.test(DICT[l][k]), `${l}.${k}: ${DICT[l][k]}`);
+    assert.ok(!/^\d/.test(DICT[l][k]), `${l}.${k}: raqam HTML dagi .step-num da — matnda takrorlanmaydi`);
+  }
+  // HTML dagi zaxira matn ham eskirmagan
+  assert.ok(!stale.test(how.textContent.replace(/0[123]/g, '')), how.textContent);
+});
+
+test('P22-6b: tanishtiruv sahifasi brend havolasi — telefonda yozuv yashirilsa ham nomi bor (aria-label, 3 tilda)', () => {
+  const html = read('index.html');
+  const a = html.match(/<a class="landing-brand"[^>]*>/);
+  assert.ok(a, 'landing-brand havolasi');
+  assert.match(a[0], /data-i18n-aria="landing_brand_aria"/);
+  assert.match(a[0], /aria-label="[^"]+"/, 'skriptsiz ham nom bor');
+  for (const l of LANGS) assert.ok(/UncertaintyCalc/.test(DICT[l].landing_brand_aria || ''), `${l}.landing_brand_aria`);
+  // yozuv telefonda yashiriladi — shuning uchun aria-label majburiy
+  assert.match(read('src/css/home.css'), /\.landing-brand span\s*\{\s*display:\s*none/);
 });

@@ -76,6 +76,10 @@ jobs:
         id: screens
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --out=_screens
+      - name: Yo'riqnoma va tanishtiruv sahifasi — Firefox va WebKit (P22-6b; Chromium yuqoridagi qadamda)
+        id: onboarding
+        continue-on-error: true
+        run: node tests/crossbrowser/screens.js --only=onboarding --browsers=firefox,webkit --out=_screens/onboarding
       - name: Skrinshotlarni artifact sifatida saqlash (egasi kontsept bilan solishtiradi)
         if: always()
         uses: actions/upload-artifact@v4
@@ -101,3 +105,4 @@ jobs:
           test "${{ steps.browsers.outcome }}" = "success"
           test "${{ steps.site.outcome }}" = "success"
           test "${{ steps.screens.outcome }}" = "success"
+          test "${{ steps.onboarding.outcome }}" = "success"

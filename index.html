@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="src/css/lab2.css" />
   <link rel="stylesheet" href="src/css/vizlab.css" />
   <link rel="stylesheet" href="src/css/home.css" />
+  <link rel="stylesheet" href="src/css/tour.css" />
   <link rel="stylesheet" href="src/css/print.css" />
   <link rel="stylesheet" href="src/css/motion.css" />
 </head>
@@ -216,7 +217,7 @@
   <!-- Landing topbar -->
   <nav class="landing-nav">
     <div class="landing-nav-inner">
-      <a class="landing-brand" href="#">
+      <a class="landing-brand" href="#" aria-label="UncertaintyCalc" data-i18n-aria="landing_brand_aria">
         <svg width="28" height="28" viewBox="0 0 56 56" fill="none">
           <rect width="56" height="56" rx="14" fill="var(--accent)"/>
           <path d="M14 28h8l4-12 8 24 4-12h4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -286,78 +287,37 @@
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="landing-section">
+  <!-- P22-6b (UX-14): auditoriya bo'yicha 3 blok — mazmun ma'lumotdan quriladi (src/ui/home/model.js::audienceBlocks):
+       usullar va "tekshirilgan" holati METHODS + dvigatel maslahatchisidan, shablonlar soni katalogdan, standart shifrlari
+       konstantalardan. HTML da son va shifr yozilmaydi. -->
+  <section class="landing-section" id="landing-audience" aria-labelledby="landing-audience-title">
     <div class="landing-container">
-      <h2 class="landing-section-title" data-i18n="home_feat_heading">Everything a Metrologist Needs</h2>
-      <div class="features-grid">
-        <div class="feat-card">
-          <div class="feat-icon feat-icon-blue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          </div>
-          <h3 data-i18n="home_f1_title">Type A Analysis</h3>
-          <p data-i18n="home_f1_desc">Automatic statistical evaluation: mean, standard deviation, and standard uncertainty of the mean.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon feat-icon-orange">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          </div>
-          <h3 data-i18n="home_f2_title">Type B Distributions</h3>
-          <p data-i18n="home_f2_desc">Four distributions from GUM 4.3: rectangular, normal, triangular, U-shape.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon feat-icon-green">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-          </div>
-          <h3 data-i18n="home_f3_title">Combined Uncertainty</h3>
-          <p data-i18n="home_f3_desc">Law of propagation with sensitivity coefficients. Welch-Satterthwaite effective degrees of freedom.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon feat-icon-purple">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          </div>
-          <h3 data-i18n="home_f4_title">ISO/IEC 17025 Report</h3>
-          <p data-i18n="home_f4_desc">Printable uncertainty budget table — ready to attach to calibration certificates.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon feat-icon-teal">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-          <h3 data-i18n="home_f5_title">Three Languages</h3>
-          <p data-i18n="home_f5_desc">Full interface in Uzbek, Russian and English. Language preference saved automatically.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon feat-icon-yellow">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
-          </div>
-          <h3 data-i18n="home_f6_title">9 Lab Presets</h3>
-          <p data-i18n="home_f6_desc">Mass, volume, density, voltage, resistance, power, length, area and temperature.</p>
-        </div>
-      </div>
+      <h2 class="landing-section-title" id="landing-audience-title" data-i18n="aud_heading">What your type of laboratory gets</h2>
+      <div class="aud-grid" id="landing-audience-grid"></div>
     </div>
   </section>
 
-  <!-- How it works -->
-  <section class="landing-section landing-section-alt">
+  <!-- How it works — P22-6b: P22-1 oqimi (Model yoki shablon → Ma'lumotlar va B tur → Natija va hisobot) -->
+  <section class="landing-section landing-section-alt" id="landing-how">
     <div class="landing-container">
       <h2 class="landing-section-title" data-i18n="home_how_heading">Three Steps to Your Result</h2>
       <div class="steps-row">
         <div class="step-card">
           <div class="step-num">01</div>
-          <h3 data-i18n="home_s1_title">Enter Data</h3>
-          <p data-i18n="home_s1_desc">Set the number of measurements and parameters. Load a preset or start from scratch.</p>
+          <h3 data-i18n="home_s1_title">Model or template</h3>
+          <p data-i18n="home_s1_desc">Write the measurement model as a formula or open a ready template from the catalogue. The program suggests a suitable method.</p>
         </div>
         <div class="step-arrow">→</div>
         <div class="step-card">
           <div class="step-num">02</div>
-          <h3 data-i18n="home_s2_title">Analyse</h3>
-          <p data-i18n="home_s2_desc">The calculator evaluates Type A statistics and guides you through each Type B uncertainty source.</p>
+          <h3 data-i18n="home_s2_title">Data and Type B</h3>
+          <p data-i18n="home_s2_desc">Enter the observations in the table: the Type A evaluation runs automatically. Add the Type B sources with their distribution and unit.</p>
         </div>
         <div class="step-arrow">→</div>
         <div class="step-card">
           <div class="step-num">03</div>
-          <h3 data-i18n="home_s3_title">Print Report</h3>
-          <p data-i18n="home_s3_desc">Get a complete ISO/IEC 17025-formatted uncertainty budget — ready to sign and archive.</p>
+          <h3 data-i18n="home_s3_title">Result and report</h3>
+          <p data-i18n="home_s3_desc">Review the result, the uncertainty budget and the findings, then choose a report form and print it.</p>
         </div>
       </div>
     </div>
@@ -508,6 +468,8 @@
           <button type="button" class="home-link" data-home-lab="lab-standards"><svg class="ic" aria-hidden="true"><use href="#ic-registry"/></svg><span data-i18n="sh_n_registry"></span></button>
           <button type="button" class="home-link" data-home-lab="lab-qc"><svg class="ic" aria-hidden="true"><use href="#ic-qc"/></svg><span data-i18n="sh_n_qc"></span></button>
           <a class="home-link" href="validation/validation-report.html"><svg class="ic" aria-hidden="true"><use href="#ic-validation"/></svg><span data-i18n="sh_n_valreport"></span></a>
+          <!-- P22-6b (UX-16): yo'riqnomani qayta ko'rsatish (chap menyuga band qo'shilmaydi) -->
+          <button type="button" class="home-link" data-tour-open="1"><svg class="ic" aria-hidden="true"><use href="#ic-info"/></svg><span data-i18n="hm_tour">Quick guide</span></button>
         </div>
       </section>
     </main>
@@ -515,6 +477,25 @@
     <footer class="home-foot mono text-xs" id="home-foot"></footer>
   </div>
 </div>
+
+<!-- P22-6b (UX-16): birinchi kirish yo'riqnomasi — bitta markaziy <dialog> (src/ui/tour/). Fokus dialog ichida qoladi,
+     Esc = "O'tkazib yuborish". "Keyingi" tugmasi data-primary EMAS (qadam panellaridagi yagona asosiy tugma qoidasi). -->
+<dialog id="tour" class="tour" aria-labelledby="tour-title" aria-describedby="tour-text">
+  <div class="tour-head">
+    <svg class="ic tour-icon" aria-hidden="true"><use id="tour-icon" href="#ic-home"/></svg>
+    <span class="tour-count mono" id="tour-count" translate="no"></span>
+  </div>
+  <div aria-live="polite">
+    <h2 class="tour-title" id="tour-title" tabindex="-1"></h2>
+    <p class="tour-text" id="tour-text"></p>
+  </div>
+  <div class="tour-actions">
+    <button type="button" class="btn btn-ghost" id="tour-skip" data-i18n="tour_skip">Skip</button>
+    <span class="tour-spacer"></span>
+    <button type="button" class="btn btn-outline" id="tour-back" data-i18n="tour_back">Back</button>
+    <button type="button" class="btn btn-primary" id="tour-next"></button>
+  </div>
+</dialog>
 
 <!-- P04: muharrir, laboratoriya sozlamalari, ma'lumotlar oynasi -->
 <div id="tpl-modal" class="tpl-modal" style="display:none">
@@ -1082,6 +1063,7 @@
 <script type="module" src="src/ui/ai-boot.js"></script>
 <script type="module" src="src/ui/shell/app.js"></script>
 <script type="module" src="src/ui/home/app.js"></script>
+<script type="module" src="src/ui/tour/app.js"></script>
 <script src="src/ui/index-auth.js"></script>
 
 </body>
