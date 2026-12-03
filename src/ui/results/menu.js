@@ -57,6 +57,8 @@
     const d = dialog();
     if (!d) return;
     dialogOpener = $('btn-results-more');
+    // P22-9: ilova belgisining mavjudligi joriy hisob turiga bog'liq (ko'p chiqishli — disabled) — ochilganda yangilanadi
+    if (window.UCReport && typeof window.UCReport.renderBar === 'function') window.UCReport.renderBar();
     d.hidden = false;
     const first = d.querySelector('select, button:not([data-rs-dialog-close])') || $('rs-report-dialog-close');
     if (first) first.focus();

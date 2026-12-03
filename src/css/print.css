@@ -55,6 +55,18 @@
 .report-doc .print-kpi-row { display: flex; gap: 2em; flex-wrap: wrap; margin: .75em 0; }
 .report-doc .print-kpi-val { font-size: 14pt; font-weight: 700; font-family: var(--font-mono); }
 .report-doc .print-page-break { break-before: page; }
+/* P22-9: ixtiyoriy ilova ("Tushuntirish") — ramka ichida, asosiy mazmundan keyin, YANGI SAHIFADAN; pastki qism (<tfoot>) takrorlanadi */
+.report-doc .report-annex { break-before: page; page-break-before: always; }
+.report-doc .report-annex-title { font-size: 14pt; font-weight: 700; margin: .8em 0 .3em; font-family: var(--font-display); }
+.report-doc .report-annex-mark { font-size: 11pt; border: 1px solid var(--paper-ink); border-radius: 2px; padding: .35em .6em; margin: .4em 0 .6em; }
+.report-doc .report-annex-point { font-size: 11pt; font-weight: 600; margin: .25em 0 .5em; }
+.report-doc .report-annex-list { list-style: none; margin: .4em 0 0; padding: 0; }
+.report-doc .report-annex-item { font-size: 11pt; margin: 0 0 .55em; break-inside: avoid; }
+.report-doc .report-annex-why, .report-doc .report-annex-fix { font-size: 11pt; margin-top: .15em; color: var(--paper-muted); }
+@media screen {
+  /* ekrandagi A4 ko'rinishida sahifa bo'linishi ko'rinmaydi — ilova chegarasi chiziq bilan ajratiladi */
+  .report-doc .report-annex { margin-top: 2em; padding-top: 1em; border-top: 2px dashed var(--paper-rule); }
+}
 .report-doc .report-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 1em; margin-top: 1em; padding-top: .5em; border-top: 1px solid var(--paper-ink); font-size: 9pt; line-height: 1.25; break-inside: avoid; }
 .report-doc .report-foot-value { font-family: var(--font-mono); word-break: break-all; }
 .report-doc .report-foot-note { color: var(--paper-muted); }
