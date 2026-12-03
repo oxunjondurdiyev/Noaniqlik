@@ -3,7 +3,7 @@
    tezkor havolalar, pastda ENGINE_VERSION va shablonlar validatsiyasi xulosasi (templates/validation/builtin.json).
    Hech narsa hisoblamaydi. Foydalanuvchi ma'lumoti DOM ga faqat textContent / escHtml orqali.
 ═══════════════════════════════════════════════════════════════ */
-import { recentSessions, sessionTitle, shortTime, sessionPatch, landingStats, resumeInfo } from './model.js';
+import { recentSessions, sessionTitle, shortTime, sessionPatch, landingStats, resumeInfo, audienceBlocks, methodCatalog } from './model.js';
 import { DIVISORS, LINTER_MODES } from '../../engine/index.js';
 
 const $ = id => document.getElementById(id);
@@ -89,12 +89,35 @@ function render() { renderResume(); renderSessions(); renderFoot(); }
 
 /* P20 (SEC-01): kirish sahifasidagi sonlar — katalogdan (UCTemplates — templates/builtin/index.json) va dvigateldan
    (qattiq yozilgan "12 formula · 9 sozlama · 4 taqsimot" o'rniga). Katalog yuklanguncha shablonlar soni '—'. */
+/* P22-6b (UX-14): auditoriya bloklari — ma'lumotdan (model.js::audienceBlocks): usullar va holati METHODS + dvigatel
+   maslahatchisidan, shablonlar soni landingStats dan, standart shifrlari konstantalardan (`{std}`). */
+let lastStats = null;
+function audItemHTML(it) {
+  const text = fill(t(it.textKey), { std: it.std, n: it.n === null ? undefined : it.n, form: it.formKey ? t(it.formKey) : undefined });
+  const mark = it.beta
+    ? ` <span class="badge badge-orange" data-aud-beta="1">${esc(t('mt_beta'))}</span>${it.noteKey ? ` <span class="aud-note">${esc(t(it.noteKey))}</span>` : ''}`
+    : it.verified === false ? ` <span class="aud-note" data-aud-unverified="1">${esc(t('aud_unverified'))}</span>` : '';
+  return `<li class="aud-item" data-aud-item="${esc(it.key)}">${esc(text)}${mark}</li>`;
+}
+function renderAudience(stats) {
+  const box = $('landing-audience-grid');
+  if (!box) return;
+  if (stats) lastStats = stats;
+  const blocks = audienceBlocks(lastStats || landingStats({}), methodCatalog());
+  box.innerHTML = blocks.map(b => `<article class="aud-card" data-aud-block="${esc(b.id)}">
+    <h3 class="aud-title">${esc(t(b.titleKey))}</h3>
+    <ul class="aud-list">${b.items.map(audItemHTML).join('')}</ul>
+  </article>`).join('');
+}
+document.addEventListener('langchange', () => renderAudience());
+
 async function renderLandingStats() {
   const nodes = document.querySelectorAll('[data-landing-stat]');
   if (!nodes.length) return;
   const put = templates => {
     const st = landingStats({ templates, methods: LINTER_MODES, distributions: DIVISORS, languages: window.i18n && window.i18n.all ? window.i18n.all('idx_title') : null });
     nodes.forEach(el => { el.textContent = st[el.dataset.landingStat] || '—'; });
+    renderAudience(st);
   };
   put(null);
   if (!T()) return;
