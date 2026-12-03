@@ -169,6 +169,10 @@ test('ko\'p chiqishli natija: ilova har chiqish bo\'yicha (ekrandagidek); vektor
   const sec = (await paper()).querySelector('section.report-annex');
   assert.ok(sec, 'ko\'p chiqishli hisobotda ilova');
   assert.deepEqual([...new Set([...sec.querySelectorAll('.badge')].map(b => b.textContent))].filter(x => mv.symbols.includes(x)), [...mv.symbols]);
+  // egasi qarori 2026-12-03: korrelyatsiya yoritilmasligi haqida bitta info band — ilovada ham (ekran bilan bir manba)
+  const corr = sec.querySelectorAll('[data-explain-code="outputs_correlation_scope"]');
+  assert.equal(corr.length, 1);
+  assert.ok(corr[0].textContent.includes(w.i18n.t('ex_mv_corr')));
   // vektor nuqtalar saqlangan, joriy natija yo'q — ekranda tushuntirish yo'q → belgi disabled, izoh; ilova qo'shilmaydi
   w.appState.set({ points: [{ id: 'v1', label: '1', snapshot: mvState, result: mv, acceptances: {}, meta: META }], currentPoint: null, combined: null });
   w.UCReport.renderBar();
