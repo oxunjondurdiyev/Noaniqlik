@@ -83,6 +83,9 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
           unverified: [...grid.querySelectorAll('[data-aud-unverified]')].map(e => e.closest('[data-aud-item]').dataset.audItem),
           all: grid.textContent, how: document.getElementById('landing-how').textContent,
           old: document.querySelectorAll('.features-grid, .feat-card').length,
+          byBlock: Object.fromEntries(cards.map(c => [c.dataset.audBlock, [...c.querySelectorAll('[data-aud-item]')].map(e => e.dataset.audItem)])),
+          brand: (() => { const b = document.querySelector('.landing-brand'); const s = b.querySelector('span');
+            return { label: b.getAttribute('aria-label') || '', spanShown: !!s && getComputedStyle(s).display !== 'none' && s.textContent.trim() !== '' }; })(),
         };
       });
       if (land.screen !== 'home-screen') bad(`toza brauzer tanishtiruv sahifasidan ochilmadi (${land.screen})`);
@@ -97,6 +100,11 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
       if (/[{}]|\bnull\b|undefined|NaN/.test(land.all)) bad('bloklarda to\'ldirilmagan o\'rinbosar yoki "null" / "undefined"');
       if (/sonini belgilang|Sozlamani yuklang|preset/i.test(land.how)) bad('"Qanday ishlaydi" da eskirgan qadam matni');
       if (land.old) bad('eski "features" bo\'limi qolgan');
+      // egasi qarori 2026-12-03: namuna olish — sinov blokida; QC — sinov va tibbiy bloklarda
+      if (!land.byBlock.testing.includes('sampling') || land.byBlock.medical.includes('sampling')) bad(`namuna olish bandi sinov blokida emas (${JSON.stringify(land.byBlock)})`);
+      if (!land.byBlock.testing.includes('qc') || !land.byBlock.medical.includes('qc')) bad(`QC bandi sinov va tibbiy bloklarda emas (${JSON.stringify(land.byBlock)})`);
+      // brend havolasining nomi: yozuv yashirilgan bo'lsa ham (telefon) aria-label bor
+      if (!land.brand.spanShown && !/UncertaintyCalc/.test(land.brand.label)) bad('brend havolasining nomi yo\'q (yozuv yashirin, aria-label yo\'q)');
       for (const sel of ['#landing-audience', '#landing-how']) {
         await page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'start' }), sel);
         await page.waitForTimeout(120);
