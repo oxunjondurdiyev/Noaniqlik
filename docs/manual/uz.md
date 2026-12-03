@@ -559,3 +559,7 @@ To'g'ridan-to'g'ri havola: sahifa manzili oxiriga `#lab` qo'shiladi. O'quv vosit
 ### 14.6. Kirish imkoniyati
 
 Barcha amallar klaviatura bilan bajariladi, fokus ko'rinib turadi. Bosiladigan elementlar balandligi kamida 44 px. Tizimda "harakatni kamaytirish" yoqilgan bo'lsa, animatsiyalar o'chadi. Mavzu tanlovi brauzerda saqlanadi.
+
+### 14.7. Qisqa yo'riqnoma
+
+Bosh sahifaga birinchi marta kirganda to'rt qadamli qisqa yo'riqnoma ochiladi: Bosh sahifa, Model, Ma'lumotlar va B tur, Natija va Hisobot. **Keyingi** va **Orqaga** bilan qadamlar almashadi; **O'tkazib yuborish**, **Tugatish** yoki Esc oynani yopadi va u qayta o'zi ochilmaydi (belgi faqat shu brauzerda saqlanadi). Qayta ko'rish uchun — Bosh sahifadagi "Tezkor havolalar" bo'limida **Qisqa yo'riqnoma**.
