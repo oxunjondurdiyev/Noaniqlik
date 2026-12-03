@@ -80,7 +80,7 @@ jobs:
         id: onboarding
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=onboarding --browsers=firefox,webkit --out=_screens/onboarding
-      - name: "Tushuntirish" ilovasi (A4 va bosma emulyatsiyasi) — Firefox va WebKit (P22-9; Chromium yuqoridagi qadamda)
+      - name: '"Tushuntirish" ilovasi (A4 va bosma emulyatsiyasi) — Firefox va WebKit (P22-9; Chromium yuqoridagi qadamda)'
         id: annex
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=annex --browsers=firefox,webkit --out=_screens/annex
