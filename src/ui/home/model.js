@@ -170,6 +170,7 @@ const AUDIENCE = Object.freeze([
     { key: 'templates', stat: 'templates', verified: null },
     { key: 'topdown', method: 'TOP_DOWN', std: ['ISO_11352', 'NORDTEST'] },
     { key: 'interlab', method: 'INTERLAB', std: ['ISO_21748'] },
+    { key: 'sampling', method: 'SAMPLING', std: ['UFS'] },          // egasi qarori 2026-12-03: medical → testing
     { key: 'qc', verified: null },
     { key: 'pt', verified: !/unverified/i.test(PT_LIMITS_REF) },
     { key: 'validation', verified: null },
@@ -177,7 +178,7 @@ const AUDIENCE = Object.freeze([
   ] },
   { id: 'medical', items: [
     { key: 'medical', method: 'MEDICAL', std: ['ISO_TS_20914'] },
-    { key: 'sampling', method: 'SAMPLING', std: ['UFS'] },
+    { key: 'qc', verified: null },                                  // egasi qarori 2026-12-03: Westgard — medical blokida HAM
     { key: 'qualitative', method: 'QUALITATIVE', std: ['AQA'] },
     { key: 'micro', method: 'MICRO', note: 'mt_beta_note' },
   ] },

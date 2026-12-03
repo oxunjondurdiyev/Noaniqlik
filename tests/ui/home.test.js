@@ -249,6 +249,11 @@ test('P22-6b: auditoriya bloklari ma\'lumotdan quriladi — usullar METHODS dan,
 
   const blocks = M.audienceBlocks(M.landingStats({ templates: 35 }), cat);
   assert.deepEqual(blocks.map(b => b.id), ['calibration', 'testing', 'medical']);
+  // egasi qarori 2026-12-03: namuna olish (UfS) — sinov blokida; QC / Westgard — sinov VA tibbiy bloklarda
+  const inBlock = id => blocks.find(b => b.id === id).items.map(i => i.key);
+  assert.ok(inBlock('testing').includes('sampling') && !inBlock('medical').includes('sampling'), 'sampling → testing');
+  assert.ok(inBlock('testing').includes('qc') && inBlock('medical').includes('qc'), 'qc — testing va medical');
+  for (const b of blocks) assert.equal(new Set(inBlock(b.id)).size, inBlock(b.id).length, `${b.id}: blok ichida takror band`);
   const item = k => blocks.flatMap(b => b.items).find(i => i.key === k);
   for (const b of blocks) for (const i of b.items) assert.deepEqual(Object.keys(i).slice(0, 4), ['key', 'textKey', 'verified', 'beta']);
   // shablonlar soni — statistikadan; noma'lum bo'lsa son o'ylab topilmaydi
@@ -350,4 +355,15 @@ test('P22-6b: "Qanday ishlaydi" — P22-1 oqimi (Model yoki shablon → Ma\'lumo
   }
   // HTML dagi zaxira matn ham eskirmagan
   assert.ok(!stale.test(how.textContent.replace(/0[123]/g, '')), how.textContent);
+});
+
+test('P22-6b: tanishtiruv sahifasi brend havolasi — telefonda yozuv yashirilsa ham nomi bor (aria-label, 3 tilda)', () => {
+  const html = read('index.html');
+  const a = html.match(/<a class="landing-brand"[^>]*>/);
+  assert.ok(a, 'landing-brand havolasi');
+  assert.match(a[0], /data-i18n-aria="landing_brand_aria"/);
+  assert.match(a[0], /aria-label="[^"]+"/, 'skriptsiz ham nom bor');
+  for (const l of LANGS) assert.ok(/UncertaintyCalc/.test(DICT[l].landing_brand_aria || ''), `${l}.landing_brand_aria`);
+  // yozuv telefonda yashiriladi — shuning uchun aria-label majburiy
+  assert.match(read('src/css/home.css'), /\.landing-brand span\s*\{\s*display:\s*none/);
 });

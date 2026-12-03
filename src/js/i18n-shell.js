@@ -210,6 +210,8 @@
       tour_skip: "O'tkazib yuborish",
       /* P22-6b (UX-14): kirish sahifasi — auditoriya bloklari. Standart shifri va son QO'LDA YOZILMAYDI: {std}, {n}, {form} */
       aud_heading: "Laboratoriyangiz turiga mos imkoniyatlar",
+      /* P22-6b: tanishtiruv sahifasi brend havolasi — telefonda yozuv yashirilganda ham nomi saqlanadi */
+      landing_brand_aria: "UncertaintyCalc — sahifa boshiga",
       aud_b_calibration: "Kalibrlash laboratoriyasi",
       aud_b_testing: "Sinov laboratoriyasi",
       aud_b_medical: "Tibbiy va mikrobiologiya laboratoriyasi",
@@ -436,6 +438,8 @@
       tour_done: "Завершить",
       tour_skip: "Пропустить",
       aud_heading: "Возможности для вашего типа лаборатории",
+      /* P22-6b: tanishtiruv sahifasi brend havolasi — telefonda yozuv yashirilganda ham nomi saqlanadi */
+      landing_brand_aria: "UncertaintyCalc — к началу страницы",
       aud_b_calibration: "Калибровочная лаборатория",
       aud_b_testing: "Испытательная лаборатория",
       aud_b_medical: "Медицинская и микробиологическая лаборатория",
@@ -662,6 +666,8 @@
       tour_done: "Finish",
       tour_skip: "Skip",
       aud_heading: "What your type of laboratory gets",
+      /* P22-6b: tanishtiruv sahifasi brend havolasi — telefonda yozuv yashirilganda ham nomi saqlanadi */
+      landing_brand_aria: "UncertaintyCalc — back to top",
       aud_b_calibration: "Calibration laboratory",
       aud_b_testing: "Testing laboratory",
       aud_b_medical: "Medical and microbiology laboratory",
