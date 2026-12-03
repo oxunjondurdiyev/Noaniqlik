@@ -9,16 +9,42 @@
 ═══════════════════════════════════════════════════════════════ */
 import * as engine from '../engine/index.js';
 import { roundResult, roundHalfAway, roundUpAway } from '../report/rounding.js';
-import { fmt, fmtSci } from '../report/format.js';
+import { fmt as fmtRaw, fmtSci as fmtSciRaw } from '../report/format.js';
+import { localizeNumber, localizeList, localizeCount, listSep, resolveSep, DECIMAL_SETTINGS, DEFAULT_DECIMAL_SETTING } from '../report/number-format.js';
 import { newMeta, metaFor } from '../io/calc-meta.js';
 import { createSections } from '../report/sections.js';
 import { summaryRows, vectorSummaryRows, isVectorResult } from '../report/summary.js';
-import { buildReport, REPORT_FORMS, DEFAULT_FORM, requisiteFields } from '../report/forms.js';
+import { buildReport, REPORT_FORMS, DEFAULT_FORM, requisiteFields, formForLabType, resolveForm } from '../report/forms.js';
 import { footerModel, qrSvg } from '../report/footer.js';
 import { cleanRequisites, splitRequisites, missingRequisites, validLogo, MAX_LOGO_BYTES } from '../report/requisites.js';
 import { buildCalcDoc } from '../io/calc-json.js';
 import { loadQr } from '../io/vendor.js';
 import { findingsBlockHTML, findingsStatus, findingText, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText } from '../report/findings.js';
+
+/* ─── P22-6a: o'nlik ajratgich (egasi qarori 2026-12-01) — FAQAT ko'rsatish ───────────────────────────
+   Sozlama: laboratoriya sozlamasi `decimalSep` ('auto' | 'comma' | 'point'; src/ui/tpl/app.js o'rnatadi);
+   'auto' — til bo'yicha (uz, ru — vergul; en — nuqta). Hisobga, eksportga (uc-calc/1, .xlsx, .csv), data-* atributlariga
+   va kiritish maydonlariga ta'sir QILMAYDI. O'zgarganda — `decimalsepchange` hodisasi (ekranlar qayta chiziladi). */
+let decimalSetting = DEFAULT_DECIMAL_SETTING;
+const curLang = () => (window.i18n && window.i18n.lang) || 'uz';
+const curSep = () => resolveSep(decimalSetting, curLang());
+const UCDecimal = Object.freeze({
+  setting: () => decimalSetting,
+  sep: curSep,
+  set(value) {
+    const before = curSep();
+    decimalSetting = DECIMAL_SETTINGS.includes(value) ? value : DEFAULT_DECIMAL_SETTING;
+    if (curSep() !== before) document.dispatchEvent(new CustomEvent('decimalsepchange', { detail: { sep: curSep() } }));
+  },
+  number: text => localizeNumber(text, curSep()),
+  list: text => localizeList(text, curSep()),
+  count: n => localizeCount(n, curSep()),
+  listSep: () => listSep(curSep()),
+});
+window.UCDecimal = UCDecimal;
+// ekrandagi sonlar (jadval, B tur, natija) — joriy ajratgich bilan; xom ko'rinish — fmtRaw / fmtSciRaw
+const fmt = (v, dp) => localizeNumber(fmtRaw(v, dp), curSep());
+const fmtSci = (v, sig) => localizeNumber(fmtSciRaw(v, sig), curSep());
 
 const Calc = Object.freeze({
   ENGINE_VERSION: engine.ENGINE_VERSION,
@@ -60,10 +86,10 @@ const Calc = Object.freeze({
   // P05b: hisob identifikatori (eksport va hisobot xeshi bir xil bo'lishi uchun)
   newMeta, metaFor,
   // hisobot qatlami
-  createSections, summaryRows, vectorSummaryRows, isVectorResult, buildReport, REPORT_FORMS, DEFAULT_FORM, requisiteFields, footerModel, qrSvg,
+  createSections, summaryRows, vectorSummaryRows, isVectorResult, buildReport, REPORT_FORMS, DEFAULT_FORM, requisiteFields, formForLabType, resolveForm, footerModel, qrSvg,
   cleanRequisites, splitRequisites, missingRequisites, validLogo, MAX_LOGO_BYTES, buildCalcDoc, loadQr,
   decide: engine.decide, decisionPreset: engine.decisionPreset, GUARD_PRESETS: engine.GUARD_PRESETS, DECISION_RULES: engine.DECISION_RULES,
-  roundResult, roundHalfAway, roundUpAway, fmt, fmtSci,
+  roundResult, roundHalfAway, roundUpAway, fmt, fmtSci, fmtRaw, fmtSciRaw,
   findingsBlockHTML, findingsStatus, findingText, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText,
 });
 

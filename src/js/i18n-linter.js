@@ -75,7 +75,7 @@
       w_x5_resolution_rect: "{p}: «{s}» rezolyutsiya manbasi to'g'ri burchakli taqsimot (a/√3) bilan kiritilgan.",
       w_x5_unusual_divisor: "{p}: «{s}» manbasida noodatiy bo'luvchi: {v}.",
       w_x6_source_units_differ: "{p}: «{s}» manbasi birligi boshqa ({v}), sezgirlik ko'paytuvchisi esa 1.",
-      w_x7_k2_low_dof: "k = 2 qat'iy olingan, lekin {v} — samarali erkinlik darajasi kichik.",
+      w_x7_k2_low_dof: "k = 2 qat'iy olingan, lekin {v} — effektiv erkinlik darajasi kichik.",
       w_x7_k2_few_observations: "k = 2 qat'iy olingan, lekin A tur ulushi katta va kuzatuvlar kam ({p}: {v}).",
       w_x8_zero_s_no_resolution: "{p}: barcha o'qishlar bir xil (s = 0) va bu kirish uchun rezolyutsiya manbasi yo'q.",
       w_x9_too_many_digits: "Hisobotda U ikki qiymatli raqamdan ko'p bilan berilgan: {v}.",

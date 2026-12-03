@@ -14,7 +14,8 @@
 ═══════════════════════════════════════════════════════════════ */
 import { lint, lintReported, lintMcm, mcmState } from '../engine/index.js';
 import { roundResult } from './rounding.js';
-import { fmtSci } from './format.js';
+import { fmtSci as fmtSciRaw } from './format.js';
+import { localizeNumber, localizeList, localizeCount, listSep } from './number-format.js';
 import { ellipseSvg } from './ellipse.js';
 import { ribbonSvg } from './ribbon.js';
 import { findingsBlockHTML, findingsStatus, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText } from './findings.js';
@@ -31,6 +32,17 @@ export function createSections(environment) {
   // ko'chirilgan kod o'zgarmasligi uchun eski nomlar saqlangan (i18n.t, escHtml, Calc.*)
   const i18n = { t: env.t };
   const escHtml = env.esc;
+  /* P22-6a (egasi qarori 2026-12-01): o'nlik ajratgich — FAQAT ko'rsatishda. env.decimalSep: '.' (standart — HTML avvalgisi
+     bilan bayt darajasida bir xil) yoki ','. nf(matn) — tayyor son matnini mahalliylashtiradi; LS — sonlar ro'yxati ajratgichi
+     (vergul rejimida ';'); lt(matn) — to'ldirilgan qolipdagi ro'yxat vergullari. data-* atributlari, SVG koordinatalari va
+     linterga beriladigan qiymatlar (lintReported) nf dan O'TMAYDI; roundResult().resultText kanonik qoladi. */
+  const SEP = env.decimalSep === ',' ? ',' : '.';
+  const nf = s => localizeNumber(s, SEP);
+  const lt = s => localizeList(s, SEP);
+  const LS = listSep(SEP);
+  const nfs = v => nf(String(v));
+  const cnt = n => localizeCount(n, SEP);
+  const fmtSci = (v, sig) => nf(fmtSciRaw(v, sig));
   const Calc = { lint, lintReported, lintMcm, mcmState, roundResult, fmtSci, findingsBlockHTML, findingsStatus, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText };
 
   /* P16: byudjet jadvalida "kichik ν" belgisi chegarasi — ko'rsatish uchun loyiha qarori (X7 dagi ν_eff < 10 bilan bir xil son;
@@ -42,7 +54,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
                       trap: 'dist_trap', ctrap: 'dist_ctrap', exp: 'dist_exp', lognorm: 'dist_lognorm' };   // P06 (JCGM 101:2008 §6.4)
 
   function unitOf(r) { return r.unit ? ' ' + escHtml(r.unit) : ''; }
-  function pct(P) { return (P * 100).toFixed(2).replace(/\.?0+$/, ''); }
+  function pct(P) { return nf((P * 100).toFixed(2).replace(/\.?0+$/, '')); }
   function nuText(nu) { return isFinite(nu) ? String(Math.floor(nu)) : '∞'; }
   function distLabel(d) { return DIST_KEYS[d] ? i18n.t(DIST_KEYS[d]).replace(/\s*\(.*$/, '') : (d || '—'); }
 
@@ -51,9 +63,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function rounded(r) { return Calc.roundResult(r.y, r.U, r.roundUp); }
 
   function statement(r, rr, k) {
-    const text = (rr || rounded(r)).resultText;
+    const text = nf((rr || rounded(r)).resultText);
     const kk = k !== undefined ? k : r.k;
-    return `${escHtml(r.symbol)} = (${text})${unitOf(r)};  k = ${kk.toFixed(2)};  P ≈ ${pct(r.P)} %`;
+    return `${escHtml(r.symbol)} = (${text})${unitOf(r)};  k = ${nf(kk.toFixed(2))};  P ≈ ${pct(r.P)} %`;
   }
 
   /* ILAC P14:09/2020 §5.2 statement */
@@ -75,7 +87,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const im = r && r.implicit;
     if (!im) return '';
     const num = v => (isFinite(v) ? Calc.fmtSci(v, 3) : '∞');
-    const start = (im.unknowns || []).map((n, j) => `${escHtml(n)}⁽⁰⁾ = ${escHtml(String(im.start[j]))}`).join(', ');
+    const start = (im.unknowns || []).map((n, j) => `${escHtml(n)}⁽⁰⁾ = ${escHtml(nfs(im.start[j]))}`).join(LS + ' ');
     return `<span data-implicit-info="${escHtml(im.covarianceMethod || '')}">${i18n.t('imp_newton')} (JCGM 102:2011 §6.3.1.2): ${i18n.t('imp_start')} ${start}; ` +
       `${i18n.t('imp_iterations')} — ${Number(im.iterations) || 0}; ${i18n.t('imp_residual')} ${num(im.residualRel)}. ` +
       `<span data-implicit-cond="1">${i18n.t('imp_cond')} = ${num(im.cond)}</span>. ` +
@@ -92,7 +104,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
      u holda saqlangan kirish (spec) bo'yicha linter qayta ishga tushiriladi (hisob o'zgarmaydi).
      Blok ekranda ham, bosma hisobotda ham chiqadi; uni yashiradigan parametr yo'q (RISKS R-05).
      Matn va HTML — src/report/findings.js (sof modul, escHtml bilan). */
-  const fctx = () => ({ t: k => i18n.t(k), esc: escHtml });
+  const fctx = () => ({ t: k => i18n.t(k), esc: escHtml, sep: SEP });
   /** @param {object|null} [mc]  Monte-Karlo natijasi (undefined — env.mc(r) dan; null — yo'q) */
   function mcOf(r, mc) { return mc !== undefined ? mc : env.mc(r); }
   function findingsOf(r, spec, mc) {
@@ -144,12 +156,12 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   }
 
   /* Model turi (RISKS R-07): hisobotda har doim ko'rsatiladi; ko'rsatilmagan bo'lsa muvofiqlik bayonoti berilmaydi */
-  function modelKindLine(r) { return escHtml(Calc.modelKindText(r, k => i18n.t(k)).text); }
+  function modelKindLine(r) { return escHtml(Calc.modelKindText(r, k => i18n.t(k), SEP).text); }
   function nuUsedText(r) {
     const c = r.coverage;
     if (!c) return nuText(r.nuEff); // P03 dan oldingi saqlangan natija
     if (!isFinite(c.nuUsed)) return '∞';
-    return c.nuRule === 'floor' ? String(c.nuUsed) : (+c.nuUsed.toFixed(2)).toString();
+    return c.nuRule === 'floor' ? String(c.nuUsed) : nf((+c.nuUsed.toFixed(2)).toString());
   }
   function nuRuleText(r) {
     const rule = (r.coverage && r.coverage.nuRule) || 'floor';
@@ -190,15 +202,15 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (d.pending) return [];                                   // model turi / nominal — yuqorida (mk_pending)
     if (d.error) return [`<span data-decision-error="${escHtml(d.error)}">⚠ ${escHtml(i18n.t('dr_error'))} (${escHtml(d.error)})</span>`];
     const u = unitOf(r);
-    const pctOf = v => (v * 100 >= 99.995 ? '> 99,99' : v * 100 < 0.005 ? '< 0,01' : (v * 100).toFixed(2));
+    const pctOf = v => (v * 100 >= 99.995 ? '> 99,99' : v * 100 < 0.005 ? '< 0,01' : nf((v * 100).toFixed(2)));
     const lines = [];
     const tol = d.type === 'two_sided' ? `${limitText(d.lower)} ≤ ${s} ≤ ${limitText(d.upper)}` : (d.type === 'upper' ? `${s} ≤ ${limitText(d.upper)}` : `${s} ≥ ${limitText(d.lower)}`);
     lines.push(`<span data-decision-limits="${escHtml(d.type)}">${escHtml(i18n.t('dr_limits'))}: ${tol}${u}</span>`);
     const ruleText = d.rule === 'simple' ? i18n.t('dr_rule_simple')
-      : i18n.t(d.r < 0 ? 'dr_rule_guard_reject' : 'dr_rule_guard').replace('{r}', String(d.r)).replace('{w}', Calc.fmtSci(Math.abs(d.w), 3));
+      : i18n.t(d.r < 0 ? 'dr_rule_guard_reject' : 'dr_rule_guard').replace('{r}', nfs(d.r)).replace('{w}', Calc.fmtSci(Math.abs(d.w), 3));
     lines.push(`<span data-decision-rule="${escHtml(d.rule)}">${escHtml(i18n.t('dr_rule'))}: ${escHtml(ruleText)}${u}; ${escHtml(i18n.t('dr_statement_' + d.statement))}</span>`);
     const acc = d.type === 'two_sided' ? `[${limitText(d.acceptLower)}; ${limitText(d.acceptUpper)}]` : (d.type === 'upper' ? `≤ ${limitText(d.acceptUpper)}` : `≥ ${limitText(d.acceptLower)}`);
-    lines.push(`${escHtml(i18n.t('dr_accept'))}: ${acc}${u}${d.tur !== null ? `;   TUR = ${d.tur.toFixed(2)}` : ''}`);
+    lines.push(`${escHtml(i18n.t('dr_accept'))}: ${acc}${u}${d.tur !== null ? `;   TUR = ${nf(d.tur.toFixed(2))}` : ''}`);
     lines.push(`<span data-decision-pc="1">${escHtml(i18n.t('dr_pc'))}: p<sub>c</sub> = ${pctOf(d.pc)} %;   ${escHtml(i18n.t(d.riskKind === 'consumer' ? 'dr_risk_consumer' : 'dr_risk_producer'))}: ${pctOf(d.specificRisk)} % <span class="text-xs text-muted">(${escHtml(i18n.t('dr_normal'))})</span></span>`);
     lines.push(`<span data-decision-statement="${escHtml(d.verdict)}"><strong>${escHtml(i18n.t('dr_result'))}:</strong> ${verdictBadge(d)}</span>`);
     lines.push(`<span data-decision-agreement="${d.agreement ? '1' : '0'}">${escHtml(i18n.t('dr_agreement'))}: ${d.agreement ? escHtml(d.agreement) : escHtml(i18n.t('dr_agreement_none'))}</span>`);
@@ -211,7 +223,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (!c && !d) return lines;
     lines.push(`<span data-model-kind-line="${confKind(r)}">${modelKindLine(r)}</span>`);
     if (c && confPending(r)) {
-      if (c.mpe > 0) lines.push(`MPE = ±${Calc.fmtSci(c.mpe, 4)}${unitOf(r)};   U / MPE = ${(c.ratio !== null && c.ratio !== undefined ? c.ratio : r.U / c.mpe).toFixed(3)}`);
+      if (c.mpe > 0) lines.push(`MPE = ±${Calc.fmtSci(c.mpe, 4)}${unitOf(r)};   U / MPE = ${nf((c.ratio !== null && c.ratio !== undefined ? c.ratio : r.U / c.mpe).toFixed(3))}`);
       lines.push(`<span data-conf-pending="${escHtml((c.pending) || 'model_kind')}">⚠ ${escHtml(i18n.t(c.pending === 'nominal' ? 'mk_pending_nominal' : 'mk_pending'))}</span>`);
       return lines;
     }
@@ -220,15 +232,15 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       return lines;
     }
     // og'ish belgisi: |E| yoki |Y − Y_nom|
-    const dev = confKind(r) === 'value' ? `|${s} − ${escHtml(String(r.nominal))}|` : `|${s}|`;
+    const dev = confKind(r) === 'value' ? `|${s} − ${escHtml(nfs(r.nominal))}|` : `|${s}|`;
     if (c && c.mpe > 0) {
-      lines.push(`MPE = ±${Calc.fmtSci(c.mpe, 4)}${unitOf(r)};   U / MPE = ${c.ratio.toFixed(3)}`);
+      lines.push(`MPE = ±${Calc.fmtSci(c.mpe, 4)}${unitOf(r)};   U / MPE = ${nf(c.ratio.toFixed(3))}`);
       if (c.ratio > 1) lines.push(`⚠ ${i18n.t('w_u_gt_mpe')}`);
     } else if (c) {
       lines.push(i18n.t('conf_zero_mpe'));
     }
     lines.push(...decisionLines(r, decision));
-    if (r.gamma !== null && r.gamma !== undefined) lines.push(`${i18n.t('conf_gamma')}: γ = ${dev} / ${i18n.t('set_range').toLowerCase()} · 100 = ${r.gamma.toFixed(3)} %`);
+    if (r.gamma !== null && r.gamma !== undefined) lines.push(`${i18n.t('conf_gamma')}: γ = ${dev} / ${i18n.t('set_range').toLowerCase()} · 100 = ${nf(r.gamma.toFixed(3))} %`);
     return lines;
   }
 
@@ -254,8 +266,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function mcVerdict(mc) {
     if (mcNotPerformed(mc)) {
       const a = mc.nDigAchieved !== null && mc.nDigAchieved !== undefined ? String(mc.nDigAchieved) : '—';
-      return `<span class="badge badge-orange" data-mc-validation="not-performed">${escHtml(i18n.t('mc_not_performed')
-        .replace('{n}', String(mc.nDig || 2)).replace('{a}', a).replace('{M}', Number(mc.M).toLocaleString()))}</span>`;
+      return `<span class="badge badge-orange" data-mc-validation="not-performed">${escHtml(lt(i18n.t('mc_not_performed')
+        .replace('{n}', String(mc.nDig || 2)).replace('{a}', a).replace('{M}', cnt(Number(mc.M)))))}</span>`;
     }
     return mc.validated ? `<span class="badge badge-green" data-mc-validation="valid">${i18n.t('mc_valid')}</span>`
       : `<span class="badge badge-orange" data-mc-validation="not-valid">${i18n.t('mc_not_valid')}</span>`;
@@ -271,16 +283,16 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const nDig = mc.nDig || 2;
     const lines = [
       // Egasi qarori (Q-5): ν ≤ 2 bo'lgan t-kirishda u(y) aniqlanmagan (JCGM 101:2008 §6.4.9.4, §7.6 Note 2) — son ko'rsatilmaydi
-      `M = ${mc.M.toLocaleString()};  ${i18n.t('res_y')} = ${Calc.fmtSci(mc.mean, 8)};  ` +
+      `M = ${cnt(mc.M)};  ${i18n.t('res_y')} = ${Calc.fmtSci(mc.mean, 8)};  ` +
         (mc.uDefined === false ? `<span data-mc-u-undefined="1">${i18n.t('mc_u_undefined')}</span>` : `u = ${Calc.fmtSci(mc.u)}`),
-      `<span data-mc-interval="${shortest ? 'shortest' : 'symmetric'}">${i18n.t(mainKey)} (${pct(mc.P)} %): [${main[0].toFixed(d)}; ${main[1].toFixed(d)}]  →  ${i18n.t('mc_half')} ${Calc.fmtSci((main[1] - main[0]) / 2, 3)}</span>`,
-      `${i18n.t(otherKey)} (${pct(mc.P)} %): [${other[0].toFixed(d)}; ${other[1].toFixed(d)}]`,
-      `GUM: [${mc.gumLow.toFixed(d)}; ${mc.gumHigh.toFixed(d)}]  →  U = ${Calc.fmtSci(mc.gumU, 3)}`,
+      `<span data-mc-interval="${shortest ? 'shortest' : 'symmetric'}">${i18n.t(mainKey)} (${pct(mc.P)} %): [${nf(main[0].toFixed(d))}; ${nf(main[1].toFixed(d))}]  →  ${i18n.t('mc_half')} ${Calc.fmtSci((main[1] - main[0]) / 2, 3)}</span>`,
+      `${i18n.t(otherKey)} (${pct(mc.P)} %): [${nf(other[0].toFixed(d))}; ${nf(other[1].toFixed(d))}]`,
+      `GUM: [${nf(mc.gumLow.toFixed(d))}; ${nf(mc.gumHigh.toFixed(d))}]  →  U = ${Calc.fmtSci(mc.gumU, 3)}`,
     ];
     const val = mc.validation || {};
     // §8 xulosasi faqat tekshiruv so'ralganda (oddiy MCM da berilmaydi — egasi qarori Q-8)
     if (mc.validated !== null && mc.validated !== undefined) {
-      lines.push(`JCGM 101 §8: n_dig = ${nDig};  δ = ${Calc.fmtSci(mc.delta, 2)};  d_low = ${Calc.fmtSci(mc.dLow, 2)},  d_high = ${Calc.fmtSci(mc.dHigh, 2)}  →  ` +
+      lines.push(`JCGM 101 §8: n_dig = ${nDig};  δ = ${Calc.fmtSci(mc.delta, 2)};  d_low = ${Calc.fmtSci(mc.dLow, 2)}${LS}  d_high = ${Calc.fmtSci(mc.dHigh, 2)}  →  ` +
         mcVerdict(mc));
     }
     // MCM natijalarining sonli toleransi: talab (§8.2: δ/5; oddiy MCM: δ) va erishilgani (2·max s); δ ga tushirilgan bo'lsa — belgi
@@ -290,13 +302,13 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         (val.lowered ? `;  <strong data-mc-tol-lowered="1">${i18n.t('mc_tol_lowered')}</strong>` : '') + '</span>');
     }
     lines.push(
-      `<span data-mc-run="1">${i18n.t('mc_generator')}: ${escHtml(rngName)};  ${i18n.t('mc_seed')} = ${escHtml(String(mc.seed))};  ` +
+      `<span data-mc-run="1">${i18n.t('mc_generator')}: ${escHtml(rngName)};  ${i18n.t('mc_seed')} = ${escHtml(nfs(mc.seed))};  ` +
         `${i18n.t(ad.enabled ? 'mc_mode_adaptive' : 'mc_mode_fixed')}` +
-        (ad.enabled ? ` (JCGM 101 §7.9.4): ${i18n.t('mc_blocks')} ${mc.blocks} × ${mc.blockSize.toLocaleString()} — ${i18n.t(ad.converged ? 'mc_converged' : 'mc_not_converged')}` : '') +
+        (ad.enabled ? ` (JCGM 101 §7.9.4): ${i18n.t('mc_blocks')} ${mc.blocks} × ${cnt(mc.blockSize)} — ${i18n.t(ad.converged ? 'mc_converged' : 'mc_not_converged')}` : '') +
         (mc.nDigAchieved !== null && mc.nDigAchieved !== undefined ? `;  ${i18n.t('mc_ndig_achieved')} = ${mc.nDigAchieved}` : '') + '</span>');
     if (mc.validated === false && !mcNotPerformed(mc)) {
-      lines.push(`<strong data-mc-result="1">${i18n.t('mc_result_instead')}: ${escHtml(r.symbol)} = ${mc.mean.toFixed(d)}${unitOf(r)};  ` +
-        `${i18n.t(mainKey)} (${pct(mc.P)} %): [${main[0].toFixed(d)}; ${main[1].toFixed(d)}]${unitOf(r)}</strong>`);
+      lines.push(`<strong data-mc-result="1">${i18n.t('mc_result_instead')}: ${escHtml(r.symbol)} = ${nf(mc.mean.toFixed(d))}${unitOf(r)};  ` +
+        `${i18n.t(mainKey)} (${pct(mc.P)} %): [${nf(main[0].toFixed(d))}; ${nf(main[1].toFixed(d))}]${unitOf(r)}</strong>`);
     }
     return lines;
   }
@@ -316,16 +328,16 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const put = (key, map) => Object.entries(map).reduce((txt, [k, v]) => txt.split('{' + k + '}').join(String(v)), i18n.t(key));
     if (x.code === 'a') {
       return typeof x.value === 'number'
-        ? `${code} ${put('mcm_reason_a_index', { v: Calc.fmtSci(x.value, 2), t: String(x.threshold) })}`
+        ? `${code} ${put('mcm_reason_a_index', { v: Calc.fmtSci(x.value, 2), t: nfs(x.threshold) })}`
         : `${code} ${put('mcm_reason_a_zero', { p: x.param || '' })}`;
     }
-    if (x.code === 'b') return `${code} ${put('mcm_reason_b', { p: x.param || '', s: x.source || '', v: Number(x.value).toFixed(2), t: Number(x.threshold).toFixed(2) })}`;
+    if (x.code === 'b') return `${code} ${put('mcm_reason_b', { p: x.param || '', s: x.source || '', v: nf(Number(x.value).toFixed(2)), t: nf(Number(x.threshold).toFixed(2)) })}`;
     if (x.code === 'c') {
       return typeof x.value === 'number'
         ? `${code} ${put('mcm_reason_c_bound', { b: i18n.t(x.source === 'lower' ? 'mcm_bound_lower' : 'mcm_bound_upper'), v: Calc.fmtSci(x.value, 2), t: Calc.fmtSci(Number(x.threshold), 2) })}`
         : `${code} ${put('mcm_reason_c_dist', { s: x.source || '', d: distLabel(x.value) })}`;
     }
-    return `${code} ${put('mcm_reason_d', { v: Number(x.value).toFixed(1), t: String(x.threshold) })}`;
+    return `${code} ${put('mcm_reason_d', { v: nf(Number(x.value).toFixed(1)), t: nfs(x.threshold) })}`;
   }
   /** Sabablar ro'yxati (escape qilingan HTML bo'laklari). */
   function mcmReasons(r) { return ((r && r.mcm && r.mcm.reasons) || []).map(x => escHtml(mcmReasonText(x))); }
@@ -346,7 +358,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     return `<div class="mcm-status" data-mcm-status="${state}"${live}>
         <div class="mcm-status-head"><strong>${escHtml(i18n.t('mcm_title'))}</strong> ${verdict}${opt.running ? ` <span class="text-xs mono" data-mcm-progress="1">${escHtml(opt.progress || '')}</span>` : ''}</div>
         <ul class="mcm-reasons" data-mcm-reasons="${reasons.length}">${reasons.map(x => `<li>${x}</li>`).join('')}</ul>
-        ${mc && !mc.error && mc.validated !== null && mc.validated !== undefined ? `<div class="mcm-status-line" data-mcm-s8="1">JCGM 101 §8: δ = ${Calc.fmtSci(mc.delta, 2)};  d_low = ${Calc.fmtSci(mc.dLow, 2)},  d_high = ${Calc.fmtSci(mc.dHigh, 2)}  →  ${mcVerdict(mc)}</div>` : ''}
+        ${mc && !mc.error && mc.validated !== null && mc.validated !== undefined ? `<div class="mcm-status-line" data-mcm-s8="1">JCGM 101 §8: δ = ${Calc.fmtSci(mc.delta, 2)};  d_low = ${Calc.fmtSci(mc.dLow, 2)}${LS}  d_high = ${Calc.fmtSci(mc.dHigh, 2)}  →  ${mcVerdict(mc)}</div>` : ''}
         ${draft ? `<div class="mcm-status-line mcm-status-warn" data-mcm-draft="1">${escHtml(i18n.t(state === 'failed' ? 'mcm_warn_failed' : 'mcm_warn_pending'))}</div>` : ''}
         <div class="mcm-status-note text-xs">${escHtml(i18n.t('mcm_note'))}</div>
       </div>`;
@@ -357,9 +369,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function heroCard(r, o) {
     const mc = (o && o.mc) || null;
     const rr = rounded(r);
-    const [yText, uText] = rr.resultText.split(' ± ');
-    const plain = `${r.symbol} = (${rr.resultText})${r.unit ? ' ' + r.unit : ''}; k = ${r.k.toFixed(2)}; P ≈ ${pct(r.P)} %`;
-    const ribbon = ribbonSvg({ y: r.y, uc: r.uc, U: r.U, roundUp: r.roundUp, mc, esc: escHtml,
+    const [yText, uText] = nf(rr.resultText).split(' ± ');
+    const plain = `${r.symbol} = (${nf(rr.resultText)})${r.unit ? ' ' + r.unit : ''}; k = ${nf(r.k.toFixed(2))}; P ≈ ${pct(r.P)} %`;
+    const ribbon = ribbonSvg({ y: r.y, uc: r.uc, U: r.U, roundUp: r.roundUp, mc, esc: escHtml, nf,
       labels: { title: plain, lpu: i18n.t('rb_lpu'), mcShortest: i18n.t('mc_interval'), mcSymmetric: i18n.t('mc_interval_sym') } });
     return `
       <section class="hero-card" data-hero="1">
@@ -371,7 +383,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
           ${r.unit ? `<span class="hero-unit">${escHtml(r.unit)}</span>` : ''}
         </div>
         <div class="hero-meta mono" data-hero-meta="1">
-          <span>k = ${r.k.toFixed(2)}</span><span>P ≈ ${pct(r.P)} %</span><span>ν_eff = ${nuText(r.nuEff)}</span><span class="hero-rule">${escHtml(nuRuleText(r))}</span>
+          <span>k = ${nf(r.k.toFixed(2))}</span><span>P ≈ ${pct(r.P)} %</span><span>ν_eff = ${nuText(r.nuEff)}</span><span class="hero-rule">${escHtml(nuRuleText(r))}</span>
         </div>
         ${ribbon ? `<div class="hero-ribbon">${ribbon}</div>
         <p class="hero-legend text-xs">${escHtml(i18n.t('rb_legend'))}${mc ? ' ' + escHtml(i18n.t('rb_legend_mc')) : ''}</p>` : ''}
@@ -388,12 +400,12 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function kpiTiles(r) {
     const dom = dominantSource(r);
     const tiles = [
-      { key: 'uc', label: i18n.t('kpi_uc'), value: Calc.fmtSci(r.uc), sub: r.relUc !== null && r.relUc !== undefined ? r.relUc.toFixed(4) + ' %' : (r.unit || '') },
+      { key: 'uc', label: i18n.t('kpi_uc'), value: Calc.fmtSci(r.uc), sub: r.relUc !== null && r.relUc !== undefined ? nf(r.relUc.toFixed(4)) + ' %' : (r.unit || '') },
       { key: 'nu', label: 'ν_eff', value: nuText(r.nuEff), sub: 'Welch–Satterthwaite', warn: isFinite(r.nuEff) && r.nuEff < NU_LOW },
-      { key: 'k', label: i18n.t('res_k'), value: r.k.toFixed(3), sub: `P = ${pct(r.P)} %` },
-      { key: 'U', label: i18n.t('res_U'), value: Calc.fmtSci(r.U), sub: r.relU !== null && r.relU !== undefined ? r.relU.toFixed(4) + ' %' : (r.unit || '') },
+      { key: 'k', label: i18n.t('res_k'), value: nf(r.k.toFixed(3)), sub: `P = ${pct(r.P)} %` },
+      { key: 'U', label: i18n.t('res_U'), value: Calc.fmtSci(r.U), sub: r.relU !== null && r.relU !== undefined ? nf(r.relU.toFixed(4)) + ' %' : (r.unit || '') },
     ];
-    if (dom) tiles.push({ key: 'dominant', label: i18n.t('kpi_dominant'), value: dom.share.toFixed(1) + ' %', subHtml: dom.name, warn: Math.abs(dom.share) > 50 });
+    if (dom) tiles.push({ key: 'dominant', label: i18n.t('kpi_dominant'), value: nf(dom.share.toFixed(1)) + ' %', subHtml: dom.name, warn: Math.abs(dom.share) > 50 });
     return `
       <div class="kpi-grid" data-kpi-grid="1">
         ${tiles.map(k => `
@@ -408,10 +420,10 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function renderKPIs(r) {
     const kpis = [
       { label: `${i18n.t('res_y')} ${escHtml(r.symbol)}`, value: Calc.fmtSci(r.y, 8), unit: r.unit, cls: '' },
-      { label: i18n.t('kpi_uc'),     value: Calc.fmtSci(r.uc), unit: r.relUc !== null ? r.relUc.toFixed(4) + ' %' : '', cls: '' },
+      { label: i18n.t('kpi_uc'),     value: Calc.fmtSci(r.uc), unit: r.relUc !== null ? nf(r.relUc.toFixed(4)) + ' %' : '', cls: '' },
       { label: 'ν_eff',              value: nuText(r.nuEff),   unit: 'Welch–Satterthwaite', cls: '' },
-      { label: i18n.t('res_k'),      value: r.k.toFixed(3),    unit: `P = ${pct(r.P)} %`, cls: '' },
-      { label: i18n.t('res_U'),      value: Calc.fmtSci(r.U),  unit: r.relU !== null ? r.relU.toFixed(4) + ' %' : '', cls: 'kpi-success' },
+      { label: i18n.t('res_k'),      value: nf(r.k.toFixed(3)),    unit: `P = ${pct(r.P)} %`, cls: '' },
+      { label: i18n.t('res_U'),      value: Calc.fmtSci(r.U),  unit: r.relU !== null ? nf(r.relU.toFixed(4)) + ' %' : '', cls: 'kpi-success' },
     ];
     return `
       <div class="results-grid">
@@ -469,7 +481,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
                   : b.kind === 'second' ? '<span class="badge badge-blue">2</span>'
                   : '<span class="badge badge-green">r</span>';
       const aNote = b.method === 2 ? ', s_p' : b.method === 3 ? ', COOMET' : '';
-      const name = b.kind === 'A' ? `${escHtml(b.name)}: ${i18n.t('budget_repeat')} (n = ${b.n}${b.directional ? ', ↑/↓' : ''}${aNote}, ν = ${nuText(b.nu)})`
+      const name = b.kind === 'A' ? `${escHtml(b.name)}: ${i18n.t('budget_repeat')} (n = ${b.n}${b.directional ? LS + ' ↑/↓' : ''}${aNote}${LS} ν = ${nuText(b.nu)})`
                  : b.kind === 'B' ? `${escHtml(b.param)}: ${b.auto ? i18n.t('budget_hyst') : escHtml(b.name)}${isFinite(b.nu) ? ` (ν = ${b.nu})` : ''}`
                  : b.kind === 'second' ? escHtml(i18n.t('so_title'))
                  : `${i18n.t('budget_corr')} ${escHtml(b.name)}`;
@@ -487,7 +499,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         <td class="cell-num num mono">${b.ui === null ? '—' : Calc.fmtSci(b.ui)}</td>
         <td class="cell-num num mono">${Calc.fmtSci(b.contrib)}</td>
         <td class="cell-num num mono${nuLow ? ' nu-low' : ''}"${nuLow ? ` data-nu-low="1" title="${escHtml(i18n.t('nu_low_tip'))}"` : ''}>${noNu ? '—' : nuText(b.nu)}</td>
-        <td class="cell-num num mono">${b.share.toFixed(2)}${withBar ? `
+        <td class="cell-num num mono">${nf(b.share.toFixed(2))}${withBar ? `
           <svg class="share-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="${b.share < 0 ? 'neg' : 'pos'}" width="${w}" height="4"/></svg>` : ''}</td>
       </tr>`;
     }).join('');
@@ -514,7 +526,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
             <td class="cell-num num mono">${Calc.fmtSci(r.uc)}</td>
             <td class="cell-num num mono">${Calc.fmtSci(r.uc2)}</td>
             <td class="cell-num num mono" data-nu-eff="1">${nuText(r.nuEff)}</td>
-            <td class="cell-num num mono">100.00</td>
+            <td class="cell-num num mono">${nf('100.00')}</td>
           </tr>
         </tbody>
       </table>`;
@@ -540,8 +552,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <li class="pareto-row" data-pareto-kind="${escHtml(x.kind)}">
         <span class="pareto-name">${x.name}</span>
         <svg class="share-bar pareto-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="${x.share < 0 ? 'neg' : 'pos'}" width="${Math.min(100, Math.abs(x.share)).toFixed(2)}" height="4"/></svg>
-        <span class="pareto-share mono">${x.share.toFixed(2)} %</span>
-        <span class="pareto-cum mono text-muted">Σ ${x.cumulative.toFixed(1)} %</span>
+        <span class="pareto-share mono">${nf(x.share.toFixed(2))} %</span>
+        <span class="pareto-cum mono text-muted">Σ ${nf(x.cumulative.toFixed(1))} %</span>
       </li>`).join('')}</ol>`;
   }
 
@@ -572,11 +584,11 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         <tbody>
           ${r.pairs.map(p => `<tr>
             <td>${escHtml(p.a)} ↔ ${escHtml(p.b)}</td>
-            <td class="cell-num num mono">${p.rA.toFixed(4)}</td>
+            <td class="cell-num num mono">${nf(p.rA.toFixed(4))}</td>
             <td class="cell-num num mono">${Calc.fmtSci(p.covA)}</td>
             <td class="cell-num num mono">${Calc.fmtSci(p.covB)}</td>
             <td class="cell-num num mono">${Calc.fmtSci(p.cov)}</td>
-            <td class="cell-num num mono">${p.r.toFixed(4)}</td>
+            <td class="cell-num num mono">${nf(p.r.toFixed(4))}</td>
             <td class="cell-num num mono">${Calc.fmtSci(p.term)}</td>
           </tr>`).join('')}
         </tbody>
@@ -585,7 +597,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
 
   function corrNote(r) {
     return `${i18n.t('corr_effect')}: u_c,0 = ${Calc.fmtSci(r.ucNoCorr)} → u_c = ${Calc.fmtSci(r.uc)}
-      (${r.corrEffectPct >= 0 ? '+' : ''}${r.corrEffectPct.toFixed(2)} %)`;
+      (${r.corrEffectPct >= 0 ? '+' : ''}${nf(r.corrEffectPct.toFixed(2))} %)`;
   }
 
   function hasCorrelation(r) { return r.pairs.length && (r.paired || r.pairs.some(p => p.cov !== 0)); }
@@ -602,10 +614,10 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const s = escHtml(r.symbol);
     return [
       `u_c²(${s}) = Σ cᵢ²·u²(xᵢ)${r.pairs.length ? ' + 2·ΣΣ cᵢ·cⱼ·u(xᵢ,xⱼ)' : ''} = ${Calc.fmtSci(r.uc2)}  →  u_c(${s}) = ${Calc.fmtSci(r.uc)}`,
-      `ν_eff = u_c⁴ / Σ[(cᵢ·uᵢ)⁴/νᵢ] = ${isFinite(r.nuEff) ? r.nuEff.toFixed(1) : '∞'}`,
-      r.kMethod === 'k2' ? `k = 2 (${i18n.t('set_k_2')})` : `k = t(P = ${pct(r.P)} %; ν = ${nuUsedText(r)}) = ${r.k.toFixed(4)}  (${nuRuleText(r)})`,
-      `U = k·u_c = ${r.k.toFixed(4)} × ${Calc.fmtSci(r.uc)} = ${Calc.fmtSci(r.U)}${unitOf(r)}`,
-      (rr => `${i18n.t('round_line')} (${i18n.t(r.roundUp ? 'set_round_up' : 'set_round_normal')}): U = ${rr.Uround.toFixed(rr.digits)};  ${escHtml(r.symbol)} = ${rr.yround.toFixed(rr.digits)}`)(rounded(r)),
+      `ν_eff = u_c⁴ / Σ[(cᵢ·uᵢ)⁴/νᵢ] = ${isFinite(r.nuEff) ? nf(r.nuEff.toFixed(1)) : '∞'}`,
+      r.kMethod === 'k2' ? `k = 2 (${i18n.t('set_k_2')})` : `k = t(P = ${pct(r.P)} %; ν = ${nuUsedText(r)}) = ${nf(r.k.toFixed(4))}  (${nuRuleText(r)})`,
+      `U = k·u_c = ${nf(r.k.toFixed(4))} × ${Calc.fmtSci(r.uc)} = ${Calc.fmtSci(r.U)}${unitOf(r)}`,
+      (rr => `${i18n.t('round_line')} (${i18n.t(r.roundUp ? 'set_round_up' : 'set_round_normal')}): U = ${nf(rr.Uround.toFixed(rr.digits))};  ${escHtml(r.symbol)} = ${nf(rr.yround.toFixed(rr.digits))}`)(rounded(r)),
       ...secondOrderLines(r),
     ];
   }
@@ -614,7 +626,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function secondOrderLines(r) {
     const so = r.secondOrder;
     if (!so || !(so.u2 > 0)) return [];
-    const idx = isFinite(so.index) ? (so.index * 100).toPrecision(3) : '∞';
+    const idx = isFinite(so.index) ? nf((so.index * 100).toPrecision(3)) : '∞';
     return [
       `${i18n.t('so_title')}: ${i18n.t('so_line').replace('{u2}', Calc.fmtSci(so.u2)).replace('{idx}', idx)} — ${i18n.t(so.included ? 'so_included' : 'so_not_included')}. ` +
       `${i18n.t(so.validCondition ? 'so_condition' : 'so_condition_bad')}`,
@@ -633,7 +645,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     return [
       `${s}̄ = Σ${s}ᵢ/n = ${Calc.fmtSci(v.mean, 8)}`,
       `${i18n.t('ver_direct')}: u_A = s(${s}ᵢ)/√n = ${Calc.fmtSci(v.uAdirect)}`,
-      `${i18n.t('ver_formula')}: u_A = ${Calc.fmtSci(v.uAformula)}   (Δ = ${v.diffPct.toFixed(3)} %)`,
+      `${i18n.t('ver_formula')}: u_A = ${Calc.fmtSci(v.uAformula)}   (Δ = ${nf(v.diffPct.toFixed(3))} %)`,
     ];
   }
 
@@ -654,7 +666,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         <thead><tr><th>#</th>${dirOn ? '<th>↑/↓</th>' : ''}${snap.params.map(p => `<th>${escHtml(p)}</th>`).join('')}</tr></thead>
         <tbody>
           ${rows.map(i => `<tr><td>${i + 1}</td>${dirOn ? `<td>${escHtml((snap.directions || [])[i] || '')}</td>` : ''}${snap.params.map(p =>
-            `<td class="num">${escHtml(String((snap.measurements[p] || [])[i] ?? ''))}</td>`).join('')}</tr>`).join('')}
+            `<td class="num">${escHtml(nfs((snap.measurements[p] || [])[i] ?? ''))}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>`;
   }
@@ -713,9 +725,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         <tbody>
           ${rows.map(x => `<tr>
             <td>${escHtml(x.label)}</td>
-            <td class="num">${x.rr.yround.toFixed(x.rr.digits)}</td>
-            <td class="num">${x.rr.Uround.toFixed(x.rr.digits)}</td>
-            <td class="num">${x.k.toFixed(2)}</td>
+            <td class="num">${nf(x.rr.yround.toFixed(x.rr.digits))}</td>
+            <td class="num">${nf(x.rr.Uround.toFixed(x.rr.digits))}</td>
+            <td class="num">${nf(x.k.toFixed(2))}</td>
             <td class="num">${nuText(x.r.nuEff)}</td>
             ${anyConf ? `<td class="num">${x.conf && x.conf.mpe > 0 ? Calc.fmtSci(x.conf.mpe, 3) : '—'}</td>` : ''}
             ${anyDecision ? `<td data-summary-decision="1">${x.conf && x.conf.pending ? escHtml(i18n.t('mk_pending_short')) : decisionCell(x.r, x.decision)}</td>` : ''}
@@ -736,13 +748,13 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     return escHtml(i18n.t('err_' + code)) + (detail ? ' — ' + escHtml(detail) : '');
   }
   function rgUnit(u) { return u && u !== '1' ? ' ' + escHtml(u) : ''; }
-  function rgNu(nu) { return isFinite(nu) ? (Number.isInteger(nu) ? String(nu) : nu.toFixed(1)) : '∞'; }
+  function rgNu(nu) { return isFinite(nu) ? (Number.isInteger(nu) ? String(nu) : nf(nu.toFixed(1))) : '∞'; }
   function rgPair(v, u) { // qiymat va noaniqlik: noaniqlik 2 qiymatli raqamgacha, qiymat uning oxirgi xonasigacha
     const rr = Calc.roundResult(v, u, false);
-    return { v: rr.yround.toFixed(rr.digits), u: rr.Uround.toFixed(rr.digits), text: rr.resultText };
+    return { v: nf(rr.yround.toFixed(rr.digits)), u: nf(rr.Uround.toFixed(rr.digits)), text: nf(rr.resultText) };
   }
   function rgEquation(r) {
-    const x = r.xRef ? `(x − ${escHtml(String(r.xRef))})` : 'x';
+    const x = r.xRef ? `(x − ${escHtml(nfs(r.xRef))})` : 'x';
     const names = ['', `·${x}`, `·${x}²`, `·${x}³`];
     return 'y = ' + r.params.map((p, j) => {
       const v = rgPair(p.value, p.u).v;
@@ -778,7 +790,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
             <td class="num">${Calc.fmtSci(q.uy0, 3)} <span class="text-muted">(${i18n.t(src[q.uy0Source])})</span></td>
             <td class="num">${Calc.fmtSci(q.x0, 6)}</td><td class="num">${Calc.fmtSci(q.u, 3)}</td>
             <td class="num">${Calc.fmtSci(q.components.y0, 3)}</td><td class="num">${Calc.fmtSci(q.components.calibration, 3)}</td>
-            <td class="num">${rgNu(q.nu)}</td><td class="num">${q.k.toFixed(2)}</td>
+            <td class="num">${rgNu(q.nu)}</td><td class="num">${nf(q.k.toFixed(2))}</td>
             <td class="num"><strong>(${rgPair(q.x0, q.U).text})${rgUnit(r.units.x)}</strong>${q.extrapolated ? ` <span class="badge badge-orange">${i18n.t('rg_extrap')}</span>` : ''}${
               !(q.U > 0) ? ` <span class="badge badge-red">⚠ ${escHtml(i18n.t('w_zero_u'))}</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
   }
@@ -807,11 +819,11 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     return `${head}
       <div class="card rg-eval" data-rg-eval="${escHtml(q.mode)}">
         <p class="rg-line rg-eval-result" data-rg-eval-result="1"><strong>${sym} = (${pair.text})${unit}</strong>
-          <span data-rg-eval-k="1">(k = ${q.k.toFixed(2)}, P = ${pct(q.P)} %, ν = ${rgNu(q.nu)})</span>${
+          <span data-rg-eval-k="1">(k = ${nf(q.k.toFixed(2))}${LS} P = ${pct(q.P)} %${LS} ν = ${rgNu(q.nu)})</span>${
           !(q.U > 0) ? ` <span class="badge badge-red">⚠ ${escHtml(i18n.t('w_zero_u'))}</span>` : ''}${
           q.extrapolated ? ` <span class="badge badge-orange">${i18n.t('rg_extrap')}</span>` : ''}</p>
         <p class="rg-line text-sm" data-rg-eval-params="1">a = ${rgPair(a.value, a.u).v}; b = ${rgPair(b.value, b.u).v}; u(a) = ${Calc.fmtSci(a.u, 3)}; u(b) = ${Calc.fmtSci(b.u, 3)};
-          u(a, b) = ${Calc.fmtSci(r.covariance[0][1], 3)}; r(a, b) = ${r.correlation[0][1].toFixed(4)}${
+          u(a, b) = ${Calc.fmtSci(r.covariance[0][1], 3)}; r(a, b) = ${nf(r.correlation[0][1].toFixed(4))}${
           c.applicable ? `; ${i18n.t('rg_chi2_obs')} = ${Calc.fmtSci(c.obs, 4)} / ${Calc.fmtSci(c.crit, 4)} (ν = ${c.nu})` : ''}</p>
       </div>
       <p class="rg-line"><strong>${i18n.t('rg_eval_input')}:</strong> ${input}</p>
@@ -820,9 +832,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         : 'y₀ = a + b·x₀; u²(y₀) = u²(a) + x₀²u²(b) + 2x₀u(a, b) + b²u²(x₀)'}</span> — <span data-rg-eval-ref="1">${escHtml(q.ref)}</span></p>
       <table class="${cls}" data-rg-eval-budget="1"><thead><tr><th>${i18n.t('rg_eval_col_comp')}</th><th>c</th><th>u</th><th>${i18n.t('rg_eval_col_term')}</th><th>${i18n.t('rg_eval_col_share')}</th></tr></thead>
         <tbody>${q.budget.map(x => `<tr data-rg-eval-row="${escHtml(x.id)}"><td>${i18n.t('rg_eval_comp_' + x.id)}</td><td class="num">${x.c === null ? '—' : Calc.fmtSci(x.c, 4)}</td>
-          <td class="num">${x.u === null ? '—' : Calc.fmtSci(x.u, 3)}</td><td class="num">${Calc.fmtSci(x.term, 3)}</td><td class="num">${x.share.toFixed(1)}</td></tr>`).join('')}
-          <tr class="td-total"><td>${i18n.t('rg_eval_cal_total')}</td><td></td><td></td><td></td><td class="num">${cal.toFixed(1)}</td></tr>
-          <tr class="td-total"><td><strong>u(${sym})</strong></td><td></td><td class="num"><strong>${Calc.fmtSci(q.u, 3)}</strong></td><td class="num">${Calc.fmtSci(q.u * q.u, 3)}</td><td class="num">100.0</td></tr></tbody></table>
+          <td class="num">${x.u === null ? '—' : Calc.fmtSci(x.u, 3)}</td><td class="num">${Calc.fmtSci(x.term, 3)}</td><td class="num">${nf(x.share.toFixed(1))}</td></tr>`).join('')}
+          <tr class="td-total"><td>${i18n.t('rg_eval_cal_total')}</td><td></td><td></td><td></td><td class="num">${nf(cal.toFixed(1))}</td></tr>
+          <tr class="td-total"><td><strong>u(${sym})</strong></td><td></td><td class="num"><strong>${Calc.fmtSci(q.u, 3)}</strong></td><td class="num">${Calc.fmtSci(q.u * q.u, 3)}</td><td class="num">${nf('100.0')}</td></tr></tbody></table>
       <p class="rg-line text-muted" data-rg-eval-nu="${escHtml(q.nuBasis)}">${rgEvalNuText(q)} ${i18n.t('rg_eval_cov_always')}</p>`;
   }
   function rgUncertaintyMethod(r) {
@@ -838,7 +850,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <tbody>${r.predictions.map(q => q.error
         ? `<tr><td class="num">${escHtml(q.x)}</td><td colspan="5">⚠ ${rgErrText(q.error, q.detail)}</td></tr>`
         : `<tr><td class="num">${Calc.fmtSci(q.x, 6)}${rgUnit(r.units.x)}</td><td class="num">${Calc.fmtSci(q.y, 6)}</td><td class="num">${Calc.fmtSci(q.u, 3)}</td>
-            <td class="num">${rgNu(q.nu)}</td><td class="num">${q.k.toFixed(2)}</td>
+            <td class="num">${rgNu(q.nu)}</td><td class="num">${nf(q.k.toFixed(2))}</td>
             <td class="num"><strong>(${rgPair(q.y, q.U).text})${rgUnit(r.units.y)}</strong>${q.extrapolated ? ` <span class="badge badge-orange">${i18n.t('rg_extrap')}</span>` : ''}${
               !(q.U > 0) ? ` <span class="badge badge-red">⚠ ${escHtml(i18n.t('w_zero_u'))}</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
   }
@@ -857,8 +869,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function rgResiduals(r, cls) {
     return `<h4 class="rg-h">${i18n.t('rg_residuals')}</h4>
       <table class="${cls}"><thead><tr><th>#</th><th>x</th><th>u(x)</th><th>y</th><th>u(y)</th><th>${i18n.t('rg_col_fitted')}</th><th>${i18n.t('rg_col_resid')}</th><th>${i18n.t('rg_col_wres')}</th></tr></thead>
-      <tbody>${r.points.map((p, i) => `<tr><td>${i + 1}</td><td class="num">${escHtml(p.x)}</td><td class="num">${p.ux === null ? '—' : escHtml(p.ux)}</td>
-        <td class="num">${escHtml(p.y)}</td><td class="num">${p.uy === null ? '—' : escHtml(p.uy)}</td>
+      <tbody>${r.points.map((p, i) => `<tr><td>${i + 1}</td><td class="num">${escHtml(nfs(p.x))}</td><td class="num">${p.ux === null ? '—' : escHtml(nfs(p.ux))}</td>
+        <td class="num">${escHtml(nfs(p.y))}</td><td class="num">${p.uy === null ? '—' : escHtml(nfs(p.uy))}</td>
         <td class="num">${Calc.fmtSci(r.fitted[i], 6)}</td><td class="num">${Calc.fmtSci(r.residuals[i], 3)}</td><td class="num">${Calc.fmtSci(r.weightedResiduals[i], 3)}</td></tr>`).join('')}</tbody></table>`;
   }
 
@@ -882,14 +894,14 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <div class="${opt.print ? 'print-section' : 'rg-section-title'}">${i18n.t('rg_report_section')}</div>
       ${rgWarnings(r, opt)}
       <p class="rg-line"><strong>${i18n.t('rg_method')}:</strong> <span data-rg-method="${escHtml(r.method)}">${i18n.t('rg_m_' + r.method)}</span>;
-        <strong>${i18n.t('rg_degree')}:</strong> ${i18n.t('rg_deg_' + r.degree)}${r.xRef ? `; x₀ = ${escHtml(String(r.xRef))}${rgUnit(r.units.x)}` : ''}</p>
+        <strong>${i18n.t('rg_degree')}:</strong> ${i18n.t('rg_deg_' + r.degree)}${r.xRef ? `; x₀ = ${escHtml(nfs(r.xRef))}${rgUnit(r.units.x)}` : ''}</p>
       <p class="rg-line">${i18n.t('rg_points_n')} = ${r.m}; ${i18n.t('rg_nu')} = ${r.nu}; ${sLine}${r.wtls ? `; ${i18n.t('rg_wtls_iter')}: ${r.wtls.iterations}` : ''}</p>
       ${rgUncertaintyMethod(r)}
       <p class="rg-line"><strong>${i18n.t('rg_equation')}:</strong> <span class="mono" data-rg-equation="1">${rgEquation(r)}</span></p>
       <h4 class="rg-h">${i18n.t('rg_params')}</h4>
       <table class="${cls}" data-rg-params="1"><thead><tr><th>${i18n.t('rg_param')}</th><th>${i18n.t('rg_value')}</th><th>${i18n.t('rg_std_u')}</th><th>${i18n.t('rg_rel_u')}</th></tr></thead>
         <tbody>${r.params.map(p => { const v = rgPair(p.value, p.u); return `<tr><td>${escHtml(p.name)}</td><td class="num">${v.v}</td><td class="num">${v.u}</td>
-          <td class="num">${p.value !== 0 ? (Math.abs(p.u / p.value) * 100).toPrecision(3) : '—'}</td></tr>`; }).join('')}</tbody></table>
+          <td class="num">${p.value !== 0 ? nf((Math.abs(p.u / p.value) * 100).toPrecision(3)) : '—'}</td></tr>`; }).join('')}</tbody></table>
       <p class="rg-line"><strong>${i18n.t('rg_basis')}:</strong> <span data-rg-basis="${escHtml(r.covarianceBasis)}">${i18n.t('rg_basis_' + r.covarianceBasis)}</span></p>
       <h4 class="rg-h">${i18n.t('rg_cov')}</h4>
       ${rgMatrix(r, cls, r.covariance, 'cov')}
@@ -916,7 +928,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function tdU2(u, up) { // noaniqlik: ko'pi bilan 2 qiymatli raqam (ILAC P14 §5)
     if (u === null || u === undefined || !isFinite(u)) return '—';
     const rr = Calc.roundResult(0, u, !!up);
-    return rr.Uround.toFixed(rr.digits);
+    return nf(rr.Uround.toFixed(rr.digits));
   }
   function tdScaleUnit(r) { return r.unit === '1' ? '' : ' ' + escHtml(r.unit); }
   function tdWarnings(r, opt) {   // P05a: X11 / X12 va boshqalar — linter topilmalari (eski data-td-warning atributlari saqlangan)
@@ -931,9 +943,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <table class="${cls}" data-td-budget="1"><thead><tr><th>${i18n.t('td_col_component')}</th><th>u${tdScaleUnit(r)}</th><th>u²</th><th>ν</th><th>${i18n.t('td_col_share')}</th><th>${i18n.t('td_col_note')}</th></tr></thead>
         <tbody>${r.budget.map(b => `<tr data-td-row="${escHtml(b.id)}"${b.included ? '' : ' class="td-excluded"'}>
           <td>${tdBudgetName(b)}</td><td class="num">${tdNum(b.u)}</td><td class="num">${tdNum(b.variance)}</td><td class="num">${rgNu(b.nu)}</td>
-          <td class="num">${b.included ? b.share.toFixed(1) : '—'}</td>
+          <td class="num">${b.included ? nf(b.share.toFixed(1)) : '—'}</td>
           <td>${b.flag ? `<span class="badge badge-orange" data-td-flag="${escHtml(b.flag)}">${escHtml(b.flag)}</span> ` : ''}${b.included ? '' : i18n.t('td_excluded')}</td></tr>`).join('')}
-          <tr class="td-total"><td><strong>u_c</strong></td><td class="num"><strong>${tdNum(r.uc)}</strong></td><td class="num">${tdNum(r.uc2)}</td><td class="num">${rgNu(r.nuEff)}</td><td class="num">100.0</td><td></td></tr>
+          <tr class="td-total"><td><strong>u_c</strong></td><td class="num"><strong>${tdNum(r.uc)}</strong></td><td class="num">${tdNum(r.uc2)}</td><td class="num">${rgNu(r.nuEff)}</td><td class="num">${nf('100.0')}</td><td></td></tr>
         </tbody></table>`;
   }
   function tdRw(r, cls) {
@@ -941,7 +953,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     return `<h4 class="rg-h">${i18n.t('td_rw_title')}</h4>
       <table class="${cls}" data-td-rw="1"><thead><tr><th>${i18n.t('td_col_source')}</th><th>n</th><th>${i18n.t('td_col_mean')}</th><th>s</th><th>u${tdScaleUnit(r)}</th></tr></thead>
         <tbody>${r.rw.components.map(c => `<tr><td>${i18n.t('td_src_' + c.type)}${c.relativeMethod ? ` <span class="text-xs text-muted">(${i18n.t('td_dup_' + c.relativeMethod)})</span>` : ''}</td>
-          <td class="num">${c.n === null || c.n === undefined ? '—' : escHtml(String(c.n))}</td><td class="num">${tdNum(c.mean)}</td><td class="num">${tdNum(c.s)}</td><td class="num">${tdNum(c.u)}</td></tr>`).join('')}
+          <td class="num">${c.n === null || c.n === undefined ? '—' : escHtml(nfs(c.n))}</td><td class="num">${tdNum(c.mean)}</td><td class="num">${tdNum(c.s)}</td><td class="num">${tdNum(c.u)}</td></tr>`).join('')}
           <tr class="td-total"><td><strong>u(R_w)</strong></td><td></td><td></td><td></td><td class="num"><strong>${tdNum(r.rw.u)}</strong></td></tr></tbody></table>`;
   }
   function tdBias(r, cls) {
@@ -971,9 +983,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const l = p.lab;
     return `<h4 class="rg-h">${i18n.t('td_sr_title')}</h4>
       <p class="rg-line" data-td-sr="1">s_R = ${tdNum(p.sR)}${tdScaleUnit(r)}${p.sr !== null ? `; s_r = ${tdNum(p.sr)}${tdScaleUnit(r)}` : ''}${p.sRUsed !== p.sR ? `; ${p.nR === undefined ? 's_R′' : 'ŝ_R'} = ${tdNum(p.sRUsed)}${tdScaleUnit(r)}` : ''}</p>
-      ${p.nR === undefined ? '' : `<p class="rg-line" data-td-iso21748="1"><span class="mono">u²(y) = s_L² + s_r²/n_r + u²(δ̂) + Σc_i²u²(x_i)</span>; n_r = ${escHtml(String(p.nR))}${p.sL2 !== null ? `; s_L² = s_R² − s_r² = ${tdNum(p.sL2)}` : ''}${
-        p.uDelta !== null ? `; <span data-td-udelta="1">u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] = ${tdNum(p.uDelta)}${tdScaleUnit(r)} (p = ${escHtml(String(p.p))}, n = ${escHtml(String(p.n))}, u(μ̂) = ${tdNum(p.uMu)})</span>` : `; ${i18n.t('td_bias_not_corrected')}`}</p>`}
-      ${l ? `<p class="rg-line" data-td-labcheck="${l.pass ? 'pass' : 'fail'}"><strong>${i18n.t('td_lab_check')}:</strong> s_lab = ${tdNum(l.s)} (n = ${escHtml(String(l.n))}); s_lab/s_r = ${tdNum(l.ratio, 3)};
+      ${p.nR === undefined ? '' : `<p class="rg-line" data-td-iso21748="1"><span class="mono">u²(y) = s_L² + s_r²/n_r + u²(δ̂) + Σc_i²u²(x_i)</span>; n_r = ${escHtml(nfs(p.nR))}${p.sL2 !== null ? `; s_L² = s_R² − s_r² = ${tdNum(p.sL2)}` : ''}${
+        p.uDelta !== null ? `; <span data-td-udelta="1">u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] = ${tdNum(p.uDelta)}${tdScaleUnit(r)} (p = ${escHtml(nfs(p.p))}${LS} n = ${escHtml(nfs(p.n))}${LS} u(μ̂) = ${tdNum(p.uMu)})</span>` : `; ${i18n.t('td_bias_not_corrected')}`}</p>`}
+      ${l ? `<p class="rg-line" data-td-labcheck="${l.pass ? 'pass' : 'fail'}"><strong>${i18n.t('td_lab_check')}:</strong> s_lab = ${tdNum(l.s)} (n = ${escHtml(nfs(l.n))}); s_lab/s_r = ${tdNum(l.ratio, 3)};
         χ² = ${tdNum(l.chi2, 4)} ${l.pass ? '≤' : '&gt;'} ${tdNum(l.chi2Crit, 4)} <span class="badge ${l.pass ? 'badge-green' : 'badge-orange'}">${i18n.t(l.pass ? 'td_lab_pass' : 'td_lab_fail')}</span>
         <span class="badge badge-orange">unverified</span></p>` : ''}`;
   }
@@ -1000,11 +1012,11 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const hasAbs = yShown !== null && r.absU !== null;
     const rr = hasAbs ? Calc.roundResult(yShown, r.absU, r.roundUp) : null;
     const unit = rgUnit(r.absUnit);
-    const yCell = yShown === null ? '—' : (rr ? rr.yround.toFixed(rr.digits) : tdNum(yShown, 6)) + unit;
+    const yCell = yShown === null ? '—' : (rr ? nf(rr.yround.toFixed(rr.digits)) : tdNum(yShown, 6)) + unit;
     const uCell = r.absU === null ? '—' : tdU2(r.absU, r.roundUp) + unit;
     const relCell = r.relU === null ? '—' : tdU2(r.relU, r.roundUp) + ' %';
     const statement = rr
-      ? `(${rr.resultText})${unit}; U<sub>rel</sub> = ${relCell}`
+      ? `(${nf(rr.resultText)})${unit}; U<sub>rel</sub> = ${relCell}`
       : (r.scale === 'relative' ? `U<sub>rel</sub> = ${relCell}` : `U = ${uCell}`);
     return `<div class="rg-report td-report" data-td-report="1">
       <div class="${opt.print ? 'print-section' : 'rg-section-title'}">${i18n.t('td_report_section')}</div>
@@ -1012,11 +1024,11 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <table class="${cls} td-result" data-td-result="1"><thead><tr>
         <th>${i18n.t('td_col_y')}</th><th>${i18n.t('td_col_U')}</th><th>${i18n.t('td_col_Urel')}</th><th>k</th><th>${i18n.t('td_col_approach')}</th></tr></thead>
         <tbody><tr><td class="num" data-td-y="1">${yCell}</td><td class="num" data-td-u="1"><strong>${uCell}</strong></td>
-          <td class="num" data-td-urel="1"><strong>${relCell}</strong></td><td class="num" data-td-k="1">${escHtml(String(r.k))}</td>
+          <td class="num" data-td-urel="1"><strong>${relCell}</strong></td><td class="num" data-td-k="1">${escHtml(nfs(r.k))}</td>
           <td data-td-approach="${escHtml(r.approach)}">${approach}<div class="text-xs text-muted">${escHtml(r.approachRef)}</div></td></tr></tbody></table>
-      <p class="rg-line" data-td-statement="1"><strong>${i18n.t('td_statement')}:</strong> ${statement}; <span data-td-kline="1">k = ${escHtml(String(r.k))}${r.k === 2 ? ', P ≈ 95 %' : ''}</span>; ${i18n.t('td_col_approach')}: ${approach}.</p>
+      <p class="rg-line" data-td-statement="1"><strong>${i18n.t('td_statement')}:</strong> ${statement}; <span data-td-kline="1">k = ${escHtml(nfs(r.k))}${r.k === 2 ? LS + ' P ≈ 95 %' : ''}</span>; ${i18n.t('td_col_approach')}: ${approach}.</p>
       <p class="rg-line" data-td-nueff="${isFinite(r.nuEff) ? r.nuEff.toFixed(1) : 'inf'}"><strong>ν<sub>eff</sub></strong> = ${rgNu(r.nuEff)} (${i18n.t('td_nu_note')})${
-        r.kSuggested !== null ? `; <span data-td-ksuggested="1">${i18n.t('td_k_suggested').replace('{P}', pct(r.P)).replace('{nu}', String(Math.max(1, Math.floor(r.nuEff))))} = ${r.kSuggested.toFixed(2)}</span> — ${i18n.t('td_k_unchanged')}` : ''}</p>
+        r.kSuggested !== null ? `; <span data-td-ksuggested="1">${i18n.t('td_k_suggested').replace('{P}', pct(r.P)).replace('{nu}', String(Math.max(1, Math.floor(r.nuEff))))} = ${nf(r.kSuggested.toFixed(2))}</span> — ${i18n.t('td_k_unchanged')}` : ''}</p>
       <p class="rg-line"><strong>${i18n.t('td_scale')}:</strong> <span data-td-scale="${escHtml(r.scale)}">${i18n.t('td_scale_' + r.scale)}${tdScaleUnit(r) ? ' (' + escHtml(r.unit) + ')' : ''}</span>;
         u_c = ${tdNum(r.uc)}${tdScaleUnit(r)}; U = k·u_c = ${tdNum(r.U)}${tdScaleUnit(r)}${r.y === null && r.scale === 'relative' ? `. ${i18n.t('td_no_y')}` : ''}</p>
       ${r.standard ? `<p class="rg-line" data-td-standard="${escHtml(r.standard)}"><strong>${i18n.t('td_standard_applied')}:</strong> ${escHtml(r.standard)}${
@@ -1046,25 +1058,25 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <p class="rg-line text-muted text-xs">${i18n.t('rg_engine')}: ${escHtml(r.engineVersion)}</p>
     </div>`;
   }
-  const spPct = (v, d) => (v === null || v === undefined || !isFinite(v) ? '—' : (100 * v).toFixed(d === undefined ? 1 : d));
+  const spPct = (v, d) => (v === null || v === undefined || !isFinite(v) ? '—' : nf((100 * v).toFixed(d === undefined ? 1 : d)));
 
   function samplingSection(r, opt) {
     const cls = opt.print ? 'print-table' : 'data-table math-head';
     const unit = rgUnit(r.unit);
     const rr = r.y !== null && r.absU !== null ? Calc.roundResult(r.y, r.absU, r.roundUp) : null;
     const col = (a, used) => `<td class="num"${used ? ' data-sp-used="1"' : ''}>${tdNum(a.mean, 8)}</td><td class="num">${tdNum(a.s.between, 6)}</td><td class="num">${tdNum(a.s.sampling, 6)}</td>
-      <td class="num">${tdNum(a.s.analysis, 6)}</td><td class="num"><strong>${tdNum(a.s.measurement, 6)}</strong></td><td class="num">${a.variancePct.measurement.toFixed(1)}</td><td class="num">${tdU2(a.relU.measurement)}</td>`;
+      <td class="num">${tdNum(a.s.analysis, 6)}</td><td class="num"><strong>${tdNum(a.s.measurement, 6)}</strong></td><td class="num">${nf(a.variancePct.measurement.toFixed(1))}</td><td class="num">${tdU2(a.relU.measurement)}</td>`;
     return spHead(r, opt, `
       <table class="${cls} td-result" data-sp-result="1"><thead><tr><th>${i18n.t('td_col_y')}</th><th>${i18n.t('td_col_U')}</th><th>${i18n.t('td_col_Urel')}</th><th>k</th><th>s<sub>samp</sub></th><th>s<sub>anal</sub></th><th>s<sub>meas</sub></th></tr></thead>
-        <tbody><tr><td class="num" data-sp-y="1">${rr ? rr.yround.toFixed(rr.digits) + unit : '—'}</td><td class="num" data-sp-u="1"><strong>${rr ? rr.Uround.toFixed(rr.digits) + unit : '—'}</strong></td>
-          <td class="num" data-sp-urel="1"><strong>${tdU2(r.relU, r.roundUp)} %</strong></td><td class="num">${escHtml(String(r.k))}</td>
+        <tbody><tr><td class="num" data-sp-y="1">${rr ? nf(rr.yround.toFixed(rr.digits)) + unit : '—'}</td><td class="num" data-sp-u="1"><strong>${rr ? nf(rr.Uround.toFixed(rr.digits)) + unit : '—'}</strong></td>
+          <td class="num" data-sp-urel="1"><strong>${tdU2(r.relU, r.roundUp)} %</strong></td><td class="num">${escHtml(nfs(r.k))}</td>
           <td class="num" data-sp-ssamp="1">${tdNum(r.sSamp, 5)}${unit}</td><td class="num" data-sp-sanal="1">${tdNum(r.sAnal, 5)}${unit}</td><td class="num" data-sp-smeas="1">${tdNum(r.uc, 5)}${unit}</td></tr></tbody></table>
-      <p class="rg-line"><span class="mono">s<sub>meas</sub>² = s<sub>samp</sub>² + s<sub>anal</sub>²; U′ = ${escHtml(String(r.k))}·100·s<sub>meas</sub>/x̄</span>; ${i18n.t('sp_sa_n_targets')} = ${r.nTargets};
+      <p class="rg-line"><span class="mono">s<sub>meas</sub>² = s<sub>samp</sub>² + s<sub>anal</sub>²; U′ = ${escHtml(nfs(r.k))}·100·s<sub>meas</sub>/x̄</span>; ${i18n.t('sp_sa_n_targets')} = ${r.nTargets};
         U′<sub>samp</sub> = ${tdU2(r.relUSamp)} %; U′<sub>anal</sub> = ${tdU2(r.relUAnal)} %</p>
       <h4 class="rg-h">${i18n.t('sp_sa_anova')}</h4>
       <table class="${cls}" data-sp-anova="1"><thead><tr><th>${i18n.t('sp_sa_method')}</th><th>x̄</th><th>s<sub>between</sub></th><th>s<sub>samp</sub></th><th>s<sub>anal</sub></th><th>s<sub>meas</sub></th><th>${i18n.t('sp_sa_meas_pct')}</th><th>U′, %</th></tr></thead>
         <tbody>${['classical', 'robust'].map(m => `<tr data-sp-method="${m}"${r.method === m ? ' class="td-total"' : ''}><td>${i18n.t('sp_sa_' + m)}${r.method === m ? ' ✓' : ''}</td>${col(r[m], r.method === m)}</tr>`).join('')}</tbody></table>
-      ${r.log ? `<p class="rg-line" data-sp-fu="1"><strong>${i18n.t('sp_sa_fu')}:</strong> <sup>F</sup>U = exp(${escHtml(String(r.k))}·s<sub>G,meas</sub>) = ${tdNum(r.log.uncertaintyFactor.measurement, 5)}
+      ${r.log ? `<p class="rg-line" data-sp-fu="1"><strong>${i18n.t('sp_sa_fu')}:</strong> <sup>F</sup>U = exp(${escHtml(nfs(r.k))}·s<sub>G,meas</sub>) = ${tdNum(r.log.uncertaintyFactor.measurement, 5)}
         (s<sub>G,meas</sub> = ${tdNum(r.log.sG.measurement, 4)}; ${i18n.t('sp_sa_gmean')} = ${tdNum(r.log.geometricMean, 4)}${unit})${r.y !== null ? `; ${i18n.t('sp_sa_fu_interval')}: [${tdNum(r.y / r.log.uncertaintyFactor.measurement, 4)}; ${tdNum(r.y * r.log.uncertaintyFactor.measurement, 4)}]${unit}` : ''}</p>` : ''}`);
   }
 
@@ -1099,13 +1111,13 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const unit = rgUnit(r.unit);
     return spHead(r, opt, `
       <table class="${cls} td-result" data-sp-result="1"><thead><tr><th>${i18n.t('sp_mi_value')}</th><th>log₁₀ y</th><th>U (log₁₀)</th><th>k</th><th>${i18n.t('sp_mi_interval')}</th></tr></thead>
-        <tbody><tr><td class="num">${tdNum(r.value, 3)}${unit}</td><td class="num" data-sp-y="1">${rr.yround.toFixed(rr.digits)}</td><td class="num" data-sp-u="1"><strong>${rr.Uround.toFixed(rr.digits)}</strong></td><td class="num">${escHtml(String(r.k))}</td>
+        <tbody><tr><td class="num">${tdNum(r.value, 3)}${unit}</td><td class="num" data-sp-y="1">${nf(rr.yround.toFixed(rr.digits))}</td><td class="num" data-sp-u="1"><strong>${nf(rr.Uround.toFixed(rr.digits))}</strong></td><td class="num">${escHtml(nfs(r.k))}</td>
           <td class="num" data-sp-interval="1">[${tdNum(r.interval.low, 2)}; ${tdNum(r.interval.high, 2)}]${unit}</td></tr></tbody></table>
-      <p class="rg-line"><strong>${i18n.t('td_statement')}:</strong> log₁₀ = ${rr.resultText}; ${i18n.t('sp_mi_interval')} [10<sup>y−U</sup>; 10<sup>y+U</sup>]; k = ${escHtml(String(r.k))}; ΣC = ${escHtml(String(r.sumCounts))}</p>
+      <p class="rg-line"><strong>${i18n.t('td_statement')}:</strong> log₁₀ = ${nf(rr.resultText)}; ${i18n.t('sp_mi_interval')} [10<sup>y−U</sup>; 10<sup>y+U</sup>]; k = ${escHtml(nfs(r.k))}; ΣC = ${escHtml(nfs(r.sumCounts))}</p>
       <h4 class="rg-h">${i18n.t('td_budget')}</h4>
       <table class="${cls}" data-sp-budget="1"><thead><tr><th>${i18n.t('td_col_component')}</th><th>u (log₁₀)</th><th>${i18n.t('td_col_share')}</th></tr></thead>
-        <tbody>${r.budget.map(b => `<tr data-sp-row="${escHtml(b.id)}"><td>${i18n.t('sp_mi_u_' + b.id)}</td><td class="num">${tdNum(b.u)}</td><td class="num">${b.share.toFixed(1)}</td></tr>`).join('')}
-          <tr class="td-total"><td><strong>u_c</strong></td><td class="num"><strong>${tdNum(r.uc)}</strong></td><td class="num">100.0</td></tr></tbody></table>`);
+        <tbody>${r.budget.map(b => `<tr data-sp-row="${escHtml(b.id)}"><td>${i18n.t('sp_mi_u_' + b.id)}</td><td class="num">${tdNum(b.u)}</td><td class="num">${nf(b.share.toFixed(1))}</td></tr>`).join('')}
+          <tr class="td-total"><td><strong>u_c</strong></td><td class="num"><strong>${tdNum(r.uc)}</strong></td><td class="num">${nf('100.0')}</td></tr></tbody></table>`);
   }
 
   /* P18 — M9, ISO/TS 20914:2019. Jadval A.1 shaklida: daraja | N | o'rtacha | u_Rw | u | U | %U_rel | bemor natijalariga ±.
@@ -1118,14 +1130,14 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const fill = (k, o) => Object.keys(o).reduce((x, key) => x.replace('{' + key + '}', o[key]), t(k));
     const rr = r.y !== null ? Calc.roundResult(r.y, r.absU, r.roundUp) : null;
     const q = v => (v ? (v.rel === null ? tdNum(v.abs) : `${tdNum(v.abs)} (${tdNum(v.rel, 3)} %)`) : '—');
-    const ivText = iv => (!iv ? '—' : `${iv.low === null ? '' : escHtml(String(iv.low)) + (iv.lowInclusive ? ' ≤ ' : ' < ')}x${iv.high === null ? '' : (iv.highInclusive ? ' ≤ ' : ' < ') + escHtml(String(iv.high))}`);
+    const ivText = iv => (!iv ? '—' : `${iv.low === null ? '' : escHtml(nfs(iv.low)) + (iv.lowInclusive ? ' ≤ ' : ' < ')}x${iv.high === null ? '' : (iv.highInclusive ? ' ≤ ' : ' < ') + escHtml(nfs(iv.high))}`);
     const any = key => r.levels.some(L => L[key]);
     const hasIv = any('interval'), hasFit = !!r.allowable, hasBias = any('uBias'), hasCal = any('uCal');
-    const k = escHtml(String(r.k));
+    const k = escHtml(nfs(r.k));
     const patient = L => (log ? `± ${tdU2(L.U.abs, r.roundUp)}${unit}` : `± ${tdU2(L.U.rel, r.roundUp)} %`);
     const groups = r.levels.map(L => {
       const id = escHtml(L.id);
-      if (L.lots) return `<p class="rg-line" data-sp-me-group="lots"><strong>${id}</strong> — ${t('sp_me_rep_lots')} (m = ${L.lots.length}; ${t('sp_me_pool_' + L.poolWeighting)}): ${L.lots.map(x => `x̄ = ${tdNum(x.mean, 6)}, u<sub>Rw</sub> = ${tdNum(x.sd)}`).join('; ')} → u<sub>Rw</sub> = ${tdNum(L.uRw.abs, 6)}</p>`;
+      if (L.lots) return `<p class="rg-line" data-sp-me-group="lots"><strong>${id}</strong> — ${t('sp_me_rep_lots')} (m = ${L.lots.length}; ${t('sp_me_pool_' + L.poolWeighting)}): ${L.lots.map(x => `x̄ = ${tdNum(x.mean, 6)}${LS} u<sub>Rw</sub> = ${tdNum(x.sd)}`).join('; ')} → u<sub>Rw</sub> = ${tdNum(L.uRw.abs, 6)}</p>`;
       if (L.systems) return `<p class="rg-line" data-sp-me-group="systems"><strong>${id}</strong> — ${t('sp_me_rep_systems')} (m = ${L.systems.length}): u(${L.systems.map(x => escHtml(x.id)).join(', ')}) = ${tdNum(L.uSystems.abs, 6)}; u<sub>Rw</sub>(${t('sp_me_rep_pooled')}) = ${tdNum(L.uRwPooled.abs, 6)}; u(${t('sp_me_rep_pooled')}) = ${tdNum(L.uRw.abs, 6)}</p>`;
       if (L.periods) return `<p class="rg-line" data-sp-me-group="periods"><strong>${id}</strong> — ${t('sp_me_rep_periods')} (m = ${L.periods.length}): ${L.periods.map(x => `u = ${tdNum(x.u)}`).join('; ')} → u(${t('sp_me_rep_pooled')}) = ${tdNum(L.u.abs, 6)}</p>`;
       return '';
@@ -1133,19 +1145,19 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const B = r.bias;
     const biasBlock = B ? `<h4 class="rg-h">${t('sp_me_rep_bias_title')}</h4>
       <p class="rg-line" data-sp-me-bias="${B.apply ? 'applied' : 'not_applied'}">bias = x<sub>ref</sub> − x<sub>lab</sub> = ${tdNum(B.bias, 5)}${unit}${B.biasRel === null ? '' : ` (${tdNum(B.biasRel, 4)} %)`} ± ${tdU2(B.UBias, r.roundUp)}${unit} (U<sub>bias</sub>, k = ${k});
-        u<sub>bias</sub> = √(u<sub>ref</sub>² + (s/√n)²) = ${tdNum(B.uBias, 5)}${unit}; u<sub>ref</sub> = ${B.uRef === null ? '—' : tdNum(B.uRef, 5)}; s/√n = ${tdNum(B.sdMean, 5)} (n = ${escHtml(String(B.n))})</p>
+        u<sub>bias</sub> = √(u<sub>ref</sub>² + (s/√n)²) = ${tdNum(B.uBias, 5)}${unit}; u<sub>ref</sub> = ${B.uRef === null ? '—' : tdNum(B.uRef, 5)}; s/√n = ${tdNum(B.sdMean, 5)} (n = ${escHtml(nfs(B.n))})</p>
       <p class="rg-line">${t(B.significant ? 'sp_me_rep_bias_sig' : 'sp_me_rep_bias_insig')} ${t(B.apply ? 'sp_me_rep_bias_applied_' + B.mode : 'sp_me_rep_bias_not_applied')}</p>` : '';
     return spHead(r, opt, `
       <p class="rg-line" data-sp-me-userinfo="1"><strong>${t('sp_me_rep_userinfo_title')}.</strong> ${t('sp_me_rep_userinfo')}</p>
       ${rr ? `<table class="${cls} td-result" data-sp-result="1"><thead><tr><th>${t('td_col_y')}</th><th>${t('td_col_U')}</th>${log ? '' : `<th>${t('td_col_Urel')}</th>`}<th>k</th><th>${t('sp_me_level')}</th></tr></thead>
-        <tbody><tr><td class="num" data-sp-y="1">${rr.yround.toFixed(rr.digits)}${unit}</td><td class="num" data-sp-u="1"><strong>${rr.Uround.toFixed(rr.digits)}${unit}</strong></td>
+        <tbody><tr><td class="num" data-sp-y="1">${nf(rr.yround.toFixed(rr.digits))}${unit}</td><td class="num" data-sp-u="1"><strong>${nf(rr.Uround.toFixed(rr.digits))}${unit}</strong></td>
           ${log ? '' : `<td class="num" data-sp-urel="1"><strong>${tdU2(r.relU, r.roundUp)} %</strong></td>`}<td class="num">${k}</td><td>${escHtml(r.appliedLevel)}</td></tr></tbody></table>
         ${r.levels.length > 1 ? `<p class="rg-line" data-sp-me-rule="${escHtml(r.levelRule)}">${t('sp_me_rep_rule_' + r.levelRule)}</p>` : ''}
         ${log ? `<p class="rg-line" data-sp-me-coverage="1">${fill('sp_me_rep_log_interval', { lo: tdNum(r.coverage.low, 4), hi: tdNum(r.coverage.high, 4), blo: tdNum(r.coverage.backLow, 3), bhi: tdNum(r.coverage.backHigh, 3) })}</p>` : ''}` : ''}
       <h4 class="rg-h">${t('sp_me_levels_title')}</h4>
       <table class="${cls}" data-sp-levels="1"><thead><tr><th>${t('sp_me_level')}</th><th>N</th><th>x̄${unit}</th><th>${r.precisionType === 'repeatability' ? 'u<sub>r</sub>' : 'u<sub>Rw</sub>'}</th>${hasCal ? '<th>u<sub>cal</sub></th>' : ''}${hasBias ? '<th>u<sub>bias</sub></th>' : ''}
         <th>u</th><th>U (k = ${k})${unit}</th>${log ? '' : '<th>%U<sub>rel</sub></th>'}${hasIv ? `<th>${t('sp_me_rep_interval')}</th>` : ''}<th>${t('sp_me_rep_patient')}</th>${hasFit ? `<th>${t('sp_me_rep_fit')}</th>` : ''}</tr></thead>
-        <tbody>${r.levels.map(L => `<tr data-sp-level="${escHtml(L.id)}"><td>${escHtml(L.id)}</td><td class="num">${L.n === null ? '—' : escHtml(String(L.n))}</td><td class="num">${tdNum(L.mean, 6)}</td>
+        <tbody>${r.levels.map(L => `<tr data-sp-level="${escHtml(L.id)}"><td>${escHtml(L.id)}</td><td class="num">${L.n === null ? '—' : escHtml(nfs(L.n))}</td><td class="num">${tdNum(L.mean, 6)}</td>
           <td class="num">${q(L.uRw)}</td>${hasCal ? `<td class="num">${q(L.uCal)}</td>` : ''}${hasBias ? `<td class="num">${q(L.uBias)}</td>` : ''}<td class="num">${tdNum(L.u.abs)}</td>
           <td class="num"><strong>${tdU2(L.U.abs, r.roundUp)}</strong></td>${log ? '' : `<td class="num" data-sp-me-urel="1"><strong>${tdU2(L.U.rel, r.roundUp)}</strong></td>`}
           ${hasIv ? `<td>${ivText(L.interval)}</td>` : ''}<td data-sp-me-patient="1">${patient(L)}</td>
@@ -1153,7 +1165,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <p class="rg-line"><span class="mono">u = √(u<sub>cal</sub>² + u<sub>Rw</sub>² + u<sub>bias</sub>²)</span>; ${t('sp_me_precision')}: ${t('sp_me_precision_' + r.precisionType)}${log ? `; ${t('sp_me_scale')}: ${t('sp_me_scale_log10')}` : ''}</p>
       ${groups}
       ${r.counting ? `<p class="rg-line" data-sp-me-count="1">${fill('sp_me_rep_count', { n: tdNum(r.counting.count, 6), u: tdNum(r.counting.u, 5) })}</p>` : ''}
-      ${hasFit ? `<p class="rg-line" data-sp-me-allowable="1">${fill('sp_me_rep_allowable', { q: t('sp_me_allow_' + r.allowable.quantity), v: escHtml(String(r.allowable.limit)) })}</p>` : ''}
+      ${hasFit ? `<p class="rg-line" data-sp-me-allowable="1">${fill('sp_me_rep_allowable', { q: t('sp_me_allow_' + r.allowable.quantity), v: escHtml(nfs(r.allowable.limit)) })}</p>` : ''}
       ${biasBlock}
       <p class="rg-line" data-sp-me-rounding="${escHtml(r.rounding)}">${t('sp_me_rep_round_' + r.rounding)}</p>`);
   }
@@ -1174,7 +1186,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
      ko'rsatiladi (§3.21 Note 5, Table 11) — ko'rinish LOYIHA QARORI (egasi tasdig'ini kutadi, RISKS R-24). */
   function corrText(v) {
     if (!isFinite(v)) return '—';
-    const base = v.toFixed(3);
+    const base = nf(v.toFixed(3));
     return Math.abs(v) > 0.99 && Math.abs(v) < 1 ? `${base} (1 − |r| = ${Calc.fmtSci(1 - Math.abs(v), 3)})` : base;
   }
   function mvOutputsTable(r, cls) {
@@ -1183,9 +1195,9 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       </tr></thead><tbody>${r.results.map((x, j) => {
         const rr = rounded(x);
         return `<tr data-mv-output="${escHtml(r.symbols[j])}"><td class="mono">${escHtml(r.symbols[j])}${x.unit ? ', ' + escHtml(x.unit) : ''}</td>
-          <td class="num">${rr.yround.toFixed(rr.digits)}</td><td class="num">${Calc.fmtSci(x.uc)}</td><td class="num">${x.k.toFixed(2)}</td>
-          <td class="num">${rr.Uround.toFixed(rr.digits)}</td><td class="num">${nuText(x.nuEff)}</td>
-          <td>${escHtml(r.symbols[j])} = (${rr.yround.toFixed(rr.digits)} ± ${rr.Uround.toFixed(rr.digits)})${unitOf(x)}</td></tr>`;
+          <td class="num">${nf(rr.yround.toFixed(rr.digits))}</td><td class="num">${Calc.fmtSci(x.uc)}</td><td class="num">${nf(x.k.toFixed(2))}</td>
+          <td class="num">${nf(rr.Uround.toFixed(rr.digits))}</td><td class="num">${nuText(x.nuEff)}</td>
+          <td>${escHtml(r.symbols[j])} = (${nf(rr.yround.toFixed(rr.digits))} ± ${nf(rr.Uround.toFixed(rr.digits))})${unitOf(x)}</td></tr>`;
       }).join('')}</tbody></table>`;
   }
   function mvMatrix(symbols, M, cls, attr) {
@@ -1196,12 +1208,12 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const g = r.coverageRegion, lines = [];
     const u = r.results.map(x => x.unit || '');
     if (g.ellipsoid) {
-      lines.push(`<span data-mv-region="ellipsoid">${i18n.t(g.m === 2 ? 'mv_region_ellipse' : 'mv_region_ellipsoid')} (P = ${pct(g.P)} %): (η − y)ᵀ U_y⁻¹ (η − y) = k_p²;  k_p = ${g.ellipsoid.kp.toFixed(2)}` +
+      lines.push(`<span data-mv-region="ellipsoid">${i18n.t(g.m === 2 ? 'mv_region_ellipse' : 'mv_region_ellipsoid')} (P = ${pct(g.P)} %): (η − y)ᵀ U_y⁻¹ (η − y) = k_p²;  k_p = ${nf(g.ellipsoid.kp.toFixed(2))}` +
         (g.distribution === 'gaussian' ? `  (${i18n.t('mv_region_gauss')}, χ²(${g.m}))` : `  (${i18n.t('mv_region_mcm')})`) +
         (g.singular ? `  — ${i18n.t('mv_region_singular')}` : '') + '</span>');
     }
     if (g.rectangle) {
-      lines.push(`<span data-mv-region="rectangle">${i18n.t('mv_region_rectangle')} (P ≥ ${pct(g.P)} %): y_j ± k_q·u(y_j);  k_q = ${g.rectangle.kq.toFixed(2)};  ` +
+      lines.push(`<span data-mv-region="rectangle">${i18n.t('mv_region_rectangle')} (P ≥ ${pct(g.P)} %): y_j ± k_q·u(y_j);  k_q = ${nf(g.rectangle.kq.toFixed(2))};  ` +
         g.rectangle.intervals.map((iv, j) => `${escHtml(r.symbols[j])}: [${Calc.fmtSci(iv[0], 5)}; ${Calc.fmtSci(iv[1], 5)}]${u[j] ? ' ' + escHtml(u[j]) : ''}`).join(';  ') + '</span>');
     }
     return lines;
@@ -1211,12 +1223,12 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (r.m !== 2 || !g.ellipse || g.singular) return '';
     const lab = j => r.symbols[j] + (r.results[j].unit ? ', ' + r.results[j].unit : '');
     const sm = mc && mc.coverageRegion ? mc.coverageRegion.smallest : null;
-    return `<div class="region-plot-box">${ellipseSvg({ y: r.y, ellipse: g.ellipse, rectangle: g.rectangle.intervals, labels: [lab(0), lab(1)], esc: escHtml, ...(sm ? { smallest: sm } : {}) })}
+    return `<div class="region-plot-box">${ellipseSvg({ y: r.y, ellipse: g.ellipse, rectangle: g.rectangle.intervals, labels: [lab(0), lab(1)], esc: escHtml, nf, ...(sm ? { smallest: sm } : {}) })}
       <div class="text-xs text-muted">${i18n.t('mv_plot_caption')}${sm ? ' ' + i18n.t('mv_plot_caption_smallest') : ''}</div></div>`;
   }
   /** Vektor MCM natijasi satrlari (§7.6–7.8, §8) */
   function mvMcLines(r, mc) {
-    const lines = [`M = ${mc.M.toLocaleString()};  ` + mc.symbols.map((s, j) => `${escHtml(s)} = ${Calc.fmtSci(mc.y[j], 8)}` + (mc.uDefined ? `, u = ${Calc.fmtSci(mc.u[j])}` : '')).join(';  ')];
+    const lines = [`M = ${cnt(mc.M)};  ` + mc.symbols.map((s, j) => `${escHtml(s)} = ${Calc.fmtSci(mc.y[j], 8)}` + (mc.uDefined ? `${LS} u = ${Calc.fmtSci(mc.u[j])}` : '')).join(';  ')];
     if (!mc.uDefined) {
       lines.push(`<span data-mc-u-undefined="1">${i18n.t('mc_u_undefined')}</span>`);
       lines.push(`<span data-mv-mc-intervals="1">${i18n.t('mc_interval_sym')} (${pct(mc.P)} %): ` + mc.symbols.map((s, j) => `${escHtml(s)}: [${Calc.fmtSci(mc.intervals[j][0], 6)}; ${Calc.fmtSci(mc.intervals[j][1], 6)}]`).join(';  ') + '</span>');
@@ -1226,14 +1238,14 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       lines.push(pairs.join(';  '));
       const g = mc.coverageRegion;
       lines.push(`<span data-mv-mc-region="1">${i18n.t('mv_region_title')} (${i18n.t('mv_region_mcm')}, P = ${pct(mc.P)} %): ` +
-        (g.ellipsoid ? `k_p = ${g.ellipsoid.kp.toFixed(2)} (GUM: ${mc.gum.kp.toFixed(2)})` : i18n.t('mv_region_singular')) +
-        (g.rectangle ? `;  k_q = ${g.rectangle.kq.toFixed(2)} (GUM: ${mc.gum.kq.toFixed(2)})` : '') + '</span>');
+        (g.ellipsoid ? `k_p = ${nf(g.ellipsoid.kp.toFixed(2))} (GUM: ${nf(mc.gum.kp.toFixed(2))})` : i18n.t('mv_region_singular')) +
+        (g.rectangle ? `;  k_q = ${nf(g.rectangle.kq.toFixed(2))} (GUM: ${nf(mc.gum.kq.toFixed(2))})` : '') + '</span>');
       // P07b: eng kichik qamrov sohasi (JCGM 102:2011 §7.7.4) — faqat ikki chiqish; to'r, M, yuz va qamragan nuqtalar ulushi yoziladi
       const sm = g.smallest;
       if (sm) {
         const un = [mc.units && mc.units[0], mc.units && mc.units[1]].filter(Boolean).map(escHtml).join('·');
         lines.push(`<span data-mv-smallest="1">${i18n.t('mv_smallest')} (JCGM 102 §7.7.4, P = ${pct(mc.P)} %): ${i18n.t('mv_smallest_area')} = ${Calc.fmtSci(sm.area, 3)}${un ? ' ' + un : ''};  ` +
-          `${i18n.t('mv_smallest_mesh')} ${sm.mesh} × ${sm.mesh}, ${sm.cells} ${i18n.t('mv_smallest_cells')};  ${sm.count.toLocaleString()} / ${sm.M.toLocaleString()} (${(sm.fraction * 100).toFixed(2)} %) — ${i18n.t('mv_smallest_note')}</span>`);
+          `${i18n.t('mv_smallest_mesh')} ${sm.mesh} × ${sm.mesh}${LS} ${sm.cells} ${i18n.t('mv_smallest_cells')};  ${cnt(sm.count)} / ${cnt(sm.M)} (${nf((sm.fraction * 100).toFixed(2))} %) — ${i18n.t('mv_smallest_note')}</span>`);
       }
       if (mc.validated !== null && mc.validated !== undefined) {
         const bad = (mc.comparison || []).filter(c => !c.ok).map(c => (c.q === 'lambdaMax' ? 'λ_max' : c.q === 'kp' ? 'k_p' : c.q === 'kq' ? 'k_q' : `${c.q}(${escHtml(c.output)})`));
@@ -1247,8 +1259,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       }
     }
     const ad = mc.adaptive || {};
-    lines.push(`<span data-mc-run="1">${i18n.t('mc_generator')}: ${escHtml(mc.rng.name)};  ${i18n.t('mc_seed')} = ${escHtml(String(mc.seed))};  ${i18n.t(ad.enabled ? 'mc_mode_adaptive' : 'mc_mode_fixed')}` +
-      (ad.enabled ? ` (JCGM 102 §7.8.3): ${i18n.t('mc_blocks')} ${mc.blocks} × ${mc.blockSize.toLocaleString()} — ${i18n.t(ad.converged ? 'mc_converged' : 'mc_not_converged')}` : '') + '</span>');
+    lines.push(`<span data-mc-run="1">${i18n.t('mc_generator')}: ${escHtml(mc.rng.name)};  ${i18n.t('mc_seed')} = ${escHtml(nfs(mc.seed))};  ${i18n.t(ad.enabled ? 'mc_mode_adaptive' : 'mc_mode_fixed')}` +
+      (ad.enabled ? ` (JCGM 102 §7.8.3): ${i18n.t('mc_blocks')} ${mc.blocks} × ${cnt(mc.blockSize)} — ${i18n.t(ad.converged ? 'mc_converged' : 'mc_not_converged')}` : '') + '</span>');
     return lines;
   }
   /**
@@ -1263,11 +1275,11 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       </tr></thead><tbody>${rows.map(x => x.outputs.map((o, j) => `<tr data-vector-point="${escHtml(x.id || '')}">
         ${j === 0 ? `<td rowspan="${x.outputs.length}"><strong>${escHtml(x.label || '')}</strong></td>` : ''}
         <td class="mono">${escHtml(o.symbol)}${o.unit ? ', ' + escHtml(o.unit) : ''}</td>
-        <td class="cell-num num mono">${o.rr.yround.toFixed(o.rr.digits)}</td>
-        <td class="cell-num num mono">${o.rr.Uround.toFixed(o.rr.digits)}</td>
-        <td class="cell-num num mono">${o.k.toFixed(2)}</td>
+        <td class="cell-num num mono">${nf(o.rr.yround.toFixed(o.rr.digits))}</td>
+        <td class="cell-num num mono">${nf(o.rr.Uround.toFixed(o.rr.digits))}</td>
+        <td class="cell-num num mono">${nf(o.k.toFixed(2))}</td>
         <td class="cell-num num mono">${nuText(o.nuEff)}</td>
-        ${j === 0 ? `<td rowspan="${x.outputs.length}" class="cell-num num mono" data-vector-kp="1">${x.kp === null || !isFinite(x.kp) ? '—' : x.kp.toFixed(2)}</td>` : ''}
+        ${j === 0 ? `<td rowspan="${x.outputs.length}" class="cell-num num mono" data-vector-kp="1">${x.kp === null || !isFinite(x.kp) ? '—' : nf(x.kp.toFixed(2))}</td>` : ''}
       </tr>`).join('')).join('')}</tbody></table>`;
   }
   /** Bosma hisobot tanasi: umumiy jadval + izoh, so'ng har bir nuqtaning to'liq vektor bo'limi. */
@@ -1290,8 +1302,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const mc = opt.mc && opt.mc.multivariate ? opt.mc : null;
     return `<div data-mv-section="1">
       ${title('mv_title')}
-      ${r.implicit ? wrap(`${escHtml(i18n.t('imp_method'))};  m = ${r.m},  N = ${r.N}`) + wrap(implicitLine(r))
-        : wrap(`${i18n.t('mv_method')}: U_y = C_x U_x C_xᵀ (JCGM 102:2011 §6.2);  m = ${r.m},  N = ${r.N}`)}
+      ${r.implicit ? wrap(`${escHtml(i18n.t('imp_method'))};  m = ${r.m}${LS}  N = ${r.N}`) + wrap(implicitLine(r))
+        : wrap(`${i18n.t('mv_method')}: U_y = C_x U_x C_xᵀ (JCGM 102:2011 §6.2);  m = ${r.m}${LS}  N = ${r.N}`)}
       ${findingsHtml(r, { scope: 'gum', print: !!opt.print, acceptances: opt.acceptances, showEmpty: true })}
       ${mvOutputsTable(r, cls)}
       ${title('mv_corr_title')}

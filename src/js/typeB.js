@@ -495,7 +495,7 @@ const TypeB = (() => {
         const key = Calc.pairKey(a, b);
         pairRows += `<tr>
           <td>${escHtml(a)} ↔ ${escHtml(b)}</td>
-          <td class="cell-num mono">${paired ? rA.toFixed(4) : '0 <span class="text-muted">(' + i18n.t('corr_off') + ')</span>'}</td>
+          <td class="cell-num mono">${paired ? (window.UCDecimal ? window.UCDecimal.number(rA.toFixed(4)) : rA.toFixed(4)) : '0 <span class="text-muted">(' + i18n.t('corr_off') + ')</span>'}</td>
           <td><input type="text" inputmode="decimal" class="meas-input" data-cov="${escHtml(key)}"
             value="${escHtml(String(covB[key] ?? 0))}" autocomplete="off" /></td>
         </tr>`;

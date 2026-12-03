@@ -11,7 +11,7 @@
 import * as Interp from '../../templates/interpreter.js';
 import * as Store from '../../storage/index.js';
 import * as View from './view.js';
-import { emptyFilters, cleanFilters, FACETS } from './filter.js';
+import { emptyFilters, cleanFilters, filtersForLabType, FACETS } from './filter.js';
 import { templateValidation, templateHashOf } from '../../templates/validation-status.js';
 import { ENGINE_VERSION } from '../../engine/version.js';
 import { outputsHTML, addOutput, removeOutput, setOutputField } from './outputs.js';
@@ -74,6 +74,7 @@ const ready = (async () => {
     locals = migrateLocals(await db.list('templates'));
     labCache = await Store.getLabSettings(db);
   } catch (e) { db = null; }
+  applyLab();
 })();
 
 /* ─── Katalog yozuvlari: ichki shablon yoki brauzerdagi so'nggi versiya ─── */
@@ -90,6 +91,20 @@ function findByKey(key) {
 /* ─── Katalog: qobiq ichidagi `#tab-templates` yorlig'i (P22-5) ─── */
 const CATALOG_TAB = 'templates';
 let filters = emptyFilters();          // faqat xotirada (URL / localStorage ga yozilmaydi)
+let labTypeApplied = null;             // P22-6a: laboratoriya turi filtri qaysi tur uchun qo'yilgan (bir marta; foydalanuvchi tozalashi mumkin)
+/* P22-6a: laboratoriya sozlamalari yuklangach / o'zgargach — o'nlik ajratgich (window.UCDecimal, src/js/calc.js),
+   katalogning "Laboratoriya turi" filtri va `uc:lab-settings` hodisasi (hisobot shakli, AI) */
+function applyLab() {
+  const l = labCache || {};
+  const setSep = () => { if (window.UCDecimal) window.UCDecimal.set(l.decimalSep); };
+  if (window.UCDecimal) setSep(); else window.addEventListener('load', setSep, { once: true });
+  const type = l.labType || '';
+  if (type !== labTypeApplied) {
+    labTypeApplied = type;
+    if (type) { filters = cleanFilters({ ...filters, ...filtersForLabType(type) }); if (catalogActive()) renderCatalog(); }
+  }
+  document.dispatchEvent(new CustomEvent('uc:lab-settings', { detail: { aiEnabled: l.aiEnabled === true, labType: type, decimalSep: l.decimalSep || 'auto' } }));
+}
 let filtersOpen = false;               // telefonda <details> ochiqligi (qayta chizishda saqlanadi)
 const compactMq = () => (window.matchMedia ? window.matchMedia('(max-width: 719px)') : null);
 const query = () => ($('tpl-search') || {}).value || '';
@@ -511,6 +526,11 @@ function labHTML(l) {
   return `
     <h2>${esc(t('lab_title'))}</h2>
     <p class="text-xs text-muted">${esc(t('lab_hint'))}</p>
+    <div class="tpl-ed-row" data-lab-general="1">
+      <label>${esc(t('lab_type'))}<select id="lab-labType">${opt('', l.labType || '', t('lab_type_none'))}${opt('testing', l.labType, t('lab_type_testing'))}${opt('calibration', l.labType, t('lab_type_calibration'))}</select></label>
+      <label>${esc(t('lab_decimal'))}<select id="lab-decimalSep">${opt('auto', l.decimalSep || 'auto', t('lab_decimal_auto'))}${opt('comma', l.decimalSep, t('lab_decimal_comma'))}${opt('point', l.decimalSep, t('lab_decimal_point'))}</select></label>
+    </div>
+    <p class="text-xs text-muted">${esc(t('lab_general_hint'))}</p>
     <div class="tpl-ed-row">
       <label>${esc(t('lab_P'))}<select id="lab-P">${[0.95, 0.9545, 0.99, 0.9973].map(p => opt(p, l.P, String(p))).join('')}</select></label>
       <label>${esc(t('set_kmethod'))}<select id="lab-kMethod">${opt('nu', l.kMethod, t('set_k_nu'))}${opt('k2', l.kMethod, t('set_k_2'))}</select></label>
@@ -559,6 +579,7 @@ async function onLabAction(e) {
     expiryWarnDays: Math.max(0, Math.round(Number($('lab-expiryWarnDays').value)) || 0),   // P11: etalon muddati ogohlantirishi (linter L1)
     autoMcm: $('lab-autoMcm').checked,             // P20: MCM talab qilinganda avtomatik ishga tushirish
     westgardGate: $('lab-westgardGate').checked,   // W-4: Westgard 1₂s darvozasi (Westgard 1981, 1-rasm)
+    labType: $('lab-labType').value, decimalSep: $('lab-decimalSep').value,   // P22-6a: faqat interfeys (hisobga ta'sir qilmaydi)
   };
   if (!db) { toast(t('st_no_idb'), 'error'); return; }
   // P14: AI ni faqat admin / superadmin / lokal guest yoqadi (xodim — avvalgi qiymat saqlanadi); o'zgarish audit izida
@@ -569,7 +590,7 @@ async function onLabAction(e) {
   await Store.saveLabSettings(db, v, { reason: 'lab settings', actor: sessionRole() });
   if (aiChanged) await Store.aiAudit(db, { action: v.aiEnabled ? 'ai_enable' : 'ai_disable', role: sessionRole() });
   labCache = await Store.getLabSettings(db);
-  document.dispatchEvent(new CustomEvent('uc:lab-settings', { detail: { aiEnabled: labCache.aiEnabled === true } }));
+  applyLab();
   toast(t('lab_saved'), 'success');
   closeModal();
 }
@@ -616,6 +637,7 @@ async function onDataAction(e) {
     if (!r.ok) { toast(`${t('st_import_bad')}: ${r.reason}`, 'error', 5000); return; }
     locals = migrateLocals(await db.list('templates'));
     labCache = await Store.getLabSettings(db);
+    applyLab();
     toast(t('st_import_ok'), 'success');
     openModal(await dataHTML());
   }

@@ -5,7 +5,7 @@
    holat `tabchange` hodisasi (src/js/app.js) va appState dan o'qiladi. Matnlar faqat i18n + textContent.
    CSP: inline skript / uslub atributi yo'q (ko'rinish — sinflar va `hidden`).
 ═══════════════════════════════════════════════════════════════ */
-import { NAV, STEPS, WORKFLOW_TABS, activeNav, activeStep, stepStates, search, moveIndex, sectionLabelKey, labTabFor, commandItems } from './model.js';
+import { NAV, STEPS, WORKFLOW_TABS, activeNav, activeStep, stepStates, search, moveIndex, sectionLabelKey, labTabFor, commandItems, calcInfoRows } from './model.js';
 
 const $ = id => document.getElementById(id);
 const t = k => (window.i18n ? window.i18n.t(k) : k);
@@ -116,13 +116,52 @@ function renderNav() {
   const key = sectionLabelKey(tab, labTab);
   if (sec) sec.textContent = key ? t(key) : '';
 }
-function renderCrumbId() {
-  const el = $('crumb-calc');
-  if (!el) return;
-  const st = state();
-  const id = (st.calcMeta && st.calcMeta.id) || (st.template && st.template.id) || '';
-  el.textContent = id || t('sh_crumb_none');
-  el.classList.toggle('crumb-empty', !id);
+/* ─── P22-6a: "Hisob haqida" oynasi (ⓘ) ───────────────────────────────
+   Yuqori paneldagi hisob ID (#crumb-calc) olib tashlandi; texnik tafsilotlar faqat shu oynada. Mavjud dialog uslubi
+   (#confirm-new kabi): fokus "Yopish" da, Esc va fon bosilishi yopadi, Tab oynadan chiqmaydi, yopilgach fokus ochgan
+   elementga qaytadi. Matn — faqat textContent. */
+let infoOpener = null;
+function validationText() {
+  const st = state(), T = window.UCTemplates;
+  if (!st.template || !st.template.id || !T || !T.validationOf) return '';
+  const v = T.validationOf(st.template);
+  if (!v) return '';
+  if (v.status !== 'verified') return t('tplv_unverified') + (v.reason && v.reason !== 'no_record' ? ` (${t('tplv_why_' + v.reason)})` : '');
+  const d = v.relDiff * 100, dText = d === 0 ? '0' : d >= 0.001 ? String(Number(d.toPrecision(2))) : d.toExponential(1);
+  const num = window.UCDecimal ? window.UCDecimal.number(dText) : dText;
+  return t('tplv_verified').replace('{source}', v.source).replace('{clause}', v.clause).replace('{d}', num);
+}
+function renderInfo(build) {
+  const dl = $('calc-info-list');
+  if (!dl) return;
+  const rows = calcInfoRows(state(), { engineVersion: window.Calc ? window.Calc.ENGINE_VERSION : '', build: build || '', validationText: validationText() });
+  dl.textContent = '';
+  for (const r of rows) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = t(r.labelKey);
+    dd.textContent = r.value !== undefined ? r.value + (r.version ? ` · ${t('sh_ci_version').replace('{v}', r.version)}` : '') : t(r.valueKey);
+    dd.dataset.calcInfo = r.key;
+    if (r.mono && r.value !== undefined) dd.classList.add('mono');
+    dl.append(dt, dd);
+  }
+}
+function openInfo() {
+  const box = $('calc-info');
+  if (!box || !box.hidden) return;
+  infoOpener = document.activeElement;
+  setProfile(false);
+  renderInfo('');
+  box.hidden = false;
+  $('calc-info-close').focus();
+  if (window.UCBuild) window.UCBuild.info().then(b => { if (!box.hidden && b && b.shortSha) renderInfo(b.shortSha); }).catch(() => {});
+}
+function closeInfo() {
+  const box = $('calc-info');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  const back = infoOpener;
+  infoOpener = null;
+  if (back && back !== document.body && back.focus && back.isConnected) back.focus();
 }
 function renderStepper() {
   const box = $('stepper');
@@ -179,7 +218,7 @@ function renderManual() {
     .then(r => { if (seq === manualSeq) a.hidden = !(r && r.ok); })
     .catch(() => { if (seq === manualSeq) a.hidden = true; });
 }
-function renderAll() { renderNav(); renderCrumbId(); renderStepper(); renderFab(); }
+function renderAll() { renderNav(); renderStepper(); renderFab(); }
 
 /* ─── Profil menyusi ─── */
 function setProfile(open) {
@@ -298,8 +337,8 @@ function bind() {
   if (!$('app')) return;
   document.addEventListener('tabchange', e => { tab = e.detail.tab; renderAll(); if (tab === 'vizlab') openVizlab(); syncHash(); });
   window.addEventListener('hashchange', fromHash);
-  document.addEventListener('langchange', () => { setTimeout(renderAll, 0); renderBuild(); renderManual(); });        // FAB yozuvi tarjima qo'llangach o'qiladi
-  if (window.appState) window.appState.subscribe(() => { renderStepper(); renderCrumbId(); });
+  document.addEventListener('langchange', () => { setTimeout(renderAll, 0); renderBuild(); renderManual(); const ci = $('calc-info'); if (ci && !ci.hidden) renderInfo(''); });        // FAB yozuvi tarjima qo'llangach o'qiladi
+  if (window.appState) window.appState.subscribe(() => { renderStepper(); });
 
   document.addEventListener('click', e => {
     const nav = e.target.closest('[data-nav]');
@@ -318,6 +357,8 @@ function bind() {
     }
     if (e.target.closest('#btn-profile')) { setProfile($('profile-menu').hidden); return; }
     if (!e.target.closest('#profile-menu')) setProfile(false); else if (e.target.closest('.menu-item')) setProfile(false);
+    if (e.target.closest('#btn-calc-info')) { openInfo(); return; }
+    if (e.target.closest('[data-calc-info-close]')) { closeInfo(); return; }
     if (e.target.closest('[data-confirm-cancel]')) { closeConfirm(false); return; }
     if (e.target.closest('#confirm-new-ok')) { closeConfirm(true); return; }
     if (e.target.closest('[data-cmdk-close]')) closeCmdk();
@@ -330,6 +371,13 @@ function bind() {
   if (fab) fab.addEventListener('click', () => { const btn = primary(); if (btn) btn.click(); });
 
   document.addEventListener('keydown', e => {
+    const ci = $('calc-info');
+    if (ci && !ci.hidden) {          // modal: Esc — yopish; Tab — yagona tugmada qoladi; boshqa tezkor tugmalar ishlamaydi
+      if (e.key === 'Escape') { e.preventDefault(); closeInfo(); }
+      else if (e.key === 'Tab') { e.preventDefault(); $('calc-info-close').focus(); }
+      else if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) e.preventDefault();
+      return;
+    }
     const cn = $('confirm-new');
     if (cn && !cn.hidden) {          // modal: Esc — bekor qilish; Tab — ikki tugma orasida; boshqa tezkor tugmalar ishlamaydi
       if (e.key === 'Escape') { e.preventDefault(); closeConfirm(false); }

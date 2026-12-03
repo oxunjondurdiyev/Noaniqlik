@@ -39,6 +39,10 @@ export function cleanFilters(filters) {
   for (const k of FACET_KEYS) { const v = filters ? filters[k] : ''; if (typeof v === 'string' && FACETS[k].includes(v)) out[k] = v; }
   return out;
 }
+/** P22-6a (VAL-03): laboratoriya turi ('testing' | 'calibration') → katalog ochilishidagi "Laboratoriya turi" (domain) filtri. */
+export function filtersForLabType(labType) {
+  return cleanFilters({ domain: labType === 'testing' ? 'TESTING' : labType === 'calibration' ? 'CALIBRATION' : '' });
+}
 export const activeCount = filters => { const f = cleanFilters(filters); return FACET_KEYS.filter(k => f[k] !== '').length; };
 
 /** P22-1: "Namuna" belgisi matni bo'yicha so'rov (istalgan tilda, kamida 3 harf) — o'quv namunalarini (`origin: 'example'`) topadi.

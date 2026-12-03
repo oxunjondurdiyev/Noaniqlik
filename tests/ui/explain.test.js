@@ -114,7 +114,7 @@ test('GUM: MCM talab qilinmasa — "talab qilinmaydi"; qaror qoidasi kutilayotga
   // topilmasiz, lekin qaror kutilayotgan natija — alohida band
   const pend = explain({ ...r, findings: [] }, null, { t: T('uz') });
   assert.equal(one(pend, 'decision_pending').text, TR.uz.ex_dec_rule);
-  for (const p of ['limit', 'model_kind', 'nominal', 'rule']) assert.ok(explain({ decision: { pending: p } }, null, { t: T('en') }).items[0].text.startsWith('No conformity statement'));
+  for (const p of ['limit', 'model_kind', 'nominal', 'rule']) assert.ok(explain({ decision: { pending: p } }, null, { t: T('en') }).items[0].text.startsWith('No statement of conformity'))   // P22-6a: docs/GLOSSARY.md — "statement of conformity";
   assert.equal(explain({ ...r, mcm: { required: false, reasons: [] } }, null, { t: T('uz') }).items.find(i => i.code === 'mcm_not_required').text, TR.uz.ex_mcm_no);
   // qabul qilingan topilma belgisi (spec.acceptances — faqat o'qiladi)
   const acc = explain(r, { acceptances: { [r.findings[0].id]: { comment: 'Mijoz bilan kelishilgan qoida keyin kiritiladi', role: 'admin' } } }, { t: T('uz') });
@@ -196,7 +196,7 @@ test('modul sof va AI ga bog\'liq emas: DOM / tarmoq / saqlash / dvigatel chaqir
     for (const re of [/\bfetch\s*\(/, /XMLHttpRequest/, /\blocalStorage\b/, /\bsessionStorage\b/, /\bindexedDB\b/, /(?<![.\w$])document\./, /(?<![.\w$])window\./, /\bevaluate\s*\(/, /\/ai\//, /engine\//]) assert.doesNotMatch(code, re, f + ' ' + re);
   }
   const imports = [...read('src/ui/explain/model.js').matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]);
-  assert.deepEqual(imports, ['../../report/findings.js', '../../report/rounding.js']);        // sonlar — faqat hisobot qatlami yaxlitlashi orqali
+  assert.deepEqual(imports, ['../../report/findings.js', '../../report/rounding.js', '../../report/number-format.js']);        // sonlar — faqat hisobot qatlami yaxlitlashi va o'nlik ajratgichi (P22-6a) orqali
   assert.doesNotMatch(read('src/ui/explain/app.js'), /\/ai\/|aiEnabled|UCAI\b/);
   // dvigatel va hisobot qatlami bu modulni bilmaydi (o'zgarmagan)
   const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
