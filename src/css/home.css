@@ -174,3 +174,23 @@
 .access-note-link { color: var(--c-blue); font-weight: 600; display: inline-flex; align-items: center; min-height: var(--tap); }
 .access-note-link:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
 .access-note[hidden], [data-reg-only][hidden] { display: none !important; }
+
+/* ─── P22-6b (UX-14): kirish sahifasi — auditoriya bo'yicha 3 blok ───
+   1440 px da 3 ustun, 720–1179 px da 2 ustun, telefonda bitta. Faqat tokenlar; chap chetida rangli chiziq yo'q. */
+.aud-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.aud-card { min-width: 0; padding: var(--s-5); background: var(--c-surface-solid); border: 1px solid var(--c-border-strong); border-radius: var(--r-card); color: var(--c-text); }
+.aud-title { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--c-text); }
+.aud-list { margin: 0; padding: 0 0 0 var(--s-5); display: grid; gap: var(--s-2); }
+.aud-item { color: var(--c-text-2); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.aud-item::marker { color: var(--c-text-3); }
+.aud-note { color: var(--c-text-2); font-size: .82rem; }
+@media (max-width: 1179px) { .aud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 719px) { .aud-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Telefonda kirish sahifasi gorizontal surilmasin (P22-6b; test:screens): yuqori panel va statistika qatori sig'adi */
+@media (max-width: 719px) {
+  .landing-nav-inner { padding: 0 var(--s-3); gap: var(--s-2); }
+  .landing-brand span { display: none; }
+  .landing-nav-right { gap: var(--s-1); min-width: 0; }
+  .landing-stats-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); padding: 0 var(--s-4); }
+  .lstat { min-width: 0; }
+}
