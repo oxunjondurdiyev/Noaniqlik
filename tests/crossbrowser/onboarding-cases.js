@@ -14,6 +14,14 @@ export const TOUR_STEP_KEYS = ['home', 'model', 'data', 'results'];
 /** Kutilgan ustunlar soni (src/css/home.css: 1179 px va 719 px chegaralari). */
 export const audienceColumns = w => (w >= 1180 ? 3 : w >= 720 ? 2 : 1);
 
+/* Ma'lum, P22-6b ga bog'liq bo'lmagan konsol xabari (faqat WebKit): Firebase Auth SDK apis.google.com dan yordamchi
+   skript yuklamoqchi bo'ladi, sahifa CSP si (`script-src 'self'`) buni ATAYLAB rad etadi. Yo'riqnoma / tanishtiruv
+   sahifasi kodi bunga aloqador emas; xabar yashirilmaydi — test oxirida "ma'lum" deb chiqariladi (docs/RISKS.md R-32, P22-6b).
+   Ro'yxat kengaytirilmaydi: boshqa har qanday konsol xatosi — muammo. */
+const KNOWN_CONSOLE = /Refused to load https:\/\/apis\.google\.com\/js\/api\.js\S* because it does not appear in the script-src directive/;
+const known = new Set();
+export const knownConsoleBrowsers = () => [...known];
+
 export async function runOnboarding({ browser, server, name, sizes, themes, out, problems, rows, auditInPage, limits }) {
   for (const [w, h] of sizes) for (const theme of themes) {
     const tag = `${w}x${h}-${theme}`;
@@ -24,7 +32,11 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
     const errors = [];
     await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
     page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-    page.on('console', m => { if (m.type() === 'error' && !/build\.json/.test(m.text() + ' ' + (m.location().url || ''))) errors.push('console: ' + m.text()); });
+    page.on('console', m => {
+      if (m.type() !== 'error' || /build\.json/.test(m.text() + ' ' + (m.location().url || ''))) return;
+      if (KNOWN_CONSOLE.test(m.text())) { known.add(name); return; }
+      errors.push('console: ' + m.text());
+    });
     const audit = async (scope, id) => {
       const au = await page.evaluate(auditInPage, { ...limits, scope });
       if (au.tap.length) bad(`${id}: < ${limits.minTap}px: ${au.tap.slice(0, 6).join('; ')}`);

@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
 import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
 import { TYPEB_CASES, showTypeB } from './typeb-cases.js';
-import { runOnboarding } from './onboarding-cases.js';
+import { runOnboarding, knownConsoleBrowsers } from './onboarding-cases.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -879,5 +879,6 @@ function hoverContrastInPage({ sel, index, tokenNames }) {
 fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
+{ const kb = knownConsoleBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32, P22-6b)`); }
 if (problems.length) { console.log(`XATO: ${problems.length} ta muammo`); process.exit(1); }
 console.log('OK: konsol xatosi yo\'q; bosiladigan maydon ≥ 44 px; kontrast ≥ 4,5:1; gorizontal surilish yo\'q; klaviatura ishlaydi');
