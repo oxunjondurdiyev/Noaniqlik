@@ -23,8 +23,11 @@
      • P22-5 (audit UX-12): shablonlar katalogi qobiq ichida (`#tab-templates`) — 1440×900, 1024×768 va 390×844, ikkala mavzu:
        chap menyu ko'rinadi (≥ 980 px) va "Shablonlar" bandi faol; stepper yo'q; gorizontal surish yo'q; filtrlar ishlaydi
        (telefonda <details> ichida); formula o'qiladigan ko'rinishda; `App.showScreen('templates')` mosligi.
+     • P22-6b (audit UX-14, UX-16): kirish sahifasi (auditoriya bo'yicha 3 blok) va birinchi kirish yo'riqnomasi (4 qadam) —
+       tests/crossbrowser/onboarding-cases.js; alohida toza kontekstlarda. Asosiy ekran testlari `uc_tour_v1 = 'done'` bilan
+       boshlanadi (aks holda dialog ularni to'sadi). Faqat shu qism: `--only=onboarding` (uch brauzerda arzon ishlaydi).
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
-     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] */
+     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -32,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
 import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
 import { TYPEB_CASES, showTypeB } from './typeb-cases.js';
+import { runOnboarding, knownConsoleBrowsers } from './onboarding-cases.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -40,12 +44,14 @@ const OUT = path.resolve(a.out || '_screens');
 const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter(Boolean);
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
+const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi
+if (!['', 'main', 'onboarding'].includes(ONLY)) { console.error(`--only=${ONLY}: main yoki onboarding bo'lishi kerak`); process.exit(2); }
 // Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
 const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
 
 /* Brauzer ichida bajariladigan tekshiruvlar */
-function auditInPage({ minTap, minContrast, minLarge }) {
+function auditInPage({ minTap, minContrast, minLarge, scope: scopeSel }) {
   const out = { tap: [], contrast: [], overflow: 0, animations: 0 };
   const visible = el => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
@@ -53,7 +59,7 @@ function auditInPage({ minTap, minContrast, minLarge }) {
     for (let p = el; p; p = p.parentElement) if (p.hidden || getComputedStyle(p).display === 'none') return false;
     return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
   };
-  const scope = document.querySelector('#auth-screen:not([hidden])') || document.querySelector('#dash-screen:not(.hidden)') || document.querySelector('.cmdk:not([hidden])') || document.querySelector('.typeb-card.is-open') || document.getElementById('app');
+  const scope = (scopeSel && document.querySelector(scopeSel)) || document.querySelector('#auth-screen:not([hidden])') || document.querySelector('#dash-screen:not(.hidden)') || document.querySelector('.cmdk:not([hidden])') || document.querySelector('.typeb-card.is-open') || document.getElementById('app');
   const name = el => (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' "' + (el.textContent || el.value || '').trim().slice(0, 24) + '"';
   // 1) bosiladigan maydon
   for (const el of scope.querySelectorAll('button, a.btn, a.nav-item, a.menu-item, select, a.home-link, a.auth2-link, input[type="text"], input[type="password"], input[type="tel"], input[type="number"], input[type="search"], input[type="date"], textarea')) {
@@ -262,9 +268,12 @@ async function run(name, playwright, server) {
   if (name === 'chromium' && process.env.UC_CHROMIUM_PATH) launch.executablePath = process.env.UC_CHROMIUM_PATH;
   const browser = await playwright[name].launch(launch);
   try {
-    for (const [w, h] of SIZES) for (const theme of THEMES) {
+    // P22-6b: kirish sahifasi va yo'riqnoma — alohida toza kontekstlarda (yo'riqnoma belgisi yo'q)
+    if (ONLY !== 'main') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
+    for (const [w, h] of (ONLY === 'onboarding' ? [] : SIZES)) for (const theme of THEMES) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-      await ctx.addInitScript(t => { try { localStorage.setItem('uc_theme', t); localStorage.setItem('uc_lang', 'uz'); } catch (_) { /* */ } }, theme);
+      // P22-6b: asosiy ekran testlari yo'riqnoma ko'rsatilgan holatdan boshlanadi (uc_tour_v1 = 'done') — dialog ularni to'smaydi
+      await ctx.addInitScript(t => { try { localStorage.setItem('uc_theme', t); localStorage.setItem('uc_lang', 'uz'); localStorage.setItem('uc_tour_v1', 'done'); } catch (_) { /* */ } }, theme);
       const page = await ctx.newPage();
       const errors = [];
       await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
@@ -867,8 +876,9 @@ function hoverContrastInPage({ sel, index, tokenNames }) {
   return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), colors, tokens, nu: !!nuEl, nuRatio };
 }
 
-fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai'], results, ok: problems.length === 0 }, null, 2));
+fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
+{ const kb = knownConsoleBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32, P22-6b)`); }
 if (problems.length) { console.log(`XATO: ${problems.length} ta muammo`); process.exit(1); }
 console.log('OK: konsol xatosi yo\'q; bosiladigan maydon ≥ 44 px; kontrast ≥ 4,5:1; gorizontal surilish yo\'q; klaviatura ishlaydi');
