@@ -121,7 +121,6 @@ function renderNav() {
    (#confirm-new kabi): fokus "Yopish" da, Esc va fon bosilishi yopadi, Tab oynadan chiqmaydi, yopilgach fokus ochgan
    elementga qaytadi. Matn — faqat textContent. */
 let infoOpener = null;
-let changedAt = '';        // joriy seansda hisob holati oxirgi o'zgargan vaqt (saqlanmaydi)
 function validationText() {
   const st = state(), T = window.UCTemplates;
   if (!st.template || !st.template.id || !T || !T.validationOf) return '';
@@ -135,7 +134,7 @@ function validationText() {
 function renderInfo(build) {
   const dl = $('calc-info-list');
   if (!dl) return;
-  const rows = calcInfoRows(state(), { engineVersion: window.Calc ? window.Calc.ENGINE_VERSION : '', build: build || '', changedAt, validationText: validationText() });
+  const rows = calcInfoRows(state(), { engineVersion: window.Calc ? window.Calc.ENGINE_VERSION : '', build: build || '', validationText: validationText() });
   dl.textContent = '';
   for (const r of rows) {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -339,7 +338,7 @@ function bind() {
   document.addEventListener('tabchange', e => { tab = e.detail.tab; renderAll(); if (tab === 'vizlab') openVizlab(); syncHash(); });
   window.addEventListener('hashchange', fromHash);
   document.addEventListener('langchange', () => { setTimeout(renderAll, 0); renderBuild(); renderManual(); const ci = $('calc-info'); if (ci && !ci.hidden) renderInfo(''); });        // FAB yozuvi tarjima qo'llangach o'qiladi
-  if (window.appState) window.appState.subscribe(() => { renderStepper(); changedAt = new Date().toISOString(); });
+  if (window.appState) window.appState.subscribe(() => { renderStepper(); });
 
   document.addEventListener('click', e => {
     const nav = e.target.closest('[data-nav]');

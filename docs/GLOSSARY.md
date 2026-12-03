@@ -8,6 +8,7 @@ Interfeys, hisobot va hujjatlardagi **yagona atama shakllari**. Yangi matn (i18n
 - Atama grammatik qo'shimcha olishi mumkin ("B tur manbalari", "источники типа B") — taqiq faqat boshqa **o'zak / yozilish**ga tegishli.
 - Rus tilida "тип A" / "тип B" dagi harf — **lotin** A, B (kirill А, В emas).
 - **Manba ustuni** — ingliz atamasi uchun `docs/references/` dagi hujjat bandi (PDF bilan solishtirilgan, 2026-12-02). O'zbekcha va ruscha shakllar uchun repoda me'yoriy manba **yo'q** (JCGM 200 VIM, GOST 34100.3, O'z DSt bu yerda emas) — ular **loyiha qarori, egasi tasdiqlaydi**; standart raqami o'ylab topilmaydi.
+- **Egasi bergan manba:** repoda yo'q standartdan faqat egasi bergan havola yoziladi — "(egasi bergan, sana; standart repoda yo'q)" belgisi bilan (hozir: ГОСТ ISO/IEC 17025-2019 — «заключение о соответствии»). Boshqa hollarda repoda yo'q standart raqami yozilmaydi.
 - Lug'atga yangi atama yoki taqiq qo'shilsa — avval mavjud matnlar shu shaklga keltiriladi (ma'no o'zgarmaydi, faqat atama).
 
 ## Jadval
@@ -29,7 +30,7 @@ Interfeys, hisobot va hujjatlardagi **yagona atama shakllari**. Yangi matn (i18n
 | noaniqlik byudjeti | бюджет неопределённости | uncertainty budget | uz: noaniqlik balansi; ru: баланс неопределённости; en: — | ILAC P14:09/2020 §5.4 izohi (N5) va EURACHEM/CITAC QUAM:2012 (atama ishlatiladi, ta'rifi berilmagan); uz / ru — loyiha qarori, egasi tasdiqlaydi |
 | Monte-Karlo usuli (MCM) | метод Монте-Карло (MCM) | Monte Carlo method (MCM) | uz: Monte Karlo, Monte-Carlo; ru: Монте Карло; en: Monte-Carlo | JCGM 101:2008 3.19; uz / ru — loyiha qarori, egasi tasdiqlaydi |
 | qaror qoidasi | правило принятия решения | decision rule | uz: qaror qabul qilish qoidasi; ru: решающее правило; en: — | JCGM 106:2012 3.3.12; ILAC G8:09/2019 §1.8; uz / ru — loyiha qarori, egasi tasdiqlaydi |
-| muvofiqlik bayonoti | заявление о соответствии | statement of conformity | uz: muvofiqlik xulosasi; ru: заключение о соответствии; en: conformity statement | ILAC G8:09/2019 §2.3–2.7; uz / ru — loyiha qarori, egasi tasdiqlaydi |
+| muvofiqlik bayonoti | заключение о соответствии | statement of conformity | uz: muvofiqlik xulosasi; ru: заявление о соответствии, заявления о соответствии, заявлению о соответствии, заявлением о соответствии, заявлении о соответствии; en: conformity statement | en — ILAC G8:09/2019 §2.3–2.7; ru — ГОСТ ISO/IEC 17025-2019, 7.1.3, 7.8.6 (egasi bergan, 2026-12-03; standart repoda yo'q); uz — loyiha qarori, egasi tasdiqladi (2026-12-03) |
 | himoya zonasi | защитная полоса | guard band | uz: himoya polosasi; ru: охранная полоса, защитная зона; en: guardband | JCGM 106:2012 3.3.11; ILAC G8:09/2019 §1.7; uz / ru — loyiha qarori, egasi tasdiqlaydi |
 | CMC (kalibrlash va o'lchash imkoniyati) | CMC (калибровочная и измерительная возможность) | CMC (calibration and measurement capability) | uz: —; ru: —; en: — | ILAC P14:09/2020 §2.1; uz / ru yoyilmasi — loyiha qarori, egasi tasdiqlaydi |
 | etalon | эталон | reference standard | uz: —; ru: —; en: — | repoda ta'rif manbasi yo'q (VIM — `docs/references/` da emas) — uch til ham loyiha qarori, egasi tasdiqlaydi |
@@ -46,6 +47,9 @@ Interfeys, hisobot va hujjatlardagi **yagona atama shakllari**. Yangi matn (i18n
 ## Izohlar
 
 - **"namuna"** so'zi ikki ma'noda ishlatiladi: (a) o'quv namunasi — "Namuna" belgili shablon; (b) sinov namunasi / namuna olish (sampling). Kontekst aniq bo'lmasa, (a) uchun "o'quv namunasi" yoziladi.
+- **«заключение о соответствии» / «заявление о соответствии» (ru).** Kanonik shakl — «заключение о соответствии»: ГОСТ ISO/IEC 17025-2019 7.1.3, 7.8.6, 7.8.6.2 da shu atama (egasi qarori 2026-12-03). «заявление о соответствии» — taqiqlangan sinonim: ГОСТ uni faqat 7.8.3.1 b) va 7.8.4.1 e) da ishlatadi. Interfeys va hisobotda bitta shakl — «заключение».
+- **R_w va "oraliq aniqlik".** "Laboratoriya ichidagi qayta tiklanuvchanlik (R_w)" ning standart ekvivalenti — **"oraliq aniqlik" / «промежуточная прецизионность» / "intermediate precision"**. Bu atama **taqiqlanmagan** (top-down ustasida ishlatiladi: `td_src_stated_d`, `td_cat_intermediate_precision`); ikkalasi bitta tushunchani bildiradi.
+- **s_R (tuzatish).** P22-6a gacha o'zbek matnlarida s_R "takroriylik" deb yozilgan edi — bu **xato** atama (takrorlanuvchanlik bilan chalkashadi); to'g'risi — "laboratoriyalararo qayta tiklanuvchanlik" (egasi tasdiqladi, 2026-12-03).
 - **"bias"** o'zbek va rus matnlarida belgi sifatida qoladi (`u(bias)`, "bias %"); birinchi uchraganda "siljish (bias)" / «смещение (bias)» deb yoziladi.
 - **Tugma va bo'lim nomlari** (masalan, "Muharrir", "Ko'proq", "Batafsil") atama emas — ular shu faylga kiritilmaydi (i18n kalitlari bilan boshqariladi).
-- Egasi tasdig'ini kutayotgan savollar — `docs/RISKS.md` R-32 (P22-6a).
+- Egasi qarorlari (2026-12-03) va qoldiq — `docs/RISKS.md` R-32 (P22-6a).

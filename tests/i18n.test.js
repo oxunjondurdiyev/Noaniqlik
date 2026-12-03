@@ -486,7 +486,9 @@ test('P22-6a: docs/GLOSSARY.md — majburiy atamalar bor, har birida manba; ru /
   for (const g of G) {
     assert.ok(g.ru && g.en && g.source, `${g.uz}: ru / en / manba bo'sh`);
     // repoda yo'q me'yoriy hujjatlarga havola qilinmaydi (VIM, GOST, O'z DSt) — faqat docs/references dagilar yoki "loyiha"
-    assert.doesNotMatch(g.source, /GOST|ГОСТ|O'z DSt|JCGM 200\b/, `${g.uz}: repoda yo'q manba`);
+    // istisno: egasi bergan havola — aniq belgi bilan ("egasi bergan, sana; standart repoda yo'q")
+    const owner = /ГОСТ ISO\/IEC 17025-2019, [\d., ]+\(egasi bergan, \d{4}-\d{2}-\d{2}; standart repoda yo'q\)/;
+    assert.doesNotMatch(g.source.replace(owner, ''), /GOST|ГОСТ|O'z DSt|JCGM 200\b/, `${g.uz}: repoda yo'q manba`);
     assert.match(g.source, /JCGM 10[0126]:20(08|11|12)|ILAC (P14|G8):09\/20(20|19)|Nordtest TR 537|QUAM:2012|loyiha|repoda ta'rif manbasi yo'q/, `${g.uz}: manba`);
   }
   // kanonik shakl: "A tur" / "B tur" (CLAUDE.md va hisobot bilan bir xil)
@@ -511,6 +513,13 @@ test('P22-6a: lug\'at qiymatlarida taqiqlangan sinonim yo\'q (ro\'yxat docs/GLOS
   assert.ok(wholeWord('A turi').test('r (juftlangan ma\'lumot, A turi)'));
   assert.ok(!wholeWord('A turi').test('Laboratoriya turi') && !wholeWord('A turi').test('Karta turi'));
   assert.ok(wholeWord('тип А').test('Оценка тип А') && !wholeWord('тип А').test('Оценка типа A'));   // kirill А taqiqlangan, lotin A — kanonik
+  // ru: kanonik — «заключение о соответствии» (ГОСТ ISO/IEC 17025-2019 7.1.3, 7.8.6 — egasi qarori 2026-12-03); «заявление …» — taqiqlangan
+  const conf = G.find(g => g.uz === 'muvofiqlik bayonoti');
+  assert.equal(conf.ru, 'заключение о соответствии');
+  assert.ok(conf.forbidden.ru.includes('заявление о соответствии') && /ГОСТ ISO\/IEC 17025-2019, 7\.1\.3, 7\.8\.6/.test(conf.source));
+  assert.ok(Object.values(T.ru).some(v => /заключени[а-я]+ о соответствии/.test(v)));
+  // «промежуточная прецизионность» / "intermediate precision" — R_w ning standart ekvivalenti: TAQIQLANMAGAN
+  for (const l of LANGS) for (const g of G) for (const x of g.forbidden[l]) assert.doesNotMatch(x, /промежуточная прецизионность|intermediate precision|oraliq aniqlik/);
   assert.ok(wholeWord('type A').test('a type A source') && !wholeWord('type A').test('Type A evaluation'));
 });
 
