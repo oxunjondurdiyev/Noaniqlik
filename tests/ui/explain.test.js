@@ -132,11 +132,28 @@ test('ko\'p chiqishli (JCGM 102 §9.2.2): har chiqish alohida; model faqat beril
   const mv = RESULTS.multivariate();
   assert.equal(mv.mode, 'MULTIVARIATE');
   const v = explain(mv, null, { t: T('uz') });
-  assert.deepEqual([...new Set(v.items.map(i => i.scope))], [...mv.symbols]);
+  assert.deepEqual([...new Set(v.items.filter(i => i.code !== 'outputs_correlation_scope').map(i => i.scope))], [...mv.symbols]);   // + butun natija uchun bitta korrelyatsiya bandi (pastdagi test)
   for (const s of mv.symbols) {
     assert.ok(one(v, 'k_reason', s).text.includes('∞'));
     assert.ok(one(v, 'budget_dominant', s));
   }
+});
+
+test('ko\'p chiqishli: chiqishlar korrelyatsiyasi haqida bitta info band (egasi qarori 2026-12-03, P22-9) — uch tilda; bitta chiqishda yo\'q', () => {
+  const mv = RESULTS.multivariate();
+  for (const lang of ['uz', 'ru', 'en']) {
+    const m = explain(mv, null, { t: T(lang) });
+    const hit = m.items.filter(i => i.code === 'outputs_correlation_scope');
+    assert.equal(hit.length, 1, lang);
+    assert.equal(hit[0].level, 'info');
+    assert.equal(hit[0].scope, undefined, 'band butun natijaga tegishli — chiqishga emas');
+    assert.equal(hit[0].text, TR[lang].ex_mv_corr);
+    assert.match(hit[0].text, /JCGM 102:2011/);
+  }
+  assert.match(TR.uz.ex_mv_corr, /^Chiqishlar orasidagi korrelyatsiya bu tushuntirishda yoritilmaydi — hisobotdagi kovariatsiya \/ korrelyatsiya matritsasiga qarang \(JCGM 102:2011\)\.$/);
+  // oshkormas model, bir nechta noma'lum (JCGM 102 §9.5.3) — ham ko'p chiqishli; bitta noma'lum (§9.5.2) va GUM — band yo'q
+  assert.equal(explain(run('jcgm102-9-5-3-several'), null, { t: T('uz') }).items.filter(i => i.code === 'outputs_correlation_scope').length, 1);
+  for (const id of ['jcgm102-9-5-2-single', 'excel-term-p1']) assert.ok(!codes(explain(run(id), null, { t: T('uz') })).includes('outputs_correlation_scope'), id);
 });
 
 test('regressiya (QUAM A5, x₀): u²(x₀) tarkibi va k sababi (nuBasis) — result.evaluation dan; baholashsiz — faqat topilmalar', () => {

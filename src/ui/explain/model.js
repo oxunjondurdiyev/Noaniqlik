@@ -189,6 +189,8 @@ export function explain(result, spec, opts = {}) {
     if (!r || typeof r !== 'object' || r.error) return;
     if (r.mode === 'MULTIVARIATE' && Array.isArray(r.results)) {                 // ko'p chiqishli: har bir chiqish alohida
       r.results.forEach((x, j) => { if (x && !x.error) items.push(...scoped(gumItems(x, spec, t, null), [scope, str(x.symbol || (r.symbols || [])[j])].filter(Boolean).join(' / '))); });
+      // P22-9 (egasi qarori 2026-12-03): chiqishlar orasidagi korrelyatsiya bandlarda yoritilmaydi — matritsaga yo'llanma
+      if (r.results.length > 1) items.push(...scoped([{ code: 'outputs_correlation_scope', level: 'info', text: t('ex_mv_corr') }], scope));
       items.push(...scoped(findingItems(r, spec, t), scope));
       return;
     }
