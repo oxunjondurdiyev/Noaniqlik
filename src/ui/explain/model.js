@@ -14,13 +14,15 @@
 ═══════════════════════════════════════════════════════════════ */
 import { findingText } from '../../report/findings.js';
 import { roundHalfAway } from '../../report/rounding.js';
-import { localizeNumber } from '../../report/number-format.js';
+import { localizeNumber, localizeList } from '../../report/number-format.js';
 
 /* P22-6a: o'nlik ajratgich — explain() chaqiruvi davomida (opts.decimalSep; standart '.'). Sinxron va qayta kirishsiz. */
 let SEP = '.';
 const L = s => localizeNumber(s, SEP);
 
-const put = (text, map) => Object.entries(map).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), String(text));
+/* P22-9: vergul rejimida qolipdagi sonlar ro'yxati ajratgichi ';' ("A tur 62,4 %; B tur 37,6 %") — localizeList QOLIPGA
+   (o'rinbosarlar qo'yilishidan OLDIN) qo'llanadi: foydalanuvchi matni (manba nomi) o'zgarmaydi; nuqta rejimida — aynan. */
+const put = (text, map) => Object.entries(map).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), localizeList(String(text), SEP));
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const pct1 = v => L(roundHalfAway(v, 1).toFixed(1));
 const kText = k => L(Number(k).toFixed(2));
