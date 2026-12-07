@@ -28,8 +28,12 @@
        boshlanadi (aks holda dialog ularni to'sadi). Faqat shu qism: `--only=onboarding` (uch brauzerda arzon ishlaydi).
      • P22-9: "Tushuntirish" bosma hisobotga ixtiyoriy ilova — tests/crossbrowser/annex-cases.js (uz, 1440×900): oynadagi
        belgi, A4 ko'rinish va bosma emulyatsiyasi (ilova alohida sahifada, pastki qism ko'rinadi). Faqat shu qism: `--only=annex`.
+     • XAV-01: CSP buzilishi (`securitypolicyviolation`) — tests/crossbrowser/csp.js: sahifa yuklanishidan oldin ulanadi; HAR BIR
+       skrinshotdan keyin ro'yxat bo'sh bo'lishi shart (style-src — alohida xabar; boshqa direktiva ham xato; yagona ma'lum
+       istisno — WebKit + Firebase Auth `apis.google.com`). Admin / superadmin (mock sessiya), ro'yxatdan o'tish hisob-fakturasi,
+       to'lov oynasi, validation / privacy / terms — tests/crossbrowser/admin-cases.js. Faqat shu qism: `--only=admin`.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
-     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex] */
+     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|admin] [--root=<boshqa nusxa>] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -39,16 +43,20 @@ import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
 import { TYPEB_CASES, showTypeB } from './typeb-cases.js';
 import { runOnboarding, knownConsoleBrowsers } from './onboarding-cases.js';
 import { runAnnex } from './annex-cases.js';
+import { runAdmin } from './admin-cases.js';
+import { watchCsp, knownCspBrowsers } from './csp.js';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const a = Object.fromEntries(process.argv.slice(2).filter(s => s.startsWith('--')).map(s => { const [k, ...v] = s.slice(2).split('='); return [k, v.join('=') || '1']; }));
+// --root: boshqa nusxa (masalan, `git worktree` dagi avvalgi commit) — ko'rinishni oldin / keyin solishtirish uchun (XAV-01)
+const ROOT = a.root ? path.resolve(a.root) : REPO;
 const OUT = path.resolve(a.out || '_screens');
 const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter(Boolean);
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
-const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi; 'annex' — P22-9 qismi
-if (!['', 'main', 'onboarding', 'annex'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding yoki annex bo'lishi kerak`); process.exit(2); }
+const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi; 'annex' — P22-9 qismi; 'admin' — XAV-01 qismi
+if (!['', 'main', 'onboarding', 'annex', 'admin'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex yoki admin bo'lishi kerak`); process.exit(2); }
 // Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
 const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
@@ -273,13 +281,15 @@ async function run(name, playwright, server) {
   try {
     // P22-6b: kirish sahifasi va yo'riqnoma — alohida toza kontekstlarda (yo'riqnoma belgisi yo'q)
     // P22-9: "Tushuntirish" ilovasi — A4 ko'rinish va bosma emulyatsiyasi (uz, 1440×900)
+    if (ONLY === '' || ONLY === 'admin') await runAdmin({ browser, server, name, out: OUT, problems, rows });
     if (ONLY === '' || ONLY === 'annex') await runAnnex({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'onboarding') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     for (const [w, h] of (ONLY === '' || ONLY === 'main' ? SIZES : [])) for (const theme of THEMES) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
       // P22-6b: asosiy ekran testlari yo'riqnoma ko'rsatilgan holatdan boshlanadi (uc_tour_v1 = 'done') — dialog ularni to'smaydi
       await ctx.addInitScript(t => { try { localStorage.setItem('uc_theme', t); localStorage.setItem('uc_lang', 'uz'); localStorage.setItem('uc_tour_v1', 'done'); } catch (_) { /* */ } }, theme);
-      const page = await ctx.newPage();
+      const csp = await watchCsp(ctx, { name, problems, where: `${w}x${h}-${theme}` });      // XAV-01: har skrinshotdan keyin tekshiriladi
+      const page = csp.watch(await ctx.newPage());
       const errors = [];
       await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
       page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
@@ -754,7 +764,7 @@ async function run(name, playwright, server) {
       }
       // AI sahifasi (ai.html, P14 — alohida CSP): yangi tokenlar / qobiq bilan; tarmoqqa chiqilmaydi (so'rov yo'q — "so'rov topilmadi" holati)
       try {
-        const ai = await ctx.newPage();
+        const ai = csp.watch(await ctx.newPage());
         const aiErrors = [];
         await ai.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
         ai.on('pageerror', e => aiErrors.push('pageerror: ' + (e && e.message || e)));
@@ -829,6 +839,7 @@ async function run(name, playwright, server) {
         if (!back.hidden) problems.push(`${name} ${tag}: Esc "Hisob haqida" oynasini yopmadi`);
         if (back.focus !== 'btn-calc-info') problems.push(`${name} ${tag}: "Hisob haqida" yopilgach fokus qaytmadi (${back.focus})`);
       }
+      await csp.check('oxiri', page);
       if (errors.length) problems.push(`${name} ${tag}: ${[...new Set(errors)].slice(0, 4).join(' | ')}`);
       await ctx.close();
     }
@@ -881,9 +892,9 @@ function hoverContrastInPage({ sel, index, tokenNames }) {
   return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), colors, tokens, nu: !!nuEl, nuRatio };
 }
 
-fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour', 'annex-single', 'annex-multi'], results, ok: problems.length === 0 }, null, 2));
+fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour', 'annex-single', 'annex-multi', 'admin', 'admin-invoice', 'admin-cred', 'superadmin-login', 'superadmin', 'auth-pending', 'auth-invoice', 'paywall', 'validation', 'privacy', 'terms'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
 { const kb = knownConsoleBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32, P22-6b)`); }
 if (problems.length) { console.log(`XATO: ${problems.length} ta muammo`); process.exit(1); }
-console.log('OK: konsol xatosi yo\'q; bosiladigan maydon ≥ 44 px; kontrast ≥ 4,5:1; gorizontal surilish yo\'q; klaviatura ishlaydi');
+console.log('OK: konsol xatosi yo\'q; CSP buzilishi yo\'q (style-src \'self\'); bosiladigan maydon ≥ 44 px; kontrast ≥ 4,5:1; gorizontal surilish yo\'q; klaviatura ishlaydi');

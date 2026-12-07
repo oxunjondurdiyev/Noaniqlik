@@ -5,6 +5,8 @@
      • har bir mahalliy .js / .css so'rovida `?v=<shortSha>` bor (versiyasiz modul yuklanmagan);
      • build.json no-store bilan o'qiladi; versiya mos — banner yo'q; build.json yangilansa — banner chiqadi, sahifa QAYTA YUKLANMAYDI;
      • Monte-Karlo Web Worker'i versiyalangan manzildan ishga tushadi va natija beradi.
+     • XAV-01: CSP buzilishi (`securitypolicyviolation`, tests/crossbrowser/csp.js) yo'q — index, validation, admin, superadmin,
+       ai, privacy, terms (sahifalar CSP si `style-src 'self'`); yagona ma'lum istisno — WebKit + Firebase Auth `apis.google.com`.
    Tashqi so'rovlar (shriftlar, Firebase) bekor qilinadi — tarmoqqa chiqilmaydi.
      node tests/crossbrowser/site.js [--browsers=chromium,firefox,webkit] [--out=site-smoke.json] */
 import fs from 'node:fs';
@@ -13,6 +15,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
+import { watchCsp, knownCspBrowsers } from './csp.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -30,6 +33,7 @@ async function checkBrowser(name, playwright, server, site) {
   try {
     for (const file of ['index.html', 'validation.html', 'admin.html']) {
       const page = await browser.newPage();
+      const csp = await watchCsp(page, { name, problems, where: 'sayt' });
       const local = [], errors = [];
       await page.route('**/*', route => {
         const u = new URL(route.request().url());
@@ -47,6 +51,8 @@ async function checkBrowser(name, playwright, server, site) {
         if (unv.length) problems.push(`${file}: versiyasiz so'rovlar: ${unv.slice(0, 5).join(', ')}`);
         if (!local.some(u => u.startsWith('/src/ui/admin-page.js?'))) problems.push(`${file}: sahifa skripti yuklanmadi`);
         if (errors.length) problems.push(`${file}: sahifa xatosi: ${errors.slice(0, 3).join(' | ')}`);
+        if (!local.some(u => u.startsWith('/src/css/admin.css?'))) problems.push(`${file}: admin.css yuklanmadi`);
+        await csp.check(file, page);
         row.pages.push({ file, requests: local.length });
         await page.close();
         continue;
@@ -91,7 +97,30 @@ async function checkBrowser(name, playwright, server, site) {
       fs.writeFileSync(path.join(site, 'build.json'), JSON.stringify(build, null, 2) + '\n');
       if (!outdated || banner !== 1) problems.push(`${file}: yangi versiyada banner chiqmadi`);
       if (!kept) problems.push(`${file}: sahifa qayta yuklandi (kiritilgan ma'lumot yo'qolardi)`);
+      await csp.check(file, page);
       row.pages.push(row1);
+      await page.close();
+    }
+    // XAV-01: qolgan sahifalar — versiyalangan so'rovlar, sahifa xatosi va CSP buzilishi yo'q (superadmin — kirish ekrani)
+    for (const file of ['superadmin.html', 'ai.html', 'privacy.html', 'terms.html']) {
+      const page = await browser.newPage();
+      const csp = await watchCsp(page, { name, problems, where: 'sayt' });
+      const local = [], errors = [];
+      await page.route('**/*', route => {
+        const u = new URL(route.request().url());
+        if (u.hostname !== '127.0.0.1') return route.abort();
+        local.push(u.pathname + u.search);
+        return route.continue();
+      });
+      page.on('pageerror', e => errors.push(String(e && e.message || e)));
+      await page.goto(`${server.url}/${file}`, { waitUntil: 'load' });
+      await page.waitForTimeout(1200);
+      const unv = local.filter(u => /\.(js|css)(\?|$)/.test(u) && !u.includes(`v=${SHA}`));
+      if (unv.length) problems.push(`${file}: versiyasiz so'rovlar: ${unv.slice(0, 5).join(', ')}`);
+      if (file === 'superadmin.html' && !local.some(u => u.startsWith('/src/css/admin.css?'))) problems.push(`${file}: admin.css yuklanmadi`);
+      if (errors.length) problems.push(`${file}: sahifa xatosi: ${errors.slice(0, 3).join(' | ')}`);
+      await csp.check(file, page);
+      row.pages.push({ file, requests: local.length });
       await page.close();
     }
     // skriptsiz sahifalar: qo'llanma va validatsiya hujjati — CSP buzilishi / xatosiz ochiladi
@@ -135,6 +164,7 @@ async function main() {
     await server.close();
     fs.rmSync(site, { recursive: true, force: true });
   }
+  { const kb = knownCspBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32)`); }
   result.ok = result.browsers.every(b => b.ok);
   if (a.out) fs.writeFileSync(path.resolve(a.out), JSON.stringify(result, null, 2) + '\n');
   process.exit(result.ok ? 0 : 1);
