@@ -249,6 +249,18 @@ Gistogramma hisob fayliga (JSON) eksport qilinmaydi va bosma hisobotda chiqmaydi
 
 **O'quv laboratoriyasi** dagi Monte-Karlo ko'rgazmasida animatsiya tugagach **Dvigatel gistogrammasi bilan solishtirish** tugmasi o'quv gistogrammasi ustiga dvigatel hisoblagan gistogrammani ikkinchi rangda chizadi.
 
+### 4.6. Fizik chegara va MCM qarori
+
+Ba'zi kattaliklar fizik chegaraga ega: tozalik 100 % dan oshmaydi, konsentratsiya manfiy bo'lmaydi. Natija shunday chegaraga yaqin bo'lsa, normal yoki t-taqsimotga asoslangan y ± U oralig'i chegaradan tashqariga chiqishi mumkin — bunda GUM natijasini Monte-Karlo bilan tekshirish kerak (JCGM 101:2008 §5.7, §5.8).
+
+- **Natija** ekranida, **Hisob sozlamalari** kartasida **Fizik chegara** maydonlari bor: quyi va yuqori chegara. Bu — **o'lchanuvchi Y ning** chegarasi, **Y birligida** (kirish kattaliklariniki emas). Ikkalasi ham ixtiyoriy; ikkalasi berilsa quyi chegara yuqorisidan kichik bo'lishi kerak.
+- Chegara berilgan va |y − chegara| < U bo'lsa, dastur Monte-Karlo tekshiruvini talab qiladi va uni avtomatik boshlaydi. Tekshiruv bajarilmagan bo'lsa, hisobot "QORALAMA" belgisi bilan chiqadi.
+- Chegara **faqat shu qarorga** ta'sir qiladi: y, u_c, U va k o'zgarmaydi; natija ham, Monte-Karlo namunalari ham chegarada kesilmaydi.
+- y chegaradan tashqarida bo'lsa, ogohlantirish chiqadi — kiritilgan chegarani va ma'lumotni tekshiring.
+- Hisobotda bitta satr chiqadi: "Fizik chegara: [quyi; yuqori] — JCGM 101:2008 §5.7". Chegara hisob fayliga (JSON) yoziladi.
+- Shablon chegaraning standart qiymatini berishi mumkin; siz kiritgan qiymat ustun. Tasdiqlangan shablon sozlamalarni qulflagan bo'lsa, maydon o'zgartirilmaydi.
+- Regressiya, top-down va maxsus rejimlarga qo'llanilmaydi.
+
 ## 5. Ko'p chiqishli va oshkor bo'lmagan modellar (JCGM 102:2011)
 
 ### 5.1. Bir nechta chiqish kattaligi
@@ -258,6 +270,7 @@ Gistogramma hisob fayliga (JSON) eksport qilinmaydi va bosma hisobotda chiqmaydi
 - Har bir chiqishning U qiymati — alohida, o'z bir o'lchovli qoidasi bilan.
 - Birgalikdagi qamrov faqat **Qamrov sohasi** orqali beriladi: ellips yoki ellipsoid (k_p) va to'g'ri burchakli soha (k_q) — JCGM 102:2011 §6.5. Ikki chiqishda ellips chizmasi ko'rsatiladi.
 - Bitta chiqishli hisobning natijasi va hisob yo'li o'zgarmagan.
+- MCM qarori (4.6-band) har bir chiqish uchun alohida chiqariladi; **Fizik chegara** ham har chiqish uchun alohida kiritiladi. Biror chiqishda Monte-Karlo talab qilinsa, ko'p o'lchovli Monte-Karlo avtomatik boshlanadi va holati natija ustidagi nishonda ko'rsatiladi; bajarilmagan bo'lsa, hisobot "QORALAMA" belgisi bilan chiqadi.
 - Ko'p o'lchovli Monte-Karlo ham bor (JCGM 102:2011 §7). Ikki chiqishda Monte-Karlo natijasidan **Eng kichik qamrov sohasi (yaqinlashuv)** ham ko'rsatiladi.
 
 ### 5.2. Oshkor bo'lmagan model
@@ -266,7 +279,7 @@ h(Y, X) = 0 ko'rinishidagi model (JCGM 102:2011 §6.3) qo'llab-quvvatlanadi, lek
 
 ### 5.3. Cheklovlar
 
-- Oshkor bo'lmagan model uchun Monte-Karlo yo'q: dastur jimgina chiziqlashtirmaydi, xato beradi.
+- Oshkor bo'lmagan model uchun Monte-Karlo yo'q: dastur jimgina chiziqlashtirmaydi, xato beradi. MCM qarori (4.6-band) bunday modelda Monte-Karlo ni talab qilsa, natija ekranida "MCM talab qilinadi — oshkormas modelda yo'q" holati ko'rsatiladi va hisobot "QORALAMA" belgisi bilan chiqadi (bloklanmaydi); nochiziqlilik sharti bu modelda baholanmaydi — hisobotda shunday yoziladi.
 - Eng kichik qamrov sohasi — faqat ikki chiqish uchun.
 - Ko'p chiqish va ko'p kalibrlash nuqtasi birga bo'lsa, yagona k yo'q; birgalikdagi qamrov har bir nuqta uchun alohida.
 - Chiqishlar korrelyatsiyasi bo'yicha linter chegarasi (|r| > 0,5) egasi tasdig'ini kutmoqda.

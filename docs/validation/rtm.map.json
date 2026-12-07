@@ -4727,6 +4727,70 @@
   "status": "manual",
   "note": "matn mazmuni — loyiha: yurist tasdig'ini kutadi (sahifa boshida belgi); tuzilma va uch til avtomatik tekshiriladi"
  },
+ "REQ-AUD-011": {
+  "code": [
+   "src/engine/mcm-decision.js::physicalBoundsOf",
+   "src/engine/evaluate.js::evaluate",
+   "src/engine/linter/rules/pb01-physical-bounds.js",
+   "src/report/sections.js::createSections",
+   "src/js/report.js"
+  ],
+  "tests": [
+   "tests/engine/mcm-decision.test.js",
+   "tests/ui/bounds.test.js",
+   "tests/report/draft.test.js",
+   "tests/validation/snapshot.test.js"
+  ],
+  "status": "verified",
+  "note": "loyiha qoidasi (egasi topshirig'i 2026-12-07) — me'yoriy manbada son yo'q; `cases-snapshot --compare --ignore '(^|\\.)mcm(\\.|$)'` 91 / 91; test:screens --only=bounds (uz — vergul, en — nuqta)"
+ },
+ "REQ-AUD-012": {
+  "code": [
+   "src/engine/mcm-decision.js::mcmForUsedInputs",
+   "src/engine/mcm-decision.js::mcmRequired",
+   "src/engine/multivariate/lpu.js",
+   "src/report/forms.js::draftReasons",
+   "src/js/report.js"
+  ],
+  "tests": [
+   "tests/engine/mcm-decision.test.js",
+   "tests/ui/bounds.test.js",
+   "tests/report/draft.test.js"
+  ],
+  "status": "verified",
+  "note": "JCGM 102:2011 §9.2.2 holati + chiqishga xos chegara; jsdom da soxta bajaruvchi, haqiqiy Web Worker — test:screens --only=bounds"
+ },
+ "REQ-AUD-013": {
+  "code": [
+   "src/engine/mcm-decision.js::mcmUnevaluated",
+   "src/engine/mcm-decision.js::mcmUnsupported",
+   "src/engine/multivariate/implicit.js",
+   "src/engine/linter/rules/m05-mcm-required.js",
+   "src/report/forms.js::draftReasons"
+  ],
+  "tests": [
+   "tests/engine/mcm-decision.test.js",
+   "tests/ui/bounds.test.js",
+   "tests/report/draft.test.js"
+  ],
+  "status": "verified",
+  "note": "JCGM 102:2011 §9.5 holatlari; oshkormas model uchun MCM qilinmagan (KL-187) — (a) sharti baholanmaydi"
+ },
+ "REQ-AUD-014": {
+  "code": [
+   "schemas/methodology.schema.json",
+   "src/templates/interpreter.js::buildState",
+   "src/templates/interpreter.js::checkTemplate",
+   "src/templates/interpreter.js::detachState",
+   "src/ui/tpl/outputs.js::setBound"
+  ],
+  "tests": [
+   "tests/templates/bounds.test.js",
+   "tests/templates/outputs-editor.test.js"
+  ],
+  "status": "verified",
+  "note": "sintetik sonlar (qoida / tenglik testi); ichki shablonlar xeshi o'zgarmagan (`validate:templates`)"
+ },
  "REQ-UXF-001": {
   "code": [
    "src/js/app.js",
