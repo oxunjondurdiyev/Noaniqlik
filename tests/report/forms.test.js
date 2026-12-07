@@ -342,8 +342,10 @@ test('src/report/ sof: DOM, global obyekt, brauzer xotirasi va tarmoq yo\'q', ()
 
 test('rekvizitlar faqat brauzerda: laboratoriya — localStorage, hujjat va shaxsga tegishli maydonlar — sessionStorage; Firebase / tarmoqqa yozilmaydi', () => {
   const ui = read('src/ui/report/app.js');
-  assert.match(ui, /write\(window\.localStorage, LAB_KEY, \{ \.\.\.lab, form, formChosen \}\)/);   // P22-6a: + "o'zi tanlagan" belgisi (shaxsiy ma'lumot emas)
-  assert.match(ui, /write\(window\.sessionStorage, DOC_KEY, doc\)/);
+  // P22-9: xotiraga murojaat try ichida (write('localStorage' | 'sessionStorage', …)); ilova belgisi faqat sessiya yozuvida
+  assert.match(ui, /write\('localStorage', LAB_KEY, \{ \.\.\.lab, form, formChosen \}\)/);   // P22-6a: + "o'zi tanlagan" belgisi (shaxsiy ma'lumot emas)
+  assert.match(ui, /write\('sessionStorage', DOC_KEY, docRecord\(doc\)\)/);
+  assert.deepEqual(ui.match(/write\('localStorage'[^)]*\)/g), ["write('localStorage', LAB_KEY, { ...lab, form, formChosen })"]);
   assert.ok(!/firebase|firestore|DB\.|AuthManager|XMLHttpRequest|sendBeacon|WebSocket/i.test(ui.replace(/\/\*[\s\S]*?\*\//g, '')));
   // P13: bu modulda fetch yo'q — build identifikatori window.UCBuild dan (src/ui/build/watcher.js: faqat shu saytdagi
   // ikki statik fayl — build.json va dvigatel xeshi; ma'lumot yuborilmaydi)
@@ -355,7 +357,7 @@ test('rekvizitlar faqat brauzerda: laboratoriya — localStorage, hujjat va shax
   assert.ok(!/method:|body:|POST|sendBeacon|XMLHttpRequest|WebSocket/.test(watcher));
   assert.ok(!/onclick=|javascript:/.test(ui));
   // hisob JSON eksporti va xeshiga rekvizitlar kirmaydi
-  assert.ok(!/requisites|labName|customer/.test(read('src/io/calc-json.js')));
+  assert.ok(!/requisites|labName|customer|explainAnnex|annex/.test(read('src/io/calc-json.js')));
 });
 
 /* ─── P22-6a (VAL-03): laboratoriya turi → standart hisobot shakli ─── */

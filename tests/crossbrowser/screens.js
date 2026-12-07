@@ -26,8 +26,10 @@
      • P22-6b (audit UX-14, UX-16): kirish sahifasi (auditoriya bo'yicha 3 blok) va birinchi kirish yo'riqnomasi (4 qadam) —
        tests/crossbrowser/onboarding-cases.js; alohida toza kontekstlarda. Asosiy ekran testlari `uc_tour_v1 = 'done'` bilan
        boshlanadi (aks holda dialog ularni to'sadi). Faqat shu qism: `--only=onboarding` (uch brauzerda arzon ishlaydi).
+     • P22-9: "Tushuntirish" bosma hisobotga ixtiyoriy ilova — tests/crossbrowser/annex-cases.js (uz, 1440×900): oynadagi
+       belgi, A4 ko'rinish va bosma emulyatsiyasi (ilova alohida sahifada, pastki qism ko'rinadi). Faqat shu qism: `--only=annex`.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
-     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding] */
+     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -36,6 +38,7 @@ import { startServer } from './server.js';
 import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
 import { TYPEB_CASES, showTypeB } from './typeb-cases.js';
 import { runOnboarding, knownConsoleBrowsers } from './onboarding-cases.js';
+import { runAnnex } from './annex-cases.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -44,8 +47,8 @@ const OUT = path.resolve(a.out || '_screens');
 const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter(Boolean);
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
-const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi
-if (!['', 'main', 'onboarding'].includes(ONLY)) { console.error(`--only=${ONLY}: main yoki onboarding bo'lishi kerak`); process.exit(2); }
+const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi; 'annex' — P22-9 qismi
+if (!['', 'main', 'onboarding', 'annex'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding yoki annex bo'lishi kerak`); process.exit(2); }
 // Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
 const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
@@ -269,8 +272,10 @@ async function run(name, playwright, server) {
   const browser = await playwright[name].launch(launch);
   try {
     // P22-6b: kirish sahifasi va yo'riqnoma — alohida toza kontekstlarda (yo'riqnoma belgisi yo'q)
-    if (ONLY !== 'main') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
-    for (const [w, h] of (ONLY === 'onboarding' ? [] : SIZES)) for (const theme of THEMES) {
+    // P22-9: "Tushuntirish" ilovasi — A4 ko'rinish va bosma emulyatsiyasi (uz, 1440×900)
+    if (ONLY === '' || ONLY === 'annex') await runAnnex({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
+    if (ONLY === '' || ONLY === 'onboarding') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
+    for (const [w, h] of (ONLY === '' || ONLY === 'main' ? SIZES : [])) for (const theme of THEMES) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
       // P22-6b: asosiy ekran testlari yo'riqnoma ko'rsatilgan holatdan boshlanadi (uc_tour_v1 = 'done') — dialog ularni to'smaydi
       await ctx.addInitScript(t => { try { localStorage.setItem('uc_theme', t); localStorage.setItem('uc_lang', 'uz'); localStorage.setItem('uc_tour_v1', 'done'); } catch (_) { /* */ } }, theme);
@@ -876,7 +881,7 @@ function hoverContrastInPage({ sel, index, tokenNames }) {
   return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), colors, tokens, nu: !!nuEl, nuRatio };
 }
 
-fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour'], results, ok: problems.length === 0 }, null, 2));
+fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour', 'annex-single', 'annex-multi'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
 { const kb = knownConsoleBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32, P22-6b)`); }

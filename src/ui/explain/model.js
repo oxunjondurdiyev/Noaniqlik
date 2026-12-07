@@ -14,13 +14,15 @@
 ═══════════════════════════════════════════════════════════════ */
 import { findingText } from '../../report/findings.js';
 import { roundHalfAway } from '../../report/rounding.js';
-import { localizeNumber } from '../../report/number-format.js';
+import { localizeNumber, localizeList } from '../../report/number-format.js';
 
 /* P22-6a: o'nlik ajratgich — explain() chaqiruvi davomida (opts.decimalSep; standart '.'). Sinxron va qayta kirishsiz. */
 let SEP = '.';
 const L = s => localizeNumber(s, SEP);
 
-const put = (text, map) => Object.entries(map).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), String(text));
+/* P22-9: vergul rejimida qolipdagi sonlar ro'yxati ajratgichi ';' ("A tur 62,4 %; B tur 37,6 %") — localizeList QOLIPGA
+   (o'rinbosarlar qo'yilishidan OLDIN) qo'llanadi: foydalanuvchi matni (manba nomi) o'zgarmaydi; nuqta rejimida — aynan. */
+const put = (text, map) => Object.entries(map).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), localizeList(String(text), SEP));
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const pct1 = v => L(roundHalfAway(v, 1).toFixed(1));
 const kText = k => L(Number(k).toFixed(2));
@@ -187,6 +189,8 @@ export function explain(result, spec, opts = {}) {
     if (!r || typeof r !== 'object' || r.error) return;
     if (r.mode === 'MULTIVARIATE' && Array.isArray(r.results)) {                 // ko'p chiqishli: har bir chiqish alohida
       r.results.forEach((x, j) => { if (x && !x.error) items.push(...scoped(gumItems(x, spec, t, null), [scope, str(x.symbol || (r.symbols || [])[j])].filter(Boolean).join(' / '))); });
+      // P22-9 (egasi qarori 2026-12-03): chiqishlar orasidagi korrelyatsiya bandlarda yoritilmaydi — matritsaga yo'llanma
+      if (r.results.length > 1) items.push(...scoped([{ code: 'outputs_correlation_scope', level: 'info', text: t('ex_mv_corr') }], scope));
       items.push(...scoped(findingItems(r, spec, t), scope));
       return;
     }
