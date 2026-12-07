@@ -129,3 +129,140 @@ test('byudjet: νᵢ ustuni (kichik ν belgilanadi), ulush chizig\'i SVG (uslub 
   assert.ok(Math.abs(pr[pr.length - 1].cumulative - r.budget.reduce((a, b) => a + b.share, 0)) < 1e-9);
   assert.equal(frag(S.budgetPareto(r)).querySelectorAll('.pareto-row').length, pr.length);
 });
+
+/* ── P16b: MCM gistogrammasi tasmada (dvigatel opsiyasi `histogram`; Ref: JCGM 101:2008 §7.5.2; parametrlar — E.HISTOGRAM) ── */
+const crypto = require('node:crypto');
+const { ribbonHistogram } = require('../../src/report/ribbon.js');
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const presetOf = id => require(`../cases/excel/${id}.json`).modelSpec;
+
+test('P16b: gistogrammasiz natijada tasma SVG si bayt darajasida avvalgidek (asos: 7ae54dd — P16b dan oldingi ribbon.js)', () => {
+  // Barmoq izlari P16b o'zgarishidan OLDINGI ribbon.js dan olingan (o'sha kirishlar) — "o'tsin" deb yangilanmaydi
+  const BASE = [
+    [{ y: 1, uc: 0.05, U: 0.0999 }, 'f11f9928596b44871f0ead9a24633f228f6e4b6f27bd493deff420be53d3290e'],
+    [{ y: -0.125, uc: 0.2, U: 0.4, nf: s => s.replace('.', ',') }, 'b753116762bf5f586f36156130dfde9b897395720182baaf42093067af17267f'],
+    [{ y: 10, uc: 0.5, U: 1, mc: { low: 9.02, high: 10.97, symLow: 9.01, symHigh: 10.99, mean: 10.003, interval: 'shortest' } }, '3c00c2e6d45bdfb76761a6245ebc46960fc68480b028489d34e98ebfcb60d456'],
+    [{ y: 0.018, uc: 0.0083, U: 0.021, mc: { low: -0.0111, high: 0.0469, symLow: -0.0105, symHigh: 0.0475, mean: 0.0181 } }, 'b972beff01bd9375f00cf7d7334cd3e4f8763d8733e41f4442383bccc8d74d8a'],
+    [{ y: 5, uc: 1, U: 2, mc: { low: -4, high: 30, symLow: -2, symHigh: 33, mean: 7 } }, '4b883aad95eaafb520d2832f33c2a59ad7db532a7bfdf2b5cccd961d1a5b8d5a'],
+  ];
+  for (const [o, hash] of BASE) assert.equal(sha(ribbonSvg({ ...o, esc: escHtml, labels: LABELS })), hash, JSON.stringify(o));
+  // haqiqiy dvigatel natijasi: histogram: false va true — gistogramma bo'lmasa chizma bir xil; yaroqsiz gistogramma e'tiborsiz
+  const s = presetOf('excel-gas-p2'), r = E.evaluate(s);
+  const plain = E.monteCarlo(s, { mode: 'fixed', M: 50000 }), withH = E.monteCarlo(s, { mode: 'fixed', M: 50000, histogram: true });
+  const svg = mc => ribbonSvg({ y: r.y, uc: r.uc, U: r.U, roundUp: r.roundUp, mc, esc: escHtml, labels: { ...LABELS, hist: 'gistogramma' } });
+  const { histogram, ...stripped } = withH;
+  assert.equal(svg(stripped), svg(plain));
+  assert.notEqual(svg(withH), svg(plain));
+  for (const bad of [null, {}, { ...histogram, counts: [1, 2] }, { ...histogram, width: 0 }, { ...histogram, M: 0 }, { ...histogram, lo: NaN }]) {
+    assert.equal(svg({ ...plain, histogram: bad }), svg(plain));
+    assert.equal(ribbonHistogram({ y: r.y, uc: r.uc, U: r.U, mc: { ...plain, histogram: bad } }), null);
+  }
+});
+
+test('P16b: gistogramma bilan — ≤ 100 ta <rect>, zichlik egri chiziq bilan bitta o\'qda, aria-label / <title>, uslub atributisiz; koordinatalar nuqta bilan', () => {
+  const s = presetOf('excel-gas-p2'), r = E.evaluate(s);
+  const mc = E.monteCarlo(s, { mode: 'fixed', M: 200000, histogram: true });
+  const h = mc.histogram, hgt = RIBBON.BASE - RIBBON.TOP;
+  const lay = ribbonHistogram({ y: r.y, uc: r.uc, U: r.U, mc });
+  const title = 'MCM gistogrammasi, M = 200 000, 100 katak';
+  const html = ribbonSvg({ y: r.y, uc: r.uc, U: r.U, roundUp: r.roundUp, mc, esc: escHtml, nf: x => x.replace(/(\d)\.(?=\d)/g, '$1,'), labels: { ...LABELS, hist: title } });
+  assert.ok(!/\sstyle=|<style|<script/.test(html));
+  const doc = frag(html);
+  const g = doc.querySelector('g.ribbon-mc-hist');
+  const rects = [...g.querySelectorAll('rect')];
+  assert.ok(rects.length > 20 && rects.length <= E.HISTOGRAM.bins, String(rects.length));
+  assert.equal(rects.length, lay.bars.length);
+  assert.equal(Number(g.getAttribute('data-ribbon-hist')), rects.length);
+  assert.equal(g.querySelector('title').textContent, title);
+  assert.equal(doc.querySelector('svg').getAttribute('aria-label'), LABELS.title + '. ' + title);
+  // sanoq: chizilgan + tashqarida = M; tashqarida ≥ under + over
+  assert.equal(lay.M, h.M);
+  assert.ok(lay.outside >= h.under + h.over);
+  assert.equal(Number(g.getAttribute('data-ribbon-hist-outside')), lay.outside);
+  // koordinatalar: nuqta bilan (nf dan o'tmaydi), chizma ichida; ustun balandligi = hgt · zichlik / o'q maksimumi
+  const peakN = 1 / (r.uc * Math.sqrt(2 * Math.PI)), dAxis = Math.max(peakN, lay.dMax);
+  rects.forEach((el, i) => {
+    for (const a of ['x', 'y', 'width', 'height']) assert.match(el.getAttribute(a), /^\d+(\.\d+)?$/);
+    const x = Number(el.getAttribute('x')), w = Number(el.getAttribute('width')), hh = Number(el.getAttribute('height'));
+    assert.ok(x >= 8 - 0.01 && x + w <= RIBBON.W - 8 + 0.01 && w > 0);
+    assert.ok(Math.abs(hh - hgt * lay.bars[i].d / dAxis) < 0.006);
+    assert.ok(Math.abs(Number(el.getAttribute('y')) + hh - RIBBON.BASE) < 0.011);
+    assert.ok(hh <= hgt + 0.006);
+  });
+  // eng baland element (egri chiziq cho'qqisi yoki ustun) ajratilgan balandlikka teng
+  const curveTop = Math.min(...doc.querySelector('.ribbon-curve').getAttribute('d').split(/[ML]/).filter(Boolean).map(p => Number(p.trim().split(' ')[1])));
+  const barTop = Math.min(...rects.map(el => Number(el.getAttribute('y'))));
+  assert.ok(Math.abs(Math.min(curveTop, barTop) - RIBBON.TOP) < 0.011);
+  assert.ok(Math.abs((RIBBON.BASE - curveTop) - hgt * peakN / dAxis) < 0.011);
+  // zichlik: Σ (d · katak kengligi) = chizilgan ulush
+  const drawn = h.counts.reduce((a, c) => a + c, 0) - (lay.outside - h.under - h.over);
+  assert.ok(Math.abs(lay.bars.reduce((a, b) => a + b.d * h.width, 0) - drawn / h.M) < 1e-9);
+  assert.ok(doc.querySelector('.ribbon-mc-hist-line').getAttribute('d').startsWith('M'));
+});
+
+test('P16b: og\'ir dumli misol (zichlik etaloni — MCM chegaraga yetadigan holat) — chizma kesilmaydi, tashqaridagilar sanaladi', () => {
+  // excel-density — R-29 dagi mc_not_converged holati; excel-gas-p2 — A tur ν kichik: 0,05–99,95 % oralig'i ≈ ±9·U (chizmadan keng)
+  for (const id of ['excel-density', 'excel-gas-p2']) {
+    const s = presetOf(id), r = E.evaluate(s);
+    const mc = E.monteCarlo(s, { mode: 'fixed', M: 200000, histogram: true });
+    assert.equal(mc.error, undefined, id);
+    const lay = ribbonHistogram({ y: r.y, uc: r.uc, U: r.U, mc });
+    const doc = frag(ribbonSvg({ y: r.y, uc: r.uc, U: r.U, roundUp: r.roundUp, mc, esc: escHtml, labels: { ...LABELS, hist: 'h' } }));
+    const rects = [...doc.querySelectorAll('.ribbon-mc-hist rect')];
+    assert.ok(rects.length > 5 && rects.length <= 100, id);
+    for (const el of rects) {
+      const x = Number(el.getAttribute('x')), w = Number(el.getAttribute('width')), y = Number(el.getAttribute('y')), hh = Number(el.getAttribute('height'));
+      assert.ok(x >= 7.99 && x + w <= RIBBON.W - 7.99, `${id}: x = ${x}, w = ${w}`);
+      assert.ok(y >= RIBBON.TOP - 0.011 && y + hh <= RIBBON.BASE + 0.011, id);
+    }
+    const h = mc.histogram;
+    assert.ok(h.under > 0 && h.over > 0, id);
+    assert.ok(lay.outside >= h.under + h.over && lay.outside < h.M, id);
+    if (id === 'excel-gas-p2') assert.ok(lay.outside > h.under + h.over && rects.length < 100, 'chizmadan tashqaridagi kataklar sanaladi');
+  }
+  // sun'iy holat: gistogramma oralig'i chizmadan ancha keng — chetdagi kataklar chizilmaydi va `outside` ga qo'shiladi
+  const wide = { bins: 4, lo: -100, hi: 100, width: 50, counts: [10, 40, 40, 10], under: 1, over: 2, M: 103, pLow: 0.0005, pHigh: 0.9995 };
+  const o = { y: 0, uc: 1, U: 2, mc: { low: -2, high: 2, symLow: -2, symHigh: 2, mean: 0, histogram: wide } };
+  const lw = ribbonHistogram(o);
+  assert.deepEqual([lw.bars.length, lw.outside], [2, 1 + 2 + 10 + 10]);
+  for (const b of lw.bars) assert.ok(b.x >= 8 && b.x + b.w <= RIBBON.W - 8);
+});
+
+test('P16b: heroCard — legenda: M (vergul rejimida U+202F), katak soni, kvantillar va "Oraliqdan tashqarida: N (… %)" — o\'nlik ajratgich bilan; gistogrammasiz MCM — izoh', () => {
+  const s = presetOf('excel-gas-p2'), r = E.evaluate(s);
+  const mc = E.monteCarlo(s, { mode: 'fixed', M: 200000, histogram: true });
+  const lay = ribbonHistogram({ y: r.y, uc: r.uc, U: r.U, mc });
+  const pctText = (lay.outside / lay.M * 100).toFixed(2);
+  for (const [sep, M, p, pl, ph] of [[',', '200 000', pctText.replace('.', ','), '0,05', '99,95'], ['.', (200000).toLocaleString(), pctText, '0.05', '99.95']]) {
+    const S = createSections({ ...env, decimalSep: sep, acceptances: () => ({}), canAccept: () => false, lab: () => null });
+    const html = S.heroCard(r, { mc });
+    assert.ok(!/\sstyle=/.test(html));
+    const hero = frag(html);
+    const lg = hero.querySelector('[data-ribbon-hist-legend]').textContent;
+    assert.ok(lg.includes(`M = ${M}`) && lg.includes('100 ta teng katak') && lg.includes(`${pl} % va ${ph} %`), lg);
+    const out = hero.querySelector('span[data-ribbon-hist-outside]');
+    assert.equal(out.textContent, `Oraliqdan tashqarida: ${sep === ',' ? String(lay.outside).replace(/\B(?=(\d{3})+$)/g, ' ') : lay.outside.toLocaleString()} (${p} %).`);
+    assert.equal(out.getAttribute('data-ribbon-hist-outside'), String(lay.outside));              // data-* — nuqta bilan, mahalliylashtirilmagan
+    assert.equal(hero.querySelector('svg.ribbon').getAttribute('aria-label').endsWith(`MCM gistogrammasi, M = ${M}, 100 katak`), true);
+    assert.ok(hero.querySelectorAll('.ribbon-mc-hist rect').length > 20);
+    assert.equal(hero.querySelector('[data-ribbon-nohist]'), null);
+    // eski saqlangan MCM (gistogrammasiz): chizilmaydi, xato yo'q, izoh bor
+    const { histogram, ...old } = mc;
+    const oldHero = frag(S.heroCard(r, { mc: old }));
+    assert.equal(oldHero.querySelector('.ribbon-mc-hist'), null);
+    assert.equal(oldHero.querySelector('[data-ribbon-hist-legend]'), null);
+    assert.equal(oldHero.querySelector('[data-ribbon-nohist]').textContent, DICT.uz.rb_legend_nohist);
+    assert.ok(oldHero.querySelector('[data-ribbon-interval="mc-shortest"]'));
+    // MCM siz: gistogramma ham, izoh ham yo'q
+    const none = frag(S.heroCard(r, {}));
+    assert.equal(none.querySelector('.ribbon-mc-hist, [data-ribbon-nohist], [data-ribbon-hist-legend]'), null);
+  }
+});
+
+test('P16b: uslub — ustunlar va chiziq faqat sinflar / tokenlar bilan (results.css); chiziq rangi --c-green (kontrast tests/ui/contrast.test.js da ≥ 4,5:1)', () => {
+  const css = read('src/css/results.css');
+  assert.match(css, /\.ribbon-mc-hist rect\s*\{[^}]*fill: var\(--c-green-soft\)/);
+  assert.match(css, /\.ribbon-mc-hist-line\s*\{[^}]*stroke: var\(--c-green\)/);
+  const src = read('src/report/ribbon.js');
+  assert.ok(!/style=|cssText|#[0-9a-fA-F]{6}\b|rgba?\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
+});
