@@ -237,7 +237,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P18** | M9 — tibbiy laboratoriya: ISO/TS 20914:2019 bo'yicha validatsiya va kengaytirish (pastda) | **bajarildi (2026-11-23, ENGINE 2.12.0)** |
 | **P19** | M8 — mikrobiologiya, ISO 19036 (loyiha hujjatidagi "P17" prompti); hozirgi holat — BETA, KL-079 | rejalashtirilgan |
 | **P20** | Audit (21.11.2026) bo'yicha P0 tuzatishlar — pastda | **bajarildi (2026-11-21)** |
-| **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | rejalashtirilgan |
+| **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | **bajarildi (2026-12-07, ENGINE 2.16.0)** — LPU bilan solishtirish ko'rinishi; Table A1.3, A2.3, A3.3 bilan verified |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
 | **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
 | **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0), P22-3 (2026-11-30), P22-7 (2026-11-30), P22-4 (2026-12-01), P22-5 (2026-12-01), P22-6a (2026-12-02), P22-6b (2026-12-03) bajarildi |
