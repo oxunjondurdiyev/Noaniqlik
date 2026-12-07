@@ -170,7 +170,7 @@
 |---|---|---|---|---|
 | KL-140 | Konsol amallari (qoidalarni joylash, Auth'ni yoqish, claim, migratsiya) egasi tomonidan bajariladi; bajarilmaguncha Firestore eng yomon holatda (ochiq) deb hisoblanadi | egasi qadami | `CLAUDE.md` (P02); RISKS R-S1; `docs/SECURITY_SETUP.md` | — |
 | KL-141 | Eski super-admin paroli git tarixida; eski xodim parollari oshkor deb hisoblanadi | qoldiq xavf | RISKS R-S2, R-S3; `docs/SECURITY_SETUP.md` §11 | qayta ishlatilmaydi; yangi parollar |
-| KL-142 | CSP: `style-src 'unsafe-inline'` qolgan; Google Fonts tashqi; `frame-ancestors` meta'da ishlamaydi | qoldiq xavf | RISKS P02 natijasi (R-S5, R-14) | — |
+| KL-142 | CSP: `style-src 'unsafe-inline'` — olib tashlangan (XAV-01, 2026-12-07; faqat build paytida yaratiladigan skriptsiz hujjatlarda o'z CSP si ichida qolgan); Google Fonts tashqi; `frame-ancestors` meta'da ishlamaydi | qoldiq xavf | RISKS P02 natijasi (R-S5, R-14) | — |
 | KL-143 | Trial hisoblagichi va xodimlar limiti mijoz tomonda (Spark tarifi, Cloud Functions'siz); Click / Payme merchant ID lari to'ldirilmagan | qoldiq xavf | RISKS R-15 | — |
 | KL-144 | Shaxsiy ma'lumotlarni O'zbekistondagi serverga ko'chirish zaruriyati O'RQ-1125 (26.03.2026) bo'yicha yuridik qayta baholanadi | rejalashtirilgan (P15) | `CLAUDE.md`; `docs/DATA_RESIDENCY.md` | — |
 
