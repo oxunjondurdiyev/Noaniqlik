@@ -84,6 +84,10 @@ jobs:
         id: annex
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=annex --browsers=firefox,webkit --out=_screens/annex
+      - name: Admin, superadmin va auth qismlari, CSP buzilishi nazorati — Firefox va WebKit (XAV-01; Chromium yuqoridagi qadamda)
+        id: admin
+        continue-on-error: true
+        run: node tests/crossbrowser/screens.js --only=admin --browsers=firefox,webkit --out=_screens/admin
       - name: Skrinshotlarni artifact sifatida saqlash (egasi kontsept bilan solishtiradi)
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,3 +115,4 @@ jobs:
           test "${{ steps.screens.outcome }}" = "success"
           test "${{ steps.onboarding.outcome }}" = "success"
           test "${{ steps.annex.outcome }}" = "success"
+          test "${{ steps.admin.outcome }}" = "success"
