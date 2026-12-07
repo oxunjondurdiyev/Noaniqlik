@@ -127,6 +127,77 @@ test('ko\'p nuqtali hisobot: nuqta bilan saqlangan MCM natijasi hisobga olinadi;
   assert.deepEqual([...d.querySelectorAll('[data-mcm-status]')].map(x => x.dataset.mcmStatus), ['validated', 'pending']);
 });
 
+/* P24 — vektor (ko'p chiqishli) va oshkormas model: QORALAMA sharti. Misollar — JCGM 102:2011 §9.2.2 va §9.5
+   (tests/cases/jcgm102/); chegara qiymati qoidani ishga tushirish uchun (|y − chegara| < U), manba qiymati emas. */
+test('P24 vektor hisobot (JCGM 102 §9.2.2 + chiqishga xos fizik chegara): MCM bajarilmagan / xato → QORALAMA sababi "mcm"; bajarilgach — "Yakuniy"; chegarasiz — yakuniy', () => {
+  const env = envOf('uz');
+  const S = createSections(env);
+  const load = id => JSON.parse(JSON.stringify(require('../cases/jcgm102/' + id + '.json').modelSpec));
+  const spec = load('jcgm102-9-2-2-guf');
+  const sreq = { ...REQ, receiptDate: '2026-11-19' };
+  const build = (r, mc) => frag(FM.buildReport({ form: 'test_report', lang: 'uz', env, sections: S, requisites: sreq, mode: 'MULTIVARIATE',
+    bodyHTML: S.multivariateSection(r, { print: true, mc }), mcmItems: [{ r, mc }], footer: FOOT }));
+  const r0 = E.evaluate(spec);
+  assert.deepEqual(FM.draftReasons({ form: 'test_report', requisites: sreq, mode: 'MULTIVARIATE', mcmItems: [{ r: r0, mc: null }] }), []);
+  assert.equal(build(r0, null).querySelector('[data-report-draft]'), null);
+  assert.equal(build(r0, null).querySelector('[data-mcm-status]'), null, 'chegara ham, talab ham yo\'q — MCM bo\'limi chiqmaydi');
+  spec.state.outputs[1].settings = { physicalBounds: { lower: -1.5 } };
+  const r = E.evaluate(spec);
+  const miss = build(r, null);
+  assert.equal(miss.querySelector('[data-report-draft-reasons]').dataset.reportDraftReasons, 'mcm');
+  assert.ok(miss.querySelector('[data-finding="mcm_required"]'));
+  assert.equal(miss.querySelector('[data-mcm-status]').dataset.mcmStatus, 'pending');
+  assert.match(miss.querySelector('.mcm-reasons li').textContent, /^Y2: \(c\)/);
+  assert.match(miss.querySelector('[data-mcm-bounds]').textContent, /^Fizik chegara \(Y2\): \[-1\.5; \+∞\] 1 — JCGM 101:2008 §5\.7$/);
+  assert.match(miss.querySelector('tfoot [data-report-foot="status"]').textContent, /QORALAMA — talab qilingan MCM tekshiruvi bajarilmagan/);
+  assert.deepEqual(FM.draftReasons({ form: 'test_report', requisites: sreq, mode: 'MULTIVARIATE', mcmItems: [{ r, mc: { error: 'mc_nonnormal_correlation' } }] }), ['mcm'], 'egasi qarori 2026-12-07');
+  const mc = E.monteCarlo(spec, { mode: 'fixed', M: 20000 });
+  assert.ok(!mc.error, mc.error);
+  const ok = build(r, mc);
+  assert.equal(ok.querySelector('[data-report-draft]'), null);
+  assert.equal(ok.querySelector('[data-finding="mcm_required"]'), null);
+  assert.equal(ok.querySelector('tfoot [data-report-foot="status"]').dataset.reportFootStatus, 'final');
+  assert.match(ok.querySelector('tfoot [data-report-foot="status"]').textContent, /Yakuniy/);
+  // ko'p nuqtali vektor: har nuqta alohida — bittasida MCM yo'q bo'lsa QORALAMA
+  assert.deepEqual(FM.draftReasons({ form: 'test_report', requisites: sreq, mode: 'MULTIVARIATE', mcmItems: [{ r, mc }, { r, mc: null }] }), ['mcm']);
+  assert.deepEqual(FM.draftReasons({ form: 'test_report', requisites: sreq, mode: 'MULTIVARIATE', mcmItems: [{ r, mc }, { r, mc }] }), []);
+  // mcmItems berilmagan boshqa rejim — avvalgidek (MCM sharti qo'llanmaydi)
+  assert.deepEqual(FM.draftReasons({ form: 'test_report', requisites: sreq, mode: 'MULTIVARIATE' }), []);
+});
+
+test('P24 oshkormas model (JCGM 102 §9.5): MCM talab qilinsa — QORALAMA, ALOHIDA sabab mcm_unsupported (uch tilda), bloklanmaydi; talab qilinmasa — yakuniy va "(a) baholanmagan" izohi', () => {
+  const load = id => JSON.parse(JSON.stringify(require('../cases/jcgm102/' + id + '.json').modelSpec));
+  const sreq = { ...REQ, receiptDate: '2026-11-19' };
+  assert.deepEqual(FM.DRAFT_REASONS, ['requisites', 'mcm', 'mcm_unsupported']);
+  for (const lang of LANGS) {
+    const env = envOf(lang), S = createSections(env);
+    const build = r => frag(FM.buildReport({ form: 'test_report', lang, env, sections: S, requisites: sreq, mode: 'MULTIVARIATE',
+      bodyHTML: S.multivariateSection(r, { print: true, mc: null }), mcmItems: [{ r, mc: null }], footer: FOOT }));
+    const spec = load('jcgm102-9-5-3-several');
+    const plain = build(E.evaluate(spec));
+    assert.equal(plain.querySelector('[data-report-draft]'), null, lang);
+    assert.ok(plain.querySelector('[data-mcm-status="not_required"]').textContent.includes(env.t('mcm_unevaluated_a')), lang);
+    spec.state.implicit.unknowns[0].settings = { physicalBounds: { lower: 0.009 } };
+    const d = build(E.evaluate(spec));
+    assert.equal(d.querySelector('[data-report-draft-reasons]').dataset.reportDraftReasons, 'mcm_unsupported', lang);
+    assert.ok(d.querySelector('[data-report-draft]'), lang);
+    assert.equal(d.querySelector('[data-mcm-status]').dataset.mcmStatus, 'unsupported');
+    assert.ok(d.querySelector('[data-finding="mcm_unsupported"]'), lang);
+    assert.ok(d.querySelector('tfoot [data-report-foot="status"]').textContent.includes(env.t('rf_draft_reason_mcm_unsupported')), lang);
+    assert.notEqual(env.t('rf_draft_reason_mcm_unsupported'), 'rf_draft_reason_mcm_unsupported');
+  }
+});
+
+test('P24 bitta chiqishli hisobot: fizik chegara satri MCM bo\'limida (sonlar nf() orqali — vergul rejimida o\'nlik vergul); chegarasiz hisobot HTML\'i o\'zgarmagan', () => {
+  const b = JSON.parse(JSON.stringify(PLAIN)); b.state.settings.physicalBounds = { lower: 0, upper: 15.01 };
+  const d = report('uz', b, { mc: MC_OK });
+  assert.equal(d.querySelector('[data-mcm-bounds]').textContent, 'Fizik chegara: [0; 15.01] g — JCGM 101:2008 §5.7');
+  const env = { ...envOf('uz'), decimalSep: ',' };
+  const c = frag(FM.buildReport({ form: 'calibration_certificate', lang: 'uz', env, sections: createSections(env), requisites: REQ, mode: 'GUM', result: E.evaluate(b), snapshot: b.state, footer: FOOT, mc: MC_OK }));
+  assert.equal(c.querySelector('[data-mcm-bounds]').textContent, 'Fizik chegara: [0; 15,01] g — JCGM 101:2008 §5.7');
+  assert.equal(report('uz', PLAIN).querySelector('[data-mcm-bounds]'), null);
+});
+
 test('boshqa rejimlar (tayyor bo\'lim): MCM sharti qo\'llanmaydi, rekvizitlar sharti qo\'llanadi', () => {
   const env = envOf('uz');
   const base = { form: 'test_report', lang: 'uz', env, sections: createSections(env), mode: 'REGRESSION', bodyHTML: '<p>x</p>' };
