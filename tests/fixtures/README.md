@@ -29,3 +29,15 @@ Kutilgan qiymat yoki tolerans "o'tsin" deb o'zgartirilmaydi — mos kelmasa farq
 ## Litsenziyalangan ISO standartlari misollari (P23)
 
 `iso11352-2025/` (C.1, C.2), `iso21748-2017/` (C.1), `iso28037-2026/` (E.2.2, E.3.2) — egasi 2026-11-26 da olgan rasmiy nusxalardan ko'chirilgan **son qiymatlar** (`transcribed: owner, 2026-11-26`). Standart matni, PDF yoki skan repoda **yo'q va joylanmaydi** (litsenziya — xizmat doirasida foydalanish). Har faylda: `source` (standart shifri), `clause`, `formula` / `table`, `status`, `transcribed`; har qatorda `tol` (manbada ko'rsatilgan oxirgi xonaning ½ birligi; boshqa bo'lsa — `reason`). Qiymat yoki tolerans "o'tsin" deb o'zgartirilmaydi: farq — `discrepancy` belgisi + `tests/cases/DISCREPANCIES.md` + todo-test (hozir **D-24**, E.3.2). `status: "derived"` / `kind: "contrast"` qatorlari — manba qiymati emas (formuladan hosila yoki egasi hisobi), izohida yozilgan. Yordamchi: `tests/tools/iso-fixture.js`.
+
+## `quam2012/` — EURACHEM/CITAC QUAM:2012, Kragten jadvallari (P21)
+
+Manba — `docs/references/` dagi ochiq hujjat (EURACHEM/CITAC Guide CG 4, 3-nashr, 2012); ishlangan misollarning elektron jadvallari:
+
+| Fayl | Jadval | Bosma bet (PDF) | Model |
+|---|---|---|---|
+| `A1.3.json` | Table A1.3 | 40 (46) | `c = 1000 * m * P / V` |
+| `A2.3.json` | Table A2.3 | 49 (55) | NaOH eritmasini standartlash |
+| `A3.3.json` | Table A3.3 | 57 (63) | kislota-asos titrlash |
+
+Har faylda: `source`, `clause`, `table`, `page` (`print`, `pdf`), `status: "verified"`, `transcribed`, kirishlar (`cell`, `text`, `uCell`, `uText`) va kutilgan qiymatlar (`cell`, `path` — `kragten()` natijasidagi yo'l, `text` — manbada bosilgan ko'rinish, `tol` — oxirgi ko'rsatilgan xonaning ½ birligi). `tests/fixture-refs.test.js` tuzilmani, `text` ↔ `value` ↔ `tol` mosligini va (poppler bor bo'lsa) qiymatlarning PDF sahifasida borligini tekshiradi; hisob — `tests/engine/kragten.test.js`. Yordamchi — `tests/tools/quam-fixture.js`. Farqlar — `tests/cases/DISCREPANCIES.md` D-25. Qiymat yoki tolerans "o'tsin" deb o'zgartirilmaydi.

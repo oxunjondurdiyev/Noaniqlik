@@ -83,3 +83,5 @@ export { fCdf, fUpperTail, fCritical, tCriticalUpper, tUpperTail } from './stats
 export { varianceComponent, nonNegative, pooledSd } from './stats/anova.js';
 // P22-2: usul maslahatchisi — faqat tavsiya (hisobga ta'sir qilmaydi)
 export { suggestMethod, DATA_KINDS, ADVISOR_REASONS } from './method-advisor.js';
+// P21: Kragten usuli (QUAM:2012 Appendix E.2) — LPU bilan solishtirish ko'rinishi; evaluate() natijasiga tegmaydi
+export { kragten, KRAGTEN_REF, KRAGTEN_NOTE_REF, KRAGTEN_ERRORS, KRAGTEN_REASONS } from './kragten.js';
