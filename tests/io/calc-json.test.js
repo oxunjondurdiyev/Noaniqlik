@@ -137,3 +137,30 @@ test('P07b: oshkor bo\'lmagan model (state.implicit) — uc-calc/1 eksport → i
   }
   assert.equal(gumStateFromInput({ ...base, implicit: undefined }).state.implicit, undefined);
 });
+
+test('P16b: MCM gistogrammasi hisob hujjatiga (uc-calc/1) va xeshga kirmaydi — nuqtada saqlangan `mc` (gistogramma bilan / siz) eksportni o\'zgartirmaydi; eksport → import → qayta hisob bir xil', async () => {
+  const { gumDocParts } = require('../../src/io/calc-state.js');
+  const spec = require('../cases/excel/excel-gas-p2.json').modelSpec.state;
+  const mc = E.monteCarlo(spec, { mode: 'fixed', M: 20000, histogram: true });
+  assert.equal(mc.histogram.bins, 100);
+  const { histogram, ...mcOld } = mc;
+  const stateOf = pointMc => ({ ...JSON.parse(JSON.stringify(spec)), combined: E.evaluate(spec),
+    points: [{ id: 'pt_1', label: '10 %', snapshot: JSON.parse(JSON.stringify(spec)), result: E.evaluate(spec), acceptances: {}, ...(pointMc ? { mc: pointMc } : {}) }] });
+  const docOf = async st => {
+    const p = gumDocParts(st, E.evaluate);
+    // UI (src/ui/io/app.js::docFromParts) hujjatni aynan shu qismlardan quradi — `mc` uzatilmaydi
+    return J.buildCalcDoc({ id: 'calc-p16b', createdAt: '2026-12-07T00:00:00.000Z', input: p.input, result: p.result, points: p.points, acceptances: {} });
+  };
+  const [none, old, withH] = [await docOf(stateOf(null)), await docOf(stateOf(mcOld)), await docOf(stateOf(mc))];
+  const text = J.serializeCalcDoc(withH);
+  assert.ok(!/histogram|"counts"|"under"|"mcHalf"/.test(text));
+  assert.equal(text, J.serializeCalcDoc(none));
+  assert.deepEqual([withH.hash, old.hash], [none.hash, none.hash]);
+  // buildCalcDoc nuqtaning faqat belgilangan maydonlarini oladi: `mc` berilsa ham hujjatga tushmaydi
+  const forced = await J.buildCalcDoc({ id: 'calc-p16b', createdAt: '2026-12-07T00:00:00.000Z', input: none.input, result: E.evaluate(spec), acceptances: {},
+    points: gumDocParts(stateOf(mc), E.evaluate).points.map(p => ({ ...p, mc })) });
+  assert.equal(forced.hash, none.hash);
+  const parsed = await J.parseCalcDoc(text);
+  assert.equal(parsed.ok, true);
+  assert.deepEqual(J.reproduce(parsed, E.evaluate, E.ENGINE_VERSION), { identical: true, main: true, points: [true], sameEngine: true, maxRel: 0, close: false });
+});

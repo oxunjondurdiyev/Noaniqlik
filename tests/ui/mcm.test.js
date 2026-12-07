@@ -68,6 +68,7 @@ test('density hisobidan keyin MCM avtomatik boshlanadi: adaptiv, n_dig = 2, §8 
   w.appState.set({ combined: r });                                            // "Hisoblash" tugmasi shuni qiladi
   assert.equal(mc.calls.length, 1, 'MCM avtomatik boshlandi');
   assert.deepEqual([mc.calls[0].opts.mode, mc.calls[0].opts.nDig, mc.calls[0].opts.validation], ['adaptive', 2, true]);
+  assert.equal(mc.calls[0].opts.histogram, true, 'P16b: natija ekranidagi MCM gistogramma bilan chaqiriladi');
   const doc = w.document;
   let st = doc.querySelector('#results-content [data-mcm-status]');
   assert.equal(st.dataset.mcmStatus, 'running');
@@ -182,4 +183,36 @@ test('worker moduli yuklanmagan (juda eski brauzer): avtomatik boshlanmaydi (aso
   assert.equal(w.document.querySelector('[data-mcm-status]').dataset.mcmStatus, 'pending');
   assert.match(read('src/storage/index.js'), /autoMcm: true,/);
   assert.match(read('src/ui/tpl/app.js'), /id="lab-autoMcm"/);
+});
+
+test('P16b: MCM natijasidagi gistogramma tasmada chiziladi va nuqta bilan saqlanadi; gistogrammasiz MCM natijasi — avvalgidek (xatosiz, ustunsiz)', async () => {
+  const mc = fakeMc();
+  const w = page(densityState(), { UCMonteCarlo: mc.api });
+  const r = E.evaluate(w.appState.get());
+  w.appState.set({ combined: r, points: [{ id: 'p1', label: '1', snapshot: {}, result: r, acceptances: {} }], currentPoint: 'p1' });
+  assert.equal(mc.calls[0].opts.histogram, true);
+  const real = E.monteCarlo(JSON.parse(JSON.stringify(mc.calls[0].spec)), { mode: 'fixed', M: 50000, histogram: true });
+  mc.calls[0].resolve(real);
+  await tick();
+  const doc = w.document;
+  const rects = doc.querySelectorAll('#results-content .hero-card .ribbon-mc-hist rect');
+  assert.ok(rects.length > 20 && rects.length <= 100, String(rects.length));
+  assert.ok(!/\sstyle=/.test(doc.querySelector('.hero-card').innerHTML));
+  assert.match(doc.querySelector('[data-ribbon-hist-legend]').textContent, /M = 50.000, 100 ta teng katak/);
+  assert.match(doc.querySelector('span[data-ribbon-hist-outside]').textContent, /^Oraliqdan tashqarida: \d+ \(\d+[.,]\d\d %\)\.$/);
+  // nuqta bilan saqlanadi (≈ 100 son), boshqa hech qayerga emas
+  const saved = w.appState.get('points')[0].mc;
+  assert.deepEqual(saved.histogram, real.histogram);
+  assert.equal(saved.histogram.counts.length, 100);
+  // gistogrammasiz natija kelsa (eski generator, saqlangan eski MCM): tasmada intervallar bor, ustunlar yo'q, xato yo'q
+  const { histogram, ...old } = real;
+  const mc2 = fakeMc();
+  const w2 = page(densityState(), { UCMonteCarlo: mc2.api });
+  w2.appState.set({ combined: E.evaluate(w2.appState.get()) });
+  mc2.calls[0].resolve(old);
+  await tick();
+  const hero = w2.document.querySelector('#results-content .hero-card');
+  assert.ok(hero.querySelector('[data-ribbon-interval="mc-shortest"]'));
+  assert.equal(hero.querySelector('.ribbon-mc-hist'), null);
+  assert.ok(hero.querySelector('[data-ribbon-nohist]'));
 });

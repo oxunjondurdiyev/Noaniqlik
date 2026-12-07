@@ -615,7 +615,9 @@ const Results = (() => {
     const key = resultKey(current() || currentMulti());
     // P04b: MC tanlangan chegara (r = 0 yoki r = 1) holatida
     const spec = st.template && window.UCTemplates ? window.UCTemplates.evaluateState(st).state : st;
-    const opts = opt.auto ? { ...mcOpts(), mode: 'adaptive', nDig: 2, validation: true } : mcOpts();
+    // P16b: natija ekranidagi MCM (qo'lda va avtomatik) gistogramma bilan — faqat tasma uchun; sonli natija o'zgarmaydi,
+    // eksport (uc-calc/1) va xeshga kirmaydi (Ref: JCGM 101:2008 §7.5.2; parametrlar — dvigatel HISTOGRAM)
+    const opts = { ...(opt.auto ? { ...mcOpts(), mode: 'adaptive', nDig: 2, validation: true } : mcOpts()), histogram: true };
     const done = res => {
       if (key !== resultKey(current() || currentMulti())) return;      // natija o'zgargan — eski ish natijasi tashlanadi
       mcJob = null;
