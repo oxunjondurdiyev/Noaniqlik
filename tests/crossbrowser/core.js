@@ -139,6 +139,30 @@ export function kragtenCase(engine, c) {
   }
 }
 
+/* P16b — MCM gistogrammasi (dvigatel opsiyasi `histogram`; JCGM 101:2008 §7.5.2) brauzerlararo: bir chiqishli har bir
+   Monte-Karlo misoli uchun alohida yozuv `<id>#histogram` (o'z sozlamalari + histogram: true; snapshotCase GA QO'SHILMAYDI).
+     • display — sanoqlar (bins, M, under, over, counts): butun sonlar, brauzerlarda AYNAN bir xil bo'lishi shart
+       (tartiblangan massiv bir xil bo'lsa kataklar ham bir xil; bitta qiymat qo'shni katakka o'tsa — xato sifatida ko'rinadi
+       va egasiga yoziladi, ro'yxat "o'tsin" deb kengaytirilmaydi);
+     • result (xom, ≤ 1·10⁻¹⁴) — lo, hi, width (kvantillar — namunaning o'zidan).
+   Ko'p chiqishli misol (ko'p o'lchovli MCM — gistogramma qo'llanmaydi) va boshqa usullar — null. */
+export function histogramCase(engine, c) {
+  const run = c.run || {};
+  if (run.method !== 'monteCarlo') return null;
+  const st = c.modelSpec && c.modelSpec.state ? c.modelSpec.state : c.modelSpec;
+  if (st && Array.isArray(st.outputs) && st.outputs.length > 1) return null;
+  const id = c.id + '#histogram';
+  try {
+    const { r } = runCase(engine, { ...c, run: { ...run, mc: { ...(run.mc || { mode: 'fixed', M: run.M }), histogram: true } } });
+    const h = r.histogram;
+    if (!h) return { id, error: 'gistogramma yo\'q' };
+    return { id, method: 'histogram', result: encode({ lo: h.lo, hi: h.hi, width: h.width }),
+      display: { '.bins': String(h.bins), '.M': String(h.M), '.under': String(h.under), '.over': String(h.over), '.counts': h.counts.join(',') } };
+  } catch (e) {
+    return { id, error: String(e && e.message || e) };
+  }
+}
+
 /** R(0, 1) ketma-ketligi (kengaytirilgan Wichmann–Hill, JCGM 101:2008 C.3.3) — bit darajasida solishtirish uchun. */
 export function rngSequence(engine, seed, n = RNG_SAMPLE) {
   const g = engine.wichmannHill(seed);
