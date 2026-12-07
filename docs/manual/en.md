@@ -236,6 +236,19 @@ Model: `Y = X1 + X2 + X3 + X4`. Each input: estimate 0, normal distribution, sta
 
 M is a random quantity, so only its order of magnitude is compared. The same model with a fixed M = 10⁶ is case `jcgm101-9-2-2-mcm`.
 
+### 4.5. Histogram on the uncertainty ribbon
+
+After a Monte Carlo run, green bars appear on the uncertainty ribbon in the result card: the histogram of the output quantity values (JCGM 101:2008 §7.5.2). How to read it:
+
+- Bar height is a density (the fraction of values in the bin divided by the bin width). The bars and the GUM normal curve share one density axis, so they can be compared directly: bars hugging the curve mean the distribution is close to normal; a skewed or flattened histogram means the GUM interval and the Monte Carlo interval are expected to differ.
+- Number of bins: 100 equal bins; range: between the 0.05 % and 99.95 % quantiles of the sorted values. This is a display parameter only (project decision); it does not affect y, u(y) or the coverage interval, which are computed from all M values.
+- **Outside the range: N (… %)** is the number of values outside that range or outside the visible part of the ribbon. They are not lost: they are included in the result, just not drawn.
+- The note "This Monte Carlo result was saved without a histogram" means the calculation was run before the histogram existed; run Monte Carlo again to draw it.
+
+The histogram is not exported to the calculation file (JSON) and does not appear in the printed report (the ribbon is on screen only). Multi-output models have no histogram.
+
+In the Monte Carlo demonstration of the **Learning lab**, once the animation has finished, the **Compare with the engine histogram** button overlays the histogram computed by the engine on the teaching histogram in a second colour.
+
 ## 5. Multi-output and implicit models (JCGM 102:2011)
 
 ### 5.1. Several output quantities

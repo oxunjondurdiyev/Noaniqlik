@@ -595,6 +595,7 @@ const res = job.result();
 | `tolDivisor` | ≥ 1 | `validation ? 5 : 1` | tekshiruvda 5 dan kichik qiymat — laboratoriya sozlamasi ("δ ga tushirish"): `validation.lowered`, hisobotda belgi |
 | `criteria` | `'auto'` \| `'all'` \| `'interval'` | `'auto'` | `'all'` — §7.9.4 k) (y, u(y), y_low, y_high); `'interval'` — faqat interval uchlari, δ GUM u_c dan; `'auto'` — ν ≤ 2 bo'lgan t-kirish bo'lsa `'interval'`, aks holda `'all'` (egasi qarori Q-5) |
 | `nonNormalCorrelation` | `'refuse'` \| `'gaussian'` | `'refuse'` | §12.4 |
+| `histogram` | `true` \| `false` | `false` | P16b (2.17.0): `true` — natijaga `histogram` maydoni qo'shiladi (§12.2); qolgan natija bit darajasida o'zgarmaydi; faqat `opts` dan (`settings.mc` dan o'qilmaydi); eski generatorda (`xorshift32-legacy`) e'tiborga olinmaydi |
 | `onProgress`, `shouldCancel` | funksiya | — | har blokdan keyin; bekor qilinsa `{ error: 'mc_cancelled' }` |
 
 Noto'g'ri qiymat → `{ error: 'mc_bad_option', detail: <maydon> }`.
@@ -620,9 +621,19 @@ Noto'g'ri qiymat → `{ error: 'mc_bad_option', detail: <maydon> }`.
   correlated, correlation: { handled, groups: [{ inputs, method: 'mvn' | 'gaussian-approx', nonNormal }] },
   varianceUndefined: [{ input, source, nu }],             // t, ν ≤ 2 (§7.6 Note 2)
   sampling: [{ input, joint, parts: [{ kind: 'A' | 'B', name, dist, nu? }] }],
-  findings: [...]                                         // M2–M4 (docs/LINTER_RULES.md)
+  findings: [...],                                        // M2–M4 (docs/LINTER_RULES.md)
+  histogram: { bins, lo, hi, width, counts, under, over, M, pLow, pHigh, ref }   // faqat opts.histogram === true (P16b)
 }
 ```
+
+**Gistogramma (P16b; Ref: JCGM 101:2008 §7.5.2).** `histogramOf(sorted, M)` — tartiblangan chiqish qiymatlaridan, `result()` ichida, namunalar saqlanmaydi va qaytarilmaydi. Parametrlar — yagona joy: `HISTOGRAM = Object.freeze({ bins: 100, pLow: 0.0005, pHigh: 0.9995 })` (**ko'rsatish parametri — loyiha qarori, egasi tasdiqlagan 2026-12-01; egasi qarorisiz o'zgartirilmaydi**; manba kataklar sonini belgilamaydi).
+
+- `lo` = y₍r₎, r = clamp(round(`pLow`·M), 1, M); `hi` — xuddi shunday `pHigh` bilan (1 dan boshlangan tartib raqami);
+- `bins` = 100 ta teng katak, `width` = (hi − lo) / bins; kataklar yarim ochiq [a; b), oxirgisi yopiq; `hi === lo` (degenerat taqsimot) → `bins: 1`, `width: 0`;
+- `counts` — oddiy massiv (uzunligi `bins`); `under` — y < lo, `over` — y > hi; Σ counts + under + over = M (test);
+- zichlik (chizish uchun): counts[i] / (M·width).
+
+Berilmaydi: eski generator, xato natija (`mc_cancelled`, `mc_nonfinite`, `mc_nonnormal_correlation` …), ko'p o'lchovli MCM (`multivariate/montecarlo.js` — rejada). Maydon `uc-calc/1` hujjatiga va uning xeshiga kirmaydi (`tests/io/calc-json.test.js`); brauzerlararo: `counts`, `under`, `over` aynan bir xil bo'lishi shart (`tests/crossbrowser/core.js::histogramCase`).
 
 Xatolar: `mc_nonnormal_correlation` (+ `findings`), `invalid_covariance`, `mc_nonfinite` (model ayrim sinovlarda aniqlanmagan), `mc_lognormal_nonpositive`, `bad_dist_param`, `mc_bad_option`, `mc_cancelled` va `evaluate()` xatolari.
 

@@ -100,6 +100,7 @@
 | REQ-MCM-031 | Shablon sxemasida yangi taqsimotlar (trap, ctrap, exp, lognorm) | Matritsa §12 |
 | REQ-MCM-032 | Web Worker, progress, bekor qilish; worker'siz bo'laklab (R-16) | Matritsa §12 |
 | REQ-MCM-033 | LPU natijalari o'zgarmagan | Matritsa §12 |
+| REQ-MCM-034 | MCM gistogrammasi (opt-in `histogram: true`; JCGM 101:2008 §7.5.2): 100 teng katak, soha — 0,05 %–99,95 % kvantillar (ko'rsatish parametri — loyiha qarori, egasi tasdiqlagan 2026-12-01), `under` / `over` alohida; opsiya qolgan natijani bit darajasida o'zgartirmaydi; `uc-calc/1` ga kirmaydi | P16b |
 
 ## MVR — Ko'p o'zgaruvchili va oshkormas modellar (JCGM 102:2011; P07, P07b)
 

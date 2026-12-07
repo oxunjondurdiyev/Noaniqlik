@@ -236,6 +236,19 @@ Model: `Y = X1 + X2 + X3 + X4`. Har bir kirish: baho 0, normal taqsimot, standar
 
 M tasodifiy kattalik, shuning uchun faqat tartibi solishtiriladi. Xuddi shu model qat'iy M = 10⁶ bilan — `jcgm101-9-2-2-mcm`.
 
+### 4.5. Noaniqlik tasmasidagi gistogramma
+
+Monte-Karlo bajarilgach, natija kartasidagi noaniqlik tasmasida yashil ustunlar paydo bo'ladi — bu chiqish kattaligi qiymatlarining gistogrammasi (JCGM 101:2008 §7.5.2). Uni shunday o'qing:
+
+- Ustun balandligi — zichlik (katakdagi qiymatlar ulushi katak kengligiga bo'lingan). Ustunlar va GUM ning normal egri chizig'i bitta zichlik o'qida chizilgan, shuning uchun ularni to'g'ridan-to'g'ri solishtirish mumkin: ustunlar egri chiziqqa yopishsa — taqsimot normalga yaqin; qiyshiq yoki yassi bo'lsa — GUM intervali va Monte-Karlo intervali farq qilishi kutiladi.
+- Kataklar soni — 100 ta teng katak; soha — tartiblangan qiymatlarning 0,05 % va 99,95 % kvantillari orasi. Bu faqat ko'rsatish parametri (loyiha qarori), y, u(y) va qamrov intervaliga ta'sir qilmaydi — ular barcha M qiymatdan hisoblanadi.
+- **Oraliqdan tashqarida: N (… %)** — shu sohadan yoki tasmaning ko'rinadigan qismidan tashqarida qolgan qiymatlar soni. Ular yo'qolmagan: natijada hisobga olingan, faqat chizilmagan.
+- "Bu Monte-Karlo natijasi gistogrammasiz saqlangan" yozuvi — hisob gistogramma qo'shilishidan oldin bajarilgan; Monte-Karlo qayta ishga tushirilsa, gistogramma chiziladi.
+
+Gistogramma hisob fayliga (JSON) eksport qilinmaydi va bosma hisobotda chiqmaydi (tasma faqat ekranda). Ko'p chiqishli modellarda gistogramma yo'q.
+
+**O'quv laboratoriyasi** dagi Monte-Karlo ko'rgazmasida animatsiya tugagach **Dvigatel gistogrammasi bilan solishtirish** tugmasi o'quv gistogrammasi ustiga dvigatel hisoblagan gistogrammani ikkinchi rangda chizadi.
+
 ## 5. Ko'p chiqishli va oshkor bo'lmagan modellar (JCGM 102:2011)
 
 ### 5.1. Bir nechta chiqish kattaligi

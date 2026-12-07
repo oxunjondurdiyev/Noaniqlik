@@ -1005,6 +1005,24 @@
   "note": "Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001).",
   "codeNote": "`evaluate`"
  },
+ "REQ-MCM-034": {
+  "code": [
+   "src/engine/montecarlo.js::histogramOf",
+   "src/report/ribbon.js::ribbonHistogram",
+   "src/ui/vizlab/model.js::engineHistogram"
+  ],
+  "tests": [
+   "tests/engine/montecarlo.test.js",
+   "tests/report/ribbon.test.js",
+   "tests/io/calc-json.test.js",
+   "tests/ui/mcm.test.js",
+   "tests/ui/vizlab.test.js",
+   "tests/validation/crossbrowser.test.js"
+  ],
+  "status": "verified",
+  "evidence": "JCGM 101:2008 §9.2.2 (Table 2 modeli): lo, hi va kataklar tartiblangan massivdan mustaqil hisob bilan mos; barcha misollar + 10-test — `histogram` maydonidan tashqari bit darajasida bir xil; `cases-snapshot --compare` 91 / 91 (`--ignore` siz)",
+  "note": "Kataklar soni va kvantil chegaralari — ko'rsatish parametri (loyiha qarori, egasi tasdiqlagan 2026-12-01), manba talabi emas; §7.5.2 gistogrammani faqat tavsiflaydi. Ko'p o'lchovli MCM uchun gistogramma yo'q (rejada)."
+ },
  "REQ-MVR-001": {
   "code": [
    "src/engine/multivariate/lpu.js::evaluateMultivariate"
