@@ -6,18 +6,24 @@
    Qoida evaluate() ichida ISHLAMAYDI (u yerda MCM natijasi ma'lum emas): hisobot / UI qatlami MCM holatini
    ctx.mcm = { missing: boolean } orqali beradi (lintMcm() — X9 dagi lintReported() kabi). */
 import { finding } from '../util.js';
+import { mcmList } from '../../mcm-decision.js';
 
 const rule = {
   id: 'M5',
   severity: 'warning',
   ref: 'JCGM 101:2008 §5.7, §5.8, §8.1.1; JCGM 100:2008 §5.1.2 NOTE; loyiha qarori (2026-11-21)',
-  modes: ['GUM'],
-  codes: { mcm_required: {} },
+  modes: ['GUM', 'MULTIVARIATE'],
+  // P24: mcm_unsupported — MCM talab qilinadi, lekin oshkormas model (JCGM 102:2011 §6.3) uchun dasturda MCM yo'q
+  // (monteCarlo() → implicit_mc_unsupported). Hisobot "QORALAMA", sabab `mcm_unsupported` (egasi qarori 2026-12-07).
+  codes: { mcm_required: {}, mcm_unsupported: { ref: 'JCGM 101:2008 §5.7, §5.8; JCGM 102:2011 §6.3; loyiha qarori (2026-12-07)' } },
   check(spec, result, ctx) {
-    const m = result && result.mcm;
-    if (!ctx || !ctx.mcm || ctx.mcm.missing !== true || !m || !m.required) return [];
-    const codes = [...new Set((m.reasons || []).map(x => x.code))].join(', ');   // matnda: "… talab qilinadi ({v})" → "(b, d)"
-    return [finding(rule, 'mcm_required', { key: '', value: codes })];
+    const c = ctx && ctx.mcm;
+    if (!c || (c.missing !== true && c.unsupported !== true)) return [];
+    // Vektor natijada (P24) — har chiqishning qarori (results[j].mcm); kodlar birlashtiriladi
+    const required = mcmList(result).filter(x => x.mcm && x.mcm.required);
+    if (!required.length) return [];
+    const codes = [...new Set(required.flatMap(x => (x.mcm.reasons || []).map(y => y.code)))].join(', ');   // matnda: "… talab qilinadi ({v})" → "(b, d)"
+    return [finding(rule, c.unsupported === true ? 'mcm_unsupported' : 'mcm_required', { key: '', value: codes, ...(c.unsupported === true ? { ref: rule.codes.mcm_unsupported.ref } : {}) })];
   },
 };
 export default rule;
