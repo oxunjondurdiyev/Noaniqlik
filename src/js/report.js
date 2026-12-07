@@ -87,7 +87,7 @@ const Results = (() => {
     appState.subscribe((changes) => {
       if (!changes || changes.combined !== undefined || changes.points !== undefined ||
           changes.summary !== undefined || changes.currentPoint !== undefined) {
-        const r = current();
+        const r = current() || currentMulti();   // P24: vektor natija ham (ko'p o'lchovli MCM)
         // P20: natija o'zgargan bo'lsa eski hisobga tegishli Monte-Karlo ishi to'xtatiladi (natijasi qabul qilinmaydi)
         if (mcJob && mcJob.key !== resultKey(r)) { const j = mcJob; mcJob = null; j.cancel(); }
         // Monte-Karlo natijasi faqat AYNAN shu natijaga tegishli bo'lsa saqlanadi (nuqta saqlash — natija o'zgarmaydi)
@@ -110,7 +110,12 @@ const Results = (() => {
      tugmasi bilan). O'chirish: laboratoriya sozlamasi autoMcm = false yoki hisob sozlamasi settings.autoMcm = false —
      ogohlantirish (M5) va "QORALAMA" belgisi qoladi. Worker moduli yuklanmagan (juda eski brauzer) — avtomatik boshlanmaydi. */
   let autoMcmKey = '';
-  function resultKey(r) { return r ? [r.engineVersion, r.y, r.uc, r.U, r.nuEff, r.k, r.P].join('|') : ''; }
+  function resultKey(r) {
+    if (!r) return '';
+    // P24: vektor natija — y va kovariatsiya matritsasi (chiqishlarning u_c, U, k lari results[j] da)
+    if (r.mode === 'MULTIVARIATE') return [r.engineVersion, 'mv', (r.y || []).join(','), (r.covariance || []).map(row => row.join(',')).join(';'), (r.results || []).map(x => [x.U, x.k].join(',')).join(';'), r.P].join('|');
+    return [r.engineVersion, r.y, r.uc, r.U, r.nuEff, r.k, r.P].join('|');
+  }
   function savedPointMc(r) {
     if (!r) return null;
     const st = appState.get();
@@ -120,18 +125,21 @@ const Results = (() => {
   /** Shu natijaga tegishli Monte-Karlo natijasi (joriy hisob yoki saqlangan nuqta) — sections env.mc */
   function mcFor(r) {
     if (!r) return null;
-    if (r === current() || resultKey(r) === resultKey(current())) return lastMC && lastMCKey === resultKey(r) ? lastMC : null;
+    const cur = current() || currentMulti();
+    if (r === cur || resultKey(r) === resultKey(cur)) return lastMC && lastMCKey === resultKey(r) ? lastMC : null;
     const p = (appState.get('points') || []).find(x => x.result === r);
     return p && p.mc ? p.mc : null;
   }
-  function currentMC() { const r = current(); return r && lastMC && !lastMC.error && lastMCKey === resultKey(r) ? lastMC : null; }
+  function currentMC() { const r = current() || currentMulti(); return r && lastMC && !lastMC.error && lastMCKey === resultKey(r) ? lastMC : null; }
   function autoMcmEnabled() {
     const lab = window.UCTemplates && window.UCTemplates.labSettings ? (window.UCTemplates.labSettings() || {}) : {};
     return lab.autoMcm !== false && (appState.get('settings') || {}).autoMcm !== false;
   }
   function maybeAutoMcm() {
-    const r = current();
-    if (!r || !r.mcm || !r.mcm.required || mcJob || lastMC) return;
+    // P24: bitta mexanizm — bitta chiqishli va vektor (ko'p o'lchovli MCM, JCGM 102:2011 §7–8) natija uchun. Oshkormas modelda
+    // MCM yo'q (implicit_mc_unsupported) — boshlanmaydi: holat "talab qilinadi — oshkormas modelda yo'q", hisobot QORALAMA.
+    const r = current() || currentMulti();
+    if (!r || !Calc.mcmRequired(r) || Calc.mcmUnsupported(r) || mcJob || lastMC) return;
     const key = resultKey(r);
     if (key === autoMcmKey || !autoMcmEnabled() || !window.UCMonteCarlo) return;
     autoMcmKey = key;
@@ -336,13 +344,19 @@ const Results = (() => {
     if (mv) {
       // P22-3: bu yerda alohida "Hisobot" tugmasi yo'q (avvalgi #btn-print-mv) — "Hisobot" ga o'tish qadamning yagona asosiy
       // tugmasi orqali (REQ-UXF-011); chop etish — "Hisobot" qadamida va Ctrl+P bilan (o'zgarmagan). Vektor natija mantiqi o'zgarmagan.
+      // P24: MCM holati nishoni (holat chizig'i — P22-3 qoidasi) va har chiqish uchun fizik chegara maydonlari.
       el.innerHTML = `
         ${renderVectorPoints()}
-        ${sec().multivariateSection(mv, { mc: lastMC && !lastMC.error ? lastMC : null })}
+        ${vectorStatusLine(mv)}
+        ${sec().multivariateSection(mv, { mc: lastMC && !lastMC.error ? lastMC : null, noMcm: true })}
         ${explainBlock(mv)}
+        <div class="side-card vector-settings" data-side="settings">${boundsFields(mv)}</div>
         ${renderMC(mv)}`;
+      bindStatus(el);
       bindPoints(el);
       bindMC(el);
+      bindBounds(el);
+      bindMcmRun(el);
       return;
     }
     const r = current();
@@ -412,6 +426,7 @@ const Results = (() => {
             <div class="section-title">${escHtml(i18n.t('rs_side_settings'))}</div>
             ${marksHtml(r, { mc })}
             <button type="button" class="btn btn-outline btn-sm" data-goto-settings="1">${escHtml(i18n.t('rs_edit_settings'))}</button>
+            ${boundsFields(r)}
           </div>
           <div class="side-card" data-side="mc">${renderMC(r)}</div>
         </aside>
@@ -424,8 +439,94 @@ const Results = (() => {
     bindDecision(el);
     bindMC(el);
     bindBudgetView(el);
+    bindBounds(el);
+    bindMcmRun(el);
+  }
+  function bindMcmRun(el) {
     const mr = el.querySelector('[data-mcm-run]');
     if (mr) mr.addEventListener('click', () => startMc({ auto: true }));
+  }
+
+  /* ─── P24: fizik chegara (settings.physicalBounds) — kiritish maydonlari ───────────
+     O'lchanuvchi Y ning fizik chegarasi (Y birligida; kirish kattaliklariniki EMAS). Ikkalasi ixtiyoriy. Hisobga ta'siri FAQAT
+     LPU → MCM qaror qoidasining (c) sharti (dvigatel: mcm-decision.js) — natija va MCM namunalari qirqilmaydi.
+     Saqlash joyi: bitta chiqish — state.settings.physicalBounds; ko'p chiqish — state.outputs[j].settings.physicalBounds;
+     oshkormas model (m > 1) — state.implicit.unknowns[j].settings.physicalBounds (P07 qoidasi: chiqishga xos sozlama).
+     Holatda SON saqlanadi (matn → son; vergul ham qabul qilinadi); bo'sh maydon — chegara yo'q (kalit olib tashlanadi).
+     Shablon `locked` ro'yxatida `settings` bo'lsa (state.template.boundsLocked) — maydonlar qulflangan. */
+  function boundsTargets(st) {
+    const unitOfOut = o => String((o && o.unit) || '');
+    if (st.implicit && Array.isArray(st.implicit.unknowns) && st.implicit.unknowns.length > 1) {
+      return st.implicit.unknowns.map((u, j) => ({ kind: 'implicit', j, label: String(u.name || ''), unit: unitOfOut(u), pb: (u.settings || {}).physicalBounds }));
+    }
+    if (!st.implicit && Array.isArray(st.outputs) && st.outputs.length > 1) {
+      const mv = currentMulti();
+      return st.outputs.map((o, j) => ({ kind: 'output', j, label: String(o.name || (mv && mv.symbols && mv.symbols[j]) || 'Y' + (j + 1)), unit: unitOfOut(o), pb: (o.settings || {}).physicalBounds }));
+    }
+    const u0 = st.implicit && st.implicit.unknowns && st.implicit.unknowns[0];
+    return [{ kind: 'settings', j: 0, label: '', unit: u0 ? unitOfOut(u0) : String((st.model || {}).unit || ''), pb: (st.settings || {}).physicalBounds }];
+  }
+  function boundsFields() {
+    const st = appState.get();
+    const targets = boundsTargets(st);
+    const locked = !!(st.template && st.template.boundsLocked);
+    const val = v => (v === undefined || v === null || v === '' ? '' : String(v));
+    const field = (t, side) => `<label class="pb-field"><span class="pb-label">${escHtml(i18n.t(side === 'lower' ? 'pb_lower' : 'pb_upper'))}${t.unit ? ', ' + escHtml(t.unit) : ''}</span>
+        <input type="text" inputmode="decimal" autocomplete="off" class="mono" data-pb-side="${side}" value="${escHtml(val((t.pb || {})[side]))}"${locked ? ' disabled' : ''} /></label>`;
+    return `<div class="pb-fields" data-pb="1">
+        <div class="pb-title">${escHtml(i18n.t('pb_title'))}</div>
+        <p class="pb-hint text-xs text-muted">${escHtml(i18n.t('pb_hint'))}</p>
+        ${targets.map(t => `<div class="pb-row" data-pb-row="${t.j}" data-pb-kind="${t.kind}">
+          ${t.label ? `<span class="pb-out mono">${escHtml(i18n.t('pb_output'))} ${escHtml(t.label)}</span>` : ''}
+          ${field(t, 'lower')}${field(t, 'upper')}
+        </div>`).join('')}
+        ${locked ? `<p class="text-xs text-muted" data-pb-locked="1">${escHtml(i18n.t('pb_locked'))}</p>` : ''}
+        <p class="pb-error text-xs" data-pb-error="1" role="alert" hidden></p>
+      </div>`;
+  }
+  function bindBounds(el) {
+    const box = el.querySelector('[data-pb]');
+    if (!box) return;
+    const err = box.querySelector('[data-pb-error]');
+    box.querySelectorAll('[data-pb-row]').forEach(row => row.querySelectorAll('[data-pb-side]').forEach(inp => inp.addEventListener('change', () => {
+      const raw = {};
+      row.querySelectorAll('[data-pb-side]').forEach(x => { raw[x.dataset.pbSide] = x.value.trim(); });
+      // tekshiruv — dvigatel funksiyasi (yagona joy): son; ikkalasi berilsa quyi < yuqori
+      const pb = Calc.physicalBoundsOf({ physicalBounds: raw });
+      row.querySelectorAll('[data-pb-side]').forEach(x => x.removeAttribute('aria-invalid'));
+      if (pb && pb.error) {
+        err.textContent = i18n.t(pb.detail === 'order' ? 'pb_err_order' : 'pb_err_number');
+        err.hidden = false;
+        row.querySelectorAll('[data-pb-side]').forEach(x => { if (pb.detail === 'order' || x.dataset.pbSide === pb.detail) x.setAttribute('aria-invalid', 'true'); });
+        return;                                                            // noto'g'ri qiymat holatga yozilmaydi
+      }
+      err.hidden = true;
+      const st = appState.get();
+      const put = settings => { const next = { ...(settings || {}) }; if (pb) next.physicalBounds = pb; else delete next.physicalBounds; return next; };
+      const j = Number(row.dataset.pbRow), kind = row.dataset.pbKind;
+      let upd;
+      if (kind === 'output') upd = { outputs: st.outputs.map((o, i) => (i === j ? { ...o, settings: put(o.settings) } : o)) };
+      else if (kind === 'implicit') upd = { implicit: { ...st.implicit, unknowns: st.implicit.unknowns.map((u, i) => (i === j ? { ...u, settings: put(u.settings) } : u)) } };
+      else upd = { settings: put(st.settings) };
+      for (const k of ['outputs', 'implicit']) {                           // bo'sh settings obyekti qoldirilmaydi (eksport o'zgarmasligi uchun)
+        const list = k === 'outputs' ? upd.outputs : upd.implicit && upd.implicit.unknowns;
+        (list || []).forEach(o => { if (o.settings && !Object.keys(o.settings).length) delete o.settings; });
+      }
+      appState.set({ ...upd, combined: null });
+      if (window.TypeB && window.TypeB.calculate) window.TypeB.calculate();
+    })));
+  }
+
+  /* P24: vektor natija ekranidagi holat chizig'i — MCM holati nishoni (bitta chiqishli ekrandagi statusLine bilan bir xil
+     belgi va panel; P22-3: nuqta nishonidan keyin). To'liq matn — renderMcmStatus (sabablar chiqish belgisi bilan). */
+  function vectorStatusLine(mv) {
+    if (!Calc.mcmRequired(mv)) { const info = sec().mcmSection(mv, { mc: null }); return info ? `<div class="status-panel" data-status-panel="mcm-info">${info}</div>` : ''; }
+    const state = mcJob ? 'running' : Calc.mcmState(mv, mcFor(mv));
+    const missing = !mcJob && Calc.mcmMissing(mv, mcFor(mv));
+    const open = statusOpen.mcm !== undefined ? statusOpen.mcm : (missing || state === 'unsupported');
+    const label = `MCM: ${escHtml(i18n.t('mcm_state_' + state))}`;
+    return `<div class="hero-status" data-hero-status="1"><button type="button" class="status-chip ${state === 'validated' ? 'status-ok' : state === 'running' ? 'status-run' : 'status-warn'}" data-status-chip="mcm" aria-expanded="${open}" aria-controls="status-panel-mcm">${label}</button></div>
+      <div class="status-panel" id="status-panel-mcm" data-status-panel="mcm"${open ? '' : ' hidden'}>${renderMcmStatus(mv)}</div>`;
   }
 
   /* ─── P22-7: "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; topilmalardan keyin, standart holatda yopiq.
@@ -492,7 +593,11 @@ const Results = (() => {
     if (r.mcm && r.mcm.required) {
       const state = mcJob ? 'running' : Calc.mcmState(r, mcFor(r));
       const missing = !mcJob && Calc.mcmMissing(r, mcFor(r));
-      add('mcm', `MCM: ${escHtml(i18n.t('mcm_state_' + state))}`, state === 'validated' ? 'status-ok' : state === 'running' ? 'status-run' : 'status-warn', renderMcmStatus(r), missing);
+      add('mcm', `MCM: ${escHtml(i18n.t('mcm_state_' + state))}`, state === 'validated' ? 'status-ok' : state === 'running' ? 'status-run' : 'status-warn', renderMcmStatus(r), missing || state === 'unsupported');
+    } else if (r.mcm) {
+      // P24: MCM talab qilinmaydi, lekin fizik chegara berilgan yoki (a) baholanmagan (oshkormas model) — qisqa ma'lumot nishoni
+      const info = sec().mcmSection(r, { mc: null });
+      if (info) add('mcm', `MCM: ${escHtml(i18n.t('mcm_state_not_required'))}`, '', info, false);
     }
     const meta = st.template;
     const tpl = templateNotice();
@@ -660,7 +765,7 @@ const Results = (() => {
   }
   /** P20: MCM holati bloki (natija kartasi ostida) — sabablar, holat, kerak bo'lsa "ishga tushirish" tugmasi */
   function renderMcmStatus(r) {
-    if (!r.mcm || !r.mcm.required) return '';
+    if (!Calc.mcmRequired(r)) return '';
     const running = !!mcJob;
     const html = sec().mcmSection(r, { mc: mcFor(r), running, progress: running ? mcProgressText(mcJob.info) : '' });
     const missing = !running && Calc.mcmMissing(r, mcFor(r));
@@ -864,7 +969,7 @@ const Results = (() => {
     if (mv) {
       const mc = lastMC && !lastMC.error ? lastMC : null;
       return printMode(mv, { input: Points.snapshot(state), meta: state.template || null }, { scope: 'gum', emptyKey: 'results_empty', mode: () => 'MULTIVARIATE',
-        body: x => sec().multivariateSection(x, { print: true, mc }), annex: x => gumAnnex(state, x) });
+        body: x => sec().multivariateSection(x, { print: true, mc }), annex: x => gumAnnex(state, x), mcmItems: x => [{ r: x, mc: lastMC && lastMCKey === resultKey(x) ? lastMC : null }] });
     }
     const r     = current();
     const pts   = (state.points || []).filter(p => p.result && !p.result.error);
@@ -919,6 +1024,7 @@ const Results = (() => {
     const build = footer => Calc.buildReport({
       form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: ro.requisites, mode: 'MULTIVARIATE',
       bodyHTML: sec().vectorPointsSection(rows, { print: true }), marksHTML: officialMarksHtml(statuses), noticeHTML: notice, footer,
+      mcmItems: rows.map(x => ({ r: x.r, mc: x.point.mc || null })),   // P24: har nuqta alohida (nuqta bilan saqlangan ko'p o'lchovli MCM)
       ...(annex ? { annex } : {}),
     });
     return show(build, 'gum', () => {
@@ -942,6 +1048,7 @@ const Results = (() => {
     const build = footer => Calc.buildReport({
       form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: ro.requisites, mode: cfg.mode(r),
       bodyHTML: cfg.body(r, opt) + marksHtml(r), marksHTML: officialMarksHtml(statuses), noticeHTML: notice, footer,
+      ...(cfg.mcmItems ? { mcmItems: cfg.mcmItems(r) } : {}),          // P24: vektor natija — QORALAMA sharti (MCM)
       ...(annex ? { annex } : {}),
     });
     return show(build, cfg.scope, () => { const m = Calc.metaFor(r); return { id: m.id, createdAt: m.createdAt, input: opt.input || { format: r.format }, result: r, template: opt.meta || null }; });
