@@ -162,6 +162,30 @@ Izoh: manba U ni yaxlitlangan u = 29,2 mg dan hisoblagan (2 × 29,2 ≈ 58). Das
 
 ν_eff qoidasiga misol: `jcgm100-h1` (JCGM 100:2008, H.1, 79–84-betlar) — ν_eff = 16,7, P = 99 % da k = t₉₉(16) = 2,92, u_c = 32 nm, U₉₉ = 93 nm. Bu yerda ν_eff 16 ga pastga butunlanadi.
 
+### 3.9. Kragten jadvali (LPU bilan solishtirish)
+
+Kragten usuli (EURACHEM/CITAC QUAM:2012, Appendix E.2) — hosilalarni sonli yaqinlashtirish: har bir kirish kattaligi navbat bilan o'z standart noaniqligiga oshiriladi, `u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x)`, so'ng `u(y)² = Σ u(y, xᵢ)²` (korrelyatsiya bo'lsa — E.2.7 hadi `2·r·u(y, xᵢ)·u(y, xⱼ)` qo'shiladi).
+
+Dasturda bu **solishtirish ko'rinishi**: Natija → Byudjet → **Kragten**. Natija (y, u_c, U, k) har doim LPU bo'yicha qoladi; Kragten jadvali uni almashtirmaydi. Ekranda Kragten bo'yicha u(y), LPU bo'yicha u_c va ularning nisbiy farqi ko'rsatiladi; dastur farq bo'yicha xulosa chiqarmaydi (chegara yo'q). Farqning sababi — model nochiziqligi (QUAM:2012 E.3.3). "Byudjet asosnomasi" hisobotida to'liq jadval, sertifikat ilovasida bitta qator chiqadi.
+
+Cheklovlar: bitta chiqishli oshkor model (ko'p chiqishli va oshkor bo'lmagan modelda ko'rinish o'chiq, sababi yozib qo'yiladi); faqat musbat tomonga oshirish; `xᵢ + u(xᵢ)` da model aniqlanmagan bo'lsa (masalan, nolga bo'lish) — jadval berilmaydi. LPU u_c ga 2-tartibli hadlar kirgan bo'lsa, jadval ostida izoh chiqadi — Kragten ularni alohida hisobga olmaydi.
+
+Misol. Manba: EURACHEM/CITAC QUAM:2012, Example A1, Table A1.3 (40-bet). Etalon qiymatlar: `tests/fixtures/quam2012/A1.3.json` (verified, katak havolalari bilan). Model: `c = 1000 * m * P / V`, mg/l.
+
+| Kirish | xᵢ | u(xᵢ) | u(y, xᵢ) — manba | u(y, xᵢ)² — manba |
+|---|---|---|---|---|
+| P | 0,9999 | 0,000058 | 0,05816 (C10) | 0,00338 (C11) |
+| m | 100,28 | 0,05 | 0,49995 (D10) | 0,24995 (D11) |
+| V | 100,00 | 0,07 | −0,70140 (E10) | 0,49196 (E11) |
+
+| Kattalik | Qiymat | Manba |
+|---|---|---|
+| c | 1002,69972 mg/l | B9 |
+| u(c)² — Kragten | 0,74529 | B11 |
+| u(c) — Kragten | 0,9 mg/l (dasturda 0,8633) | B13 |
+| u_c — LPU (dastur) | 0,8637 mg/l | — |
+| Nisbiy farq | −0,046 % | — |
+
 ## 4. Monte-Karlo usuli (JCGM 101:2008)
 
 **Natijalar** yorlig'idagi **Monte-Karlo tekshiruvi (JCGM 101:2008)** bo'limida **Simulyatsiyani boshlash** bosiladi. Hisob fon oqimida bajariladi, jarayon ko'rsatiladi, **Bekor qilish** bilan to'xtatish mumkin.

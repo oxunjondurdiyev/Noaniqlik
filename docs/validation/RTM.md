@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 402 |
-| Kamida bitta testga bog'langan | 389 |
-| ✅ verified | 337 |
+| Talablar | 404 |
+| Kamida bitta testga bog'langan | 391 |
+| ✅ verified | 339 |
 | ⚠️ verified (farq bilan) | 6 |
 | ❔ unverified | 25 |
 | ⏳ pending | 29 |
@@ -63,6 +63,8 @@
 | REQ-GUM-021 | Birliklar va o'lchamlik tahlili (GUM-6 §11 — PDF yo'q) | `src/engine/units.js::parseUnit`; `src/engine/units.js::analyzeDimensions`; `src/engine/units.js::convert` | `tests/engine/units.test.js` | ❔ unverified | manba PDF kerak (unverified) |
 | REQ-GUM-022 | U = 0 → ogohlantirish (CLAUDE.md) | `src/engine/evaluate.js::evaluate` | misollar: `jcgm101-9-4-x0-r0-guf1` | ⏳ pending | (ogohlantirish); hisobotda bloklash ⏳ P05 |
 | REQ-GUM-023 | Regressiya / kalibrlash egri chizig'i (H.3) | `src/engine/regression/index.js::evaluateRegression` | misollar: `jcgm100-h3` | ✅ verified | (P08, §7) |
+| REQ-GUM-024 | Kragten usuli (P21): `kragten(spec, result)` — har bir kirish kattaligi o'z u(xᵢ) ga oshiriladi (faqat musbat tomonga), u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x), u(y)² = Σ u(y, xᵢ)² + korrelyatsiya hadlari (E.2.7); LPU o'rnini bosmaydi — `evaluate()` natijasi o'zgarmaydi; qo'llanmasa — `kragten_unsupported` (+ sabab), `kragten_undefined_at_shift`, `negative_variance`; xulosa va yangi chegara yo'q | `src/engine/kragten.js::kragten` | `tests/engine/kragten.test.js`; `tests/fixture-refs.test.js` | ✅ verified | — |
+| REQ-GUM-025 | Kragten — solishtirish ko'rinishi (P21): Natija → Byudjet → "Kragten" segmenti (jadval, u(y) Kragten, u_c LPU, nisbiy farq, izoh); natija kartasi, KPI, muvofiqlik, MCM qarori o'zgarmaydi; hisobotda: byudjet asosnomasi — to'liq jadval, sertifikat ilovasi — bitta qator; Kragten natijasi `uc-calc/1`, xesh va QR ga kirmaydi; sonlar o'nlik ajratgich sozlamasi bo'yicha | `src/report/sections.js`; `src/report/forms.js`; `src/js/report.js` | `tests/report/kragten.test.js`; `tests/ui/kragten.test.js`; `tests/report/number-format.test.js` | ✅ verified | — |
 
 ## RND — Yaxlitlash va hisobot (ILAC P14, GUM §7.2)
 
