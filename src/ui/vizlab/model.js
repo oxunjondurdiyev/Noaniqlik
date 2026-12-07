@@ -119,6 +119,19 @@ export function makeHistogram(lo, hi, bins) {
   return h;
 }
 
+/**
+ * P16b: dvigatel gistogrammasi (monteCarlo(…, { histogram: true }).histogram) → svg.js gistogramma interfeysi
+ * ({ lo, hi, bins, width, n, density(i) }). Sanoqlar dvigateldan — bu yerda faqat zichlikka o'tkazish (chizish uchun).
+ * Yaroqsiz yoki degenerat (width = 0) gistogramma — null.
+ */
+export function engineHistogram(h) {
+  if (!h || !Array.isArray(h.counts) || h.counts.length !== h.bins || !(h.width > 0) || !(h.M > 0)) return null;
+  return {
+    lo: h.lo, hi: h.hi, bins: h.bins, width: h.width, n: h.M, outside: h.under + h.over,
+    density: i => h.counts[i] / (h.M * h.width),
+  };
+}
+
 /* ── b) Muvofiqlik simulyatori ────────────────────────────────── */
 
 /** Dvigatel hukmi → uch holat (rang / belgi uchun). Hukmning o'zi o'zgartirilmaydi. */
