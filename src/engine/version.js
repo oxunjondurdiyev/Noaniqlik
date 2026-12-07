@@ -56,5 +56,11 @@
            SOLISHTIRISH ko'rinishi (yangi ommaviy API; evaluate() ni chaqirmaydi va natijasiga tegmaydi; siljish kirish
            darajasida, E.2.7 korrelyatsiya hadi; hukm va yangi son chegara yo'q). Manba: QUAM Table A1.3, A2.3, A3.3.
            HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.15.0 bilan bit darajasida bir xil (cases-snapshot, ignore'siz).
+   2.17.0 — P16b: MCM gistogrammasi — monteCarlo() / createMonteCarlo() opsiyasi `histogram` (opt-in, standart false):
+           natijaga `histogram` maydoni (100 ta teng katak, 0,05 % va 99,95 % kvantillar orasi, `under` / `over`;
+           parametrlar — montecarlo.js::HISTOGRAM, faqat ko'rinish, egasi qarori 2026-12-01; Ref: JCGM 101:2008 §7.5.1–7.5.2).
+           Bir o'lchovli MCM (wichmann-hill-2006) uchun; eski generator va ko'p o'lchovli MCM da qo'llanmaydi.
+           HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.16.0 bilan bit darajasida bir xil (cases-snapshot, ignore'siz);
+           `histogram: true` natijasi `histogram` maydonidan tashqari `false` dagi bilan bit darajasida bir xil (test).
 */
-export const ENGINE_VERSION = '2.16.0';
+export const ENGINE_VERSION = '2.17.0';

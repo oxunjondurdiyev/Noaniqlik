@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 404 |
-| Kamida bitta testga bog'langan | 391 |
-| ✅ verified | 339 |
+| Talablar | 405 |
+| Kamida bitta testga bog'langan | 392 |
+| ✅ verified | 340 |
 | ⚠️ verified (farq bilan) | 6 |
 | ❔ unverified | 25 |
 | ⏳ pending | 29 |
@@ -109,6 +109,7 @@
 | REQ-MCM-031 | Shablon sxemasida yangi taqsimotlar (trap, ctrap, exp, lognorm) | `schemas/methodology.schema.json`; `src/templates/interpreter.js` | `tests/templates/workflow.test.js` | ✅ verified | — |
 | REQ-MCM-032 | Web Worker, progress, bekor qilish; worker'siz bo'laklab (R-16) | `src/ui/mc/` | `tests/ui/mc.test.js` | ✅ verified | — |
 | REQ-MCM-033 | LPU natijalari o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
+| REQ-MCM-034 | MCM gistogrammasi (opt-in `histogram: true`; JCGM 101:2008 §7.5.2): 100 teng katak, soha — 0,05 %–99,95 % kvantillar (ko'rsatish parametri — loyiha qarori, egasi tasdiqlagan 2026-12-01), `under` / `over` alohida; opsiya qolgan natijani bit darajasida o'zgartirmaydi; `uc-calc/1` ga kirmaydi | `src/engine/montecarlo.js::histogramOf`; `src/report/ribbon.js::ribbonHistogram`; `src/ui/vizlab/model.js::engineHistogram` | `tests/engine/montecarlo.test.js`; `tests/report/ribbon.test.js`; `tests/io/calc-json.test.js`; `tests/ui/mcm.test.js`; `tests/ui/vizlab.test.js`; `tests/validation/crossbrowser.test.js` | ✅ verified | Kataklar soni va kvantil chegaralari — ko'rsatish parametri (loyiha qarori, egasi tasdiqlagan 2026-12-01), manba talabi emas; §7.5.2 gistogrammani faqat tavsiflaydi. Ko'p o'lchovli MCM uchun gistogramma yo'q (rejada). |
 
 ## MVR — Ko'p o'zgaruvchili va oshkormas modellar (JCGM 102:2011; P07, P07b)
 

@@ -54,7 +54,44 @@ export const MC_DEFAULTS = Object.freeze({
                              // sozlamasi ("δ ga tushirish"): natijada validation.lowered, hisobotda belgi
   criteria: 'auto',
   nonNormalCorrelation: 'refuse',
+  histogram: false,          // P16b: opt-in — natijaga `histogram` maydoni qo'shiladi (boshqa maydonlar o'zgarmaydi)
 });
+
+/**
+ * P16b: MCM gistogrammasining parametrlari — YAGONA joy. Faqat KO'RINISH parametri: JCGM 101:2008 §7.5.2 katak
+ * kengligini belgilamaydi — loyiha qarori, egasi tasdiqlagan 2026-12-01; egasi qarorisiz o'zgartirilmaydi.
+ * 100 ta teng kenglikdagi katak; oraliq — tartiblangan y_(r) ning 0,05 % va 99,95 % kvantillari orasi.
+ */
+export const HISTOGRAM = Object.freeze({ bins: 100, pLow: 0.0005, pHigh: 0.9995 });
+
+/**
+ * Tartiblangan namunadan gistogramma (namunalar o'zgartirilmaydi, natijaga kirmaydi).
+ * Ref: JCGM 101:2008 §7.5.1 (y_(r) — o'sish tartibida), §7.5.2 Note 1 (gistogramma — G_Y ning PDF ga yaqinlashuvi).
+ *   Kvantil indeksi (loyiha qoidasi): r = clamp(round(p·M), 1, M), y_(r) — 1 dan sanaladi; lo = y_(r_low), hi = y_(r_high).
+ *   Kataklar: [lo + i·w; lo + (i + 1)·w), oxirgisi yopiq (qiymat = hi → oxirgi katak); w = (hi − lo)/bins.
+ *   under — lo dan kichik, over — hi dan katta qiymatlar soni: under + Σcounts + over = M.
+ *   Degenerat taqsimot (hi = lo): bins = 1, width = 0 — lo ga teng barcha qiymatlar bitta katakda.
+ * @param {ArrayLike<number>} sorted  o'sish tartibida saralangan qiymatlar
+ * @param {number} n                  ularning soni (M)
+ */
+export function histogramOf(sorted, n) {
+  const idx = p => Math.max(1, Math.min(n, Math.round(p * n))) - 1;
+  const lo = sorted[idx(HISTOGRAM.pLow)], hi = sorted[idx(HISTOGRAM.pHigh)];
+  const bins = hi > lo ? HISTOGRAM.bins : 1;
+  const width = hi > lo ? (hi - lo) / bins : 0;
+  const counts = new Uint32Array(bins);
+  let under = 0, over = 0;
+  for (let r = 0; r < n; r++) {
+    const v = sorted[r];
+    if (v < lo) under++;
+    else if (v > hi) over++;
+    else counts[width > 0 ? Math.min(bins - 1, Math.floor((v - lo) / width)) : 0]++;
+  }
+  return {
+    bins, lo, hi, width, counts: Array.from(counts), under, over, M: n,
+    pLow: HISTOGRAM.pLow, pHigh: HISTOGRAM.pHigh, ref: 'JCGM 101:2008 §7.5.2',
+  };
+}
 
 /**
  * Sonli tolerans δ = ½·10^l, bunda z = c·10^l, c — n_dig xonali butun son.
@@ -106,6 +143,7 @@ export function mcOptions(settings, opts) {
     criteria: pick('criteria'), nonNormalCorrelation: pick('nonNormalCorrelation'),
     nDig: Number(pick('nDig')), M: Number(pick('M')), maxM: Number(pick('maxM')),
     validation: pick('validation') !== false && pick('validation') !== 'false',
+    histogram: o.histogram === true,          // P16b: faqat chaqiruv opsiyasidan (hisob sozlamasidan emas)
     onProgress: typeof o.onProgress === 'function' ? o.onProgress : null,
     shouldCancel: typeof o.shouldCancel === 'function' ? o.shouldCancel : null,
   };
@@ -582,6 +620,8 @@ export function createMonteCarlo(spec, opts) {
       unit: res.unit, symbol: res.symbol,
     };
     out.findings = lint(spec, out);
+    // P16b: gistogramma (opt-in) — o'sha tartiblangan massivdan bir marta o'tib; boshqa maydonlarga ta'sir qilmaydi
+    if (o.histogram) out.histogram = histogramOf(sorted, n);
     return out;
   }
 
@@ -608,7 +648,7 @@ function finishLegacy(spec, r) {
  * Monte-Karlo (bir chaqiruvda, sinxron). Node testlari va oddiy foydalanish uchun; brauzerda — src/ui/mc/ (Web Worker).
  * @param {object} spec           modelSpec (evaluate bilan bir xil)
  * @param {object|number} [opts]  { mode:'adaptive'|'fixed', M, maxM, nDig, interval, seed, rng, validation, tolDivisor, criteria,
- *                                  nonNormalCorrelation, onProgress, shouldCancel }; son — qat'iy M
+ *                                  nonNormalCorrelation, histogram, onProgress, shouldCancel }; son — qat'iy M
  */
 export function monteCarlo(spec, opts) {
   const run = createMonteCarlo(spec, opts);

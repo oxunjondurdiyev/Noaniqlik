@@ -88,6 +88,10 @@ jobs:
         id: kragten
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=kragten --browsers=firefox,webkit --out=_screens/kragten
+      - name: 'MCM gistogrammasi — noaniqlik tasmasi va Vizual laboratoriya (uz — vergul, en — nuqta; 1440×900 va 390×844) — Firefox va WebKit (P16b; Chromium yuqoridagi qadamda)'
+        id: histogram
+        continue-on-error: true
+        run: node tests/crossbrowser/screens.js --only=histogram --browsers=firefox,webkit --out=_screens/histogram
       - name: Admin, superadmin va auth qismlari, CSP buzilishi nazorati — Firefox va WebKit (XAV-01; Chromium yuqoridagi qadamda)
         id: admin
         continue-on-error: true
@@ -124,5 +128,6 @@ jobs:
           test "${{ steps.onboarding.outcome }}" = "success"
           test "${{ steps.annex.outcome }}" = "success"
           test "${{ steps.kragten.outcome }}" = "success"
+          test "${{ steps.histogram.outcome }}" = "success"
           test "${{ steps.admin.outcome }}" = "success"
           test "${{ steps.cspselftest.outcome }}" = "success"
