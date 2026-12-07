@@ -24,7 +24,9 @@ const bracket = (x1, x2, y, cls) => `<path class="${cls}" d="M${f(x1)} ${y - 6}V
 /**
  * a) Monte-Karlo: gistogramma (ixtiyoriy, illustrativ), tushayotgan nuqtalar, GUM normal egri chizig'i N(y, u_c),
  *    LPU va MCM 95 % intervallari.
- * @param {object} o  { W, lo, hi, y, uc, yMax, gum:[lo,hi], mcm:[lo,hi]|null, hist?, dots?, title, lblLpu, lblMcm, fmt, esc }
+ * @param {object} o  { W, lo, hi, y, uc, yMax, gum:[lo,hi], mcm:[lo,hi]|null, hist?, engineHist?, dots?, title, lblLpu, lblMcm, fmt, esc }
+ *   engineHist (P16b) — dvigatel gistogrammasi (model.js::engineHistogram): o'z oralig'i [lo; hi] va katak kengligi bilan,
+ *   ikkinchi rangda, illustrativ gistogramma ustiga; chizish oynasidan tashqaridagi kataklar chizilmaydi.
  */
 export function mcChartSvg(o) {
   const W = o.W, H = 300, L = 14, R = W - 14, T = 12, B = 196;
@@ -38,6 +40,16 @@ export function mcChartSvg(o) {
       if (d > 0) bars += `<rect class="vz-bar" x="${f(L + i * bw + 0.5)}" y="${f(Y(d))}" width="${f(Math.max(bw - 1, 1))}" height="${f(B - Y(d))}"/>`;
     }
   }
+  let ebars = '';
+  const eh = o.engineHist;
+  if (eh && eh.n) {
+    for (let i = 0; i < eh.bins; i++) {
+      const a = eh.lo + i * eh.width, b = a + eh.width, d = eh.density(i);
+      if (!(d > 0) || b <= o.lo || a >= o.hi) continue;
+      const x1 = X(a), x2 = X(b);
+      ebars += `<rect class="vz-bar-engine" x="${f(x1)}" y="${f(Y(d))}" width="${f(Math.max(x2 - x1, 0.5))}" height="${f(B - Y(d))}"/>`;
+    }
+  }
   const dots = (o.dots || []).map(p => `<circle class="vz-dot" cx="${f(X(p.v))}" cy="${f(T + p.t * (p.land - T))}" r="2.5"/>`).join('');
   const curve = `<path class="vz-curve" d="${bellPath(o.y, o.uc, o.lo, o.hi, X, Y)}"/>`;
   const tick = (v, anchor) => `<text class="vz-tick" text-anchor="${anchor}" x="${f(X(v))}" y="${B + 16}">${o.esc(o.fmt(v))}</text>`;
@@ -48,7 +60,7 @@ export function mcChartSvg(o) {
   return `<svg class="vz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.esc(o.title)}">`
     + `<line class="vz-axis" x1="${L}" x2="${R}" y1="${B}" y2="${B}"/>`
     + `<line class="vz-center" x1="${f(X(o.y))}" x2="${f(X(o.y))}" y1="${T}" y2="${B}"/>`
-    + bars + curve + dots + tick(o.lo, 'start') + tick(o.y, 'middle') + tick(o.hi, 'end')
+    + bars + (ebars ? `<g data-mc-engine-hist="1">${ebars}</g>` : '') + curve + dots + tick(o.lo, 'start') + tick(o.y, 'middle') + tick(o.hi, 'end')
     + iv(o.gum, 244, 'vz-iv-lpu', o.lblLpu) + iv(o.mcm, 284, 'vz-iv-mcm', o.lblMcm) + '</svg>';
 }
 

@@ -114,3 +114,31 @@ test('P21: Kragten yozuvlari (core.js::kragtenCase) — faqat evaluate usulida; 
   const s = C.snapshotCase(E, roundResult, cases.find(c => c.id === 'excel-density'));
   assert.ok(!/kragten/i.test(JSON.stringify(s)));
 });
+
+test('P16b: gistogramma yozuvlari (core.js::histogramCase) — faqat bir chiqishli Monte-Karlo misollarida; sanoqlar display da (AYNAN bir xil bo\'lishi shart), lo / hi / width xom solishtiruvda; snapshotCase o\'zgarmagan', () => {
+  const E = require('../../src/engine/index.js');
+  const { roundResult } = require('../../src/report/rounding.js');
+  const cases = require('../cases/lib.js').loadCases().filter(c => c.modelSpec);
+  // usul mos emas / ko'p chiqishli — yozuv yo'q (dvigatel ishga tushirilmaydi)
+  assert.equal(C.histogramCase(E, cases.find(c => c.id === 'excel-density')), null);
+  assert.equal(C.histogramCase(E, cases.find(c => c.id === 'jcgm102-9-2-2-mcm')), null);
+  const expected = cases.filter(c => (c.run || {}).method === 'monteCarlo' && !/^jcgm102-/.test(c.id)).map(c => c.id + '#histogram');
+  assert.ok(expected.includes('excel-gas-p2-mc#histogram') && expected.length >= 15, String(expected.length));
+  // bitta misol (qat'iy M): tuzilma va yig'indi
+  const c = cases.find(x => x.id === 'jcgm101-9-2-2-mcm');
+  const h = C.histogramCase(E, c);
+  assert.deepEqual([h.id, h.method, h.error], ['jcgm101-9-2-2-mcm#histogram', 'histogram', undefined]);
+  assert.deepEqual(Object.keys(h.display).sort(), ['.M', '.bins', '.counts', '.over', '.under']);
+  const counts = h.display['.counts'].split(',').map(Number);
+  assert.equal(counts.length, 100);
+  assert.equal(counts.reduce((a, b) => a + b, 0) + Number(h.display['.under']) + Number(h.display['.over']), Number(h.display['.M']));
+  assert.deepEqual(C.leaves(h.result).map(([p]) => p).sort(), ['hi', 'lo', 'width']);
+  // bitta qiymat qo'shni katakka o'tsa — xato (istisnosiz); o'zi bilan — o'tadi
+  assert.equal(compareRun([h], JSON.parse(JSON.stringify([h]))).ok, true);
+  const other = JSON.parse(JSON.stringify(h)); counts[40]--; counts[41]++; other.display['.counts'] = counts.join(',');
+  const cmp = compareRun([h], [other]);
+  assert.equal(cmp.ok, false);
+  assert.equal(cmp.display[0].path, '.counts');
+  // snapshotCase (cases-snapshot regressiya nazorati) ga gistogramma qo'shilmagan
+  assert.ok(!/histogram/i.test(JSON.stringify(C.snapshotCase(E, roundResult, c))));
+});

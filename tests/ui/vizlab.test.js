@@ -346,7 +346,45 @@ test('Monte-Karlo rejimi: sonlar dvigatel natijasidan; §8 xulosasi `validation:
   assert.ok(root.querySelectorAll('.vz-bar').length > 5);
   assert.equal(root.querySelectorAll('.vz-dot').length, 0);
   assert.ok(text.includes(win.i18n.tf('vz_mc_illustrative', { N: (4000).toLocaleString() })));
+  // P16b: "Dvigatel gistogrammasi bilan solishtirish" — animatsiya tugagach faol; oxirgi qadam sozlamalari + histogram: true
+  const cmp = root.querySelector('[data-vz-key="mc-compare"]');
+  assert.equal(cmp.disabled, false);
+  assert.equal(root.querySelectorAll('.vz-bar-engine').length, 0);
+  assert.equal(root.querySelector('[data-mc-engine-legend]').hidden, true);
+  const before = seen.length;
+  cmp.click();
+  await sleep(20);
+  assert.equal(seen.length, before + 1);
+  assert.deepEqual(seen[before], { ...M.ladderOptions(M.M_LADDER.length - 1), histogram: true });
+  const eng = E.monteCarlo(spec, { ...M.ladderOptions(M.M_LADDER.length - 1), M: 10000, histogram: true });
+  const { histogram, ...rest } = eng;
+  assert.deepEqual(rest, final, 'gistogramma sonlarni o\'zgartirmaydi');
+  const bars = [...root.querySelectorAll('[data-mc-engine-hist] .vz-bar-engine')];
+  const adapter = M.engineHistogram(histogram);
+  assert.equal(bars.length, histogram.counts.filter(c => c > 0).length);          // o'quv oynasi ±4·u_c — 0,05–99,95 % oralig'i sig'adi
+  assert.ok(bars.length > 20 && bars.length <= 100);
+  assert.equal(adapter.density(3), histogram.counts[3] / (histogram.M * histogram.width));
+  assert.ok(root.querySelectorAll('.vz-bar').length > 5, 'illustrativ gistogramma joyida qoladi');
+  const lg = root.querySelector('[data-mc-engine-legend]');
+  assert.equal(lg.hidden, false);
+  assert.equal(lg.textContent, win.i18n.tf('vz_mc_lg_engine', { M: (10000).toLocaleString(), bins: 100, n: (histogram.under + histogram.over).toLocaleString() }));
+  assert.ok(!/\sstyle=/.test(root.innerHTML));
+  // qayta boshlash — dvigatel gistogrammasi olib tashlanadi (hech narsa saqlanmaydi)
+  root.querySelector('[data-vz-key="mc-run"]').click();
+  assert.equal(root.querySelector('[data-mc-engine-legend]').hidden, true);
+  assert.equal(root.querySelector('[data-vz-key="mc-compare"]').disabled, true);
   app.destroy(); win.close();
+});
+
+test('P16b: engineHistogram — yaroqsiz / degenerat gistogramma null; mcChartSvg oynadan tashqaridagi kataklarni chizmaydi', () => {
+  assert.equal(M.engineHistogram(null), null);
+  assert.equal(M.engineHistogram({ bins: 1, lo: 7, hi: 7, width: 0, counts: [5], under: 0, over: 0, M: 5 }), null);
+  assert.equal(M.engineHistogram({ bins: 3, lo: 0, hi: 3, width: 1, counts: [1, 2], under: 0, over: 0, M: 3 }), null);
+  const eh = M.engineHistogram({ bins: 4, lo: 0, hi: 8, width: 2, counts: [1, 5, 3, 1], under: 2, over: 1, M: 13 });
+  assert.deepEqual([eh.n, eh.outside, eh.density(1)], [13, 3, 5 / 26]);
+  const svg = S.mcChartSvg({ W: 360, lo: 2, hi: 6, y: 4, uc: 1, yMax: 1, gum: [2, 6], mcm: null, engineHist: eh, title: 't', lblLpu: 'a', lblMcm: 'b', fmt: String, esc: escHtml });
+  assert.equal((svg.match(/class="vz-bar-engine"/g) || []).length, 2);              // [2; 4) va [4; 6) — qolgan ikkitasi oynadan tashqarida
+  assert.ok(!/style=/.test(svg));
 });
 
 test('QC rejimi (kam harakat): barcha nuqtalar birdan; jurnal va holat dvigatel natijasidan', () => {

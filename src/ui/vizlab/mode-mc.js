@@ -3,13 +3,15 @@
    O'ngdagi SONLAR — dvigatel MCM'ining haqiqiy natijalari: M narvoni bo'yicha (10⁴ … 10⁶, qat'iy M, bir xil urug')
    ketma-ket ishga tushiriladi; oxirgi qadam `validation: true` — JCGM 101 §8 xulosasi (validated, δ, d_low, d_high)
    faqat o'sha natijadan o'qiladi, UI da hisoblanmaydi.
-   Gistogramma va tushayotgan nuqtalar — FAQAT o'quv modelida: dvigatel generatoridan olingan ILLUSTRATIV oqim
-   (dvigatel tanlanmani ham, gistogrammani ham qaytarmaydi). Joriy hisobda — faqat GUM egri chizig'i va intervallar.
+   Tushayotgan nuqtalar va ularning gistogrammasi — FAQAT o'quv modelida: dvigatel generatoridan olingan ILLUSTRATIV oqim.
+   P16b: animatsiya tugagach "Dvigatel gistogrammasi bilan solishtirish" — oxirgi qadam o'sha sozlamalar bilan
+   `histogram: true` qo'shib qayta bajariladi (bir xil urug' → bir xil sonlar) va dvigatel gistogrammasi (JCGM 101:2008
+   §7.5.2; 100 katak — dvigatel HISTOGRAM) ikkinchi rangda ustiga chiziladi. Hech narsa saqlanmaydi.
 ═══════════════════════════════════════════════════════════════ */
 import { createMonteCarlo } from '../../engine/index.js';
 import { roundResult } from '../../report/rounding.js';
 import { createRunner } from '../mc/runner.js';
-import { teachingCalc, teachingSampler, makeHistogram, TEACH_DISTS, M_LADDER, LAB_NDIG, ladderOptions } from './model.js';
+import { teachingCalc, teachingSampler, makeHistogram, engineHistogram, TEACH_DISTS, M_LADDER, LAB_NDIG, ladderOptions } from './model.js';
 import { mcChartSvg, bell } from './svg.js';
 import { h, card, segmented, stats, note, badge, svgHost, sourceSwitch, num, range } from './ui.js';
 
@@ -35,6 +37,7 @@ export function mcMode(ctx, st) {
   let alive = true, running = false, job = null, timer = 0, off = null;
   let stepIdx = 0, last = null;
   let hist = null, sampler = null, dots = [], spawned = 0;
+  let engHist = null, cmpJob = null;      // P16b: dvigatel gistogrammasi (faqat xotirada)
 
   const chart = svgHost(doc);
   const prog = h(doc, 'progress', { class: 'vz-progress', max: 1, value: 0, 'aria-label': t('vz_mc_progress') });
@@ -56,6 +59,11 @@ export function mcMode(ctx, st) {
   const verdict = h(doc, 'div', { class: 'vz-verdict' }, note(doc, t('vz_mc_verdict_wait'), 'text-muted'));
   const btn = h(doc, 'button', { type: 'button', class: 'btn btn-primary', 'data-vz-key': 'mc-run', text: t('vz_start'), on: { click: () => (running ? stop() : start()) } });
   const reset = h(doc, 'button', { type: 'button', class: 'btn btn-outline', 'data-vz-key': 'mc-reset', text: t('vz_reset'), on: { click: () => ctx.rerender() } });
+  // P16b: faqat animatsiya (narvon) muvaffaqiyatli tugagach faol
+  const cmp = h(doc, 'button', { type: 'button', class: 'btn btn-outline', 'data-vz-key': 'mc-compare', text: t('vz_mc_compare'), on: { click: () => compare() } });
+  cmp.disabled = true;
+  const lgEngine = h(doc, 'li', { class: 'vz-lg-engine', 'data-mc-engine-legend': '1' });
+  lgEngine.hidden = true;
 
   st1.set('gum', roundResult(r.y, r.U).resultText + (r.unit && r.unit !== '1' ? ' ' + r.unit : ''));
   st1.set('uc', num(r.uc, 5));
@@ -64,11 +72,12 @@ export function mcMode(ctx, st) {
   function draw() {
     let yMax = peak * 1.3;
     if (hist && hist.n >= 400) for (let i = 0; i < hist.bins; i++) yMax = Math.max(yMax, hist.density(i) * 1.05);
+    if (engHist) for (let i = 0; i < engHist.bins; i++) yMax = Math.max(yMax, engHist.density(i) * 1.05);
     chart.set(mcChartSvg({
       W: ctx.W(), lo, hi, y: r.y, uc: r.uc, yMax,
       gum: last ? [last.gumLow, last.gumHigh] : [r.y - r.U, r.y + r.U],
       mcm: last ? [last.intervalLow, last.intervalHigh] : null,
-      hist, dots,
+      hist, engineHist: engHist, dots,
       title: t(teaching ? 'vz_mc_chart_teach' : 'vz_mc_chart_calc'),
       lblLpu: t('vz_mc_lbl_lpu'), lblMcm: t('vz_mc_lbl_mcm'), fmt: v => num(v, 4), esc: ctx.esc,
     }));
@@ -142,16 +151,40 @@ export function mcMode(ctx, st) {
         }
         prog.value = 1;
         showResult(res);
-        if (opts.validation) { showVerdict(res); progText.textContent = t('vz_mc_done'); finish(); return; }
+        if (opts.validation) { showVerdict(res); progText.textContent = t('vz_mc_done'); finish(); cmp.disabled = false; return; }
         stepIdx++;
         timer = win.setTimeout(next, ctx.ticker.reduced() ? 0 : ILLU.stepDwellMs);
       });
     });
   }
   function finish() { running = false; btn.textContent = t('vz_start'); }
+  /* P16b: dvigatel gistogrammasi — oxirgi qadam sozlamalari + histogram: true (o'sha urug' va M: sonlar o'zgarmaydi). */
+  function compare() {
+    if (running || cmpJob || !last) return;
+    cmp.disabled = true;
+    progText.textContent = t('vz_mc_compare_run');
+    prog.value = 0;
+    cmpJob = runMc(win, base.spec, { ...ladderOptions(M_LADDER.length - 1), histogram: true }, info => { if (alive && cmpJob) prog.value = info.progress || 0; });
+    cmpJob.promise.then(res => {
+      cmpJob = null;
+      if (!alive) return;
+      const eh = res && !res.error ? engineHistogram(res.histogram) : null;
+      if (!eh) { progText.textContent = res && res.error === 'mc_cancelled' ? t('vz_mc_stopped') : t('vz_mc_compare_none'); cmp.disabled = !last; return; }
+      prog.value = 1;
+      engHist = eh;
+      const M = Number(eh.n).toLocaleString();
+      lgEngine.textContent = tf('vz_mc_lg_engine', { M, bins: eh.bins, n: Number(eh.outside).toLocaleString() });
+      lgEngine.hidden = false;
+      progText.textContent = t('vz_mc_done');
+      draw();
+      ctx.announce(tf('vz_mc_lg_engine', { M, bins: eh.bins, n: Number(eh.outside).toLocaleString() }));
+    });
+  }
   function start() {
     if (running) return;
+    if (cmpJob) { cmpJob.cancel(); cmpJob = null; }
     running = true; stepIdx = 0; last = null;
+    engHist = null; lgEngine.hidden = true; cmp.disabled = true;
     btn.textContent = t('vz_stop');
     verdict.textContent = '';
     verdict.appendChild(note(doc, t('vz_mc_verdict_wait'), 'text-muted'));
@@ -161,6 +194,7 @@ export function mcMode(ctx, st) {
   }
   function stop() {
     if (job) { job.cancel(); job = null; }
+    if (cmpJob) { cmpJob.cancel(); cmpJob = null; }
     win.clearTimeout(timer);
     if (off) { off(); off = null; }
     progText.textContent = t('vz_mc_stopped');
@@ -176,7 +210,7 @@ export function mcMode(ctx, st) {
       hint: t('vz_mc_dist_hint'),
       onChange: v => { st.dist = v; ctx.rerender(); },
     }) : null,
-    h(doc, 'div', { class: 'vz-actions' }, btn, reset),
+    h(doc, 'div', { class: 'vz-actions' }, btn, reset, cmp),
     prog, progText);
   const picture = card(doc, teaching ? t('vz_mc_model_teach') : tf('vz_mc_model_calc', { f: (r.symbol || 'y') + ' = ' + (r.formulaText || '') }),
     chart.el,
@@ -184,7 +218,8 @@ export function mcMode(ctx, st) {
       h(doc, 'li', { class: 'vz-lg-curve', text: t('vz_mc_lg_curve') }),
       h(doc, 'li', { class: 'vz-lg-lpu', text: t('vz_mc_lg_lpu') }),
       h(doc, 'li', { class: 'vz-lg-mcm', text: t('vz_mc_lg_mcm') }),
-      teaching ? h(doc, 'li', { class: 'vz-lg-hist', text: tf('vz_mc_lg_hist', { N: ILLU.N.toLocaleString() }) }) : null),
+      teaching ? h(doc, 'li', { class: 'vz-lg-hist', text: tf('vz_mc_lg_hist', { N: ILLU.N.toLocaleString() }) }) : null,
+      lgEngine),
     note(doc, teaching ? tf('vz_mc_illustrative', { N: ILLU.N.toLocaleString() }) : t('vz_mc_no_samples'), 'vz-info'));
   const numbers = card(doc, t('vz_mc_numbers'), st1.el,
     h(doc, 'h4', { class: 'vz-sub', text: t('vz_mc_s8') }), st2.el, verdict,
@@ -196,6 +231,7 @@ export function mcMode(ctx, st) {
     destroy() {
       alive = false; running = false;
       if (job) job.cancel();
+      if (cmpJob) cmpJob.cancel();
       win.clearTimeout(timer);
       if (off) off();
     },

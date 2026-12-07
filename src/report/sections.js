@@ -17,7 +17,7 @@ import { roundResult, roundHalfAway } from './rounding.js';
 import { fmtSci as fmtSciRaw } from './format.js';
 import { localizeNumber, localizeList, localizeCount, listSep } from './number-format.js';
 import { ellipseSvg } from './ellipse.js';
-import { ribbonSvg } from './ribbon.js';
+import { ribbonSvg, ribbonHistogram } from './ribbon.js';
 import { findingsBlockHTML, findingsStatus, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText } from './findings.js';
 import { labSectionHTML } from './lab.js';
 import { ptSectionHTML } from './pt.js';
@@ -371,8 +371,18 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const rr = rounded(r);
     const [yText, uText] = nf(rr.resultText).split(' ± ');
     const plain = `${r.symbol} = (${nf(rr.resultText)})${r.unit ? ' ' + r.unit : ''}; k = ${nf(r.k.toFixed(2))}; P ≈ ${pct(r.P)} %`;
+    // P16b: MCM gistogrammasi (mc.histogram bo'lsa) — sonlar yozuvda mahalliylashtiriladi (M — cnt, ulush — nf); koordinatalar emas
+    const hist = mc ? ribbonHistogram({ y: r.y, uc: r.uc, U: r.U, mc }) : null;
+    const histDrawn = !!(hist && hist.bars.length);
+    const histTitle = histDrawn ? i18n.t('rb_hist_title').replace('{M}', cnt(hist.M)).replace('{bins}', String(hist.bins)) : '';
     const ribbon = ribbonSvg({ y: r.y, uc: r.uc, U: r.U, roundUp: r.roundUp, mc, esc: escHtml, nf,
-      labels: { title: plain, lpu: i18n.t('rb_lpu'), mcShortest: i18n.t('mc_interval'), mcSymmetric: i18n.t('mc_interval_sym') } });
+      labels: { title: plain, lpu: i18n.t('rb_lpu'), mcShortest: i18n.t('mc_interval'), mcSymmetric: i18n.t('mc_interval_sym'), hist: histTitle } });
+    const hh = histDrawn ? mc.histogram : null;
+    const histLegend = histDrawn
+      ? ` <span data-ribbon-hist-legend="1">${escHtml(i18n.t('rb_legend_hist').replace('{M}', cnt(hist.M)).replace('{bins}', String(hist.bins))
+          .replace('{pl}', nf((hh.pLow * 100).toFixed(2))).replace('{ph}', nf((hh.pHigh * 100).toFixed(2))))} <span data-ribbon-hist-outside="${hist.outside}">${escHtml(i18n.t('rb_hist_outside')
+          .replace('{n}', cnt(hist.outside)).replace('{p}', nf((hist.outside / hist.M * 100).toFixed(2))))}.</span></span>`
+      : (mc && !mc.error && !mc.histogram && Number.isFinite(mc.low) ? ` <span data-ribbon-nohist="1">${escHtml(i18n.t('rb_legend_nohist'))}</span>` : '');
     return `
       <section class="hero-card" data-hero="1">
         <div class="hero-label">${i18n.t('res_statement')}</div>
@@ -386,7 +396,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
           <span>k = ${nf(r.k.toFixed(2))}</span><span>P ≈ ${pct(r.P)} %</span><span>ν_eff = ${nuText(r.nuEff)}</span><span class="hero-rule">${escHtml(nuRuleText(r))}</span>
         </div>
         ${ribbon ? `<div class="hero-ribbon">${ribbon}</div>
-        <p class="hero-legend text-xs">${escHtml(i18n.t('rb_legend'))}${mc ? ' ' + escHtml(i18n.t('rb_legend_mc')) : ''}</p>` : ''}
+        <p class="hero-legend text-xs">${escHtml(i18n.t('rb_legend'))}${mc ? ' ' + escHtml(i18n.t('rb_legend_mc')) : ''}${histLegend}</p>` : ''}
         <p class="hero-note text-xs">${ilacNote(r)}</p>
       </section>`;
   }
