@@ -12,7 +12,7 @@
    Hisob tekshirilmaydi (sonlar — tests/report/annex.test.js va etalon testlarda). screens.js chaqiradi
    (`npm run test:screens`; faqat shu qism: `--only=annex`; CI da Firefox va WebKit ham). */
 import path from 'node:path';
-import { KNOWN_CONSOLE, noteKnown, watchCsp } from './csp.js';
+import { watchCsp } from './csp.js';
 import { RESULT_CASES } from './results-cases.js';
 
 const TITLE = 'Ilova. Natijaning avtomatik tushuntirishi';
@@ -35,11 +35,7 @@ export async function runAnnex({ browser, server, name, out, problems, rows, aud
     const errors = [];
     await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
     page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-    page.on('console', m => {
-      if (m.type() !== 'error' || /build\.json/.test(m.text() + ' ' + (m.location().url || ''))) return;
-      if (KNOWN_CONSOLE.test(m.text())) { noteKnown(name); return; }   // yagona ma'lum istisno — csp.js (WebKit, CSP rad etadi)
-      errors.push('console: ' + m.text());
-    });
+    csp.onConsole(page, errors);      // ma'lum istisnolar — csp.js (yagona joy)
     try {
       await page.goto(server.url + '/index.html#app', { waitUntil: 'load' });
       await c.load(page);
