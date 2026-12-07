@@ -5,7 +5,8 @@
      • xom qiymatlar: nisbiy farq ≤ 1·10⁻¹⁴ (o'lchangan maksimal farq yoziladi);
      • hisobot qatlamida yaxlitlangan y, U, k, interval uchlari (core.js::displayOf) — AYNAN bir xil;
      • R(0, 1) ketma-ketligi (kengaytirilgan Wichmann–Hill) — bit darajasida bir xil;
-     • P21: Kragten usuli (`<id>#kragten`, core.js::kragtenCase) — ko'rsatiladigan u(y), u(y, xᵢ), nisbiy farq AYNAN bir xil.
+     • P21: Kragten usuli (`<id>#kragten`, core.js::kragtenCase) — ko'rsatiladigan u(y), u(y, xᵢ), nisbiy farq AYNAN bir xil;
+     • P16b: MCM gistogrammasi (`<id>#histogram`, core.js::histogramCase) — kataklardagi sanoqlar (counts, under, over) AYNAN bir xil.
    Ishga tushirish:  npm run test:browsers  [-- --browsers=chromium,firefox,webkit --out=crossbrowser-results.json --cases=<id qismi>]
    Brauzerlar:       npx playwright install --with-deps chromium firefox webkit   (CI da; versiya — package.json)
    Tarmoq: sahifa faqat lokal serverga (127.0.0.1) murojaat qiladi — boshqa har qanday so'rov bekor qilinadi va xato sanaladi.
@@ -15,7 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
-import { snapshotCase, kragtenCase, rngSequence, encode, diffTrees, REL_LIMIT, RNG_SAMPLE, RNG_SEEDS } from './core.js';
+import { snapshotCase, kragtenCase, histogramCase, rngSequence, encode, diffTrees, REL_LIMIT, RNG_SAMPLE, RNG_SEEDS } from './core.js';
 import * as engine from '../../src/engine/index.js';
 import { roundResult } from '../../src/report/rounding.js';
 import { nodeEnvironment } from '../../src/io/env.js';
@@ -94,8 +95,10 @@ async function runBrowser(name, playwright, server, cases, reference, refRng, ex
     for (const c of cases) actual.push(await page.evaluate(x => window.ucCross.run(x), c));
     for (const c of cases) { const k = await page.evaluate(x => window.ucCross.kragten(x), c); if (k) actual.push(k); }      // P21
     row.kragtenCases = actual.filter(x => x.method === 'kragten' || /#kragten$/.test(x.id)).length;
+    for (const c of cases) { const h = await page.evaluate(x => window.ucCross.histogram(x), c); if (h) actual.push(h); }  // P16b
+    row.histogramCases = actual.filter(x => /#histogram$/.test(x.id)).length;
     Object.assign(row, compareRun(reference, actual, exceptions));
-    row.cases -= row.kragtenCases;      // "misollar" ustuni — tests/cases/ soni; Kragten yozuvlari alohida (kragtenCases)
+    row.cases -= row.kragtenCases + row.histogramCases;      // "misollar" ustuni — tests/cases/ soni; Kragten va gistogramma yozuvlari alohida
     row.blockedRequests = [...new Set(blocked)];
     row.pageErrors = pageErrors;
     row.ok = row.ok && row.rng.identical && !blocked.length && !pageErrors.length && row.engineVersion === engine.ENGINE_VERSION;
@@ -111,7 +114,8 @@ async function main() {
   const { loadCases } = require('../cases/lib.js');
   const cases = loadCases().filter(c => c.modelSpec && (!opt.filter || c.id.includes(opt.filter)))
     .map(c => ({ id: c.id, run: c.run, modelSpec: JSON.parse(JSON.stringify(encodeSpec(c.modelSpec))) }));
-  const reference = [...cases.map(c => snapshotCase(engine, roundResult, c)), ...cases.map(c => kragtenCase(engine, c)).filter(Boolean)];      // P21: + Kragten yozuvlari
+  const reference = [...cases.map(c => snapshotCase(engine, roundResult, c)), ...cases.map(c => kragtenCase(engine, c)).filter(Boolean),
+    ...cases.map(c => histogramCase(engine, c)).filter(Boolean)];      // P21: + Kragten yozuvlari; P16b: + gistogramma yozuvlari
   const refRng = Object.fromEntries(RNG_SEEDS.map(s => [s, encode(rngSequence(engine, s))]));
   const exceptions = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/crossbrowser/exceptions.json'), 'utf8'));
   const playwright = require('playwright');
@@ -124,6 +128,7 @@ async function main() {
     exceptions: { status: exceptions.status, ceiling: exceptions.ceiling, items: exceptions.items.length },
     cases: cases.length,
     kragtenCases: reference.filter(x => /#kragten$/.test(x.id)).length,
+    histogramCases: reference.filter(x => /#histogram$/.test(x.id)).length,
     monteCarloCases: cases.filter(c => (c.run || {}).method === 'monteCarlo').length,
     playwright: require('playwright/package.json').version,
     browsers: [],
