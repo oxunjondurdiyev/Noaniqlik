@@ -5084,5 +5084,23 @@
   ],
   "status": "verified",
   "note": "test:screens: tanishtiruv sahifasi 3 o'lcham × 2 mavzu (ustunlar soni, gorizontal surish yo'q, kontrast, ≥ 44 px)"
+ },
+ "REQ-UXF-024": {
+  "code": [
+   "src/report/forms.js::annexHTML",
+   "src/ui/explain/view.js::explainHTML",
+   "src/ui/explain/app.js",
+   "src/ui/report/app.js",
+   "src/js/report.js",
+   "src/css/print.css"
+  ],
+  "tests": [
+   "tests/report/annex.test.js",
+   "tests/ui/report-annex.test.js",
+   "tests/io/annex.test.js",
+   "tests/ui/explain.test.js"
+  ],
+  "status": "verified",
+  "note": "test:screens: ilovali A4 ko'rinish (uz, 1440×900) va bosma emulyatsiyasi — ilova alohida sahifada, pastki qism ko'rinadi"
  }
 }

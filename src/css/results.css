@@ -139,6 +139,11 @@
 .more-sep { height: 1px; margin: var(--s-1) var(--s-2); background: var(--c-border); }
 #rs-report-dialog .report-bar { width: 100%; align-items: stretch; flex-direction: column; }
 #rs-report-dialog .report-bar select { width: 100%; }
+/* P22-9: "Tushuntirishni ilova sifatida qo'shish" belgisi — shakl tanlovidan keyin; bosiladigan maydon ≥ 44 px */
+.report-bar-annex { display: flex; flex-direction: column; gap: .2rem; }
+.report-annex-check { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.report-annex-check input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.report-annex-check:has(input:disabled) { cursor: not-allowed; color: var(--c-text-2); }
 /* Natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (joyi saqlanadi; qadamning asosiy tugmasi — pastda) */
 .is-step-dup { visibility: hidden; }
 

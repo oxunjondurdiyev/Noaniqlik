@@ -185,6 +185,37 @@ export function draftHTML(reasons, env) {
     <div class="report-draft-banner" data-report-draft-reasons="${esc(reasons.join(','))}"><strong>${esc(t('rf_draft'))}</strong> — ${reasons.map(k => esc(t('rf_draft_reason_' + k))).join('; ')}</div>`;
 }
 
+/* ── P22-9: ixtiyoriy ilova ("Tushuntirish") ─────────────────────────
+   Egasi qarori (2026-12-01): standart holatda o'chiq; "avtomatik izoh — natijaga ta'sir qilmaydi" belgisi bilan; hisob hujjatiga
+   (uc-calc/1) va uning xeshiga kirmaydi; ko'p nuqtali hisobda — faqat joriy nuqta uchun (ekrandagidek).
+   Mazmun (html) — UI qatlamida tayyorlangan (src/ui/explain → UCExplain.annexHTML); bu modul src/ui ni import QILMAYDI.
+   Ilova ramka ichida, asosiy mazmundan keyin, YANGI SAHIFADAN (.report-annex — print.css: break-before: page); pastki qism
+   (<tfoot>) ilova sahifalarida ham takrorlanadi. Holatga (QORALAMA / Yakuniy, RASMIY EMAS) ta'siri yo'q — draftReasons o'zgarmagan.
+   o.annex yo'q bo'lsa — bo'sh satr: hisobot HTML'i avvalgisi bilan bayt darajasida bir xil (tests/report/annex.test.js). */
+export const ANNEX_KINDS = Object.freeze(['explain']);
+
+/**
+ * @param {{annex?:{kind:string, html:string, point?:{i:number, n:number}|{isNew:true, n:number}}, env:{t:Function, esc:Function}}} o
+ * @returns {string}
+ */
+export function annexHTML(o) {
+  const a = o && o.annex;
+  if (!a || !ANNEX_KINDS.includes(a.kind) || typeof a.html !== 'string' || !a.html) return '';
+  const { t, esc } = o.env;
+  const p = a.point;
+  const cnt = v => (Number.isInteger(v) && v > 0 ? String(v) : '');
+  const pointText = !p ? ''
+    : p.isNew ? (cnt(p.n) ? t('rf_annex_point_new').split('{n}').join(cnt(p.n)) : '')
+      : cnt(p.i) && cnt(p.n) ? t('rf_annex_point').split('{i}').join(cnt(p.i)).split('{n}').join(cnt(p.n)) : '';
+  return `
+    <section class="report-annex" data-report-annex="${esc(a.kind)}">
+      <div class="report-annex-title" data-report-annex-title="1">${esc(t('rf_annex_' + a.kind + '_title'))}</div>
+      <p class="report-annex-mark" data-report-annex-mark="1">${esc(t('rf_annex_' + a.kind + '_mark'))}</p>
+      ${pointText ? `<p class="report-annex-point" data-report-annex-point="1">${esc(pointText)}</p>` : ''}
+      <div class="report-annex-body">${a.html}</div>
+    </section>`;
+}
+
 /**
  * To'liq hisobot HTML'i.
  * @param {object} o
@@ -198,6 +229,7 @@ export function draftHTML(reasons, env) {
  * @param {object[]} [o.rows], {boolean} [o.uniformK]                   ko'p nuqtali (summaryRows)
  * @param {string} [o.bodyHTML], [o.noticeHTML], [o.marksHTML], [o.extraHTML]
  * @param {{model:object, qr?:string}} [o.footer]
+ * @param {{kind:'explain', html:string, point?:object}} [o.annex]   P22-9: ixtiyoriy ilova (annexHTML)
  */
 export function buildReport(o) {
   const form = REPORT_FORMS.includes(o.form) ? o.form : DEFAULT_FORM;
@@ -219,7 +251,7 @@ export function buildReport(o) {
     <div class="report-body" data-report-body="${esc(mode)}">${body}</div>
     ${o.extraHTML || ''}
     <div class="report-refs" data-report-refs="${esc(o.lang || '')}"><span class="report-refs-label">${esc(t('rf_refs'))}:</span> ${refs.map(esc).join('; ')}</div>
-    ${form === 'budget' ? '' : signatureHTML(o)}`;
+    ${form === 'budget' ? '' : signatureHTML(o)}${annexHTML(o)}`;
   // Ramka — HAQIQIY <table>: brauzerlar sahifa bo'linishida faqat haqiqiy jadvalning <tfoot> ini takrorlaydi
   // (CSS display: table-footer-group li <div> takrorlanmaydi — Chromium 157 da tekshirildi, P16).
   // Oqibat: hujjat ichida "tbody tr" kabi avlod selektorlari ramka <tbody> siga ham ilashadi — aniq selektor ishlating

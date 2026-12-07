@@ -2,7 +2,8 @@
    GUM (zichlik — Excel etaloni), ko'p nuqta (termometr MS-MK-3, 5 nuqta — faqat joriy nuqta), ko'p chiqishli (JCGM 102:2011 §9.2.2), regressiya (QUAM:2012 A5),
    top-down (Nordtest TR 537 NH₄-N), namuna olish (UfS:2019 A1), sifatli test (AQA:2021 E3), tibbiy (ISO/TS 20914 G1).
    Tekshiriladi: bandlar faqat mavjud ma'lumotdan; matnda "null" / "undefined" yo'q; funksiya kirishni o'zgartirmaydi; AI o'chiq
-   holatda ishlaydi (AI moduliga bog'liq emas); natija ekranida — topilmalardan keyin, standart holatda yopiq; bosmaga kirmaydi.
+   holatda ishlaydi (AI moduliga bog'liq emas); natija ekranida — topilmalardan keyin, standart holatda yopiq; bosmaga faqat ixtiyoriy
+   ilova sifatida kiradi (P22-9, standart holatda o'chiq — tests/report/annex.test.js, tests/ui/report-annex.test.js).
    Bu yerda hisob yo'q — natija qiymatlari tests/run-cases.test.js da. */
 'use strict';
 const { test, before } = require('node:test');
@@ -131,11 +132,28 @@ test('ko\'p chiqishli (JCGM 102 §9.2.2): har chiqish alohida; model faqat beril
   const mv = RESULTS.multivariate();
   assert.equal(mv.mode, 'MULTIVARIATE');
   const v = explain(mv, null, { t: T('uz') });
-  assert.deepEqual([...new Set(v.items.map(i => i.scope))], [...mv.symbols]);
+  assert.deepEqual([...new Set(v.items.filter(i => i.code !== 'outputs_correlation_scope').map(i => i.scope))], [...mv.symbols]);   // + butun natija uchun bitta korrelyatsiya bandi (pastdagi test)
   for (const s of mv.symbols) {
     assert.ok(one(v, 'k_reason', s).text.includes('∞'));
     assert.ok(one(v, 'budget_dominant', s));
   }
+});
+
+test('ko\'p chiqishli: chiqishlar korrelyatsiyasi haqida bitta info band (egasi qarori 2026-12-03, P22-9) — uch tilda; bitta chiqishda yo\'q', () => {
+  const mv = RESULTS.multivariate();
+  for (const lang of ['uz', 'ru', 'en']) {
+    const m = explain(mv, null, { t: T(lang) });
+    const hit = m.items.filter(i => i.code === 'outputs_correlation_scope');
+    assert.equal(hit.length, 1, lang);
+    assert.equal(hit[0].level, 'info');
+    assert.equal(hit[0].scope, undefined, 'band butun natijaga tegishli — chiqishga emas');
+    assert.equal(hit[0].text, TR[lang].ex_mv_corr);
+    assert.match(hit[0].text, /JCGM 102:2011/);
+  }
+  assert.match(TR.uz.ex_mv_corr, /^Chiqishlar orasidagi korrelyatsiya bu tushuntirishda yoritilmaydi — hisobotdagi kovariatsiya \/ korrelyatsiya matritsasiga qarang \(JCGM 102:2011\)\.$/);
+  // oshkormas model, bir nechta noma'lum (JCGM 102 §9.5.3) — ham ko'p chiqishli; bitta noma'lum (§9.5.2) va GUM — band yo'q
+  assert.equal(explain(run('jcgm102-9-5-3-several'), null, { t: T('uz') }).items.filter(i => i.code === 'outputs_correlation_scope').length, 1);
+  for (const id of ['jcgm102-9-5-2-single', 'excel-term-p1']) assert.ok(!codes(explain(run(id), null, { t: T('uz') })).includes('outputs_correlation_scope'), id);
 });
 
 test('regressiya (QUAM A5, x₀): u²(x₀) tarkibi va k sababi (nuBasis) — result.evaluation dan; baholashsiz — faqat topilmalar', () => {
@@ -198,9 +216,13 @@ test('modul sof va AI ga bog\'liq emas: DOM / tarmoq / saqlash / dvigatel chaqir
   const imports = [...read('src/ui/explain/model.js').matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]);
   assert.deepEqual(imports, ['../../report/findings.js', '../../report/rounding.js', '../../report/number-format.js']);        // sonlar — faqat hisobot qatlami yaxlitlashi va o'nlik ajratgichi (P22-6a) orqali
   assert.doesNotMatch(read('src/ui/explain/app.js'), /\/ai\/|aiEnabled|UCAI\b/);
-  // dvigatel va hisobot qatlami bu modulni bilmaydi (o'zgarmagan)
+  // dvigatel va hisobot qatlami bu modulni bilmaydi. P22-9: src/report/forms.js ilova TURINI ('explain') qabul qiladi — mazmunni
+  // UI qatlami tayyorlaydi; src/report hech qachon src/ui ni import qilmaydi va UCExplain ga murojaat qilmaydi (tests/report/annex.test.js)
   const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
-  assert.deepEqual(walk('src/engine').concat(walk('src/report')).filter(f => f.endsWith('.js') && /explain|UCExplain|ui\/sources/.test(read(f))), []);
+  const code = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  assert.deepEqual(walk('src/engine').filter(f => f.endsWith('.js') && /explain|UCExplain|ui\/sources/.test(read(f))), []);
+  assert.deepEqual(walk('src/report').filter(f => f.endsWith('.js') && /ui\/explain|UCExplain|ui\/sources/.test(code(f))), []);
+  assert.deepEqual(walk('src/report').filter(f => f.endsWith('.js') && /explain/.test(code(f))), ['src/report/forms.js']);
 });
 
 test('ko\'rinish: <details>, standart holatda yopiq; har bir qiymat escape qilinadi; bo\'sh ro\'yxatda ham blok bor; inline uslub yo\'q', () => {
@@ -304,7 +326,7 @@ test('ko\'p nuqtali hisob (termometr MS-MK-3, 5 nuqta): "Tushuntirish" FAQAT jor
   assert.deepEqual([...new Set([...blk.querySelectorAll('.explain-scope')].map(x => x.textContent))], [...mv.symbols]);
 });
 
-test('boshqa yorliqlar (regressiya, top-down, maxsus) natija ostida shu blokni chiqaradi; bosma hisobotga kirmaydi', () => {
+test('boshqa yorliqlar (regressiya, top-down, maxsus) natija ostida shu blokni chiqaradi; bosmaga — faqat ixtiyoriy ilova sifatida (P22-9)', () => {
   for (const [f, key] of [['src/ui/regression/app.js', "'regression'"], ['src/ui/topdown/app.js', "'topdown'"], ['src/ui/special/app.js', "'special-' + state.mode"]]) {
     const src = read(f);
     assert.match(src, /function explainBlock\(r, key\) \{ return window\.UCExplain && r && !r\.error \? window\.UCExplain\.html\(r, null, \{ key \}\) : ''; \}/, f);
@@ -312,10 +334,12 @@ test('boshqa yorliqlar (regressiya, top-down, maxsus) natija ostida shu blokni c
   }
   const html = w.UCExplain.html(RESULTS.topdown(), null, { key: 'topdown' });
   assert.ok(JSDOM.fragment(html).querySelector('details[data-explain="topdown"] [data-explain-code="k_reason"]'));
-  // bosma: hisobot quruvchilari (src/report/) va chop etish yo'li blokni bilmaydi
+  // bosma: ekrandagi blok (explainBlock, <details>) chop etish yo'liga kirmaydi; P22-9 — tushuntirish faqat ixtiyoriy ilova
+  // (gumAnnex / modeAnnex → UCExplain.annexHTML, belgi yoqilganda — reportOptions().explainAnnex; tests/ui/report-annex.test.js)
   const rep = read('src/js/report.js');
   const printPart = rep.slice(rep.indexOf('function printReport'));
-  assert.doesNotMatch(printPart, /UCExplain|explainBlock/);
+  assert.doesNotMatch(printPart, /UCExplain\.html|explainBlock/);
+  assert.match(rep, /function annexWanted\(\) \{ return explainReady\(\) && reportOptions\(\)\.explainAnnex === true; \}/);
   assert.match(INDEX, /<script type="module" src="src\/ui\/explain\/app\.js"><\/script>/);
   assert.match(read('src/css/print.css') + read('src/css/results.css'), /\.explain-list/);
 });
