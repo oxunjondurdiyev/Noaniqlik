@@ -100,3 +100,22 @@ test('Google Fonts yo\'q: sahifalar, CSP va CSS da fonts.googleapis.com / fonts.
     assert.ok(!/style-src[^;]*https?:/.test(csp), page + ': style-src da tashqi manba bo\'lmasin');
   }
 });
+
+/* XAV-01: sahifalar CSP si `style-src 'self'`. qrcode-generator ning createTableTag / createImgTag / createSvgTag (va
+   createASCII / renderTo2dContext dan boshqa HTML qaytaruvchi) funksiyalari inline uslubli HTML qaytaradi — ular chaqirilmaydi:
+   QR kodni src/report/footer.js::qrSvg o'zimiz chizadi (isDark / getModuleCount orqali). Vendor fayli o'zgartirilmaydi. */
+test('qrcode-generator: inline uslubli HTML qaytaruvchi funksiyalar src/ da chaqirilmaydi', () => {
+  const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(dir + '/' + d.name) : [dir + '/' + d.name]));
+  const lib = read('vendor/qrcode-generator/2.0.4/qrcode.js');
+  for (const fn of ['createTableTag', 'createImgTag', 'createSvgTag']) assert.ok(lib.includes(fn), fn + ': vendor faylida bor (test ma\'noli)');
+  for (const f of walk('src').filter(x => /\.(m?js|html)$/.test(x)))
+    assert.equal(read(f).match(/\b(createTableTag|createImgTag|createSvgTag|createDataURL)\b/g), null, f);
+  assert.match(read('src/report/footer.js'), /isDark|getModuleCount/);
+});
+
+test('Firebase Auth (vendor): <style> elementi yaratmaydi, setAttribute(\'style\') va cssText ishlatmaydi — faqat CSSOM xossalari', () => {
+  const src = read('vendor/firebase/9.23.0/firebase-auth-compat.js');
+  assert.equal(src.match(/createElement\(\s*["']style["']\s*\)/g), null, '<style> yaratish');
+  assert.equal(src.match(/setAttribute\(\s*["']style["']/g), null, 'setAttribute("style")');
+  assert.equal(src.match(/\.cssText\b/g), null, 'cssText');
+});

@@ -36,22 +36,22 @@
   function pendingOrgInfoHTML(org, plans) {
     const plan = planOf(org, plans);
     return `
-      <div style="display:flex;flex-direction:column;gap:.4rem">
-        <div style="display:flex;justify-content:space-between">
-          <span style="color:var(--text-muted)">${t('c_name')}</span>
-          <span style="font-weight:500">${esc(Core.orgDisplayName(org))}</span>
+      <div class="org-kv">
+        <div class="org-kv-row">
+          <span class="org-kv-label">${t('c_name')}</span>
+          <span class="org-kv-strong">${esc(Core.orgDisplayName(org))}</span>
         </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="color:var(--text-muted)">${t('c_login')}</span>
-          <span style="font-family:monospace">${esc(org.login)}</span>
+        <div class="org-kv-row">
+          <span class="org-kv-label">${t('c_login')}</span>
+          <span class="mono">${esc(org.login)}</span>
         </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="color:var(--text-muted)">${t('c_plan')}</span>
+        <div class="org-kv-row">
+          <span class="org-kv-label">${t('c_plan')}</span>
           <span>${esc(plan.name)} — ${t('c_price_month', { n: priceK(plan) })}</span>
         </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="color:var(--text-muted)">${t('auth_pay_status')}</span>
-          <span style="color:#eab308">${t('auth_pay_pending')}</span>
+        <div class="org-kv-row">
+          <span class="org-kv-label">${t('auth_pay_status')}</span>
+          <span class="c-warning">${t('auth_pay_pending')}</span>
         </div>
       </div>`;
   }
@@ -68,106 +68,80 @@
     const maxLbl      = plan.maxUsers === -1 ? tr('inv_unlimited') : tr('inv_count', { n: plan.maxUsers });
     const priceStr    = price.toLocaleString('uz-UZ');   // raqam formati (minglik ajratgich) — til emas
 
-    const S = {
-      wrap:    'font-family:Inter,sans-serif;color:#1a1a2e;font-size:14px;line-height:1.6;background:#fff;padding:2rem;',
-      header:  'display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:3px solid #2563eb;',
-      brandN:  'font-size:1.4rem;font-weight:800;color:#2563eb;letter-spacing:-.02em;',
-      brandS:  'font-size:.8rem;color:#6b7280;margin-top:.2rem;',
-      titleB:  'text-align:right;',
-      title:   'font-size:1.2rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1a1a2e;',
-      no:      'font-size:.95rem;font-weight:600;color:#2563eb;margin-top:.2rem;',
-      date:    'font-size:.82rem;color:#6b7280;',
-      parties: 'display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.75rem;',
-      party:   'background:#f0f6ff;border:1px solid #dbeafe;border-radius:8px;padding:1rem 1.1rem;',
-      ptitle:  'font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin-bottom:.45rem;',
-      pname:   'font-size:.95rem;font-weight:700;color:#1a1a2e;margin-bottom:.3rem;',
-      prow:    'font-size:.85rem;color:#4b5563;margin-bottom:.1rem;',
-      table:   'width:100%;border-collapse:collapse;margin-bottom:.85rem;',
-      th:      'background:#2563eb;color:#fff;padding:.6rem .9rem;text-align:left;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;',
-      thR:     'background:#2563eb;color:#fff;padding:.6rem .9rem;text-align:right;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;',
-      td:      'padding:.7rem .9rem;border-bottom:1px solid #e5e7eb;font-size:.88rem;vertical-align:top;',
-      tdR:     'padding:.7rem .9rem;border-bottom:1px solid #e5e7eb;font-size:.88rem;text-align:right;',
-      tfootR:  'padding:.75rem .9rem;border-top:2px solid #2563eb;text-align:right;font-weight:700;font-size:1rem;color:#2563eb;',
-      tfootL:  'padding:.75rem .9rem;border-top:2px solid #2563eb;text-align:right;font-weight:600;font-size:.9rem;color:#374151;',
-      note:    'font-size:.8rem;color:#6b7280;background:#f9fafb;border-radius:6px;padding:.65rem .9rem;margin-bottom:.85rem;',
-      ref:     'background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:8px;padding:.85rem 1rem;font-size:.875rem;color:#1e40af;margin-bottom:1.25rem;',
-      refLbl:  'font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;display:block;margin-bottom:.3rem;',
-      footer:  'display:flex;justify-content:space-between;padding-top:.85rem;border-top:1px solid #e5e7eb;font-size:.78rem;color:#9ca3af;',
-    };
-
+    // XAV-01: uslublar — src/css/auth.css (.inv-*); hujjat yorug' "qog'oz"da (data-theme="light"); inline uslub yo'q (CSP style-src 'self').
     return `
-  <div style="${S.wrap}" id="inv-print-area">
-    <div style="${S.header}">
+  <div class="inv-doc" data-theme="light" id="inv-print-area">
+    <div class="inv-header">
       <div>
-        <div style="${S.brandN}">UncertaintyCalc</div>
-        <div style="${S.brandS}">${t('c_brand_tagline')}</div>
+        <div class="inv-brand-name">UncertaintyCalc</div>
+        <div class="inv-brand-sub">${t('c_brand_tagline')}</div>
       </div>
-      <div style="${S.titleB}">
-        <div style="${S.title}">${t('inv_title')}</div>
-        <div style="${S.no}">${t('inv_no', { no: invoiceNo })}</div>
-        <div style="${S.date}">${t('inv_date', { date: today })}</div>
-      </div>
-    </div>
-
-    <div style="${S.parties}">
-      <div style="${S.party}">
-        <div style="${S.ptitle}">${t('inv_seller')}</div>
-        <div style="${S.pname}">${t('inv_seller_name')}</div>
-        <div style="${S.prow}">${t('inv_bank')}</div>
-        <div style="${S.prow}">${t('inv_account', { n: '20208000000000000000' })}</div>
-        <div style="${S.prow}">${t('inv_mfo', { n: '00912' })}</div>
-        <div style="${S.prow}">${t('inv_stir', { n: '000000000' })}</div>
-      </div>
-      <div style="${S.party}">
-        <div style="${S.ptitle}">${t('inv_buyer')}</div>
-        <div style="${S.pname}">${esc(Core.orgDisplayName(org))}</div>
-        <div style="${S.prow}">${t('inv_inn', { v: org.inn ?? '' })}</div>
-        <div style="${S.prow}">${t('inv_tel', { v: org.phone ?? '' })}</div>
+      <div class="inv-title-block">
+        <div class="inv-title">${t('inv_title')}</div>
+        <div class="inv-no">${t('inv_no', { no: invoiceNo })}</div>
+        <div class="inv-date">${t('inv_date', { date: today })}</div>
       </div>
     </div>
 
-    <table style="${S.table}">
+    <div class="inv-parties">
+      <div class="inv-party">
+        <div class="inv-party-title">${t('inv_seller')}</div>
+        <div class="inv-party-name">${t('inv_seller_name')}</div>
+        <div class="inv-party-row">${t('inv_bank')}</div>
+        <div class="inv-party-row">${t('inv_account', { n: '20208000000000000000' })}</div>
+        <div class="inv-party-row">${t('inv_mfo', { n: '00912' })}</div>
+        <div class="inv-party-row">${t('inv_stir', { n: '000000000' })}</div>
+      </div>
+      <div class="inv-party">
+        <div class="inv-party-title">${t('inv_buyer')}</div>
+        <div class="inv-party-name">${esc(Core.orgDisplayName(org))}</div>
+        <div class="inv-party-row">${t('inv_inn', { v: org.inn ?? '' })}</div>
+        <div class="inv-party-row">${t('inv_tel', { v: org.phone ?? '' })}</div>
+      </div>
+    </div>
+
+    <table class="inv-table">
       <thead><tr>
-        <th style="${S.th}">#</th>
-        <th style="${S.th}">${t('inv_col_service')}</th>
-        <th style="${S.th}">${t('inv_col_unit')}</th>
-        <th style="${S.thR}">${t('inv_col_qty')}</th>
-        <th style="${S.thR}">${t('inv_col_price')}</th>
-        <th style="${S.thR}">${t('inv_col_total')}</th>
+        <th>#</th>
+        <th>${t('inv_col_service')}</th>
+        <th>${t('inv_col_unit')}</th>
+        <th class="inv-num">${t('inv_col_qty')}</th>
+        <th class="inv-num">${t('inv_col_price')}</th>
+        <th class="inv-num">${t('inv_col_total')}</th>
       </tr></thead>
       <tbody>
         <tr>
-          <td style="${S.td}">1</td>
-          <td style="${S.td}">
+          <td>1</td>
+          <td>
             <strong>${t('inv_item', { plan: plan.name })}</strong><br>
-            <span style="font-size:.8rem;color:#6b7280">
+            <span class="inv-item-sub">
               ${t('inv_active_emps', { n: activeCount })} &nbsp;·&nbsp; ${t('inv_plan_limit', { max: maxLbl })}
             </span>
           </td>
-          <td style="${S.td}">${t('inv_month')}</td>
-          <td style="${S.tdR}">1</td>
-          <td style="${S.tdR};font-weight:600">${esc(priceStr)}</td>
-          <td style="${S.tdR};font-weight:700;color:#2563eb">${esc(priceStr)}</td>
+          <td>${t('inv_month')}</td>
+          <td class="inv-num">1</td>
+          <td class="inv-num inv-price">${esc(priceStr)}</td>
+          <td class="inv-num inv-sum">${esc(priceStr)}</td>
         </tr>
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="5" style="${S.tfootL}">${t('inv_total_due')}</td>
-          <td style="${S.tfootR}">${t('inv_amount', { n: priceStr })}</td>
+          <td colspan="5" class="inv-total-label">${t('inv_total_due')}</td>
+          <td class="inv-total-value">${t('inv_amount', { n: priceStr })}</td>
         </tr>
       </tfoot>
     </table>
 
-    <div style="${S.note}">
+    <div class="inv-note">
       ${t('inv_note')}
     </div>
 
-    <div style="${S.ref}">
-      <span style="${S.refLbl}">${t('inv_purpose_lbl')}</span>
+    <div class="inv-payment-ref">
+      <span class="inv-payment-ref-label">${t('inv_purpose_lbl')}</span>
       ${t('inv_purpose', { no: invoiceNo })}
     </div>
 
-    <div style="${S.footer}">
+    <div class="inv-footer">
       <span>UncertaintyCalc — ${t('c_brand_tagline')}</span>
       <span>${t('inv_created', { date: today })}</span>
     </div>
@@ -178,7 +152,7 @@
   function orgInfoHTML(org) {
     return `
     <div class="org-info-item"><label>${t('adm_full_name')}</label><span>${esc(Core.orgDisplayName(org))}</span></div>
-    <div class="org-info-item"><label>${t('c_login')}</label><span style="font-family:monospace">${esc(org.login)}</span></div>
+    <div class="org-info-item"><label>${t('c_login')}</label><span class="mono">${esc(org.login)}</span></div>
     <div class="org-info-item"><label>${t('c_inn')}</label><span>${esc(org.inn)}</span></div>
     <div class="org-info-item"><label>${t('c_phone')}</label><span>${esc(org.phone)}</span></div>`;
   }
@@ -216,7 +190,7 @@
             ${e.active ? t('c_active') : t('c_inactive')}
           </td>
           <td>
-            <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+            <div class="emp-actions">
               <button class="btn btn-sm btn-ghost" data-action="reset-password" data-id="${esc(e.id)}" title="${t('adm_reset_pwd_title')}">${t('adm_reset_pwd')}</button>
               <button class="btn btn-sm btn-danger" data-action="delete" data-id="${esc(e.id)}">${t('adm_delete')}</button>
             </div>
@@ -248,14 +222,14 @@
           <td class="org-meta">${i + 1}</td>
           <td>
             <div class="org-name">${esc(Core.orgDisplayName(org))}</div>
-            <div class="org-meta" style="font-family:'JetBrains Mono',monospace">${esc(org.login)}</div>
+            <div class="org-meta mono">${esc(org.login)}</div>
           </td>
-          <td class="org-meta" style="font-family:'JetBrains Mono',monospace">${esc(org.inn)}</td>
+          <td class="org-meta mono">${esc(org.inn)}</td>
           <td class="org-meta">${esc(org.phone)}</td>
           <td class="org-meta">
             ${esc(planName(org.plan))}
             ${org.planExpiry ? `<div class="org-meta">→ ${esc(org.planExpiry)}</div>` : ''}
-            ${req ? `<div class="org-meta" style="color:#eab308">${t('sa_request', { plan: planName(req) })}</div>` : ''}
+            ${req ? `<div class="org-meta c-warning">${t('sa_request', { plan: planName(req) })}</div>` : ''}
           </td>
           <td>
             <span class="pay-badge ${isPaid ? 'paid' : 'pending'}">
@@ -285,8 +259,8 @@
     }
     return list.map(c => `
       <tr>
-        <td class="org-meta" style="font-family:'JetBrains Mono',monospace">${esc(c.id)}</td>
-        <td class="org-meta" style="font-family:'JetBrains Mono',monospace">${esc(c.login)}</td>
+        <td class="org-meta mono">${esc(c.id)}</td>
+        <td class="org-meta mono">${esc(c.login)}</td>
         <td class="org-meta">${c.reason === 'password-reset' ? t('sa_reason_reset') : t('sa_reason_deleted')}</td>
         <td class="org-meta">${esc(c.at)}</td>
         <td><button class="btn btn-xs btn-ghost" data-action="cleanup-done" data-id="${esc(c.id)}" title="${t('sa_btn_done_title')}">${t('sa_btn_done')}</button></td>

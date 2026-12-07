@@ -109,6 +109,12 @@ h3 { font-size: .95rem;  font-weight: 600; text-transform: uppercase; letter-spa
 .items-center { align-items: center; }
 .gap-2   { gap: 0.5rem; }
 .gap-3   { gap: 0.75rem; }
+/* XAV-01: avvalgi inline uslub atributlari o'rnida (inline uslub har qanday qoidadan ustun edi — shuning uchun !important). */
+.c-accent  { color: var(--accent)  !important; }
+.c-success { color: var(--success) !important; }
+.c-danger  { color: var(--danger)  !important; }
+.c-warning { color: var(--warning) !important; }
+.tt-none   { text-transform: none  !important; }
 
 /* ─── PRINT ─────────────────────────────────────────── */
 @media print {

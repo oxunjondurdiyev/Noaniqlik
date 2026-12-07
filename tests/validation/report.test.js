@@ -105,9 +105,11 @@ test('renderHtml: o\'zi yetarli, SKRIPTSIZ, o\'z CSP si bilan; barcha matn escap
   assert.equal(csp, V.CSP);
   assert.match(csp, /^default-src 'none'; style-src 'unsafe-inline'/);
   assert.ok(!/script-src/.test(csp), 'default-src none — skript umuman taqiqlangan');
-  // sayt CSP si (index.html) bilan ham mos: inline <style> ga ruxsat bor, skript yo'q
+  // Hisobot — alohida, skriptsiz hujjat: o'z CSP si (default-src 'none') ichidagi yagona <style> ga ruxsat beradi.
+  // Sayt sahifalari (index.html …) esa XAV-01 dan keyin inline uslubga umuman ruxsat bermaydi.
   const site = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))[1];
-  assert.match(site, /style-src 'self' 'unsafe-inline'/);
+  assert.match(site, /style-src 'self';/);
+  assert.ok(!site.includes('unsafe-inline'));
   // mazmun
   const text = doc.body.textContent;
   for (const s of ['2026-11-19T12:00:00.000Z', '0123456789abcdef0123456789abcdef01234567', '2.10.0', 'a'.repeat(64), 'v22.23.5', 'DIQQAT', 'tests/b.test.js', 'case-bad', 'todo D-05', 'unverified', 'PDF yo\'q',
