@@ -8,7 +8,7 @@
        ochadi; tugmalar ≥ 44 px; `localStorage` ishlamasa — xato yo'q va bir seansda bir martadan ko'p chiqmaydi.
    screens.js chaqiradi (`npm run test:screens`; faqat shu qism: `--only=onboarding`). */
 import path from 'node:path';
-import { KNOWN_CONSOLE, knownCspBrowsers, noteKnown, watchCsp } from './csp.js';
+import { watchCsp } from './csp.js';
 
 export const TOUR_STEP_KEYS = ['home', 'model', 'data', 'results'];
 
@@ -17,7 +17,6 @@ export const audienceColumns = w => (w >= 1180 ? 3 : w >= 720 ? 2 : 1);
 
 /* Ma'lum konsol xabari (WebKit + Firebase Auth `apis.google.com`, CSP ataylab rad etadi) — XAV-01 dan boshlab YAGONA joyda:
    tests/crossbrowser/csp.js (KNOWN_CONSOLE; ro'yxat kengaytirilmaydi — docs/RISKS.md R-32, P22-6b). */
-export const knownConsoleBrowsers = knownCspBrowsers;
 
 export async function runOnboarding({ browser, server, name, sizes, themes, out, problems, rows, auditInPage, limits }) {
   for (const [w, h] of sizes) for (const theme of themes) {
@@ -30,11 +29,7 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
     const errors = [];
     await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
     page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-    page.on('console', m => {
-      if (m.type() !== 'error' || /build\.json/.test(m.text() + ' ' + (m.location().url || ''))) return;
-      if (KNOWN_CONSOLE.test(m.text())) { noteKnown(name); return; }
-      errors.push('console: ' + m.text());
-    });
+    csp.onConsole(page, errors);      // ma'lum istisnolar — csp.js (yagona joy)
     const audit = async (scope, id) => {
       const au = await page.evaluate(auditInPage, { ...limits, scope });
       if (au.tap.length) bad(`${id}: < ${limits.minTap}px: ${au.tap.slice(0, 6).join('; ')}`);

@@ -33,7 +33,7 @@
        istisno — WebKit + Firebase Auth `apis.google.com`). Admin / superadmin (mock sessiya), ro'yxatdan o'tish hisob-fakturasi,
        to'lov oynasi, validation / privacy / terms — tests/crossbrowser/admin-cases.js. Faqat shu qism: `--only=admin`.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
-     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|admin] [--root=<boshqa nusxa>] */
+     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|admin|csp-selftest] [--root=<boshqa nusxa>] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -41,10 +41,11 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
 import { RESULT_CASES, VECTOR_CASE, showResults } from './results-cases.js';
 import { TYPEB_CASES, showTypeB } from './typeb-cases.js';
-import { runOnboarding, knownConsoleBrowsers } from './onboarding-cases.js';
+import { runOnboarding } from './onboarding-cases.js';
 import { runAnnex } from './annex-cases.js';
 import { runAdmin } from './admin-cases.js';
-import { watchCsp, knownCspBrowsers } from './csp.js';
+import { watchCsp, knownLines } from './csp.js';
+import { runCspSelftest } from './csp-selftest.js';
 
 const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -56,7 +57,7 @@ const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
 const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi; 'annex' — P22-9 qismi; 'admin' — XAV-01 qismi
-if (!['', 'main', 'onboarding', 'annex', 'admin'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex yoki admin bo'lishi kerak`); process.exit(2); }
+if (!['', 'main', 'onboarding', 'annex', 'admin', 'csp-selftest'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex, admin yoki csp-selftest bo'lishi kerak`); process.exit(2); }
 // Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
 const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
@@ -281,6 +282,8 @@ async function run(name, playwright, server) {
   try {
     // P22-6b: kirish sahifasi va yo'riqnoma — alohida toza kontekstlarda (yo'riqnoma belgisi yo'q)
     // P22-9: "Tushuntirish" ilovasi — A4 ko'rinish va bosma emulyatsiyasi (uz, 1440×900)
+    // XAV-01: CSP kuzatuvchisining salbiy nazorati — har doim birinchi (istisno juda keng bo'lsa, qolgan natijalarga ishonib bo'lmaydi)
+    if (ONLY === '' || ONLY === 'csp-selftest') await runCspSelftest({ browser, server, name, out: OUT, problems, rows });
     if (ONLY === '' || ONLY === 'admin') await runAdmin({ browser, server, name, out: OUT, problems, rows });
     if (ONLY === '' || ONLY === 'annex') await runAnnex({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'onboarding') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
@@ -293,7 +296,7 @@ async function run(name, playwright, server) {
       const errors = [];
       await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
       page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-      page.on('console', m => { if (m.type() === 'error' && !/build\.json/.test(m.text() + ' ' + (m.location().url || ''))) errors.push('console: ' + m.text()); });
+      csp.onConsole(page, errors);      // ma'lum istisnolar — csp.js (yagona joy)
       await page.goto(server.url + '/index.html', { waitUntil: 'load' });
       // Ochilish qoidasi (egasi qarori 2026-11-23): toza brauzer → tanishtiruv sahifasi; "Kalkulyatorni ochish" dan keyin
       // qayta yuklash → Bosh sahifa (uc_seen_dash); keyin yana tanishtiruv sahifasiga #home orqali
@@ -768,7 +771,7 @@ async function run(name, playwright, server) {
         const aiErrors = [];
         await ai.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
         ai.on('pageerror', e => aiErrors.push('pageerror: ' + (e && e.message || e)));
-        ai.on('console', m => { if (m.type() === 'error') aiErrors.push('console: ' + m.text()); });
+        csp.onConsole(ai, aiErrors, { skipBuildJson: false });
         await ai.goto(server.url + '/ai.html', { waitUntil: 'load' });
         await ai.waitForFunction(() => document.getElementById('ai-own-model').options.length > 0, null, { timeout: 15000 });
         await ai.waitForTimeout(300);
@@ -895,6 +898,6 @@ function hoverContrastInPage({ sel, index, tokenNames }) {
 fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour', 'annex-single', 'annex-multi', 'admin', 'admin-invoice', 'admin-cred', 'superadmin-login', 'superadmin', 'auth-pending', 'auth-invoice', 'paywall', 'validation', 'privacy', 'terms'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
-{ const kb = knownConsoleBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32, P22-6b)`); }
+for (const l of knownLines()) console.log(l);
 if (problems.length) { console.log(`XATO: ${problems.length} ta muammo`); process.exit(1); }
 console.log('OK: konsol xatosi yo\'q; CSP buzilishi yo\'q (style-src \'self\'); bosiladigan maydon ≥ 44 px; kontrast ≥ 4,5:1; gorizontal surilish yo\'q; klaviatura ishlaydi');

@@ -88,6 +88,10 @@ jobs:
         id: admin
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=admin --browsers=firefox,webkit --out=_screens/admin
+      - name: CSP kuzatuvchisining salbiy nazorati — Firefox va WebKit (XAV-01; skrinshot oynasidan tashqaridagi <style> ushlanishi shart; Chromium yuqoridagi qadamda)
+        id: cspselftest
+        continue-on-error: true
+        run: node tests/crossbrowser/screens.js --only=csp-selftest --browsers=firefox,webkit --out=_screens/csp-selftest
       - name: Skrinshotlarni artifact sifatida saqlash (egasi kontsept bilan solishtiradi)
         if: always()
         uses: actions/upload-artifact@v4
@@ -116,3 +120,4 @@ jobs:
           test "${{ steps.onboarding.outcome }}" = "success"
           test "${{ steps.annex.outcome }}" = "success"
           test "${{ steps.admin.outcome }}" = "success"
+          test "${{ steps.cspselftest.outcome }}" = "success"

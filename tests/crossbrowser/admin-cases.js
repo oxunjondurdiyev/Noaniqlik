@@ -12,7 +12,7 @@
    Bosiladigan maydon / kontrast auditi bu sahifalarda O'TKAZILMAYDI (admin sahifalari P16 dizayniga o'tkazilmagan — XAV-01 qamrovidan tashqari).
    screens.js chaqiradi (`npm run test:screens`; faqat shu qism: `--only=admin`). */
 import path from 'node:path';
-import { watchCsp, KNOWN_CONSOLE, noteKnown } from './csp.js';
+import { watchCsp } from './csp.js';
 
 const ORG = { id: 'org-demo', login: 'demo-lab', inn: '000000001', phone: '+998 00 000 00 00', orgName: 'Namuna laboratoriyasi (test)', plan: 'standard', requestedPlan: 'pro', planExpiry: '2099-12-31', registeredAt: '2026-01-15', active: true, paymentStatus: 'paid' };
 const ORGS = [ORG,
@@ -76,11 +76,7 @@ export async function runAdmin({ browser, server, name, out, problems, rows }) {
         return route.continue();
       });
       page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-      page.on('console', m => {
-        if (m.type() !== 'error' || /build\.json/.test(m.text() + ' ' + (m.location().url || ''))) return;
-        if (KNOWN_CONSOLE.test(m.text())) { noteKnown(name); return; }
-        errors.push('console: ' + m.text());
-      });
+      csp.onConsole(page, errors);      // ma'lum istisnolar — csp.js (yagona joy)
       page.on('dialog', d => d.accept().catch(() => {}));
       await page.goto(`${server.url}/${file}`, { waitUntil: 'load' });
       const done = async () => {

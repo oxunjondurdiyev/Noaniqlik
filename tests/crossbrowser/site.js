@@ -15,7 +15,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
-import { watchCsp, knownCspBrowsers } from './csp.js';
+import { watchCsp, knownLines } from './csp.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -164,7 +164,7 @@ async function main() {
     await server.close();
     fs.rmSync(site, { recursive: true, force: true });
   }
-  { const kb = knownCspBrowsers(); if (kb.length) console.log(`  ma'lum (muammo emas): ${kb.join(', ')} — Firebase Auth apis.google.com skriptini so'radi, CSP rad etdi (docs/RISKS.md R-32)`); }
+  for (const l of knownLines()) console.log(l);
   result.ok = result.browsers.every(b => b.ok);
   if (a.out) fs.writeFileSync(path.resolve(a.out), JSON.stringify(result, null, 2) + '\n');
   process.exit(result.ok ? 0 : 1);
