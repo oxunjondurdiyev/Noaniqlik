@@ -426,3 +426,117 @@ test('P07 §5.3.2: n ≤ N → aniq xato mc_t_dof (ν ≤ 0); ν ≤ 2 → u(y) 
   const gap = spec('Y = A + B', { A: { obs: [1.0, 1.2, 1.1, 1.3, 1.15] }, B: { obs: [2.0, 2.3, '', 2.2, 2.1] } }, { settings: { paired: true } });
   assert.equal(E.monteCarlo(gap, 20000).error, 'mc_nonnormal_correlation');
 });
+
+/* ── P16b: MCM gistogrammasi (opt-in). Ref: JCGM 101:2008 §7.5.1–7.5.2; parametrlar — E.HISTOGRAM (egasi qarori 2026-12-01) ── */
+const { loadCases } = require('../cases/lib.js');
+const { runCase } = require('../crossbrowser/core.js');
+const sumOf = a => a.reduce((s, v) => s + v, 0);
+const withHist = c => ({ ...c, run: { ...c.run, mc: { ...(c.run.mc || { mode: 'fixed', M: c.run.M }), histogram: true } } });
+function checkHistogram(h, M) {
+  assert.equal(h.M, M);
+  assert.equal(h.under + sumOf(h.counts) + h.over, M);
+  assert.ok(Array.isArray(h.counts) && h.counts.length === h.bins && h.counts.every(Number.isInteger));
+  assert.deepEqual([h.pLow, h.pHigh, h.ref], [E.HISTOGRAM.pLow, E.HISTOGRAM.pHigh, 'JCGM 101:2008 §7.5.2']);
+}
+
+test('P16b: HISTOGRAM — yagona joy, muzlatilgan: 100 katak, 0,05 % va 99,95 % kvantillar (egasi qarori 2026-12-01)', () => {
+  assert.deepEqual({ ...E.HISTOGRAM }, { bins: 100, pLow: 0.0005, pHigh: 0.9995 });
+  assert.ok(Object.isFrozen(E.HISTOGRAM));
+  assert.equal(E.MC_DEFAULTS.histogram, false);
+  assert.equal(E.mcOptions({}, {}).histogram, false);
+  assert.equal(E.mcOptions({ mc: { histogram: true } }, {}).histogram, false);      // hisob sozlamasidan emas — faqat chaqiruv opsiyasi
+  assert.equal(E.mcOptions({}, { histogram: true }).histogram, true);
+});
+
+test('P16b: histogramOf — kvantil indeksi r = clamp(round(p·M), 1, M), yarim ochiq kataklar, oxirgisi yopiq; degenerat taqsimot', () => {
+  // M = 10 000: r_low = 5, r_high = 9995 → lo = y_(5) = 5, hi = y_(9995) = 9995; under = 4, over = 5
+  const lin = Float64Array.from({ length: 10000 }, (_, i) => i + 1);
+  let h = E.histogramOf(lin, 10000);
+  assert.deepEqual([h.bins, h.lo, h.hi, h.width, h.under, h.over], [100, 5, 9995, 99.9, 4, 5]);
+  checkHistogram(h, 10000);
+  // qo'lda sanash: katak i — [lo + i·w; lo + (i + 1)·w), oxirgisi yopiq
+  const manual = new Array(100).fill(0);
+  for (const v of lin) if (v >= h.lo && v <= h.hi) manual[v === h.hi ? 99 : Math.min(99, Math.floor((v - h.lo) / h.width))]++;
+  assert.deepEqual(h.counts, manual);
+  assert.equal(h.counts[99] > 0, true);                       // hi ga teng qiymat oxirgi katakda
+  // kichik M: indekslar 1 … M ga qisiladi (round(0,0005·3) = 0 → 1)
+  h = E.histogramOf(Float64Array.from([1, 2, 3]), 3);
+  assert.deepEqual([h.lo, h.hi, h.under, h.over, sumOf(h.counts)], [1, 3, 0, 0, 3]);
+  // degenerat: hi = lo → bitta katak, hamma qiymat unda
+  h = E.histogramOf(new Float64Array(5000).fill(7), 5000);
+  assert.deepEqual([h.bins, h.lo, h.hi, h.width, h.counts, h.under, h.over], [1, 7, 7, 0, [5000], 0, 0]);
+  checkHistogram(h, 5000);
+  // chetlari bor degenerat: kvantillar orasi bitta qiymat, tashqaridagilar under / over da
+  const spike = new Float64Array(10000).fill(1); spike[0] = 0; spike[9999] = 2;
+  h = E.histogramOf(spike, 10000);
+  assert.deepEqual([h.bins, h.counts, h.under, h.over], [1, [9998], 1, 1]);
+});
+
+test('P16b: JCGM 101 §9.2.2 (Table 2; urug\' va M qat\'iy) — lo, hi va kataklar tartiblangan massivdan mustaqil hisob bilan mos', () => {
+  const s = load('jcgm101/jcgm101-9-2-2-mcm');
+  const M = 100000, o = { mode: 'fixed', M, seed: E.MC_SEED, interval: 'symmetric' };
+  const r = E.monteCarlo(s, { ...o, histogram: true });
+  checkHistogram(r.histogram, M);
+  // mustaqil hisob: o'sha generator va tanlash (N(0, 1) × 4 — §9.2.2), dvigatel massivisiz
+  const rng = E.createRng(E.RNG_DEFAULT, E.MC_SEED), g = require('../../src/engine/mc/distributions.js').makeGauss(() => rng.next());
+  const ys = new Float64Array(M);
+  for (let i = 0; i < M; i++) ys[i] = g() + g() + g() + g();
+  ys.sort();
+  const h = r.histogram, lo = ys[Math.round(0.0005 * M) - 1], hi = ys[Math.round(0.9995 * M) - 1];
+  assert.deepEqual([h.lo, h.hi, h.bins, h.width], [lo, hi, 100, (hi - lo) / 100]);
+  const counts = new Array(100).fill(0);
+  let under = 0, over = 0;
+  for (const v of ys) { if (v < lo) under++; else if (v > hi) over++; else counts[Math.min(99, Math.floor((v - lo) / h.width))]++; }
+  assert.deepEqual([h.counts, h.under, h.over], [counts, under, over]);
+  assert.deepEqual([under, over], [49, 50]);                  // r_low = 50 → 49 ta kichik; r_high = 99 950 → 50 ta katta
+  // gistogramma zichligi N(0, 2²) ga yaqin (§9.2.2: Y ~ N(0, 4)) — cho'qqi katakda nisbiy farq < 5 %
+  const peak = Math.max(...h.counts) / (M * h.width);
+  assert.ok(Math.abs(peak - 1 / (2 * Math.sqrt(2 * Math.PI))) / peak < 0.05, String(peak));
+});
+
+test('P16b: histogram: true / false — `histogram` maydonidan tashqari natija bit darajasida bir xil (barcha misollar, 10-test bilan)', { timeout: 900000 }, () => {
+  const cases = loadCases();
+  let mcCases = 0, gumCases = 0, skipped = 0, vector = 0;
+  for (const c of cases) {
+    const method = (c.run || {}).method || 'evaluate';
+    if (method === 'monteCarlo') {
+      // Monte-Karlo misollari (10-test `excel-gas-p2-mc` ham) — o'z sozlamalari bilan
+      const a = runCase(E, c).r, b = runCase(E, withHist(c)).r;
+      if (a.multivariate) { assert.equal(b.histogram, undefined, c.id); assert.deepEqual(b, a, c.id); vector++; continue; }   // ko'p o'lchovli MCM — qo'llanmaydi
+      checkHistogram(b.histogram, a.M);
+      const { histogram, ...rest } = b;
+      assert.deepEqual(rest, a, c.id);
+      assert.equal(a.histogram, undefined, c.id);
+      mcCases++;
+    } else if (method === 'evaluate') {
+      // GUM misollari — qat'iy M (tezlik uchun), bir xil urug'
+      const o = { mode: 'fixed', M: 20000 };
+      const a = E.monteCarlo(c.modelSpec, o), b = E.monteCarlo(c.modelSpec, { ...o, histogram: true });
+      if (a.error || a.multivariate) { assert.deepEqual(b, a, c.id); assert.equal(b.histogram, undefined, c.id); skipped++; continue; }   // xato natijada gistogramma yo'q
+      checkHistogram(b.histogram, 20000);
+      const { histogram, ...rest } = b;
+      assert.deepEqual(rest, a, c.id);
+      gumCases++;
+    }
+  }
+  assert.ok(cases.some(c => c.id === 'excel-gas-p2-mc'));
+  assert.ok(mcCases >= 15 && gumCases >= 20, `${mcCases} / ${gumCases} / ${skipped} / ${vector}`);
+});
+
+test('P16b: gistogramma qo\'llanmaydi — eski generator, bekor qilingan / aniqlanmagan / rad etilgan natija; bloklab bajarish bir xil', () => {
+  const s = spec('Y = X1 + X2', { X1: { b: [N1] }, X2: { b: [{ halfWidth: 1, distribution: 'rect' }] } });
+  const legacy = E.monteCarlo(s, { rng: E.RNG_LEGACY, M: 20000, histogram: true });
+  assert.equal(legacy.error, undefined);
+  assert.equal(legacy.histogram, undefined);
+  assert.deepEqual(legacy, E.monteCarlo(s, { rng: E.RNG_LEGACY, M: 20000 }));
+  const cancelled = E.monteCarlo(s, { mode: 'fixed', M: 50000, histogram: true, shouldCancel: () => true });
+  assert.deepEqual([cancelled.error, cancelled.histogram], ['mc_cancelled', undefined]);
+  const nonfinite = E.monteCarlo(spec('Y = sqrt(X1)', { X1: { x: 0, b: [N1] } }), { mode: 'fixed', M: 20000, histogram: true });
+  assert.deepEqual([nonfinite.error, nonfinite.histogram], ['mc_nonfinite', undefined]);
+  // bloklab (Worker / asosiy oqim) va bir chaqiruvda — bir xil gistogramma
+  const job = E.createMonteCarlo(s, { mode: 'fixed', M: 60000, histogram: true });
+  while (!job.step(1).done);
+  assert.deepEqual(job.result().histogram, E.monteCarlo(s, { mode: 'fixed', M: 60000, histogram: true }).histogram);
+  // JSON / postMessage uchun oddiy massiv
+  assert.deepEqual(JSON.parse(JSON.stringify(job.result().histogram)), job.result().histogram);
+});
