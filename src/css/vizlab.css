@@ -88,6 +88,8 @@
 .vz-curve { fill: none; stroke: var(--c-blue); stroke-width: 2; stroke-linejoin: round; }
 .vz-bar { fill: var(--c-blue-soft); stroke: var(--c-blue-line); stroke-width: .5; }
 .vz-dot { fill: var(--c-blue); }
+/* P16b: dvigatel gistogrammasi — ikkinchi rang (MCM = binafsha, intervali bilan bir xil) */
+.vz-bar-engine { fill: var(--c-violet-soft); stroke: var(--c-violet); stroke-width: .6; }
 .vz-iv-lpu { fill: none; stroke: var(--c-amber); stroke-width: 2; }
 .vz-iv-mcm { fill: none; stroke: var(--c-violet); stroke-width: 2; }
 .vz-iv-lpu-t { fill: var(--c-amber); stroke: none; }
@@ -163,6 +165,7 @@
 .vz-legend .vz-lg-mcm::before { background: var(--c-violet); }
 .vz-legend .vz-lg-hist::before, .vz-legend .vz-lg-accept::before, .vz-legend .vz-lg-guard::before, .vz-legend .vz-lg-reject::before { height: 10px; border: 1px solid var(--c-border-strong); }
 .vz-legend .vz-lg-hist::before   { background: var(--c-blue-soft);  border-color: var(--c-blue-line); }
+.vz-legend .vz-lg-engine::before { height: 10px; border: 1px solid var(--c-violet); background: var(--c-violet-soft); }
 .vz-legend .vz-lg-accept::before { background: var(--c-green-soft); border-color: var(--c-green-line); }
 .vz-legend .vz-lg-guard::before  { background: var(--c-amber-soft); border-color: var(--c-amber-line); }
 .vz-legend .vz-lg-reject::before { background: var(--c-red-soft);   border-color: var(--c-red-line); }
