@@ -12,8 +12,8 @@
    Yaxlitlash faqat shu qatlamda: roundResult (U ≤ 2 qiymatli raqam — ILAC P14:09/2020 §5.3; JCGM 100:2008 7.2.6).
    Bo'limlar mazmuni P05a dagi bilan AYNAN bir xil (funksiya tanalari o'zgarmagan) — tests/ui/*.test.js.
 ═══════════════════════════════════════════════════════════════ */
-import { lint, lintReported, lintMcm, mcmState } from '../engine/index.js';
-import { roundResult } from './rounding.js';
+import { lint, lintReported, lintMcm, mcmState, KRAGTEN_REF, KRAGTEN_NOTE_REF } from '../engine/index.js';
+import { roundResult, roundHalfAway } from './rounding.js';
 import { fmtSci as fmtSciRaw } from './format.js';
 import { localizeNumber, localizeList, localizeCount, listSep } from './number-format.js';
 import { ellipseSvg } from './ellipse.js';
@@ -557,6 +557,89 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       </li>`).join('')}</ol>`;
   }
 
+  /* ─── P21: Kragten usuli (QUAM:2012 Appendix E.2) — LPU bilan SOLISHTIRISH ko'rinishi ───────────
+     Egasi qarori (R-29): LPU o'rnini bosmaydi — natija kartasi, KPI, muvofiqlik va MCM qarori o'zgarmaydi. Bu yerda faqat
+     chizish: `k` — src/engine/kragten.js::kragten(spec, result) natijasi (chaqiruvchi beradi — UI yoki forms.js);
+     hisob yo'q (nisbiy farq % — k.relDiff·100, ko'rsatish uchun yaxlitlangan). Hukm chiqarilmaydi, son chegara yo'q.
+     Jadval QUAM jadvali shaklida: har KIRISH kattaligi — bitta qator (manba darajasida emas). */
+  const KR_REL_DECIMALS = 3;   // nisbiy farq, % — ko'rsatishda o'nlik xonalar (yaxlitlash — rounding.js::roundHalfAway)
+  const KR_SHIFT_SIG = 9;      // xᵢ va f(… xᵢ + u(xᵢ) …) — ko'pi bilan 9 qiymatli raqam (farq ko'rinishi uchun; QUAM jadvallaridagi kabi)
+  const krNum = v => (isFinite(v) ? nf(String(Number(v.toPrecision(KR_SHIFT_SIG)))) : '—');   // oxiridagi nollarsiz
+  function kragtenRel(k) {
+    if (k.relDiff === null || k.relDiff === undefined || !isFinite(k.relDiff)) return '—';
+    const v = roundHalfAway(k.relDiff * 100, KR_REL_DECIMALS);
+    return nf((Object.is(v, -0) ? 0 : v).toFixed(KR_REL_DECIMALS));
+  }
+  const krPut = (text, vars) => Object.keys(vars).reduce((a, key) => a.split('{' + key + '}').join(vars[key]), text);
+  /** Bitta qator (bosma hisobot: byudjet jadvalidan keyin) */
+  function kragtenLine(r, k) {
+    if (!k || k.error) return '';
+    return krPut(escHtml(i18n.t('kr_line')), { ref: escHtml(k.ref || KRAGTEN_REF), y: escHtml(r.symbol), u: Calc.fmtSci(k.u) + unitOf(r), d: kragtenRel(k) });
+  }
+  function kragtenTable(r, k, cls) {
+    const num = v => `<td class="cell-num num mono">${v}</td>`;
+    return `
+      <table class="${cls} kragten-table" data-kragten-table="1">
+        <caption class="visually-hidden">${escHtml(i18n.t('kr_caption'))}</caption>
+        <thead><tr>
+          <th scope="col">${escHtml(i18n.t('kr_col_input'))}</th>
+          <th scope="col" class="cell-num">xᵢ</th>
+          <th scope="col" class="cell-num">u(xᵢ)</th>
+          <th scope="col" class="cell-num">f(… xᵢ + u(xᵢ) …)</th>
+          <th scope="col" class="cell-num">u(${escHtml(r.symbol)}, xᵢ)</th>
+          <th scope="col" class="cell-num">u(${escHtml(r.symbol)}, xᵢ)²</th>
+        </tr></thead>
+        <tbody>
+          ${k.rows.map(x => `<tr data-kragten-row="${escHtml(x.param)}">
+            <td>${escHtml(x.param)}</td>${num(krNum(x.x))}${num(Calc.fmtSci(x.u))}${num(krNum(x.yShift))}${num(Calc.fmtSci(x.d))}${num(Calc.fmtSci(x.d2))}
+          </tr>`).join('')}${k.corr.map(c => `
+          <tr data-kragten-corr="1">
+            <td colspan="4">${escHtml(i18n.t('kr_corr'))} ${escHtml(c.a)} ↔ ${escHtml(c.b)}: 2·r·u(${escHtml(r.symbol)}, ${escHtml(c.a)})·u(${escHtml(r.symbol)}, ${escHtml(c.b)}), r = ${nf(c.r.toFixed(4))}</td>${num('—')}${num(Calc.fmtSci(c.term))}
+          </tr>`).join('')}
+          <tr class="row-total" data-kragten-total="1">
+            <td colspan="4">${escHtml(i18n.t('kr_total'))}</td>${num(Calc.fmtSci(k.u))}${num(Calc.fmtSci(k.u2))}
+          </tr>
+        </tbody>
+      </table>`;
+  }
+  /** Jadval ostidagi qatorlar: u(y) Kragten, u_c LPU, nisbiy farq, izoh(lar) — matn satrlari (HTML xavfsiz) */
+  function kragtenLines(r, k) {
+    const s = escHtml(r.symbol);
+    return [
+      `<span data-kragten-u="1">${krPut(escHtml(i18n.t('kr_u')), { y: s })} = ${Calc.fmtSci(k.u)}${unitOf(r)}</span>`,
+      `<span data-kragten-lpu="1">${krPut(escHtml(i18n.t('kr_u_lpu')), { y: s })} = ${Calc.fmtSci(k.ucLpu)}${unitOf(r)}</span>`,
+      `<span data-kragten-rel="1">${escHtml(i18n.t('kr_rel'))} = ${kragtenRel(k)} %</span>`,
+      `<span data-kragten-note="1">${krPut(escHtml(i18n.t('kr_note')), { ref: escHtml(k.ref || KRAGTEN_REF), ref3: escHtml(KRAGTEN_NOTE_REF) })}</span>`,
+      ...(k.hasSecondOrder ? [`<span data-kragten-second="1">${escHtml(i18n.t('kr_second_order'))}</span>`] : []),
+    ];
+  }
+  /** Qo'llanmaslik / xato sababi (ekranda ko'rinadigan matn; bosmaga chiqmaydi) */
+  function kragtenReason(k) {
+    if (!k || !k.error) return '';
+    if (k.error === 'kragten_undefined_at_shift') return krPut(i18n.t('kr_err_undefined'), { p: String(k.detail || '') });
+    if (k.error === 'negative_variance') return i18n.t('kr_err_negative');
+    const key = 'kr_reason_' + (k.reason || ''), v = i18n.t(key);
+    return v === key ? i18n.t('kr_reason_other') : v;
+  }
+  /** Ekran: "Kragten" byudjet ko'rinishi (Jadval / Pareto yonida) */
+  function kragtenView(r, k) {
+    if (!k || k.error) return `<p class="kragten-na text-sm" data-kragten-error="${escHtml(k ? k.error : 'none')}">${escHtml(kragtenReason(k) || i18n.t('kr_reason_other'))}</p>`;
+    return `
+      <div class="section-title">${escHtml(i18n.t('kr_title'))}</div>
+      <div class="budget-table-wrap kragten-wrap">${kragtenTable(r, k, 'data-table math-head')}</div>
+      <div class="kragten-summary" data-kragten-summary="1">${kragtenLines(r, k).map(l => `<p class="kragten-line">${l}</p>`).join('')}</div>`;
+  }
+  /** Bosma: byudjet jadvalidan keyin bitta qator; `table` — to'liq jadval (faqat byudjet asosnomasi shaklida). Xatoda — bo'sh. */
+  function kragtenPrint(r, o) {
+    const k = o && o.result;
+    if (!k || k.error) return '';
+    const p9 = l => `<p class="print-note">${l}</p>`;
+    return `<p class="print-note" data-report-kragten="line">${kragtenLine(r, k)}</p>` + (o.table ? `
+      <div class="print-section" data-report-kragten="table">${escHtml(i18n.t('kr_title'))}</div>
+      ${kragtenTable(r, k, 'print-table')}
+      ${kragtenLines(r, k).map(p9).join('')}` : '');
+  }
+
   function renderBudget(r) {
     return `
       <div class="section-title">${i18n.t('results_title')}</div>
@@ -671,7 +754,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       </table>`;
   }
 
-  /** @param {{acceptances?:object, conf?:object, mc?:object}} [extra]  nuqtaga tegishli qabul qilishlar; yagona k bilan qayta hisoblangan muvofiqlik */
+  /** @param {{acceptances?:object, conf?:object, mc?:object, kragten?:{result:object, table?:boolean}}} [extra]  nuqtaga tegishli qabul qilishlar; yagona k bilan qayta
+      hisoblangan muvofiqlik; P21: kragten — Kragten tekshiruvi qatori (berilmasa HTML avvalgidek, bayt darajasida) */
   function pointDetail(r, snap, title, rr, k, extra) {
     const p9 = l => `<p class="print-note">${l}</p>`;
     const ex = extra || {};
@@ -692,7 +776,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       ${inputsTable(r, 'print-table')}
 
       <div class="print-section">${i18n.t('results_title')}</div>
-      ${budgetTable(r, 'print-table', false)}${labSection(r, { print: true, acceptances: ex.acceptances || env.acceptances('gum') })}
+      ${budgetTable(r, 'print-table', false)}${labSection(r, { print: true, acceptances: ex.acceptances || env.acceptances('gum') })}${ex.kragten ? kragtenPrint(r, ex.kragten) : ''}
 
       ${hasCorrelation(r) ? `
       <div class="print-section">${i18n.t('sec_corr')}</div>
@@ -1323,6 +1407,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
 
   return {
     decisionLines, decisionCell, decisionOf, verdictBadge,
+    kragtenLine, kragtenTable, kragtenLines, kragtenReason, kragtenView, kragtenPrint,
     unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcOf, multivariateSection, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgEvaluation, rgUncertaintyMethod, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
   };
 }

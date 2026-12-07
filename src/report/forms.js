@@ -15,7 +15,7 @@
 import { REPORT_FORMS, REPORT_FIELDS, missingRequisites, cleanRequisites, REQUISITES_REF } from './requisites.js';
 import { normativeRefs } from './normative.js';
 import { footerHTML } from './footer.js';
-import { mcmMissing } from '../engine/index.js';
+import { mcmMissing, kragten } from '../engine/index.js';
 
 export { REPORT_FORMS };
 export const DEFAULT_FORM = 'calibration_certificate';
@@ -92,6 +92,12 @@ function itemsOf(o) {
   return [{ r: o.result, snap: o.snapshot, title: '', rr: null, k: undefined, extra: { mc: o.mc || null, acceptances: o.acceptances } }];
 }
 
+/** P21: Kragten uchun dvigatel kirishi — o.kragtenSpec(snapshot, result) (UI: shablonli hisobda interpreter tayyorlagan holat),
+    berilmasa — nuqtaning kirish nusxasi. */
+function kragtenSpec(o, it) {
+  return typeof o.kragtenSpec === 'function' ? o.kragtenSpec(it.snap, it.r) : it.snap;
+}
+
 /** Qisqa ko'rinish: natija, topilmalar, byudjet jadvali, (bo'lsa) muvofiqlik — sinov protokoli bo'limi uchun. */
 function compactItem(S, env, it, withBudget) {
   const { t, esc } = env;
@@ -147,8 +153,12 @@ function gumBody(o, form) {
   const each = fn => items.map(it => (multi ? '<div class="print-page-break"></div>' : '') + `<div data-report-point="${env.esc(it.title || '')}">${fn(it)}</div>`).join('');
   if (form === 'test_report') return summary + each(it => compactItem(S, env, it, true));
   if (form === 'conformity') return summary + each(it => conformityItem(S, env, it));
-  if (form === 'budget') return summary + each(it => S.pointDetail(it.r, it.snap, it.title, it.rr, it.k, it.extra) + cmcLine(S, env, it.r));
-  return summary + each(it => S.pointDetail(it.r, it.snap, it.title, it.rr, it.k, it.extra));
+  // P21: Kragten tekshiruvi (QUAM:2012 Appendix E.2) — byudjet jadvalidan keyin bitta qator; to'liq jadval FAQAT byudjet
+  // asosnomasida. Har nuqta uchun alohida (o'z kirish nusxasi va natijasi bilan). Qo'llanmasa / xatoda — qator chiqmaydi
+  // (sababi ekranda, "Kragten" ko'rinishida). Natijaga, holatga (QORALAMA / Yakuniy) va hisob hujjatiga ta'sir qilmaydi.
+  const withKragten = (it, table) => ({ ...it.extra, kragten: { result: kragten(kragtenSpec(o, it), it.r), table } });
+  if (form === 'budget') return summary + each(it => S.pointDetail(it.r, it.snap, it.title, it.rr, it.k, withKragten(it, true)) + cmcLine(S, env, it.r));
+  return summary + each(it => S.pointDetail(it.r, it.snap, it.title, it.rr, it.k, withKragten(it, false)));
 }
 
 /* ── P20 (VAL-02): "QORALAMA" holati ─────────────────────────────────
@@ -230,6 +240,7 @@ export function annexHTML(o) {
  * @param {string} [o.bodyHTML], [o.noticeHTML], [o.marksHTML], [o.extraHTML]
  * @param {{model:object, qr?:string}} [o.footer]
  * @param {{kind:'explain', html:string, point?:object}} [o.annex]   P22-9: ixtiyoriy ilova (annexHTML)
+ * @param {(snapshot:object, result:object)=>object} [o.kragtenSpec]   P21: Kragten tekshiruvi uchun dvigatel kirishi (standart — snapshot)
  */
 export function buildReport(o) {
   const form = REPORT_FORMS.includes(o.form) ? o.form : DEFAULT_FORM;
