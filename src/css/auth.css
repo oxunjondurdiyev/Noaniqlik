@@ -641,7 +641,7 @@
   inset: 0;
   background: rgba(0,0,0,.65);
   z-index: 3000;
-  display: flex;
+  display: none;   /* XAV-01: standart holatda yopiq; sahifa skripti `style.display = 'flex'` bilan ochadi (CSSOM) */
   align-items: flex-start;
   justify-content: center;
   padding: 1.5rem 1rem;
@@ -687,191 +687,118 @@
   color: #1a1a2e;
 }
 
-/* Invoice ichidagi stil */
+/* Hisob-faktura hujjati (src/ui/templates.js::invoiceHTML). XAV-01: avval inline uslublarda edi.
+   Hujjat har doim yorug' "qog'oz"da: element data-theme="light" oladi — ranglar tokens.css dagi yorug' qiymatlardan. */
 .inv-doc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  color: #1a1a2e;
-  font-size: .95rem;
+  font-family: var(--font-text);
+  color: var(--paper-ink);
+  font-size: 14px;
   line-height: 1.6;
+  background: var(--paper-bg);
+  padding: 2rem;
 }
-
 .inv-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 2rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 2px solid #2563eb;
-}
-
-.inv-brand-name {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #2563eb;
-  letter-spacing: -.02em;
-}
-
-.inv-brand-sub {
-  font-size: .82rem;
-  color: #6b7280;
-  margin-top: .2rem;
-}
-
-.inv-title-block {
-  text-align: right;
-}
-
-.inv-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #1a1a2e;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-}
-
-.inv-no {
-  font-size: .95rem;
-  font-weight: 600;
-  color: #2563eb;
-  margin-top: .2rem;
-}
-
-.inv-date {
-  font-size: .85rem;
-  color: #6b7280;
-  margin-top: .15rem;
-}
-
-.inv-parties {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
   margin-bottom: 1.75rem;
+  padding-bottom: var(--s-5);
+  border-bottom: 3px solid var(--c-blue);
 }
-
-.inv-party {
-  background: #f8faff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 1rem 1.2rem;
-}
-
-.inv-party-title {
-  font-size: .75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: #6b7280;
-  margin-bottom: .5rem;
-}
-
-.inv-party-name {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #1a1a2e;
-  margin-bottom: .35rem;
-}
-
-.inv-party-row {
-  font-size: .875rem;
-  color: #4b5563;
-  margin-bottom: .15rem;
-}
-
-.inv-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 1rem;
-}
-
+.inv-brand-name { font-size: 1.4rem; font-weight: 800; color: var(--c-blue); letter-spacing: -.02em; }
+.inv-brand-sub { font-size: .8rem; color: var(--paper-muted); margin-top: .2rem; }
+.inv-title-block { text-align: right; }
+.inv-title { font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--paper-ink); }
+.inv-no { font-size: .95rem; font-weight: 600; color: var(--c-blue); margin-top: .2rem; }
+.inv-date { font-size: .82rem; color: var(--paper-muted); }
+.inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); margin-bottom: 1.75rem; }
+.inv-party { background: var(--c-blue-soft); border: 1px solid var(--c-blue-line); border-radius: var(--r-control); padding: 1rem 1.1rem; }
+.inv-party-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--paper-muted); margin-bottom: .45rem; }
+.inv-party-name { font-size: .95rem; font-weight: 700; color: var(--paper-ink); margin-bottom: .3rem; }
+.inv-party-row { font-size: .85rem; color: var(--paper-muted); margin-bottom: .1rem; }
+.inv-table { width: 100%; border-collapse: collapse; margin-bottom: .85rem; }
 .inv-table th {
-  background: #2563eb;
-  color: #fff;
-  padding: .65rem 1rem;
+  background: var(--c-blue);
+  color: var(--c-on-accent);
+  padding: .6rem .9rem;
   text-align: left;
-  font-size: .82rem;
+  font-size: .78rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .05em;
 }
-
-.inv-table th:last-child,
-.inv-table td:last-child {
-  text-align: right;
-}
-
-.inv-table td {
-  padding: .75rem 1rem;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: .9rem;
-  vertical-align: top;
-}
-
-.inv-table td small {
-  display: block;
-  color: #6b7280;
-  font-size: .8rem;
-  margin-top: .2rem;
-}
-
-.inv-table tfoot td {
-  border-top: 2px solid #2563eb;
-  border-bottom: none;
-  padding-top: .85rem;
-}
-
-.inv-total-label {
-  text-align: right;
-  font-weight: 700;
-  font-size: 1rem;
-  color: #1a1a2e;
-}
-
-.inv-total-value {
-  text-align: right;
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: #2563eb;
-}
-
-.inv-note {
-  font-size: .82rem;
-  color: #9ca3af;
-  padding: .6rem 1rem;
-  background: #f9fafb;
-  border-radius: 6px;
-  margin-top: .75rem;
-}
-
+.inv-table td { padding: .7rem .9rem; border-bottom: 1px solid var(--c-border); font-size: .88rem; vertical-align: top; }
+.inv-table th.inv-num, .inv-table td.inv-num { text-align: right; }
+.inv-table td.inv-num { vertical-align: middle; }
+.inv-table td.inv-price { font-weight: 600; }
+.inv-table td.inv-sum { font-weight: 700; color: var(--c-blue); }
+.inv-item-sub { font-size: .8rem; color: var(--paper-muted); }
+.inv-table tfoot td { padding: var(--s-3) .9rem; border-top: 2px solid var(--c-blue); border-bottom: 0; text-align: right; }
+.inv-total-label { font-weight: 600; font-size: .9rem; color: var(--paper-ink); }
+.inv-total-value { font-weight: 700; font-size: 1rem; color: var(--c-blue); }
+.inv-note { font-size: .8rem; color: var(--paper-muted); background: var(--paper-fill); border-radius: var(--r-control); padding: .65rem .9rem; margin-bottom: .85rem; }
 .inv-payment-ref {
-  margin-top: 1.5rem;
-  padding: 1rem 1.2rem;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-left: 4px solid #2563eb;
-  border-radius: 8px;
+  background: var(--c-blue-soft);
+  border: 1px solid var(--c-blue-line);
+  border-left: 4px solid var(--c-blue);
+  border-radius: var(--r-control);
+  padding: .85rem 1rem;
   font-size: .875rem;
-  color: #1e40af;
+  color: var(--c-blue);
+  margin-bottom: var(--s-5);
 }
+.inv-payment-ref-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--paper-muted); display: block; margin-bottom: .3rem; }
+.inv-footer { display: flex; justify-content: space-between; padding-top: .85rem; border-top: 1px solid var(--c-border); font-size: .78rem; color: var(--paper-muted); }
 
-.inv-payment-ref strong {
-  display: block;
-  font-size: .82rem;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-  margin-bottom: .35rem;
-  color: #6b7280;
-}
+/* Ro'yxatdan o'tish ekranidagi hisob-faktura oynasi (index.html #reg-invoice-modal) — admin sahifasidagi oyna sinflari bilan */
+.invoice-modal-overlay--top { z-index: 5000; }
+.invoice-modal--reg { max-width: 720px; }
+.invoice-modal-actions { display: flex; gap: var(--s-2); align-items: center; }
+.invoice-content--scroll { padding: 0; overflow-y: auto; max-height: 80vh; }
 
-.inv-footer {
-  margin-top: 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: space-between;
+/* Ro'yxatdan o'tgandan keyingi ma'lumot (templates.js::pendingOrgInfoHTML) */
+.org-kv { display: flex; flex-direction: column; gap: .4rem; }
+.org-kv-row { display: flex; justify-content: space-between; }
+.org-kv-label { color: var(--text-muted); }
+.org-kv-strong { font-weight: 500; }
+
+/* ─── SINOV HISOBLAGICHI VA TO'LOV OYNASI (index.html; XAV-01: avval <style> bloki va inline uslublarda edi) ─── */
+.trial-banner {
+  margin-top: var(--s-4);
+  padding: var(--s-2) .85rem;
+  border-radius: var(--r-control);
   font-size: .8rem;
-  color: #9ca3af;
+  text-align: center;
+  border: 1px solid transparent;
 }
+.trial-info   { background: var(--accent-light);  color: var(--accent);  border-color: var(--accent-border); }
+.trial-warn   { background: var(--warning-light); color: var(--warning); border-color: var(--c-amber-line); }
+.trial-danger { background: var(--danger-light);  color: var(--danger);  border-color: var(--c-red-line); }
+
+.pdot {
+  display: inline-block;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background .2s;
+}
+.pdot.filled { background: var(--accent); }
+
+/* Oyna standart holatda yopiq; src/js/app.js `style.display = 'flex'` bilan ochadi (CSSOM — CSP bloklamaydi). */
+.paywall { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; }
+.paywall-backdrop { position: absolute; inset: 0; background: var(--c-overlay); backdrop-filter: blur(6px); }
+/* fon va radius — shell.css (#trial-paywall > div:last-child) */
+.paywall-panel { position: relative; border: 1px solid var(--border); padding: var(--s-10) var(--s-8); max-width: 420px; width: 90%; text-align: center; z-index: 1; }
+.paywall-icon { font-size: 3rem; margin-bottom: var(--s-3); }
+.paywall-title { font-size: 1.25rem; font-weight: 700; margin-bottom: var(--s-2); }
+.paywall-text { color: var(--text-muted); font-size: .88rem; margin-bottom: var(--s-5); line-height: 1.65; }
+.paywall-dots-wrap { display: flex; justify-content: center; gap: .4rem; margin-bottom: var(--s-6); }
+.paywall-dots { display: flex; gap: .4rem; }
+.paywall-benefits { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-button); padding: .85rem 1rem; text-align: left; font-size: .82rem; margin-bottom: var(--s-6); }
+.paywall-benefits-title { font-weight: 600; margin-bottom: var(--s-2); font-size: .85rem; }
+.paywall-benefits-list { display: flex; flex-direction: column; gap: .35rem; color: var(--text-muted); }
+.btn.paywall-cta { margin-bottom: var(--s-2); font-size: .95rem; padding: .7rem; }
+.btn.paywall-alt { font-size: .88rem; }
 
 /* ─── RESPONSIVE ────────────────────────────────────── */
 @media (max-width: 768px) {

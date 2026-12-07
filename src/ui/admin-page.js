@@ -75,7 +75,7 @@
     renderOrgInfo(_lastOrg);
     renderSubscription(_lastOrg);
     renderEmployees(_lastOrg, _lastEmps);
-    if ($('invoice-modal').style.display !== 'none') $('invoice-content').innerHTML = T.invoiceHTML(_lastOrg, _lastEmps || [], PLANS);
+    if ($('invoice-modal').style.display === 'flex') $('invoice-content').innerHTML = T.invoiceHTML(_lastOrg, _lastEmps || [], PLANS);
   });
 
   function statCard(value, label) {
@@ -130,7 +130,7 @@
       card.append(n, pr, lim);
       if (org.plan === key || org.requestedPlan === key) {
         const tag = document.createElement('div');
-        tag.style.cssText = 'font-size:.7rem;color:var(--accent);margin-top:.3rem';
+        tag.className = 'plan-tag';
         tag.textContent = org.plan === key ? t('adm_plan_current') : t('adm_plan_requested');
         card.appendChild(tag);
       }
