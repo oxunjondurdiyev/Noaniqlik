@@ -4,6 +4,20 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [2.17.0] — P16b: MCM gistogrammasi (opt-in) — noaniqlik tasmasida va Vizual laboratoriyada (2026-12-07)
+
+**NATIJALAR O'ZGARMAGAN.** `ENGINE_VERSION` 2.16.0 → **2.17.0** (minor: yangi opsiya `histogram`); `node scripts/cases-snapshot.js --compare` (2.16.0 asosi ↔ yangi holat, **`--ignore` siz**): misollar 91; bit darajasida bir xil 91 / 91. Barcha misollar va 10-testda `histogram: true` natijasi `histogram: false` natijasidan faqat `histogram` maydoni bilan farq qiladi (test).
+
+- **Egasi qarori (2026-12-01):** 100 ta teng katak; soha — tartiblangan qiymatlarning 0,05 % va 99,95 % kvantillari orasi; `under` / `over` alohida. Bu **ko'rsatish parametri** (loyiha qarori; manba — JCGM 101:2008 §7.5.2 — kataklar sonini belgilamaydi); yagona joy — `src/engine/montecarlo.js::HISTOGRAM`; egasi qarorisiz o'zgartirilmaydi.
+- **Dvigatel:** `monteCarlo` / `createMonteCarlo` opsiyasi `histogram: true` (standart `false`; faqat `opts` dan) → `result.histogram = { bins, lo, hi, width, counts, under, over, M, pLow, pHigh, ref }` (`histogramOf`; `docs/ENGINE_API.md` §12.2). Namunalar qaytarilmaydi. Eski generator, xato natija va ko'p o'lchovli MCM da berilmaydi.
+- **Manba testi (verified):** JCGM 101:2008 §9.2.2 (Table 2 modeli) — `lo`, `hi` va kataklar tartiblangan massivdan mustaqil hisob bilan mos; Σ counts + under + over = M.
+- **Interfeys:** GUM natija ekranidagi MCM (qo'lda va P20 avtomatik) `histogram: true` bilan ishlaydi; gistogramma `point.mc` da saqlanadi; eski (gistogrammasiz) `point.mc` avvalgidek ishlaydi — izoh bilan. **Noaniqlik tasmasi** (`src/report/ribbon.js::ribbonHistogram`): ustunlar N(y, u_c) egri chizig'i bilan bitta zichlik o'qida; ko'rinadigan sohadan tashqaridagi kataklar chizilmaydi; "Oraliqdan tashqarida: N (… %)" izohi; `<title>` / `aria-label`. **Vizual laboratoriya:** o'quv animatsiyasi o'zgarmagan; tugagach "Dvigatel gistogrammasi bilan solishtirish" tugmasi (ikkinchi rang, izoh; hech narsa saqlanmaydi).
+- **Hisobot izlari (`tests/report/point-mode.sha256.json`):** 95 ko'rinishdan 65 tasi o'zgargan — **hammasi faqat versiya satri** (2.16.0 → 2.17.0) tufayli; mazmuni o'zgargan ko'rinish — **0** (isbot: asos commit'da faqat `ENGINE_VERSION` almashtirilib yaratilgan fayl PR fayli bilan aynan bir xil). Gistogrammasiz tasma SVG'i bayt darajasida avvalgidek (test). Tasma bosma hisobotda yo'q — bosma o'zgarmagan.
+- **O'zgarmagan:** `uc-calc/1`, `jcsHash`, QR (test: gistogramma eksportga va xeshga kirmaydi); Kragten; "Tushuntirish"; CSP (`style-src 'self'`), inline uslub soni 0, `csp.js` istisnolari.
+- **Brauzerlararo:** `test:browsers` — gistogramma sanoqlari (`counts`, `under`, `over`) aynan bir xil bo'lishi shart (`histogramCase`); `test:screens --only=histogram` (CI da Firefox va WebKit ham).
+- **Hujjatlar:** qo'llanma §4.5 (uch tilda), `docs/validation/` (REQ-MCM-034), `docs/PLAN.md`, `docs/RISKS.md` R-29 #1 — yopildi.
+- **Qilinmagan (egasi qarorisiz qo'shilmaydi):** natijada namunalar, ko'p o'lchovli MCM gistogrammasi (rejada), KDE / silliqlash, kataklar soni sozlamasi.
+
 ## [2.16.0] — P21: Kragten usuli (QUAM:2012 Appendix E.2) — LPU bilan solishtirish ko'rinishi (2026-12-07)
 
 **`evaluate()` NATIJALARI O'ZGARMAGAN.** `ENGINE_VERSION` 2.15.0 → **2.16.0** (minor: yangi ommaviy funksiya `kragten()`); `node scripts/cases-snapshot.js --compare` (2.15.0 asosi ↔ yangi holat, **`--ignore` siz**): misollar 91; bit darajasida bir xil 91; farq 0. 9 ta etalon nuqta o'zgarmagan. **Saqlangan hisoblar migratsiyasi kerak emas** — holat sxemasi, `uc-calc/1` va xesh o'zgarmagan (Kragten natijasi saqlanmaydi, har safar natijadan qayta hisoblanadi).
