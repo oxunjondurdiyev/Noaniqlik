@@ -85,13 +85,22 @@ Bu qoidalar `evaluate()` natijasida chiqmaydi (9 ta etalon nuqtaning GUM topilma
 | | `mc_variance_undefined` | warning | JCGM 101:2008 §7.6 Note 2, §6.4.9.4, C.6 Note | Kirishga ν ≤ 2 bo'lgan t-taqsimot tayinlangan (n ≤ 3) — u(y) aniqlanmagan, faqat qamrov intervali | n ≥ 4 yoki s_p (usul 2); interval ko'rsatish |
 | | `mc_legacy_rng` | info | JCGM 101:2008 C.3.2.1 | Eski generator (xorshift32) bilan takrorlangan natija | Yangi hisobot uchun standart generator |
 
-**M5 — `mcm_required` (P20; rejim `GUM`, faqat hisobot / UI qatlamida — `lintMcm(result, mc)`):**
+**M5 — `mcm_required`, `mcm_unsupported` (P20, P24; rejimlar `GUM`, `MULTIVARIATE`; faqat hisobot / UI qatlamida — `lintMcm(result, mc)`):**
 
 | Qoida | Kod | Daraja | Manba | Shart | Tuzatish |
 |---|---|---|---|---|---|
 | **M5** | `mcm_required` | warning | JCGM 101:2008 §5.7, §5.8, §8.1.1; JCGM 100:2008 §5.1.2 NOTE; loyiha qarori (2026-11-21) | LPU → MCM qaror qoidasi (`result.mcm.required`, `src/engine/mcm-decision.js`) MCM ni talab qilgan, lekin Monte-Karlo natijasi yo'q (bajarilmagan, bekor qilingan yoki xato). Hisobot "QORALAMA" suv belgisi bilan chiqadi. `evaluate()` bu topilmani chiqarmaydi (u yerda MCM holati ma'lum emas) | Monte-Karlo tekshiruvini bajarish (avtomatik ishga tushadi; `autoMcm: false` bo'lsa — qo'lda) |
+| | `mcm_unsupported` | warning | JCGM 101:2008 §5.7, §5.8; JCGM 102:2011 §6.3; loyiha qarori (2026-12-07) | P24: oshkormas modelda (`state.implicit`) qaror qoidasi MCM ni talab qilgan, lekin dasturda bunday model uchun MCM yo'q (`implicit_mc_unsupported`). Hisobot "QORALAMA" (alohida sabab `mcm_unsupported`), bloklanmaydi | Natijani mustaqil vosita bilan tekshirish; modelni oshkor ko'rinishga keltirish mumkin bo'lsa — oshkor model bilan hisoblash |
 
 Qaror qoidasi shartlari (`result.mcm.reasons[].code`): **(a)** 2-tartibli hadlar indeksi > `nonlinThreshold` (0,01) yoki biror c_i = 0; **(b)** bitta normal bo'lmagan manba (to'g'ri burchakli, U-simon, trapetsiya, uchburchak, diskretlik) uchun \|c_i\|·u(x_i) / u_c > **0,50** (nisbat — dispersiya ulushi emas); **(c)** asimmetrik kirish taqsimoti (`exp`, `lognorm`) yoki `settings.physicalBounds` berilgan va \|y − chegara\| < U; **(d)** ν_eff < **6**. A1 (dispersiya ulushi > 90 %, info) bu qoidadan mustaqil va o'zgarmagan.
+
+P24 (2.18.0; egasi qarorlari 2026-12-07): ko'p chiqishli natijada qoida har chiqish uchun alohida (`results[j].mcm`), chiqish formulasida qatnashmagan kirish uchun "(a) c = 0" chiqarilmaydi; MCM xato bilan tugasa (`mc_nonnormal_correlation` …) — bitta chiqishli hisobdagidek `mcm_required`. Oshkormas modelda (a) baholanmaydi (`mcm.unevaluated: ['a']`) va o'zi "talab" emas — faqat (b), (c), (d).
+
+**PB1 — `y_outside_bounds` (P24; rejim `GUM`; `evaluate()` natijasida, ko'p chiqishli hisobda — har chiqishning o'z natijasida):**
+
+| Qoida | Kod | Daraja | Manba | Shart | Tuzatish |
+|---|---|---|---|---|---|
+| **PB1** | `y_outside_bounds` | warning | project-rule (loyiha qoidasi, P24; fizik chegaraning o'zi — JCGM 101:2008 §5.7, §5.8) | `settings.physicalBounds` berilgan va y < quyi chegara yoki y > yuqori chegara (chegaraning o'zi — ichkarida). Natija kesilmaydi va o'zgartirilmaydi — faqat ogohlantirish | Kiritilgan chegarani va modelni / ma'lumotni tekshirish |
 
 ### 2.2b. Vektor natija uchun qoida (P07; rejim `MULTIVARIATE`)
 
@@ -171,6 +180,7 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 | 22 | M3 — **egasi qarori (2026-11-18)** | LPU tasdiqlanmasa — warning (error emas); δ — GUM u_c dan, n_dig = 2; GUM tekshiruvida MCM toleransi **δ/5** (§8.2), oddiy MCM da δ; δ ga tushirish — laboratoriya sozlamasi, hisobotda belgi | §8.1.3 — daraja ko'rsatilmagan; §8.2 — δ/5 tavsiya etilgan |
 | 23 | M4 — **egasi qarori (2026-11-18)** | `mc_variance_undefined` chegarasi ν ≤ 2; warning; bunday kirishda mezon avtomatik faqat interval uchlari, u(y) berilmaydi. `mc_not_converged` — adaptiv M chegarasi **yoki** qat'iy M da tekshiruv toleransiga erishilmagani | §7.6 Note 2: "fewer than three degrees of freedom" |
 | 23a | M5 (P20) — **egasi qarori (2026-11-21)** | MCM majburiyligi: (a)–(d); (b) uchun nisbat \|c_i\|u(x_i)/u_c > **0,50**; (d) ν_eff < **6**; talab qilingan MCM bajarilmasa — warning + "QORALAMA"; `autoMcm: false` faqat avtomatik ishga tushirishni o'chiradi | JCGM 101 §5.7, §5.8: LPU shartlari — son yo'q; chegaralar loyihaniki |
+| 23b | M5, PB1 (P24) — **egasi qarorlari (2026-12-07)** | (1) vektor hisobda MCM xato bilan tugasa (`mc_nonnormal_correlation`) — QORALAMA, sabab `mcm`; (2) oshkormas modelda faqat (b), (c), (d); (a) baholanmaydi va "talab" emas, hisobotda "(a) baholanmagan" izohi; MCM talab qilinsa — `mcm_unsupported` + QORALAMA (alohida sabab), bloklanmaydi; (3) vektor hisobda chiqishda qatnashmagan kirish uchun "(a) c = 0" yo'q; (4) y chegaradan tashqarida — warning (`ref: project-rule`); yangi son chegara qo'shilmagan (`MCM_THRESHOLDS` o'zgarmagan) | JCGM 101 §5.7, §5.8: fizik chegara yaqinida LPU ning normal / t yaqinlashuvi yaroqsiz bo'lishi mumkin — son yo'q; JCGM 102 da oshkormas model uchun MCM tartibi bor, dasturda qilinmagan |
 | 24 | MV1 (P07) — **egasi tasdig'ini kutadi** | \|r\| > **0,5** → info (`outputs_correlated`); singular chegarasi λ_min / λ_max < 10⁻⁹ → info (`outputs_singular`) | JCGM 102 da son yo'q; 0,5 — X4 dagi chegara bilan bir xil olindi |
 | 24a | MV2 (P07b) — **egasi qarori (2026-11-19)** | U_x singular → LU yo'li + **info** `implicit_lu_fallback` | JCGM 102 §6.3.1.5: (10) + (9) yo'li "not recommended"; daraja haqida manbada hech narsa yo'q |
 
@@ -196,6 +206,6 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 
 9 ta etalon nuqtadagi topilmalar (dvigatel natijasida; hammasi info — P20 dan keyin ham o'zgarmagan. Hisobot qatlamida bundan tashqari **M5** chiqadi, agar MCM bajarilmagan bo'lsa: 9 nuqtaning hammasida `result.mcm.required = true`, sabab (b)): gaz 1 — `zero_s`, `n_small`, `x10_no_drift`; gaz 2, 3 — `n_small`, `x10_no_drift`; termometr 1 — `zero_s`; termometr 4 — `zero_s`, `x5_resolution_rect`; zichlik, termometr 2, 3, 5 — topilma yo'q.
 - `tests/engine/montecarlo.test.js`, `tests/engine/mc-legacy.test.js` — M2, M3, M4: har biri uchun ijobiy va salbiy holat (P06).
-- `tests/engine/mcm-decision.test.js` — M5 va qaror qoidasi (a)–(d): ijobiy va salbiy holat (P20).
+- `tests/engine/mcm-decision.test.js` — M5 va qaror qoidasi (a)–(d): ijobiy va salbiy holat (P20); P24: fizik chegara, PB1, ko'p chiqishli va oshkormas model (`mcm_unsupported`).
 - `tests/engine/multivariate.test.js` — MV1: ijobiy va salbiy holat (P07).
 - `tests/engine/lab.test.js` — L1, L2: har bir kod uchun ijobiy va salbiy holat (P11).

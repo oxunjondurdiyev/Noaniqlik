@@ -166,32 +166,41 @@ REGRESSION rejimi alohida format bilan beriladi — `uc-regression/1` (§7); `ev
  */
 ```
 
-### 3.1. `result.mcm` — LPU → MCM avtomatik qaror qoidasi (P20, ENGINE 2.11.0)
+### 3.1. `result.mcm` — LPU → MCM avtomatik qaror qoidasi (P20, ENGINE 2.11.0; P24, ENGINE 2.18.0)
 
 `src/engine/mcm-decision.js` (sof modul). **Chegaralar — loyiha qarori (egasi, 2026-11-21), me'yoriy talab emas** (JCGM 101:2008 §5.7, §5.8 da LPU shartlari bor, son yo'q). Sonli natija (y, u_c, ν_eff, k, U) o'zgarmaydi; linter A1 (dispersiya ulushi > 90 %) bu qoidadan mustaqil.
 
 ```js
-/** mcmDecision(result, settings) → { required, reasons }
+/** mcmDecision(result, settings, opts?) → { required, reasons, unevaluated? }
  * @typedef {Object} McmReason
  * @property {'a'|'b'|'c'|'d'} code
  *   a — nochiziqlilik: secondOrder.index > nonlinThreshold (0,01), yoki biror c_i = 0 (value: 'c = 0', param)
  *   b — bitta normal bo'lmagan manba (rect, ushape, trap, ctrap, triang, resol): |c_i|·u(x_i) / u_c > 0,50 (nisbat — ulush emas)
  *   c — asimmetrik kirish taqsimoti (exp, lognorm; value — taqsimot kodi) yoki settings.physicalBounds: { lower?, upper? }
- *       berilgan va |y − chegara| < U (value — masofa, threshold — U, source — 'lower' | 'upper')
+ *       berilgan va |y − chegara| < U (value — masofa, threshold — U, source — 'lower' | 'upper', bound — chegara)
  *   d — ν_eff < 6
  * @property {number|string} value, threshold
  * @property {string} ref                  // manba bandi + "loyiha qarori"
  * @property {string} [source], [param]    // manba nomi va kirish kattaligi (b, c)
  */
 MCM_THRESHOLDS = { ratio: 0.5, nuEff: 6 }
-mcmState(result, mc)    // 'not_required' | 'pending' | 'failed' | 'not_converged' | 'validated' | 'rejected' | 'performed'
-mcmMissing(result, mc)  // true — talab qilingan MCM bajarilmagan / xato (hisobot "QORALAMA")
-lintMcm(result, mc)     // linter M5 (mcm_required, warning) — faqat hisobot / UI qatlamidan; evaluate() chiqarmaydi
+mcmState(result, mc)    // 'not_required' | 'pending' | 'failed' | 'not_converged' | 'validated' | 'rejected' | 'performed' | 'unsupported'
+mcmMissing(result, mc)  // true — talab qilingan MCM bajarilmagan / xato (hisobot "QORALAMA", sabab `mcm`)
+lintMcm(result, mc)     // linter M5 (mcm_required | mcm_unsupported, warning) — faqat hisobot / UI qatlamidan; evaluate() chiqarmaydi
+// P24 (2.18.0):
+physicalBoundsOf(settings) // null (chegara yo'q) | { lower?, upper? } (son) | { error: 'bad_physical_bounds', detail: 'lower' | 'upper' | 'order' }
+mcmList(result)         // [{ symbol, mcm }] — bitta chiqishda 1 ta, vektor natijada har chiqish uchun
+mcmRequired(result)     // biror chiqishda required = true
+mcmUnsupported(result)  // oshkormas model (result.implicit) VA mcmRequired — MCM talab qilinadi, lekin dasturda yo'q
 ```
 
-Vektor natijada (`mode: 'MULTIVARIATE'`) har bir chiqishning o'z `mcm` maydoni bor (`results[j].mcm`); avtomatik ishga tushirish va "QORALAMA" sharti hozircha faqat bitta chiqishli GUM hisobida (KL-187).
+**Fizik chegara (P24).** `settings.physicalBounds = { lower?, upper? }` — **o'lchanuvchi Y ning** chegarasi, **Y birligida** (kirish kattaliklariniki emas). Qiymat son yoki son matni (o'nlik vergul ham); bo'sh / yo'q ≡ chegara yo'q. Ikkalasi berilsa `lower < upper` shart; aks holda yoki son bo'lmasa — xato `bad_physical_bounds` (`detail`). Chegara **faqat** (c) shartiga ta'sir qiladi: LPU natijasi va MCM namunalari chegarada **kesilmaydi** (y, u_c, U, k o'zgarmaydi — test). Chegara berilgan bo'lsa natijada `physicalBounds: { lower?, upper? }` (sonlar) maydoni bor; berilmagan bo'lsa maydon yo'q (avvalgi natija bit darajasida). y chegaradan tashqarida bo'lsa — linter **PB1** `y_outside_bounds` (warning, `ref: project-rule`). Regressiya, top-down va maxsus rejimlarga **qo'llanilmaydi**.
 
-Xato: `{ error, detail? }`. Kodlar: `need_formula`, `bad_formula`, `need_data`, `formula_eval`, `bad_halfwidth`, `bad_mpe`, **`negative_variance`** (P03), **`bad_correlation`** (|r| > 1 yoki u = 0 kirishga kovariatsiya; P03), **`unit_mismatch`**, **`unit_fn_arg`** (P03), **`multi_output`** (P07 gacha), `bad_spec`.
+**Vektor natija (`mode: 'MULTIVARIATE'`).** Har bir chiqishning o'z `mcm` maydoni bor (`results[j].mcm`); chegara chiqishga xos — `outputs[j].settings.physicalBounds` (umumiy `settings.physicalBounds` ko'p chiqishli hisobda ishlatilmaydi — `mpe` kabi, `OUTPUT_SETTINGS`). j-chiqish formulasida **qatnashmagan** kirish uchun "(a) c = 0" sababi chiqarilmaydi (egasi qarori 2026-12-07; linterdagi `c_zero` filtri bilan bir xil). P24 dan avtomatik ishga tushirish (ko'p o'lchovli MCM, JCGM 102:2011 §7–8), holat nishoni va "QORALAMA" sharti vektor natijada ham ishlaydi; MCM xato bilan tugasa (masalan `mc_nonnormal_correlation`) — "bajarilmagan" (`mcmMissing` = true; egasi qarori 2026-12-07).
+
+**Oshkormas model (`state.implicit`).** `mcm` maydoni bor, `unevaluated: ['a']` bilan: (a) sharti (nochiziqlilik indeksi va c = 0) bu modelda **baholanmaydi** va o'zi "talab" hisoblanmaydi; (b), (c), (d) — chiziqli ekvivalent natijadan (egasi qarori 2026-12-07). Chegara: bitta noma'lumda `settings.physicalBounds`, bir nechtasida `implicit.unknowns[j].settings.physicalBounds`. `required = true` bo'lsa — `mcmState` = `'unsupported'`, linter `mcm_unsupported`, hisobot "QORALAMA" (alohida sabab `mcm_unsupported`; bloklanmaydi); MCM **ishga tushirilmaydi** — `monteCarlo()` avvalgidek `implicit_mc_unsupported` qaytaradi.
+
+Xato: `{ error, detail? }`. Kodlar: `need_formula`, `bad_formula`, `need_data`, `formula_eval`, `bad_halfwidth`, `bad_mpe`, **`bad_physical_bounds`** (P24), **`negative_variance`** (P03), **`bad_correlation`** (|r| > 1 yoki u = 0 kirishga kovariatsiya; P03), **`unit_mismatch`**, **`unit_fn_arg`** (P03), **`multi_output`** (P07 gacha), `bad_spec`.
 
 Ogohlantirishlar (`warnings[].code`; UI matni `w_<code>`, uch tilda): `zero_s`, `n_small`, `dir_missing`, `sp_missing`, `coomet_small`, `below_cmc`, `zero_u` (P00) va P03 da qo'shilganlari — `c_zero`, `c_nan`, `c_numeric`, `c_mismatch`, `nonlinear`, `nu_lt1`, `unit_affine`, `unit_pow`, `unit_output`, `unit_budget`. Eslatmalar (`notes`, `n_<code>`): `units_unchecked`, `units_partial`.
 
