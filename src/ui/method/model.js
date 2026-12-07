@@ -11,7 +11,7 @@ import { STD_ISO_21748 } from '../../engine/topdown/standards.js';
 
 /* Ro'yxatda FAQAT dasturda mavjud usullar. `mode` — dvigatel usul kaliti (linter MODES);
    `open` — tanlanganda ochiladigan mavjud interfeys: { tab } (+ special / topdown ichki rejimi) yoki { reveal }.
-   Kragten — yo'q (P21). INTERLAB — Top-down ustasining ICHKI rejimi: "s_R asosida" (basis: 'sR' → approach
+   Kragten — alohida usul EMAS: GUM natijasidagi solishtirish ko'rinishi (Natija → Byudjet → Kragten; P21). INTERLAB — Top-down ustasining ICHKI rejimi: "s_R asosida" (basis: 'sR' → approach
    REPRODUCIBILITY) + P23 dan keyin standart ISO 21748:2017 (srStandard; topdown/iso21748.js). Alohida yorliq yo'q. */
 export const METHODS = Object.freeze([
   { key: 'AUTO', labelKey: 'mt_auto' },
