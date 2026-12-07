@@ -13,7 +13,8 @@ const dirs = s => Object.fromEntries(s.split(';').map(x => x.trim()).filter(Bool
 
 /* Asosiy sahifalar CSP si — so'zma-so'z. P16 (egasi topshirig'i): shriftlar vendor/fonts/ ga ko'chgach Google Fonts manbalari
    olib tashlandi (style-src va font-src toraytirildi); connect-src va qolgan direktivalar P14 gacha bo'lgan holatda (P02 dan beri). */
-const MAIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://noaniqlikbazasi.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'";
+/* XAV-01 (2026-12-07): yagona farq — style-src dan 'unsafe-inline' olib tashlandi; qolgan direktivalar so'zma-so'z avvalgidek. */
+const MAIN_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://noaniqlikbazasi.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'";
 
 test('asosiy sahifalar (index, admin, superadmin): CSP o\'zgarmagan; api.anthropic.com yo\'q', () => {
   for (const f of ['index.html', 'admin.html', 'superadmin.html']) {
@@ -51,7 +52,7 @@ test('tashqi AI manzili kodda faqat transport-api.js da; yig\'iladigan saytga ai
 
 test('ai.html (P16): Google Fonts yo\'q — style-src / font-src da tashqi manba yo\'q; qolgan direktivalar o\'zgarmagan', () => {
   const d = dirs(csp('ai.html'));
-  assert.deepEqual(d['style-src'], ["'self'", "'unsafe-inline'"]);
+  assert.deepEqual(d['style-src'], ["'self'"]);   // XAV-01: 'unsafe-inline' olib tashlandi
   assert.deepEqual(d['font-src'], ["'self'"]);
   assert.deepEqual(Object.keys(d).sort(), ['base-uri', 'connect-src', 'default-src', 'font-src', 'form-action', 'img-src', 'object-src', 'script-src', 'style-src']);
   assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(read('ai.html')));
