@@ -119,6 +119,7 @@ export const LANDING_STD = Object.freeze({
   ISO_TS_20914: 'ISO/TS 20914:2019',
   UFS: 'EURACHEM/CITAC UfS:2019',
   AQA: 'EURACHEM/CITAC AQA:2021',
+  QUAM: 'EURACHEM/CITAC QUAM:2012',
   ISO_11352: STD_ISO_11352,
   NORDTEST: STD_NORDTEST,
   ISO_21748: STD_ISO_21748,
@@ -155,6 +156,13 @@ export function methodCatalog(methods = METHODS, suggest = suggestMethod) {
    qoidasi — JCGM 106 §7–8, ILAC G8: P11, P05b); false — solishtirilmagan; null — me'yoriy da'vo yo'q (loyiha
    imkoniyati). Malaka sinovlari: holat dvigateldagi PT_LIMITS_REF dan olinadi (ISO 13528 — hozir "unverified").
    "Usul validatsiyasi" bandida faqat manbali testi bor qismlar sanaladi (Grubbs, ANOVA, t / F — NIST e-Handbook, P12). */
+/* P21: "Kragten jadvali bilan solishtirish" bandining holati — maslahatchining GUM sababidan (`kragten_check`; manba —
+   QUAM:2012 Table A1.3, A2.3, A3.3 fixture'lari). Sabab topilmasa — false (holat o'ylab topilmaydi). */
+export function kragtenVerified(suggest = suggestMethod) {
+  const r = ((suggest({}) || {}).reasons || []).find(x => x.code === 'kragten_check');
+  return !!r && r.verified === true;
+}
+
 const AUDIENCE = Object.freeze([
   { id: 'calibration', items: [
     { key: 'gum', method: 'GUM', std: ['JCGM_100'] },
@@ -170,6 +178,7 @@ const AUDIENCE = Object.freeze([
     { key: 'templates', stat: 'templates', verified: null },
     { key: 'topdown', method: 'TOP_DOWN', std: ['ISO_11352', 'NORDTEST'] },
     { key: 'interlab', method: 'INTERLAB', std: ['ISO_21748'] },
+    { key: 'kragten', std: ['QUAM'], verified: kragtenVerified() },   // P21: solishtirish ko'rinishi (natija — LPU)
     { key: 'sampling', method: 'SAMPLING', std: ['UFS'] },          // egasi qarori 2026-12-03: medical → testing
     { key: 'qc', verified: null },
     { key: 'pt', verified: !/unverified/i.test(PT_LIMITS_REF) },

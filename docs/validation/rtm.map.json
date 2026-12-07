@@ -534,6 +534,33 @@
   "note": "(P08, §7)",
   "codeNote": "`regression/index.js::evaluateRegression`"
  },
+ "REQ-GUM-024": {
+  "code": [
+   "src/engine/kragten.js::kragten"
+  ],
+  "tests": [
+   "tests/engine/kragten.test.js",
+   "tests/fixture-refs.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/quam2012/A1.3.json`, `A2.3.json`, `A3.3.json` (QUAM:2012 Table A1.3 — 40-bet, A2.3 — 49-bet, A3.3 — 57-bet; har katak oxirgi xonaning ½ birligida; farq — D-25); chiziqli modelda LPU bilan tenglik; korrelyatsiya hadi (E.2.7); 9 etalon nuqta va `cases-snapshot --compare` 91 / 91 — `evaluate()` o'zgarmagan",
+  "codeNote": "`kragten.js::kragten`"
+ },
+ "REQ-GUM-025": {
+  "code": [
+   "src/report/sections.js",
+   "src/report/forms.js",
+   "src/js/report.js"
+  ],
+  "tests": [
+   "tests/report/kragten.test.js",
+   "tests/ui/kragten.test.js",
+   "tests/report/number-format.test.js"
+  ],
+  "status": "verified",
+  "evidence": "jsdom: uchinchi segment, o'chiq holat (sabab title da va matnda), joriy nuqta, vergul rejimi; `uc-calc/1` matni va xeshi ko'rinish ochiq / yopiq — bir xil; hisobot: byudjet asosnomasi — jadval, sertifikat ilovasi — bitta qator, qolgan shakllar bayt darajasida avvalgidek (`point-mode.sha256.json`); `test:screens --only=kragten` (CSP kuzatuvchisi bilan)",
+  "codeNote": "`report/sections.js::kragtenView / kragtenPrint`, `report/forms.js::gumBody`, `js/report.js::kragtenOf`"
+ },
  "REQ-RND-001": {
   "code": [
    "src/report/rounding.js::roundResult"

@@ -77,6 +77,7 @@ const Calc = Object.freeze({
   lint: engine.lint,
   lintReported: engine.lintReported,
   // P20: LPU → MCM qaror qoidasi (result.mcm) — holat va M5
+  kragten: engine.kragten,   // P21: Kragten usuli — LPU bilan solishtirish ko'rinishi (evaluate natijasiga tegmaydi)
   lintMcm: engine.lintMcm, mcmState: engine.mcmState, mcmMissing: engine.mcmMissing, MCM_THRESHOLDS: engine.MCM_THRESHOLDS,
   FINDING_CODES: engine.FINDING_CODES,
   MIN_ACCEPT_COMMENT: engine.MIN_ACCEPT_COMMENT,

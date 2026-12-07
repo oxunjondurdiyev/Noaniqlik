@@ -113,6 +113,32 @@ export function snapshotCase(engine, roundResult, c) {
   }
 }
 
+/* P21 — Kragten usuli (QUAM:2012 Appendix E.2; src/engine/kragten.js) brauzerlararo: `evaluate` usulidagi har bir misol
+   uchun alohida yozuv `<id>#kragten` (snapshotCase GA QO'SHILMAYDI — scripts/cases-snapshot.js natijasi o'zgarmasligi shart).
+     • display — hisobotda ko'rsatiladigan qiymatlar (sections.js::kragtenView qoidalari): u(y) va u(y, xᵢ) — 4 qiymatli
+       raqam, nisbiy farq, % — 3 o'nlik xona; brauzerlarda AYNAN bir xil bo'lishi shart;
+     • result (xom, ≤ 1·10⁻¹⁴) — faqat shartlanganligi yaxshi qiymatlar: y, xᵢ, u(xᵢ), f(… xᵢ + u(xᵢ) …), u_c (LPU).
+       Farqlar (d = yShift − y, d², u, relDiff) xom solishtiruvga KIRMAYDI: ular yaqin sonlar ayirmasi — y dagi 1 ulp
+       farq (Math.log / exp … dvigatelga bog'liq, docs/RISKS.md R-24) ularda |y / d| marta kattalashadi; ular faqat
+       ko'rsatiladigan aniqlikda (display) solishtiriladi.
+   Kragten qo'llanmaydigan misol (ko'p chiqishli, oshkormas …) — xato kodi va sababi solishtiriladi. Mos kelmaydigan usul — null. */
+const sig4 = v => (fin(v) ? Number(v.toPrecision(4)).toExponential(3) : String(v));
+export function kragtenCase(engine, c) {
+  if (((c.run || {}).method || 'evaluate') !== 'evaluate') return null;
+  const id = c.id + '#kragten';
+  try {
+    const r = engine.evaluate(c.modelSpec);
+    const k = engine.kragten(c.modelSpec, r);
+    if (k.error) return { id, method: 'kragten', result: encode({ error: k.error, reason: k.reason || null, param: k.param || null }), display: {} };
+    const display = { '.u': sig4(k.u), '.relDiff%': k.relDiff === null ? '—' : ((v => (Object.is(v, -0) || v === 0 ? 0 : v))(Math.round(Math.abs(k.relDiff) * 1e5) / 1e3 * Math.sign(k.relDiff))).toFixed(3) };
+    k.rows.forEach((row, i) => { display[`.rows[${i}].d`] = sig4(row.d); });
+    return { id, method: 'kragten', display,
+      result: encode({ y: k.y, ucLpu: k.ucLpu, hasSecondOrder: k.hasSecondOrder, corr: k.corr.length, rows: k.rows.map(row => ({ param: row.param, x: row.x, u: row.u, yShift: row.yShift })) }) };
+  } catch (e) {
+    return { id, error: String(e && e.message || e) };
+  }
+}
+
 /** R(0, 1) ketma-ketligi (kengaytirilgan Wichmann–Hill, JCGM 101:2008 C.3.3) — bit darajasida solishtirish uchun. */
 export function rngSequence(engine, seed, n = RNG_SAMPLE) {
   const g = engine.wichmannHill(seed);

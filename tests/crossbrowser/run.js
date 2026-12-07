@@ -4,7 +4,8 @@
    barcha misollarni hisoblaydi; natija shu jarayondagi Node natijasi bilan solishtiriladi:
      • xom qiymatlar: nisbiy farq ≤ 1·10⁻¹⁴ (o'lchangan maksimal farq yoziladi);
      • hisobot qatlamida yaxlitlangan y, U, k, interval uchlari (core.js::displayOf) — AYNAN bir xil;
-     • R(0, 1) ketma-ketligi (kengaytirilgan Wichmann–Hill) — bit darajasida bir xil.
+     • R(0, 1) ketma-ketligi (kengaytirilgan Wichmann–Hill) — bit darajasida bir xil;
+     • P21: Kragten usuli (`<id>#kragten`, core.js::kragtenCase) — ko'rsatiladigan u(y), u(y, xᵢ), nisbiy farq AYNAN bir xil.
    Ishga tushirish:  npm run test:browsers  [-- --browsers=chromium,firefox,webkit --out=crossbrowser-results.json --cases=<id qismi>]
    Brauzerlar:       npx playwright install --with-deps chromium firefox webkit   (CI da; versiya — package.json)
    Tarmoq: sahifa faqat lokal serverga (127.0.0.1) murojaat qiladi — boshqa har qanday so'rov bekor qilinadi va xato sanaladi.
@@ -14,7 +15,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './server.js';
-import { snapshotCase, rngSequence, encode, diffTrees, REL_LIMIT, RNG_SAMPLE, RNG_SEEDS } from './core.js';
+import { snapshotCase, kragtenCase, rngSequence, encode, diffTrees, REL_LIMIT, RNG_SAMPLE, RNG_SEEDS } from './core.js';
 import * as engine from '../../src/engine/index.js';
 import { roundResult } from '../../src/report/rounding.js';
 import { nodeEnvironment } from '../../src/io/env.js';
@@ -91,7 +92,10 @@ async function runBrowser(name, playwright, server, cases, reference, refRng, ex
     }
     const actual = [];
     for (const c of cases) actual.push(await page.evaluate(x => window.ucCross.run(x), c));
+    for (const c of cases) { const k = await page.evaluate(x => window.ucCross.kragten(x), c); if (k) actual.push(k); }      // P21
+    row.kragtenCases = actual.filter(x => x.method === 'kragten' || /#kragten$/.test(x.id)).length;
     Object.assign(row, compareRun(reference, actual, exceptions));
+    row.cases -= row.kragtenCases;      // "misollar" ustuni — tests/cases/ soni; Kragten yozuvlari alohida (kragtenCases)
     row.blockedRequests = [...new Set(blocked)];
     row.pageErrors = pageErrors;
     row.ok = row.ok && row.rng.identical && !blocked.length && !pageErrors.length && row.engineVersion === engine.ENGINE_VERSION;
@@ -107,7 +111,7 @@ async function main() {
   const { loadCases } = require('../cases/lib.js');
   const cases = loadCases().filter(c => c.modelSpec && (!opt.filter || c.id.includes(opt.filter)))
     .map(c => ({ id: c.id, run: c.run, modelSpec: JSON.parse(JSON.stringify(encodeSpec(c.modelSpec))) }));
-  const reference = cases.map(c => snapshotCase(engine, roundResult, c));
+  const reference = [...cases.map(c => snapshotCase(engine, roundResult, c)), ...cases.map(c => kragtenCase(engine, c)).filter(Boolean)];      // P21: + Kragten yozuvlari
   const refRng = Object.fromEntries(RNG_SEEDS.map(s => [s, encode(rngSequence(engine, s))]));
   const exceptions = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/crossbrowser/exceptions.json'), 'utf8'));
   const playwright = require('playwright');
@@ -119,6 +123,7 @@ async function main() {
     relLimit: REL_LIMIT,
     exceptions: { status: exceptions.status, ceiling: exceptions.ceiling, items: exceptions.items.length },
     cases: cases.length,
+    kragtenCases: reference.filter(x => /#kragten$/.test(x.id)).length,
     monteCarloCases: cases.filter(c => (c.run || {}).method === 'monteCarlo').length,
     playwright: require('playwright/package.json').version,
     browsers: [],

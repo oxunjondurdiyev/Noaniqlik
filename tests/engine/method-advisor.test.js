@@ -39,7 +39,7 @@ test('1-qoida: shablon evaluationMode → usul (GUM_BOTTOM_UP → GUM); noma\'lu
   const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'schemas/methodology.schema.json'), 'utf8'));
   assert.deepEqual([...schema.properties.evaluationMode.enum].sort(), Object.keys(map).sort());
   // salbiy: evaluationMode yo'q / noma'lum — shablon qoidasi ishlamaydi, keyingi qoidalar
-  assert.deepEqual(codes(E.suggestMethod({ template: { id: 'x' } })), ['measurement_model']);
+  assert.deepEqual(codes(E.suggestMethod({ template: { id: 'x' } })), ['measurement_model', 'kragten_check']);
   assert.equal(E.suggestMethod({ template: { evaluationMode: 'NOPE' }, settings: { dataKind: 'binary' } }).method, 'QUALITATIVE');
   // GUM shabloni bir nechta chiqishli (MV-01) — MULTIVARIATE, ikkala sabab bilan
   const mv = E.suggestMethod({ template: { evaluationMode: 'GUM_BOTTOM_UP' }, outputs: [{ formula: 'a' }, { formula: 'b' }] });
@@ -117,14 +117,19 @@ test('3-qoida: settings.dataKind → usul; manba bilan solishtirilmagan havolala
   }
   // salbiy: 'model', noma'lum qiymat, prototip kaliti, son — 4-qoida
   for (const kind of ['model', 'whatever', 'constructor', '__proto__', 7, null, undefined]) {
-    assert.deepEqual(codes(E.suggestMethod({ settings: { dataKind: kind } })), ['measurement_model'], String(kind));
+    assert.deepEqual(codes(E.suggestMethod({ settings: { dataKind: kind } })), ['measurement_model', 'kragten_check'], String(kind));
   }
 });
 
 test('4-qoida: aks holda GUM (JCGM 100:2008 §5.1); result.mcm.required → MC, sabablar AYNAN nusxa', () => {
   const g = E.suggestMethod({ params: ['m', 'V'], model: { formula: 'rho = m / V' } });
   wellFormed(g);
-  assert.deepEqual(g, { method: 'GUM', reasons: [{ code: 'measurement_model', ref: 'JCGM 100:2008 §5.1', verified: true }], alternatives: ['MC'] });
+  assert.deepEqual(g, { method: 'GUM', reasons: [{ code: 'measurement_model', ref: 'JCGM 100:2008 §5.1', verified: true },
+    // P21: Kragten jadvali — solishtirish ko'rinishi (usul kaliti EMAS); manba — QUAM:2012 Table A1.3, A2.3, A3.3 fixture'lari
+    { code: 'kragten_check', ref: 'EURACHEM/CITAC QUAM:2012 Appendix E.2', verified: true }], alternatives: ['MC'] });
+  assert.equal(g.reasons[1].ref, E.KRAGTEN_REF);
+  for (const f of ['A1.3', 'A2.3', 'A3.3']) assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'quam2012', f + '.json'), 'utf8')).status, 'verified');
+  assert.ok(!E.LINTER_MODES.some(m => /kragten/i.test(m)), 'Kragten — alohida usul emas');
   assert.equal(E.suggestMethod().method, 'GUM');
   assert.equal(E.suggestMethod(null, null).method, 'GUM');
   assert.equal(E.suggestMethod({}, { mcm: { required: false, reasons: [] } }).method, 'GUM');
