@@ -12,7 +12,7 @@
    Yaxlitlash faqat shu qatlamda: roundResult (U ≤ 2 qiymatli raqam — ILAC P14:09/2020 §5.3; JCGM 100:2008 7.2.6).
    Bo'limlar mazmuni P05a dagi bilan AYNAN bir xil (funksiya tanalari o'zgarmagan) — tests/ui/*.test.js.
 ═══════════════════════════════════════════════════════════════ */
-import { lint, lintReported, lintMcm, mcmState, KRAGTEN_REF, KRAGTEN_NOTE_REF } from '../engine/index.js';
+import { lint, lintReported, lintMcm, mcmState, mcmRequired, mcmList, KRAGTEN_REF, KRAGTEN_NOTE_REF } from '../engine/index.js';
 import { roundResult, roundHalfAway } from './rounding.js';
 import { fmtSci as fmtSciRaw } from './format.js';
 import { localizeNumber, localizeList, localizeCount, listSep } from './number-format.js';
@@ -43,7 +43,7 @@ export function createSections(environment) {
   const nfs = v => nf(String(v));
   const cnt = n => localizeCount(n, SEP);
   const fmtSci = (v, sig) => nf(fmtSciRaw(v, sig));
-  const Calc = { lint, lintReported, lintMcm, mcmState, roundResult, fmtSci, findingsBlockHTML, findingsStatus, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText };
+  const Calc = { lint, lintReported, lintMcm, mcmState, mcmRequired, mcmList, roundResult, fmtSci, findingsBlockHTML, findingsStatus, watermarkHTML, criticalMarkHTML, reportMarks, modelKindText };
 
   /* P16: byudjet jadvalida "kichik ν" belgisi chegarasi — ko'rsatish uchun loyiha qarori (X7 dagi ν_eff < 10 bilan bir xil son;
    docs/RISKS.md R-29). Hisobga, k ga va topilmalarga ta'sir qilmaydi. */
@@ -111,7 +111,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (!r || r.error) return [];
     let list = Array.isArray(r.findings) ? r.findings : (spec ? Calc.lint(spec, r) : Calc.lint({}, r));
     // M5 (P20) — MCM talab qilingan (result.mcm.required), lekin natijasi yo'q: hisobot qatlamidan (dvigatel MCM holatini bilmaydi)
-    if (!r.mode && r.mcm && r.mcm.required) {
+    // P24: vektor natijada ham (biror chiqishda talab qilinsa); oshkormas modelda — mcm_unsupported (dasturda MCM yo'q)
+    if ((!r.mode || r.mode === 'MULTIVARIATE') && Calc.mcmRequired(r)) {
       const order = { error: 0, warning: 1, info: 2 };
       list = list.concat(Calc.lintMcm(r, mcOf(r, mc))).sort((a, b) => order[a.severity] - order[b.severity]);
     }
@@ -339,27 +340,56 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     }
     return `${code} ${put('mcm_reason_d', { v: nf(Number(x.value).toFixed(1)), t: nfs(x.threshold) })}`;
   }
-  /** Sabablar ro'yxati (escape qilingan HTML bo'laklari). */
-  function mcmReasons(r) { return ((r && r.mcm && r.mcm.reasons) || []).map(x => escHtml(mcmReasonText(x))); }
+  /** Sabablar ro'yxati (escape qilingan HTML bo'laklari). Vektor natijada (P24) — har chiqishniki, chiqish belgisi bilan. */
+  function mcmReasons(r) {
+    const vec = !!r && r.mode === 'MULTIVARIATE';
+    return Calc.mcmList(r).flatMap(x => ((x.mcm && x.mcm.reasons) || []).map(y => escHtml((vec ? x.symbol + ': ' : '') + mcmReasonText(y))));
+  }
+  /* P24: fizik chegara (settings.physicalBounds — o'lchanuvchi Y ning chegarasi, Y birligida) va baholanmagan shartlar.
+     Chegara berilgan bo'lsa — bitta qator ("Fizik chegara: [quyi; yuqori] — JCGM 101:2008 §5.7"); berilmagan tomon — "−∞" / "+∞".
+     Sonlar nf() orqali (o'nlik ajratgich sozlamasi). Natija va MCM namunalari chegaraga QIRQILMAYDI. */
+  function mcmBoundsLines(r) {
+    if (!r) return [];
+    const vec = r.mode === 'MULTIVARIATE';
+    const items = vec ? (r.results || []).map((x, j) => ({ sym: (r.symbols || [])[j] || '', pb: x.physicalBounds, unit: x.unit })) : [{ sym: '', pb: r.physicalBounds, unit: r.unit }];
+    return items.filter(x => x.pb).map(x => `<div class="mcm-status-line" data-mcm-bounds="${escHtml(x.sym)}">${escHtml(i18n.t('mcm_bounds'))}${x.sym ? ' (' + escHtml(x.sym) + ')' : ''}: ` +
+      `[${isFinite(x.pb.lower) ? nfs(x.pb.lower) : '−∞'}; ${isFinite(x.pb.upper) ? nfs(x.pb.upper) : '+∞'}]${x.unit ? ' ' + escHtml(x.unit) : ''} — JCGM 101:2008 §5.7</div>`);
+  }
+  function mcmUnevaluatedLine(r) {
+    const codes = [...new Set(Calc.mcmList(r).flatMap(x => (x.mcm && x.mcm.unevaluated) || []))];
+    return codes.length ? `<div class="mcm-status-line" data-mcm-unevaluated="${escHtml(codes.join(','))}">${escHtml(i18n.t('mcm_unevaluated_a'))}</div>` : '';
+  }
   /**
    * "MCM tekshiruvi talab qilinadi: (b) V — … 0,92 > 0,50 — bajarilmoqda / tasdiqlandi / rad etildi / yaqinlashmadi".
+   * P24: vektor natija (mode: 'MULTIVARIATE' — ko'p o'lchovli MCM, JCGM 102:2011 §7–8) va oshkormas model ('unsupported')
+   * ham; MCM talab qilinmasa ham fizik chegara yoki baholanmagan shart bo'lsa — qisqa ma'lumot bloki.
    * @param {{mc?:object|null, running?:boolean, print?:boolean, progress?:string}} [o]
    */
   function mcmSection(r, o) {
     const opt = o || {};
-    if (!r || r.error || r.mode || !r.mcm || !r.mcm.required) return '';
+    const vec = !!r && r.mode === 'MULTIVARIATE';
+    if (!r || r.error || (r.mode && !vec)) return '';
+    const extra = mcmBoundsLines(r).join('') + mcmUnevaluatedLine(r);
+    if (!Calc.mcmRequired(r)) {
+      if (!extra) return '';
+      return `<div class="mcm-status mcm-status-info" data-mcm-status="not_required">
+        <div class="mcm-status-head"><strong>${escHtml(i18n.t('mcm_title_info'))}</strong> <span class="badge badge-green" data-mcm-verdict="not_required">${escHtml(i18n.t('mcm_state_not_required'))}</span></div>
+        ${extra}
+        <div class="mcm-status-note text-xs">${escHtml(i18n.t('mcm_note'))}</div>
+      </div>`;
+    }
     const mc = mcOf(r, opt.mc);
     const state = opt.running ? 'running' : Calc.mcmState(r, mc);
     const cls = state === 'validated' ? 'badge-green' : state === 'running' ? 'badge-blue' : 'badge-orange';
-    const draft = state === 'pending' || state === 'failed';
+    const draft = state === 'pending' || state === 'failed' || state === 'unsupported';
     const reasons = mcmReasons(r);
     const verdict = `<span class="badge ${cls}" data-mcm-verdict="${state}">${escHtml(i18n.t('mcm_state_' + state))}</span>`;
     const live = opt.print ? '' : ' role="status" aria-live="polite"';
     return `<div class="mcm-status" data-mcm-status="${state}"${live}>
         <div class="mcm-status-head"><strong>${escHtml(i18n.t('mcm_title'))}</strong> ${verdict}${opt.running ? ` <span class="text-xs mono" data-mcm-progress="1">${escHtml(opt.progress || '')}</span>` : ''}</div>
-        <ul class="mcm-reasons" data-mcm-reasons="${reasons.length}">${reasons.map(x => `<li>${x}</li>`).join('')}</ul>
-        ${mc && !mc.error && mc.validated !== null && mc.validated !== undefined ? `<div class="mcm-status-line" data-mcm-s8="1">JCGM 101 §8: δ = ${Calc.fmtSci(mc.delta, 2)};  d_low = ${Calc.fmtSci(mc.dLow, 2)}${LS}  d_high = ${Calc.fmtSci(mc.dHigh, 2)}  →  ${mcVerdict(mc)}</div>` : ''}
-        ${draft ? `<div class="mcm-status-line mcm-status-warn" data-mcm-draft="1">${escHtml(i18n.t(state === 'failed' ? 'mcm_warn_failed' : 'mcm_warn_pending'))}</div>` : ''}
+        <ul class="mcm-reasons" data-mcm-reasons="${reasons.length}">${reasons.map(x => `<li>${x}</li>`).join('')}</ul>${extra}
+        ${!vec && mc && !mc.error && mc.validated !== null && mc.validated !== undefined ? `<div class="mcm-status-line" data-mcm-s8="1">JCGM 101 §8: δ = ${Calc.fmtSci(mc.delta, 2)};  d_low = ${Calc.fmtSci(mc.dLow, 2)}${LS}  d_high = ${Calc.fmtSci(mc.dHigh, 2)}  →  ${mcVerdict(mc)}</div>` : ''}
+        ${draft ? `<div class="mcm-status-line mcm-status-warn" data-mcm-draft="1">${escHtml(i18n.t(state === 'unsupported' ? 'mcm_warn_unsupported' : state === 'failed' ? 'mcm_warn_failed' : 'mcm_warn_pending'))}</div>` : ''}
         <div class="mcm-status-note text-xs">${escHtml(i18n.t('mcm_note'))}</div>
       </div>`;
   }
@@ -1384,7 +1414,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     return `${opt.print ? `<div class="print-section">${i18n.t('pt_summary')}</div>` : ''}
       <div data-report-summary="vector">${vectorSummaryTable(rows, opt.print ? 'print-table' : 'data-table')}</div>${note}
       ${opt.print ? rows.map(x => `<div class="print-page-break"></div><div data-report-point="${escHtml(x.label || '')}">
-        <div class="print-point-title">${escHtml(x.label || '')}</div>${multivariateSection(x.r, { print: true, acceptances: (x.point && x.point.acceptances) || {} })}</div>`).join('') : ''}`;
+        <div class="print-point-title">${escHtml(x.label || '')}</div>${multivariateSection(x.r, { print: true, acceptances: (x.point && x.point.acceptances) || {}, mc: (x.point && x.point.mc) || null })}</div>`).join('') : ''}`;
   }
 
   function multivariateSection(r, o) {
@@ -1398,7 +1428,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       ${title('mv_title')}
       ${r.implicit ? wrap(`${escHtml(i18n.t('imp_method'))};  m = ${r.m}${LS}  N = ${r.N}`) + wrap(implicitLine(r))
         : wrap(`${i18n.t('mv_method')}: U_y = C_x U_x C_xᵀ (JCGM 102:2011 §6.2);  m = ${r.m}${LS}  N = ${r.N}`)}
-      ${findingsHtml(r, { scope: 'gum', print: !!opt.print, acceptances: opt.acceptances, showEmpty: true })}
+      ${findingsHtml(r, { scope: 'gum', print: !!opt.print, acceptances: opt.acceptances, showEmpty: true, mc: opt.mc === undefined ? undefined : (opt.mc || null) })}${opt.noMcm ? '' : mcmSection(r, { print: !!opt.print, mc: opt.mc === undefined ? undefined : (opt.mc || null) })}
       ${mvOutputsTable(r, cls)}
       ${title('mv_corr_title')}
       ${mvMatrix(r.symbols, r.correlation, cls, 'data-mv-correlation="1"')}
@@ -1418,6 +1448,6 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   return {
     decisionLines, decisionCell, decisionOf, verdictBadge,
     kragtenLine, kragtenTable, kragtenLines, kragtenReason, kragtenView, kragtenPrint,
-    unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcOf, multivariateSection, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgEvaluation, rgUncertaintyMethod, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
+    unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcmBoundsLines, mcOf, multivariateSection, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgEvaluation, rgUncertaintyMethod, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
   };
 }

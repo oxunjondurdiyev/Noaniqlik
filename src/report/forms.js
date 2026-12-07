@@ -15,7 +15,7 @@
 import { REPORT_FORMS, REPORT_FIELDS, missingRequisites, cleanRequisites, REQUISITES_REF } from './requisites.js';
 import { normativeRefs } from './normative.js';
 import { footerHTML } from './footer.js';
-import { mcmMissing, kragten } from '../engine/index.js';
+import { mcmMissing, mcmUnsupported, kragten } from '../engine/index.js';
 
 export { REPORT_FORMS };
 export const DEFAULT_FORM = 'calibration_certificate';
@@ -168,19 +168,34 @@ function gumBody(o, form) {
      • mcm        — LPU → MCM qaror qoidasi MCM ni talab qilgan (result.mcm.required), lekin u bajarilmagan / bekor qilingan
        / xato bilan tugagan (src/engine/mcm-decision.js::mcmMissing). Faqat GUM rejimi.
    Hamma shart bajarilsa — suv belgisi yo'q, pastki qismda "Yakuniy". */
-export const DRAFT_REASONS = Object.freeze(['requisites', 'mcm']);
+export const DRAFT_REASONS = Object.freeze(['requisites', 'mcm', 'mcm_unsupported']);
 const DRAFT_MARK_PAGES = 24;   // ekrandagi A4 ko'rinishi uchun (eng uzun etalon hisobot — 16 sahifa)
+
+/* P24: MCM sharti vektor (ko'p chiqishli) natijada ham — rejim 'MULTIVARIATE', natijalar o.mcmItems: [{ r, mc }] (har nuqta
+   alohida; mc — ko'p o'lchovli MCM natijasi yoki null). Biror chiqishda MCM talab qilingan va bajarilmagan / xato → `mcm`
+   ("yaqinlashmadi" — bajarilgan, R-30 (a); mc_nonnormal_correlation — xato, ya'ni `mcm`: egasi qarori 2026-12-07).
+     • mcm_unsupported — MCM talab qilinadi (JCGM 101:2008 §5.7), lekin oshkormas model uchun dasturda MCM yo'q
+       (mcmUnsupported; egasi qarori 2026-12-07) — `mcm` dan ALOHIDA sabab, matni boshqa. Bloklanmaydi.
+   Regressiya, top-down va maxsus rejimlarga qaror qoidasi QO'LLANILMAYDI (JCGM 101 §5.7 shartlari ular uchun aniqlanmagan). */
+function mcmItemsOf(o) {
+  const mode = o.mode || 'GUM';
+  if (mode === 'GUM' && (o.result || (o.rows && o.rows.length))) {
+    const S = o.sections;
+    const mcOf = (r, mc) => (mc !== undefined && mc !== null ? mc : (S && S.mcOf ? S.mcOf(r) : null));
+    return itemsOf(o).filter(it => it.r).map(it => ({ r: it.r, mc: mcOf(it.r, it.extra.mc) }));
+  }
+  if (mode === 'MULTIVARIATE' && Array.isArray(o.mcmItems)) return o.mcmItems.filter(it => it && it.r).map(it => ({ r: it.r, mc: it.mc || null }));
+  return [];
+}
 
 /** @returns {string[]} QORALAMA sabablari (bo'sh — yakuniy hujjat) */
 export function draftReasons(o) {
   const form = REPORT_FORMS.includes(o.form) ? o.form : DEFAULT_FORM;
   const out = [];
   if (missingRequisites(o.requisites, form).length) out.push('requisites');
-  if ((o.mode || 'GUM') === 'GUM' && (o.result || (o.rows && o.rows.length))) {
-    const S = o.sections;
-    const mcOf = (r, mc) => (mc !== undefined && mc !== null ? mc : (S && S.mcOf ? S.mcOf(r) : null));
-    if (itemsOf(o).some(it => it.r && mcmMissing(it.r, mcOf(it.r, it.extra.mc)))) out.push('mcm');
-  }
+  const items = mcmItemsOf(o);
+  if (items.some(it => mcmMissing(it.r, it.mc))) out.push('mcm');
+  if (items.some(it => mcmUnsupported(it.r))) out.push('mcm_unsupported');
   return out;
 }
 
@@ -238,6 +253,7 @@ export function annexHTML(o) {
  * @param {object} [o.result], [o.snapshot], [o.mc], [o.acceptances]   bitta natija (GUM)
  * @param {object[]} [o.rows], {boolean} [o.uniformK]                   ko'p nuqtali (summaryRows)
  * @param {string} [o.bodyHTML], [o.noticeHTML], [o.marksHTML], [o.extraHTML]
+ * @param {{r:object, mc?:object|null}[]} [o.mcmItems]   P24: mode 'MULTIVARIATE' — vektor natija(lar) va ularning MCM natijasi (QORALAMA sharti)
  * @param {{model:object, qr?:string}} [o.footer]
  * @param {{kind:'explain', html:string, point?:object}} [o.annex]   P22-9: ixtiyoriy ilova (annexHTML)
  * @param {(snapshot:object, result:object)=>object} [o.kragtenSpec]   P21: Kragten tekshiruvi uchun dvigatel kirishi (standart — snapshot)
