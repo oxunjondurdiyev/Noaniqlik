@@ -1,0 +1,205 @@
+{
+ "id": "QUAM-A3.3",
+ "source": "EURACHEM/CITAC QUAM:2012",
+ "doc": "docs/references/EURACHEM_CITAC_QUAM_2012.pdf",
+ "clause": "Appendix E.2; Example A3, Table A3.3",
+ "table": "Table A3.3",
+ "page": {
+  "print": 57,
+  "pdf": 63
+ },
+ "model": {
+  "formula": "c = rep * 1000 * m * P * V_T2 / (V_T1 * M * V_HCl)",
+  "clause": "A3.5 (Step 4, NOTE — rep bilan to'liq model; 56-bet), Table A3.2"
+ },
+ "title": "HCl eritmasini kislota-asos titrlash: Kragten jadvali",
+ "status": "verified",
+ "transcribed": "2026-12-07",
+ "note": "Kirishlar: jadvalning 2-qatori (qiymat) va 3-qatori (STANDART noaniqlik). Testda har kirishga bitta manba — normal, k = 1 (U = u) — beriladi, shunda u(x_i) aynan jadvaldagi qiymat. `text` — manbada bosilgan ko'rinish; `tol` — oxirgi ko'rsatilgan xonaning 1/2 birligi (tests/fixture-refs.test.js tekshiradi). Kutilgan qiymatlar jadvaldan ko'chirilgan. B15 — u(y)², B17 — u(c(HCl)). Jadval bosma 57-betda (PDF 63); topshiriqdagi \"56 / 62\" — A3.5 matni joylashgan oldingi bet.",
+ "inputs": [
+  {
+   "name": "rep",
+   "cell": "C2",
+   "text": "1.0",
+   "value": 1.0,
+   "uCell": "C3",
+   "uText": "0.001",
+   "u": 0.001
+  },
+  {
+   "name": "m",
+   "cell": "D2",
+   "text": "0.3888",
+   "value": 0.3888,
+   "uCell": "D3",
+   "uText": "0.00012",
+   "u": 0.00012
+  },
+  {
+   "name": "P",
+   "cell": "E2",
+   "text": "1.0",
+   "value": 1.0,
+   "uCell": "E3",
+   "uText": "0.00029",
+   "u": 0.00029
+  },
+  {
+   "name": "V_T2",
+   "cell": "F2",
+   "text": "14.89",
+   "value": 14.89,
+   "uCell": "F3",
+   "uText": "0.014",
+   "u": 0.014
+  },
+  {
+   "name": "V_T1",
+   "cell": "G2",
+   "text": "18.64",
+   "value": 18.64,
+   "uCell": "G3",
+   "uText": "0.015",
+   "u": 0.015
+  },
+  {
+   "name": "M",
+   "cell": "H2",
+   "text": "204.2212",
+   "value": 204.2212,
+   "uCell": "H3",
+   "uText": "0.0038",
+   "u": 0.0038
+  },
+  {
+   "name": "V_HCl",
+   "cell": "I2",
+   "text": "15",
+   "value": 15.0,
+   "uCell": "I3",
+   "uText": "0.011",
+   "u": 0.011
+  }
+ ],
+ "expected": [
+  {
+   "cell": "B13",
+   "path": "y",
+   "text": "0.101387",
+   "value": 0.101387,
+   "tol": 5e-07
+  },
+  {
+   "cell": "C14",
+   "path": "rows.0.d",
+   "text": "0.000101",
+   "value": 0.000101,
+   "tol": 5e-07
+  },
+  {
+   "cell": "D14",
+   "path": "rows.1.d",
+   "text": "0.000031",
+   "value": 3.1e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "E14",
+   "path": "rows.2.d",
+   "text": "0.000029",
+   "value": 2.9e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "F14",
+   "path": "rows.3.d",
+   "text": "0.000095",
+   "value": 9.5e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "G14",
+   "path": "rows.4.d",
+   "text": "-0.000082",
+   "value": -8.2e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "H14",
+   "path": "rows.5.d",
+   "text": "-0.0000019",
+   "value": -1.9e-06,
+   "tol": 5e-08
+  },
+  {
+   "cell": "I14",
+   "path": "rows.6.d",
+   "text": "-0.000074",
+   "value": -7.4e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "C15",
+   "path": "rows.0.d2",
+   "text": "1.03E-8",
+   "value": 1.03e-08,
+   "tol": 5e-11
+  },
+  {
+   "cell": "D15",
+   "path": "rows.1.d2",
+   "text": "9.79E-10",
+   "value": 9.79e-10,
+   "tol": 5e-13
+  },
+  {
+   "cell": "E15",
+   "path": "rows.2.d2",
+   "text": "8.64E-10",
+   "value": 8.64e-10,
+   "tol": 5e-13
+  },
+  {
+   "cell": "F15",
+   "path": "rows.3.d2",
+   "text": "9.09E-9",
+   "value": 9.09e-09,
+   "tol": 5e-12
+  },
+  {
+   "cell": "G15",
+   "path": "rows.4.d2",
+   "text": "6.65E-9",
+   "value": 6.65e-09,
+   "tol": 5e-12
+  },
+  {
+   "cell": "H15",
+   "path": "rows.5.d2",
+   "text": "3.56E-12",
+   "value": 3.56e-12,
+   "tol": 5e-15
+  },
+  {
+   "cell": "I15",
+   "path": "rows.6.d2",
+   "text": "5.52E-9",
+   "value": 5.52e-09,
+   "tol": 5e-12
+  },
+  {
+   "cell": "B15",
+   "path": "u2",
+   "text": "3.34E-8",
+   "value": 3.34e-08,
+   "tol": 5e-11
+  },
+  {
+   "cell": "B17",
+   "path": "u",
+   "text": "0.00018",
+   "value": 0.00018,
+   "tol": 5e-06
+  }
+ ]
+}

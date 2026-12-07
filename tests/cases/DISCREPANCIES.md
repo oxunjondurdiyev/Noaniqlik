@@ -12,6 +12,8 @@ Bu faylda uch turdagi farqlar qayd etilgan:
 
 P01 dagi dvigatel: `src/js/calc.js`, `ENGINE_VERSION` 1.0.0. Hech bir farq **hisobotda ko'rinadigan (yaxlitlangan) natijani o'zgartirmaydi**: 9 ta Excel nuqtasining `expectedDisplay` qiymatlari (U va y) hammasi mos keladi.
 
+> **P21 holati (2026-12-07, ENGINE_VERSION 2.16.0):** Kragten usuli (QUAM:2012 Appendix E.2) — Table A1.3, A2.3, A3.3 fixture'lari farqsiz; **D-25** — A2.3 ning 13-qator alohida kataklari manbada yaxlitlangan qiymatlardan olingan (testga kiritilmagan; yig'indi va u(y) mos). Mavjud 91 misol bit darajasida o'zgarmagan (`evaluate()` ga tegilmagan).
+>
 > **P23b holati (2026-11-29, ENGINE_VERSION 2.14.0):** **D-24 — yopildi** (GUM ga mos 7-band algoritmi, `uncertaintyMethod: 'gum-consistent'`; avvalgi yaqinlashuv "legacy" sifatida saqlangan). Mavjud 91 misol bit darajasida o'zgarmagan.
 >
 > **P23 holati (2026-11-29, ENGINE_VERSION 2.13.0):** standartlar auditi — pastda **D-P23** bo'limi (A1–A10); yangi **D-24** (ISO 28037:2026 E.3.2 — WTLS da u(a), u(b), u(a, b) ≈ 1 % kichik; a, b, χ² mos; todo-test, egasiga 3-savol). ISO 11352:2025 C.1, C.2; ISO 21748:2017 C.1; ISO 28037:2026 E.2.2 — farqsiz. Mavjud 91 misol: sonlar bit darajasida o'zgarmagan.
@@ -196,6 +198,25 @@ Manba: egasi 2026-11-26 da Standartlar institutidan olgan rasmiy nusxalar. **Sta
 - **Qilinmagan (ataylab):** tolerans kengaytirilmadi; `wtls.js` algoritmi o'zgartirilmadi (mavjud `york-pearson-wtls` va P08 natijalari o'zgarardi). Fixture'da 4 qator `discrepancy: "D-24"` → todo-test.
 - **Ta'sir:** WTLS da parametr noaniqliklari va ulardan hosil bo'ladigan u (bashorat) bu misolda ≈ 1 % kichik (konservativ EMAS). `regression_method_unverified` belgisi WTLS da qoladi.
 - **Egasi qarori (2026-11-29):** GUM ga mos 7-band algoritmi **P23b** da yoziladi; ungacha todo. Savol (tarix): 2026-nashrdagi GUM ga mos yechimni alohida bosqichda (P23b) yozamizmi — va u standart bo'ladimi (WTLS natijalari o'zgaradi → versiya) yoki York formulasi "ilova usuli" sifatida qoladimi?
+
+### D-25 — QUAM:2012 Table A2.3, 13-qator (P21, 2026-12-07): alohida u(y, xᵢ)² kataklari — **testga kiritilmagan, egasiga ma'lumot**
+
+Manba: EURACHEM/CITAC QUAM:2012, Example A2, Table A2.3 (bosma 49-bet, PDF 55). Fixture: `tests/fixtures/quam2012/A2.3.json`.
+
+| Katak | Manba | Dvigatel (`kragten().rows[i].d2`) | Oxirgi xonaning ½ birligida mosmi |
+|---|---|---|---|
+| C13 (rep) | 2.62E-9 | 2.6079E-9 | **yo'q** (2.61E-9) |
+| D13 (m) | 1.16E-9 | 1.1663E-9 | **yo'q** (1.17E-9) |
+| E13 (P) | 9E-10 | 8.7731E-10 | ha |
+| F13 (M) | 4E-12 | 3.6117E-12 | ha |
+| G13 (V) | 5.041E-9 | 5.0670E-9 | **yo'q** |
+| **B13 (yig'indi)** | **9.72E-9** | **9.7221E-9** | **ha** |
+| **B15 (u(y))** | **0.000099** | **0.00009860** | **ha** |
+
+- **Sabab (taxmin, manbadan ko'rinadi):** 13-qator kataklari 12-qatorning *ko'rsatilgan* (yaxlitlangan) qiymatlaridan olingan — G13 = 5,041E-9 = 0,000071² (G12 = −0,000071), holbuki yaxlitlanmagan farq −7,1183E-5 → 5,0670E-9. 12-qator (C12…G12), yig'indi (B13) va u(y) (B15) dvigatel bilan oxirgi xonagacha mos.
+- **Qaror (CLAUDE.md — qiymat yoki tolerans "o'tsin" deb o'zgartirilmaydi):** C13…G13 fixture'ning `expected` ro'yxatiga **kiritilmagan** (sababi `note` da); majburiy testlar — B11, C12…G12, B13, B15. Dvigatel oraliq qiymatlarni yaxlitlamaydi — o'zgartirilmaydi.
+- **Table A3.3 sahifasi:** topshiriqda "56 / 62-bet" deyilgan; jadvalning o'zi bosma **57**-betda (PDF **63**) — fixture'da manbadagi sahifa yozilgan (56-betda A3.5 matni boshlanadi). Qiymatlarga ta'siri yo'q.
+- **Egasiga savol yo'q** — ma'lumot uchun; agar C13…G13 ni ham majburiy qilish kerak bo'lsa (tolerans sababi bilan), egasi aytadi.
 
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 
