@@ -72,3 +72,30 @@ export function outputsHTML(tpl, ctx, locked) {
     </tbody></table>` : ''}
     <button type="button" class="btn btn-outline btn-sm" data-ed="add-output"${locked || list.length >= MAX_OUTPUTS ? ' disabled' : ''}>${esc(t('ed_output_add'))}</button>`;
 }
+
+/* ── P24: fizik chegara (settings.physicalBounds) — shablon muharriridagi ikki maydon ──────────────
+   O'lchanuvchi Y ning fizik chegarasi (Y birligida); ikkalasi ixtiyoriy. Bo'sh — kalit olib tashlanadi (ikkalasi bo'sh —
+   `physicalBounds` ham). Son bo'lmagan matn AYNAN yoziladi — sxema tekshiruvi (checkTemplate) xatoni ko'rsatadi.
+   Qo'shimcha chiqishlarning chegarasi (outputs[j].settings.physicalBounds) — JSON da. Sof funksiyalar. */
+export function setBound(tpl, side, value) {
+  const t = clone(tpl);
+  if (side !== 'lower' && side !== 'upper') return t;
+  const raw = String(value === null || value === undefined ? '' : value).trim();
+  const settings = { ...(t.settings || {}) };
+  const pb = { ...(settings.physicalBounds || {}) };
+  if (!raw) delete pb[side];
+  else { const n = Number(raw.replace(',', '.')); pb[side] = isFinite(n) ? n : raw; }
+  if (Object.keys(pb).length) settings.physicalBounds = pb; else delete settings.physicalBounds;
+  if (Object.keys(settings).length) t.settings = settings; else delete t.settings;
+  return t;
+}
+/** @param {boolean} locked  `settings` bo'limi qulflangan (APPROVED shablonda `locked` ro'yxatida) */
+export function boundsHTML(tpl, ctx, locked) {
+  const { t, esc } = ctx;
+  const pb = (tpl.settings && tpl.settings.physicalBounds) || {};
+  const val = v => (v === undefined || v === null ? '' : String(v));
+  const inp = side => `<label>${esc(t(side === 'lower' ? 'pb_lower' : 'pb_upper'))}<input type="text" inputmode="decimal" class="mono" data-ed-bound="${side}" value="${esc(val(pb[side]))}"${locked ? ' disabled' : ''} autocomplete="off" /></label>`;
+  return `<div class="tpl-ed-sub" data-ed-bounds="1">${esc(t('pb_title'))}</div>
+    <p class="text-xs text-muted">${esc(t('pb_hint'))} ${esc(t('ed_bounds_hint'))}</p>
+    <div class="tpl-ed-row">${inp('lower')}${inp('upper')}</div>`;
+}

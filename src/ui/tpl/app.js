@@ -14,7 +14,7 @@ import * as View from './view.js';
 import { emptyFilters, cleanFilters, filtersForLabType, FACETS } from './filter.js';
 import { templateValidation, templateHashOf } from '../../templates/validation-status.js';
 import { ENGINE_VERSION } from '../../engine/version.js';
-import { outputsHTML, addOutput, removeOutput, setOutputField } from './outputs.js';
+import { outputsHTML, addOutput, removeOutput, setOutputField, setBound, boundsHTML } from './outputs.js';
 import { UUT_NONE, dropUutSources, isUutAnswer } from '../../templates/mpe.js';
 
 const $ = id => document.getElementById(id);
@@ -371,6 +371,7 @@ function editorHTML(tpl) {
         <td><input type="text" data-ed-name="${n}" value="${esc(i.name.uz)}" ${dis('inputs')} /></td></tr>`).join('')}
     </tbody></table>
     ${Interp.isRegression(tpl) || Interp.isTopDown(tpl) || Interp.isSpecial(tpl) ? '' : outputsHTML(tpl, { ...ctx(), lang: window.i18n.lang }, locked.includes('outputs'))}
+    ${Interp.isRegression(tpl) || Interp.isTopDown(tpl) || Interp.isSpecial(tpl) ? '' : boundsHTML(tpl, ctx(), locked.includes('settings'))}
     <div class="tpl-ed-sub">${esc(t('ed_json'))}</div>
     <textarea id="ed-json" class="mono tpl-ed-json" spellcheck="false">${esc(JSON.stringify(tpl, null, 2))}</textarea>
     <div id="ed-check" class="${chk.valid ? 'tpl-ok' : 'tpl-missing'}">${chk.valid ? esc(t('ed_valid')) : esc(t('ed_invalid')) + ':<ul>' + chk.errors.map(e => `<li>${esc(e)}</li>`).join('') + '</ul>'}</div>
@@ -397,6 +398,14 @@ function openEditor(tpl, isNew = false) {
     const next = setOutputField(tpl, Number(inp.dataset.edOut), inp.dataset.edOutField, inp.value, window.i18n.lang);
     $('ed-json').value = JSON.stringify(next, null, 2);
     if (inp.dataset.edOutField === 'symbol') redrawEditor(next); else showCheck(next);
+  }));
+  // P24: fizik chegara maydonlari → JSON (settings.physicalBounds); tekshiruv har o'zgarishda
+  body.querySelectorAll('[data-ed-bound]').forEach(inp => inp.addEventListener('change', () => {
+    const tpl = readJson();
+    if (!tpl) return;
+    const next = setBound(tpl, inp.dataset.edBound, inp.value);
+    $('ed-json').value = JSON.stringify(next, null, 2);
+    showCheck(next);
   }));
 }
 

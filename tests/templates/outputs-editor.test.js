@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const DICT = (() => {
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
-  return dom.window.eval(['src/js/i18n.js', 'src/js/i18n-ext.js', 'src/js/i18n-engine.js', 'src/js/i18n-templates.js'].map(read).join('\n;\n') + '\n;TRANSLATIONS');
+  return dom.window.eval(['src/js/i18n.js', 'src/js/i18n-ext.js', 'src/js/i18n-engine.js', 'src/js/i18n-templates.js', 'src/js/i18n-p20.js'].map(read).join('\n;\n') + '\n;TRANSLATIONS');
 })();
 const ctxOf = lang => ({ t: k => { assert.ok(DICT[lang][k] !== undefined, `${lang}.${k}`); return DICT[lang][k]; }, esc: escHtml, lang });
 const frag = html => new JSDOM('<!doctype html><body><div id="r">' + html + '</div></body>').window.document.getElementById('r');
@@ -114,4 +114,32 @@ test('jadval HTML: uch tilda, qator va maydonlar, escape, inline handler yo\'q; 
   const empty = frag(O.outputsHTML(base(), ctxOf('uz'), false));
   assert.equal(empty.querySelectorAll('table').length, 0);
   assert.equal(empty.querySelector('[data-ed-outputs]').dataset.edOutputs, '0');
+});
+
+/* P24: shablon muharriridagi "Fizik chegara" (settings.physicalBounds) — ikki maydon; sof yordamchilar setBound / boundsHTML */
+test('P24 muharrir: fizik chegara maydonlari — setBound (son, o\'nlik vergul, bo\'shatish kalitni olib tashlaydi, kirish o\'zgarmaydi), boundsHTML (uch tilda, escape, qulf); tekshiruv quyi < yuqori', () => {
+  const tpl = base();
+  const before = JSON.stringify(tpl);
+  const a = O.setBound(tpl, 'upper', '100');
+  assert.equal(JSON.stringify(tpl), before, 'kirish shabloni o\'zgarmaydi');
+  assert.deepEqual(a.settings, { physicalBounds: { upper: 100 } });
+  const b = O.setBound(a, 'lower', '0,5');
+  assert.deepEqual(b.settings.physicalBounds, { lower: 0.5, upper: 100 });
+  assert.deepEqual(errs(b), []);
+  assert.equal(O.setBound(O.setBound(b, 'lower', ''), 'upper', ' ').settings, undefined, 'ikkalasi bo\'sh — settings ham qolmaydi');
+  assert.deepEqual(O.setBound(tpl, 'middle', '5'), tpl);
+  // son bo'lmagan matn aynan yoziladi — sxema tekshiruvi xatoni ko'rsatadi; quyi ≥ yuqori — semantik xato
+  assert.ok(errs(O.setBound(tpl, 'lower', 'abc')).some(e => /^schema /.test(e)));
+  assert.ok(errs(O.setBound(b, 'lower', '200')).some(e => /physicalBounds: lower must be less than upper/.test(e)));
+  // boshqa sozlamalar saqlanadi
+  assert.deepEqual(O.setBound({ ...tpl, settings: { decisionRule: 'simple' } }, 'lower', '1').settings, { decisionRule: 'simple', physicalBounds: { lower: 1 } });
+  for (const lang of ['uz', 'ru', 'en']) {
+    const d = frag(O.boundsHTML(b, ctxOf(lang), false));
+    assert.ok(d.querySelector('[data-ed-bounds]').textContent.includes(DICT[lang].pb_title), lang);
+    assert.deepEqual([...d.querySelectorAll('[data-ed-bound]')].map(i => [i.dataset.edBound, i.value, i.disabled, !!i.closest('label')]), [['lower', '0.5', false, true], ['upper', '100', false, true]]);
+    assert.ok(d.textContent.includes(DICT[lang].ed_bounds_hint), lang);
+    assert.ok([...frag(O.boundsHTML(b, ctxOf(lang), true)).querySelectorAll('[data-ed-bound]')].every(i => i.disabled), lang);
+  }
+  const evil = frag(O.boundsHTML({ ...tpl, settings: { physicalBounds: { lower: '"><img src=x onerror=1>' } } }, ctxOf('uz'), false));
+  assert.equal(evil.querySelector('img'), null);
 });
