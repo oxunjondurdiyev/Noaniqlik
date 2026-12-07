@@ -194,7 +194,7 @@ test('panel: rejim (adaptiv — standart), n_dig = 2, interval turi, urug\'; ish
   const set = (k, v) => { const el = doc.querySelector(`[data-mc-opt="${k}"]`); el.value = v; el.dispatchEvent(new w.Event('change')); };
   set('interval', 'symmetric'); set('nDig', '1'); set('seed', '77');
   doc.querySelector('#btn-mc').click();
-  assert.deepEqual(JSON.parse(JSON.stringify(called.opts)), { mode: 'adaptive', M: 1000000, nDig: 1, interval: 'symmetric', seed: 77, nonNormalCorrelation: 'refuse', validation: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(called.opts)), { mode: 'adaptive', M: 1000000, nDig: 1, interval: 'symmetric', seed: 77, nonNormalCorrelation: 'refuse', validation: true, histogram: true });      // P16b: natija ekranidagi MCM — gistogramma bilan
   assert.equal(panel.querySelector('[data-mc-opt="validation"]').value, 'validation');     // standart — GUM tekshiruvi (δ/5)
   // bajarilayotganda: progress va bekor qilish tugmasi
   assert.ok(doc.querySelector('[data-mc-cancel]'));
