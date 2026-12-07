@@ -51,6 +51,9 @@ const R = Object.freeze({
   iqc_medical: { code: 'iqc_medical', ref: 'ISO/TS 20914:2019', verified: true },
   // Ref: JCGM 100:2008 §5.1 (noaniqlikning tarqalish qonuni)
   measurement_model: { code: 'measurement_model', ref: 'JCGM 100:2008 §5.1', verified: true },
+  // Ref: EURACHEM/CITAC QUAM:2012 Appendix E.2 (Kragten jadvali — LPU bilan SOLISHTIRISH ko'rinishi, natija emas; P21).
+  // Ishlangan misollar: Table A1.3, A2.3, A3.3 — tests/fixtures/quam2012/ (sahifa va katak havolasi bilan).
+  kragten_check: { code: 'kragten_check', ref: 'EURACHEM/CITAC QUAM:2012 Appendix E.2', verified: true },
 });
 
 const BY_KIND = Object.freeze({
@@ -107,5 +110,5 @@ export function suggestMethod(state, result) {
   //    AYNAN nusxalanadi. Ref: JCGM 101:2008 §5.7, §5.8, §8.1.1
   const mcm = result && typeof result === 'object' ? result.mcm : null;
   if (mcm && mcm.required === true) return out('MC', (Array.isArray(mcm.reasons) ? mcm.reasons : []).map(r => ({ ...r })), ['GUM']);
-  return out('GUM', pick(['measurement_model']), ['MC']);
+  return out('GUM', pick(['measurement_model', 'kragten_check']), ['MC']);
 }

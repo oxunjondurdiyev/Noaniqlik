@@ -43,6 +43,7 @@ Interfeys, hisobot va hujjatlardagi **yagona atama shakllari**. Yangi matn (i18n
 | namuna (o'quv) — `origin: 'example'` belgili shablon | пример (учебный) | example | uz: —; ru: —; en: — | loyiha atamasi (P22-1) — egasi tasdiqlaydi |
 | qoralama | черновик | draft | uz: —; ru: —; en: — | loyiha atamasi (shablon holati `DRAFT`; hisobot holati "QORALAMA" — P20) — egasi tasdiqlaydi |
 | metodika | методика | method (procedure) | uz: uslubiyot; ru: —; en: — | loyiha atamasi (`schemas/methodology.schema.json`) — egasi tasdiqlaydi |
+| Kragten usuli | метод Крагтена | Kragten method | uz: Kragten metodi, Kragtena usuli; ru: —; en: — | EURACHEM/CITAC QUAM:2012 Appendix E.2 ("Spreadsheet method for uncertainty calculation"; muallif nomi bilan atash — loyiha qarori, egasi bergan shakl, 2026-12-07); uz / ru — loyiha qarori, egasi tasdiqlaydi |
 
 ## Izohlar
 

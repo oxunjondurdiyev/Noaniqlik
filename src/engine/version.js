@@ -52,5 +52,9 @@
    2.15.0 — P22-2 (audit 21.11.2026, UX-03): method-advisor.js — usul maslahatchisi suggestMethod(state, result)
            (yangi ommaviy API: FAQAT TAVSIYA — evaluate() ni chaqirmaydi, natijaga tegmaydi; yangi son chegara yo'q,
            MC tavsiyasi result.mcm dan). HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.14.0 bilan bit darajasida bir xil.
+   2.16.0 — P21: kragten.js — Kragten usuli (EURACHEM/CITAC QUAM:2012 Appendix E.2) kragten(spec, result): LPU bilan
+           SOLISHTIRISH ko'rinishi (yangi ommaviy API; evaluate() ni chaqirmaydi va natijasiga tegmaydi; siljish kirish
+           darajasida, E.2.7 korrelyatsiya hadi; hukm va yangi son chegara yo'q). Manba: QUAM Table A1.3, A2.3, A3.3.
+           HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.15.0 bilan bit darajasida bir xil (cases-snapshot, ignore'siz).
 */
-export const ENGINE_VERSION = '2.15.0';
+export const ENGINE_VERSION = '2.16.0';

@@ -268,7 +268,15 @@ test('P22-6b: auditoriya bloklari ma\'lumotdan quriladi — usullar METHODS dan,
   const noReg = M.audienceBlocks({}, cat.filter(m => m.key !== 'REGRESSION' && m.key !== 'MICRO'));
   assert.ok(!noReg.flatMap(b => b.items).some(i => i.key === 'regression' || i.key === 'micro'));
   assert.ok(noReg[0].items.some(i => i.key === 'cmc'));
-  assert.deepEqual(M.audienceBlocks(undefined, undefined).map(b => b.items.every(i => i.verified !== true || ['cmc', 'decision'].includes(i.key))), [true, true, true]);
+  assert.deepEqual(M.audienceBlocks(undefined, undefined).map(b => b.items.every(i => i.verified !== true || ['cmc', 'decision', 'kragten'].includes(i.key))), [true, true, true]);
+  // P21: "Kragten jadvali bilan solishtirish" — sinov blokida; holat maslahatchining `kragten_check` sababidan
+  // (QUAM:2012 Table A1.3, A2.3, A3.3 fixture'lari); sabab yo'q / verified: false — "tekshirilgan" deyilmaydi
+  assert.ok(inBlock('testing').includes('kragten') && !inBlock('calibration').includes('kragten') && !inBlock('medical').includes('kragten'));
+  assert.deepEqual([item('kragten').verified, item('kragten').std, item('kragten').beta], [true, M.LANDING_STD.QUAM, false]);
+  assert.equal(M.kragtenVerified(), E.suggestMethod({}).reasons.find(r => r.code === 'kragten_check').verified);
+  assert.equal(M.kragtenVerified(() => ({ method: 'GUM', reasons: [] })), false);
+  assert.equal(M.kragtenVerified(() => ({ method: 'GUM', reasons: [{ code: 'kragten_check', verified: false }] })), false);
+  assert.ok(E.KRAGTEN_REF.startsWith(M.LANDING_STD.QUAM));
 });
 
 test('P22-6b: standart shifrlari konstantalardan — matnda qo\'lda yozilmagan; nashrlar maslahatchi havolalari va CLAUDE.md bilan mos', async () => {
@@ -280,7 +288,7 @@ test('P22-6b: standart shifrlari konstantalardan — matnda qo\'lda yozilmagan; 
   // qolganlari: maslahatchi sabablaridagi havolada yoki CLAUDE.md "nashrlar" ro'yxatida aynan shu nashr bor
   const refs = [[{}], [{ outputs: [{}, {}] }], ...E.DATA_KINDS.map(k => [{ settings: { dataKind: k } }])].flatMap(a => E.suggestMethod(...a).reasons.map(r => r.ref)).join(' | ');
   const claude = read('CLAUDE.md');
-  for (const k of ['JCGM_100', 'JCGM_102', 'ISO_28037', 'ISO_TS_20914', 'UFS', 'AQA']) assert.ok(refs.includes(M.LANDING_STD[k]), `${k}: ${M.LANDING_STD[k]} maslahatchi havolalarida yo'q`);
+  for (const k of ['JCGM_100', 'JCGM_102', 'ISO_28037', 'ISO_TS_20914', 'UFS', 'AQA', 'QUAM']) assert.ok(refs.includes(M.LANDING_STD[k]), `${k}: ${M.LANDING_STD[k]} maslahatchi havolalarida yo'q`);
   for (const k of ['JCGM_100', 'JCGM_101', 'JCGM_102', 'JCGM_106', 'ILAC_P14', 'ILAC_G8', 'ISO_28037', 'ISO_11352', 'ISO_21748']) assert.ok(claude.includes(M.LANDING_STD[k]), `${k}: ${M.LANDING_STD[k]} CLAUDE.md da yo'q`);
   // blok matnlari: standart shifri va son yo'q — faqat {std}, {n}, {form} o'rinbosarlari
   const keys = audKeys();

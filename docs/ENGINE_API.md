@@ -870,10 +870,40 @@ Qoidalar — tartib bilan, birinchi mos kelgani:
 | 3 | `'micro_count'` | `MICRO` | `micro_count` | ISO 19036 (unverified; BETA) |
 | 3 | `'iqc_medical'` | `MEDICAL` | `iqc_medical` | ISO/TS 20914:2019 (P18 fixture'lari) |
 | 4 | aks holda; `result.mcm.required === true` | `MC` | `result.mcm.reasons` ning **aynan nusxasi** (`a`–`d`, `value`, `threshold`, `ref`, …) | mcm-decision.js (P20) |
-| 4 | aks holda | `GUM` | `measurement_model` | JCGM 100:2008 §5.1 (verified) |
+| 4 | aks holda | `GUM` | `measurement_model`, `kragten_check` | JCGM 100:2008 §5.1 (verified); EURACHEM/CITAC QUAM:2012 Appendix E.2 — Kragten jadvali bilan solishtirish mumkin (verified, P21; usul kaliti emas) |
 
 - **1a — qoidalar tartibidan chetlanish (egasi tasdiqladi, 2026-11-27):** "birinchi mos kelgan qoida" bo'yicha ko'p chiqishli GUM shabloni (MV-01) `GUM` bo'lar edi; vektor modelda natija kovariatsiya matritsasi va qamrov sohasi bilan beriladi (JCGM 102:2011 §6.2, §6.3), shuning uchun `MULTIVARIATE` qaytadi. Shablon qulfi saqlanadi: `alternatives` bo'sh, `settings.dataKind` va `result.mcm` e'tiborga olinmaydi (test: `1a-qoida`).
 - **ISO 11352:2025 va ISO 28037:2026** — nashr yillarini egasi rasmiy nusxalar bilan solishtirgan (2026-11-26: ISO 11352:2025 — 2-nashr, 2012 o'rniga; ISO 28037:2026 — 1-nashr, ISO/TS 28037:2010 o'rniga); P23 / P23b da fixture'lar bilan tasdiqlandi (`tests/fixtures/iso11352-2025/`, `iso28037-2026/`, `iso21748-2017/`) — 2.15.0 dan `verified: true`; standart matni repoda yo'q (litsenziyalangan nusxa egasida).
 - `verified: false` — manba bilan solishtirilmagan; bunday `ref` "(unverified)" bilan tugaydi. Hozir yagona shunday havola — ISO 19036 (mikrobiologiya, P19).
 - `DATA_KINDS` — `settings.dataKind` qiymatlari (`'model'` va noma'lum qiymat — 4-qoida); `ADVISOR_REASONS` — sabab kodlari (i18n: `adv_r_<kod>`).
 - **`settings.dataKind` (va interfeysdagi `settings.method`) — faqat interfeys maydonlari:** `evaluate()` ularni o'qimaydi; 9 ta etalon nuqtada natija bit darajasida o'zgarmasligi `tests/engine/method-advisor.test.js` da tekshiriladi.
+
+## 17. Kragten usuli — LPU bilan solishtirish (P21, ENGINE 2.16.0)
+
+`src/engine/kragten.js` — sof modul. **`evaluate()` ni o'zgartirmaydi va uning o'rnini bosmaydi** (egasi qarori R-29): natija — y, u_c, U, k — har doim LPU dan; Kragten — solishtirish uchun ikkinchi hisob.
+
+```js
+kragten(spec, result)
+→ { y, rows: [{ param, x, u, yShift, d, d2 }], corr: [{ a, b, r, term }], u2, u, ucLpu, relDiff, hasSecondOrder, ref }
+| { error, reason?, param?, value? }
+```
+
+- `spec` — `evaluate()` ga berilgan o'sha spetsifikatsiya / holat; `result` — uning natijasi. Kirishlar va y mos kelmasa — `kragten_unsupported`, `reason: 'spec_mismatch'`.
+- **Kirish darajasida** (QUAM:2012 E.2.2): qator = kirish kattaligi; `x` = `result.inputs[i].mean`, `u` = `result.inputs[i].u` (A va B tur yig'indisi — `evaluate()` ishlatgan qiymat). Manba darajasidagi qatorlar yo'q.
+- **Faqat musbat tomonga** (E.2.4): `yShift = f(… xᵢ + u(xᵢ) …)`, `d = yShift − y` (ishorali), `d2 = d²`. `u = 0` bo'lsa `d = 0` (model qayta hisoblanmaydi).
+- **Korrelyatsiya** (E.2.7): `result.pairs` dagi har bir nolga teng bo'lmagan kovariatsiya uchun `term = 2·r·d_a·d_b`; `u2 = Σ d2 + Σ term`.
+- `u = √u2`; `ucLpu = result.uc`; `relDiff = (u − ucLpu) / ucLpu` (ulush, foizga hisobot qatlami ko'paytiradi; `ucLpu = 0` → `null`). **Oraliq qiymatlar yaxlitlanmaydi.**
+- `hasSecondOrder` — LPU byudjetida 2-tartibli had (`budget[].kind === 'second'`, JCGM 100:2008 5.1.2 izohi) borligi; hisobot jadval ostida izoh beradi.
+- `ref` — `KRAGTEN_REF` = `'EURACHEM/CITAC QUAM:2012 Appendix E.2'`; farq sababi haqidagi izoh havolasi — `KRAGTEN_NOTE_REF` (E.3.3).
+
+Xatolar (`KRAGTEN_ERRORS`):
+
+| `error` | Qachon | Qo'shimcha maydon |
+|---|---|---|
+| `kragten_unsupported` | natija yo'q / xatoli, boshqa rejim (regressiya, top-down, maxsus), ko'p chiqishli, oshkormas model, model tahlil qilinmadi, `spec` natijaga mos emas | `reason` — `KRAGTEN_REASONS`: `no_result`, `result_error`, `mode`, `multi_output`, `implicit`, `model`, `spec_mismatch` |
+| `kragten_undefined_at_shift` | `xᵢ + u(xᵢ)` da model aniqlanmagan (nolga bo'lish, manfiy sonning ildizi …) | `param` — kirish nomi |
+| `negative_variance` | korrelyatsiya hadlari bilan `u2 < 0` (yaxlitlash shovqinidan katta) | `value` |
+
+**Yo'q va qo'shilmaydi (egasi qarorisiz):** xulosa / chegara ("mos", "farq katta"), simmetrik (± u) yoki 2-tartibli variant, ko'p chiqishli va oshkormas model.
+
+**Manba va testlar:** QUAM:2012 Table A1.3 (40-bet), A2.3 (49-bet), A3.3 (57-bet) — `tests/fixtures/quam2012/*.json` (katak havolasi, tolerans — oxirgi ko'rsatilgan xonaning ½ birligi; D-25); `tests/engine/kragten.test.js`. Hisobot / UI: `src/report/sections.js::kragtenView`, `kragtenPrint`; `buildReport(o)` ga ixtiyoriy `o.kragtenSpec(snap, result)` — nuqta holatidan Kragten spetsifikatsiyasini beradi (shablonli hisobda interpreter tayyorlagan holat). **Kragten natijasi hisob hujjatiga (`uc-calc/1`), xeshga va QR ga kirmaydi.**

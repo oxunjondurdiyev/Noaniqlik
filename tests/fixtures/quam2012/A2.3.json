@@ -1,0 +1,124 @@
+{
+ "id": "QUAM-A2.3",
+ "source": "EURACHEM/CITAC QUAM:2012",
+ "doc": "docs/references/EURACHEM_CITAC_QUAM_2012.pdf",
+ "clause": "Appendix E.2; Example A2, Table A2.3",
+ "table": "Table A2.3",
+ "page": {
+  "print": 49,
+  "pdf": 55
+ },
+ "model": {
+  "formula": "c = rep * 1000 * m * P / (M * V)",
+  "clause": "A2.5 (Step 4; Table A2.2 — rep bilan), Table A2.3 5–9-qatorlar"
+ },
+ "title": "NaOH eritmasini standartlash: Kragten jadvali",
+ "status": "verified",
+ "transcribed": "2026-12-07",
+ "note": "Kirishlar: jadvalning 2-qatori (qiymat) va 3-qatori (STANDART noaniqlik). Testda har kirishga bitta manba — normal, k = 1 (U = u) — beriladi, shunda u(x_i) aynan jadvaldagi qiymat. `text` — manbada bosilgan ko'rinish; `tol` — oxirgi ko'rsatilgan xonaning 1/2 birligi (tests/fixture-refs.test.js tekshiradi). Kutilgan qiymatlar jadvaldan ko'chirilgan. B13 — u(y)², B15 — u(c(NaOH)). 13-qatorning ALOHIDA kataklari (C13…G13) testga kiritilmagan: manbada ular qisman yaxlitlangan 12-qator qiymatlaridan olingan (masalan, G13 = 5,041E-9 = 0,000071²) — tests/cases/DISCREPANCIES.md D-25.",
+ "inputs": [
+  {
+   "name": "rep",
+   "cell": "C2",
+   "text": "1.0",
+   "value": 1.0,
+   "uCell": "C3",
+   "uText": "0.0005",
+   "u": 0.0005
+  },
+  {
+   "name": "m",
+   "cell": "D2",
+   "text": "0.3888",
+   "value": 0.3888,
+   "uCell": "D3",
+   "uText": "0.00013",
+   "u": 0.00013
+  },
+  {
+   "name": "P",
+   "cell": "E2",
+   "text": "1.0",
+   "value": 1.0,
+   "uCell": "E3",
+   "uText": "0.00029",
+   "u": 0.00029
+  },
+  {
+   "name": "M",
+   "cell": "F2",
+   "text": "204.2212",
+   "value": 204.2212,
+   "uCell": "F3",
+   "uText": "0.0038",
+   "u": 0.0038
+  },
+  {
+   "name": "V",
+   "cell": "G2",
+   "text": "18.64",
+   "value": 18.64,
+   "uCell": "G3",
+   "uText": "0.013",
+   "u": 0.013
+  }
+ ],
+ "expected": [
+  {
+   "cell": "B11",
+   "path": "y",
+   "text": "0.102136",
+   "value": 0.102136,
+   "tol": 5e-07
+  },
+  {
+   "cell": "C12",
+   "path": "rows.0.d",
+   "text": "0.000051",
+   "value": 5.1e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "D12",
+   "path": "rows.1.d",
+   "text": "0.000034",
+   "value": 3.4e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "E12",
+   "path": "rows.2.d",
+   "text": "0.000030",
+   "value": 3e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "F12",
+   "path": "rows.3.d",
+   "text": "-0.000002",
+   "value": -2e-06,
+   "tol": 5e-07
+  },
+  {
+   "cell": "G12",
+   "path": "rows.4.d",
+   "text": "-0.000071",
+   "value": -7.1e-05,
+   "tol": 5e-07
+  },
+  {
+   "cell": "B13",
+   "path": "u2",
+   "text": "9.72E-9",
+   "value": 9.72e-09,
+   "tol": 5e-12
+  },
+  {
+   "cell": "B15",
+   "path": "u",
+   "text": "0.000099",
+   "value": 9.9e-05,
+   "tol": 5e-07
+  }
+ ]
+}

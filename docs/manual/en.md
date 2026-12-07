@@ -162,6 +162,30 @@ Note: the source calculated U from the rounded u = 29.2 mg (2 × 29.2 ≈ 58). T
 
 Example of the ν_eff rule: `jcgm100-h1` (JCGM 100:2008, H.1, pp. 79–84) — ν_eff = 16.7, at P = 99 % k = t₉₉(16) = 2.92, u_c = 32 nm, U₉₉ = 93 nm. Here ν_eff is truncated to 16.
 
+### 3.9. Kragten table (comparison with LPU)
+
+The Kragten method (EURACHEM/CITAC QUAM:2012, Appendix E.2) approximates the derivatives numerically: each input quantity in turn is increased by its standard uncertainty, `u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x)`, then `u(y)² = Σ u(y, xᵢ)²` (with correlation the E.2.7 term `2·r·u(y, xᵢ)·u(y, xⱼ)` is added).
+
+In the program this is a **comparison view**: Result → Budget → **Kragten**. The result (y, u_c, U, k) always stays with LPU; the Kragten table does not replace it. The screen shows u(y) by Kragten, u_c by LPU and their relative difference; the program draws no conclusion from the difference (there is no threshold). The difference comes from non-linearity of the model (QUAM:2012 E.3.3). The "Budget justification" report contains the full table, the certificate annex one line.
+
+Limitations: an explicit model with one output quantity (for several outputs and for an implicit model the view is disabled and the reason is shown); increase in the positive direction only; if the model is undefined at `xᵢ + u(xᵢ)` (for example, division by zero) no table is given. If the LPU u_c includes second-order terms, a note appears under the table — the Kragten method does not account for them separately.
+
+Example. Source: EURACHEM/CITAC QUAM:2012, Example A1, Table A1.3 (p. 40). Reference values: `tests/fixtures/quam2012/A1.3.json` (verified, with cell references). Model: `c = 1000 * m * P / V`, mg/l.
+
+| Input | xᵢ | u(xᵢ) | u(y, xᵢ) — source | u(y, xᵢ)² — source |
+|---|---|---|---|---|
+| P | 0.9999 | 0.000058 | 0.05816 (C10) | 0.00338 (C11) |
+| m | 100.28 | 0.05 | 0.49995 (D10) | 0.24995 (D11) |
+| V | 100.00 | 0.07 | −0.70140 (E10) | 0.49196 (E11) |
+
+| Quantity | Value | Source |
+|---|---|---|
+| c | 1002.69972 mg/l | B9 |
+| u(c)² — Kragten | 0.74529 | B11 |
+| u(c) — Kragten | 0.9 mg/l (0.8633 in the program) | B13 |
+| u_c — LPU (program) | 0.8637 mg/l | — |
+| Relative difference | −0.046 % | — |
+
 ## 4. Monte Carlo method (JCGM 101:2008)
 
 On the **Results** tab, in the **Monte Carlo check (JCGM 101:2008)** box, press **Run simulation**. The calculation runs in a background thread, progress is shown, and it can be stopped with **Cancel**.

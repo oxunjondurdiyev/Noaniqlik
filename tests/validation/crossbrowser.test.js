@@ -85,3 +85,32 @@ test('jgut: sahifa faqat lokal modullarni yuklaydi (CSP script-src \'self\'), ta
   const server = fs.readFileSync(path.join(ROOT, 'tests/crossbrowser/server.js'), 'utf8');
   assert.match(server, /server\.listen\(0, '127\.0\.0\.1'/);
 });
+
+test('P21: Kragten yozuvlari (core.js::kragtenCase) — faqat evaluate usulida; ko\'rsatiladigan qiymatlar display da, farqlar xom solishtiruvda yo\'q; snapshotCase o\'zgarmagan', () => {
+  const E = require('../../src/engine/index.js');
+  const { roundResult } = require('../../src/report/rounding.js');
+  const cases = require('../cases/lib.js').loadCases().filter(c => c.modelSpec);
+  const ks = cases.map(c => C.kragtenCase(E, c)).filter(Boolean);
+  assert.equal(ks.length, cases.filter(c => ((c.run || {}).method || 'evaluate') === 'evaluate').length);
+  assert.ok(ks.length >= 30, String(ks.length));
+  for (const k of ks) { assert.match(k.id, /#kragten$/); assert.equal(k.error, undefined, k.id); }
+  // boshqa usul (regressiya, top-down, MCM …) — yozuv yo'q
+  assert.equal(C.kragtenCase(E, cases.find(c => (c.run || {}).method === 'regression')), null);
+  // zichlik etaloni: display — u(y), har kirish uchun u(y, xᵢ), nisbiy farq; xom qismda farqlar (d, d2, u, relDiff) yo'q
+  const d = ks.find(k => k.id === 'excel-density#kragten');
+  assert.deepEqual(Object.keys(d.display).sort(), ['.relDiff%', '.rows[0].d', '.rows[1].d', '.u']);
+  assert.match(d.display['.relDiff%'], /^-?\d+\.\d{3}$/);
+  const paths = C.leaves(d.result).map(([p]) => p);
+  assert.ok(paths.includes('y') && paths.includes('ucLpu') && paths.includes('rows[0].yShift'));
+  assert.ok(!paths.some(p => /(^|\.)(d|d2|u2|relDiff)$/.test(p) || p === 'u'), paths.join(','));
+  // qo'llanmaydigan misol — xato kodi va sababi solishtiriladi
+  const mv = ks.find(k => C.leaves(k.result).some(([p, v]) => p === 'reason' && v === 'multi_output'));
+  assert.ok(mv && Object.keys(mv.display).length === 0);
+  // ko'rsatiladigan qiymat farq qilsa — xato; o'zi bilan — o'tadi
+  assert.equal(compareRun(ks, JSON.parse(JSON.stringify(ks))).ok, true);
+  const other = JSON.parse(JSON.stringify(ks)); other.find(k => k.id === d.id).display['.u'] = '9.999e-1';
+  assert.equal(compareRun(ks, other).ok, false);
+  // snapshotCase (cases-snapshot regressiya nazorati) ga Kragten qo'shilmagan
+  const s = C.snapshotCase(E, roundResult, cases.find(c => c.id === 'excel-density'));
+  assert.ok(!/kragten/i.test(JSON.stringify(s)));
+});

@@ -364,7 +364,13 @@ const Results = (() => {
     }
 
     const mc = lastMC && !lastMC.error ? lastMC : null;
-    const seg = (view, key) => `<button type="button" role="tab" class="seg-btn${budgetView === view ? ' active' : ''}" data-budget-view="${view}" aria-selected="${budgetView === view}">${escHtml(i18n.t(key))}</button>`;
+    // P21: "Kragten" — uchinchi byudjet ko'rinishi (LPU bilan solishtirish; natija kartasi, KPI, MCM qarori o'zgarmaydi).
+    // Qo'llanmasa (xato) — tugma disabled, sababi title da va ko'rinadigan matnda; tanlangan bo'lsa "Jadval" ko'rsatiladi.
+    const kr = kragtenOf(r);
+    const krOff = !kr || !!kr.error;
+    const krWhy = krOff ? sec().kragtenReason(kr) || i18n.t('kr_reason_other') : '';
+    const view = budgetView === 'kragten' && krOff ? 'table' : budgetView;
+    const seg = (v, key, off, why) => `<button type="button" role="tab" class="seg-btn${view === v ? ' active' : ''}" data-budget-view="${v}" aria-selected="${view === v}"${off ? ` disabled aria-describedby="kragten-na" title="${escHtml(why)}"` : ''}>${escHtml(i18n.t(key))}</button>`;
     const fnd = findingsHtml(r, { scope: 'gum', spec: appState.get(), showEmpty: true });   // topilma yo'q — bir qatorli "Topilma yo'q" (blok saqlanadi)
     // P22-3 tartibi (yuqoridan pastga): 1) natija kartasi + holat chizig'i (MCM, shablon, izohlar, nuqta raqami) va "Kalibrlash
     // nuqtalari" bo'limi; 2) muvofiqlik bayonoti; 3) topilmalar; 4) KPI; 5) byudjet; 6) kirish kattaliklari va batafsil hisob.
@@ -382,12 +388,14 @@ const Results = (() => {
           ${explainBlock(r)}
           <div class="results-block" data-results-block="kpi">${sec().kpiTiles(r)}</div>
           <div class="results-block results-budget" data-results-block="budget">
-            <div class="seg" role="tablist" aria-label="${escHtml(i18n.t('rs_views'))}" data-budget-seg="1">${seg('table', 'rs_view_table')}${seg('pareto', 'rs_view_pareto')}</div>
-            <div data-budget-panel="table"${budgetView === 'table' ? '' : ' hidden'}>${renderBudget(r)}</div>
-            <div data-budget-panel="pareto"${budgetView === 'pareto' ? '' : ' hidden'}>
+            <div class="seg" role="tablist" aria-label="${escHtml(i18n.t('rs_views'))}" data-budget-seg="1">${seg('table', 'rs_view_table')}${seg('pareto', 'rs_view_pareto')}${seg('kragten', 'kr_view', krOff, krWhy)}</div>
+            ${krOff ? `<p class="kragten-na text-xs text-muted" id="kragten-na" data-kragten-na="${escHtml(kr ? kr.error : 'none')}">${escHtml(i18n.t('kr_na'))}: ${escHtml(krWhy)}</p>` : ''}
+            <div data-budget-panel="table"${view === 'table' ? '' : ' hidden'}>${renderBudget(r)}</div>
+            <div data-budget-panel="pareto"${view === 'pareto' ? '' : ' hidden'}>
               <div class="section-title">${i18n.t('results_title')}</div>
               <div class="budget-table-wrap">${sec().budgetPareto(r)}</div>
             </div>
+            ${krOff ? '' : `<div data-budget-panel="kragten"${view === 'kragten' ? '' : ' hidden'}>${sec().kragtenView(r, kr)}</div>`}
           </div>
           <div class="results-block" data-results-block="inputs">
             ${renderInputs(r)}
@@ -535,8 +543,15 @@ const Results = (() => {
     });
   }
 
-  /* P16: byudjet ko'rinishi (Jadval / Pareto) — faqat ko'rinish almashadi, qayta hisob yo'q */
+  /* P16: byudjet ko'rinishi (Jadval / Pareto; P21: + Kragten) — faqat ko'rinish almashadi, qayta hisob yo'q */
   let budgetView = 'table';
+  /* P21: Kragten jadvali uchun dvigatel kirishi — shablonli hisobda interpreter tayyorlagan holat (dvigatelga aynan shu
+     berilgan), aks holda holatning o'zi. Natija hisob hujjatiga (uc-calc/1), xeshga va QR ga KIRMAYDI — har safar
+     evaluate natijasidan qayta olinadi. */
+  function kragtenSpecOf(st) {
+    try { return st && st.template && window.UCTemplates ? window.UCTemplates.evaluateState(st).state : st; } catch (_) { return st; }
+  }
+  function kragtenOf(r) { return window.Calc && Calc.kragten ? Calc.kragten(kragtenSpecOf(appState.get()), r) : null; }
   function bindBudgetView(el) {
     el.querySelectorAll('[data-budget-view]').forEach(b => b.addEventListener('click', () => {
       budgetView = b.dataset.budgetView;
@@ -873,6 +888,7 @@ const Results = (() => {
       form: opt.form, lang: i18n.lang, env: fctx(), sections: sec(), requisites: opt.requisites, mode: 'GUM',
       ...(rows.length ? { rows, uniformK } : { result: r, snapshot: snap, mc }),
       marksHTML: officialMarksHtml(statuses), noticeHTML: templateNotice(), extraHTML: regressionAppendix(), footer,
+      kragtenSpec: kragtenSpecOf,
       ...(annex ? { annex } : {}),
     });
     const tm = state.template || null;
