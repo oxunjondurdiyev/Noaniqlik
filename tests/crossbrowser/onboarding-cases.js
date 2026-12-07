@@ -8,19 +8,15 @@
        ochadi; tugmalar ≥ 44 px; `localStorage` ishlamasa — xato yo'q va bir seansda bir martadan ko'p chiqmaydi.
    screens.js chaqiradi (`npm run test:screens`; faqat shu qism: `--only=onboarding`). */
 import path from 'node:path';
+import { watchCsp } from './csp.js';
 
 export const TOUR_STEP_KEYS = ['home', 'model', 'data', 'results'];
 
 /** Kutilgan ustunlar soni (src/css/home.css: 1179 px va 719 px chegaralari). */
 export const audienceColumns = w => (w >= 1180 ? 3 : w >= 720 ? 2 : 1);
 
-/* Ma'lum, P22-6b ga bog'liq bo'lmagan konsol xabari (faqat WebKit): Firebase Auth SDK apis.google.com dan yordamchi
-   skript yuklamoqchi bo'ladi, sahifa CSP si (`script-src 'self'`) buni ATAYLAB rad etadi. Yo'riqnoma / tanishtiruv
-   sahifasi kodi bunga aloqador emas; xabar yashirilmaydi — test oxirida "ma'lum" deb chiqariladi (docs/RISKS.md R-32, P22-6b).
-   Ro'yxat kengaytirilmaydi: boshqa har qanday konsol xatosi — muammo. */
-const KNOWN_CONSOLE = /Refused to load https:\/\/apis\.google\.com\/js\/api\.js\S* because it does not appear in the script-src directive/;
-const known = new Set();
-export const knownConsoleBrowsers = () => [...known];
+/* Ma'lum konsol xabari (WebKit + Firebase Auth `apis.google.com`, CSP ataylab rad etadi) — XAV-01 dan boshlab YAGONA joyda:
+   tests/crossbrowser/csp.js (KNOWN_CONSOLE; ro'yxat kengaytirilmaydi — docs/RISKS.md R-32, P22-6b). */
 
 export async function runOnboarding({ browser, server, name, sizes, themes, out, problems, rows, auditInPage, limits }) {
   for (const [w, h] of sizes) for (const theme of themes) {
@@ -28,15 +24,12 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
     const bad = msg => problems.push(`${name} onboarding ${tag}: ${msg}`);
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     await ctx.addInitScript(t => { try { localStorage.setItem('uc_theme', t); localStorage.setItem('uc_lang', 'uz'); } catch (_) { /* */ } }, theme);
-    const page = await ctx.newPage();
+    const csp = await watchCsp(ctx, { name, problems, where: `onboarding ${tag}` });      // XAV-01: har skrinshotdan keyin tekshiriladi
+    const page = csp.watch(await ctx.newPage());
     const errors = [];
     await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
     page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-    page.on('console', m => {
-      if (m.type() !== 'error' || /build\.json/.test(m.text() + ' ' + (m.location().url || ''))) return;
-      if (KNOWN_CONSOLE.test(m.text())) { known.add(name); return; }
-      errors.push('console: ' + m.text());
-    });
+    csp.onConsole(page, errors);      // ma'lum istisnolar — csp.js (yagona joy)
     const audit = async (scope, id) => {
       const au = await page.evaluate(auditInPage, { ...limits, scope });
       if (au.tap.length) bad(`${id}: < ${limits.minTap}px: ${au.tap.slice(0, 6).join('; ')}`);
@@ -182,16 +175,19 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
       if (await page.evaluate(() => document.querySelectorAll('#tour [data-primary]').length)) bad('dialogda data-primary bor');
       if (errors.length) bad([...new Set(errors)].slice(0, 4).join(' | '));
     } catch (e) { bad('xato: ' + (e && e.message || e)); }
+    await csp.check('oxiri', page);
     await ctx.close();
 
     /* ── 4. `#lab` havolasi: yo'riqnoma ko'rsatilmaydi (toza brauzer) ── */
     const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     try {
+      const csp2 = await watchCsp(ctx2, { name, problems, where: `onboarding ${tag} #lab` });
       const p2 = await ctx2.newPage();
       await p2.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
       await p2.goto(server.url + '/index.html#lab', { waitUntil: 'load' });
       await p2.waitForTimeout(500);
       if (await p2.evaluate(() => document.getElementById('tour').open)) bad('#lab havolasida yo\'riqnoma ochildi');
+      await csp2.check('Vizual laboratoriya (#lab)', p2);
     } catch (e) { bad('#lab: ' + (e && e.message || e)); }
     await ctx2.close();
 

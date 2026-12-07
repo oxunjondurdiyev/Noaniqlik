@@ -12,6 +12,7 @@
    Hisob tekshirilmaydi (sonlar — tests/report/annex.test.js va etalon testlarda). screens.js chaqiradi
    (`npm run test:screens`; faqat shu qism: `--only=annex`; CI da Firefox va WebKit ham). */
 import path from 'node:path';
+import { watchCsp } from './csp.js';
 import { RESULT_CASES } from './results-cases.js';
 
 const TITLE = 'Ilova. Natijaning avtomatik tushuntirishi';
@@ -29,15 +30,12 @@ export async function runAnnex({ browser, server, name, out, problems, rows, aud
       window.__printCalls = 0;
       window.print = () => { window.__printCalls++; };    // chop etish oynasi ochilmaydi — bosma ko'rinish emulateMedia bilan
     }, theme);
-    const page = await ctx.newPage();
+    const csp = await watchCsp(ctx, { name, problems, where: `annex ${tag}` });      // XAV-01: har skrinshotdan keyin tekshiriladi
+    const page = csp.watch(await ctx.newPage());
     const errors = [];
     await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
     page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
-    page.on('console', m => {
-      if (m.type() !== 'error' || /build\.json/.test(m.text() + ' ' + (m.location().url || ''))) return;
-      if (/apis\.google\.com\/js\/api\.js/.test(m.text())) return;   // onboarding-cases.js::KNOWN_CONSOLE bilan bir xil (WebKit, CSP rad etadi)
-      errors.push('console: ' + m.text());
-    });
+    csp.onConsole(page, errors);      // ma'lum istisnolar — csp.js (yagona joy)
     try {
       await page.goto(server.url + '/index.html#app', { waitUntil: 'load' });
       await c.load(page);
@@ -150,6 +148,7 @@ export async function runAnnex({ browser, server, name, out, problems, rows, aud
     } catch (e) {
       bad(String(e && e.message || e).split('\n')[0]);
     }
+    await csp.check('oxiri', page);
     if (errors.length) bad([...new Set(errors)].slice(0, 4).join(' | '));
     await ctx.close();
   }

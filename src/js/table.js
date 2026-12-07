@@ -328,13 +328,13 @@ const Table = (() => {
         <td><select data-am="method" data-param="${escHtml(p)}">${sel}</select></td>
         <td>${o.method === 2 ? `<input type="text" inputmode="decimal" data-am="sp" data-param="${escHtml(p)}" value="${escHtml(String(o.sp ?? ''))}" placeholder="s_p" />` : '<span class="text-muted">—</span>'}</td>
         <td>${o.method === 2 ? `<input type="text" inputmode="decimal" data-am="nup" data-param="${escHtml(p)}" value="${escHtml(String(o.nup ?? ''))}" placeholder="ν_p" />` : '<span class="text-muted">—</span>'}</td>
-        <td style="text-align:center"><input type="checkbox" data-am="directional" data-param="${escHtml(p)}" ${o.directional ? 'checked' : ''} style="width:auto" /></td>
+        <td class="am-dir"><input type="checkbox" data-am="directional" data-param="${escHtml(p)}" ${o.directional ? 'checked' : ''} /></td>
       </tr>`;
     }).join('');
     return `
       <details class="model-methods" ${state.params.some(p => m[p] && (m[p].method > 1 || m[p].directional)) ? 'open' : ''}>
         <summary>${i18n.t('am_title')}</summary>
-        <div class="table-scroll" style="padding:0">
+        <div class="table-scroll am-scroll">
           <table class="data-table math-head am-table">
             <thead><tr>
               <th>${i18n.t('label_param')}</th><th>${i18n.t('am_method')}</th><th>s_p</th><th>ν_p</th><th>↑/↓</th>
@@ -342,7 +342,7 @@ const Table = (() => {
             <tbody>${rows}</tbody>
           </table>
         </div>
-        <p class="text-muted text-xs" style="margin-top:.4rem">${i18n.t('am_hint')}</p>
+        <p class="text-muted text-xs am-hint">${i18n.t('am_hint')}</p>
       </details>`;
   }
 
@@ -420,7 +420,7 @@ const Table = (() => {
     const body  = document.getElementById('table-body');
     const foot  = document.getElementById('table-foot');
 
-    const paramCols = state.params.map(p => `<th style="text-transform:none">${escHtml(p)}</th>`).join('');
+    const paramCols = state.params.map(p => `<th class="tt-none">${escHtml(p)}</th>`).join('');
     const dirOn = anyDirectional(state);
     const dirs = state.directions || [];
 
@@ -462,8 +462,8 @@ const Table = (() => {
       if (ta && ta.deviations) {
         const dev = ta.deviations[i];
         if (dev !== undefined) {
-          const cls = dev >= 0 ? 'color:var(--success)' : 'color:var(--danger)';
-          devCell  = `<td class="cell-num mono" style="${cls}">${Calc.fmt(dev)}</td>`;
+          const cls = dev >= 0 ? 'c-success' : 'c-danger';
+          devCell  = `<td class="cell-num mono ${cls}">${Calc.fmt(dev)}</td>`;
           dev2Cell = `<td class="cell-num mono">${Calc.fmt(dev * dev)}</td>`;
         }
       }
@@ -506,14 +506,14 @@ const Table = (() => {
         <td class="text-muted" ${dirOn ? 'colspan="2"' : ''}>${i18n.t('foot_ua')}</td>
         ${state.params.map(p => {
           const r = stats[p];
-          return `<td class="cell-num mono" style="color:var(--accent)">${r ? fmtOrDash(r.uA) : '—'}</td>`;
+          return `<td class="cell-num mono c-accent">${r ? fmtOrDash(r.uA) : '—'}</td>`;
         }).join('')}
         <td colspan="2" class="cell-num text-muted"></td>
       </tr>
       ${state.params.filter(p => stats[p] && stats[p].directional).map(p => {
         const r = stats[p];
         const LS = window.UCDecimal ? window.UCDecimal.listSep() : ',';   // P22-6a: vergul rejimida sonlar orasida ';'
-        return `<tr><td class="text-muted" colspan="${state.params.length + (dirOn ? 4 : 3)}" style="text-transform:none">
+        return `<tr><td class="text-muted tt-none" colspan="${state.params.length + (dirOn ? 4 : 3)}">
           ${escHtml(p)}: x̄↑ = ${Calc.fmt(r.meanUp)} (n=${r.nUp})${LS} x̄↓ = ${Calc.fmt(r.meanDn)} (n=${r.nDn})${LS}
           x̄ = ${Calc.fmt(r.mean)}${LS} ${i18n.t('dir_h')} h = ${Calc.fmt(r.h)}${LS} ν = ${r.nu}</td></tr>`;
       }).join('')}`;
@@ -620,18 +620,18 @@ const Table = (() => {
       if (!r) return '';
       return `
         <div class="stat-item">
-          <span class="stat-label" style="text-transform:none">${escHtml(p)} — u_A</span>
-          <span class="stat-value" style="color:var(--accent)">${Calc.fmt(r.uA)}</span>
+          <span class="stat-label tt-none">${escHtml(p)} — u_A</span>
+          <span class="stat-value c-accent">${Calc.fmt(r.uA)}</span>
         </div>
         <div class="stat-item">
-          <span class="stat-label" style="text-transform:none">${escHtml(p)} — x̄</span>
+          <span class="stat-label tt-none">${escHtml(p)} — x̄</span>
           <span class="stat-value">${Calc.fmt(r.mean)}</span>
         </div>
         <div class="stat-item">
-          <span class="stat-label" style="text-transform:none">${escHtml(p)} — s</span>
+          <span class="stat-label tt-none">${escHtml(p)} — s</span>
           <span class="stat-value">${Calc.fmt(r.sEff)}</span>
         </div>`;
-    }).join('<div style="width:1px;background:var(--border);margin:0 .5rem;"></div>');
+    }).join('<div class="stat-sep"></div>');
 
     el.innerHTML = `<div class="stats-row">${items}</div>`;
   }

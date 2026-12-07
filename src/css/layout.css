@@ -359,6 +359,7 @@
 }
 
 /* ─── Final CTA section ─────────────────────────────── */
+.landing-cta-section .landing-container { text-align: center; }
 .landing-cta-section {
   padding: 3.5rem 0;
   background: var(--bg-secondary);
