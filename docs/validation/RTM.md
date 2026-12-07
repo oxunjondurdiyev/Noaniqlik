@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 401 |
-| Kamida bitta testga bog'langan | 388 |
-| ✅ verified | 336 |
+| Talablar | 402 |
+| Kamida bitta testga bog'langan | 389 |
+| ✅ verified | 337 |
 | ⚠️ verified (farq bilan) | 6 |
 | ❔ unverified | 25 |
 | ⏳ pending | 29 |
@@ -404,7 +404,8 @@
 | REQ-UIX-007 | Hisobot: A4 ko'rinishi va bosma bitta quruvchidan; pastki qism (ENGINE, build, xesh, QR) har sahifada; jadval sarlavhasi takrorlanadi; shrift: matn ≥ 11 pt, jadvallar ≥ 10 pt, pastki qism ≥ 9 pt (egasi qarori 2026-11-20) | `src/report/forms.js::buildReport`; `src/css/print.css`; `src/js/report.js` | `tests/report/print.test.js` | ✅ verified | Sahifalar bo'yicha takrorlanish Chromium PDF + pdftotext bilan qo'lda tekshirildi; Safari — qo'lda (R-29) |
 | REQ-UIX-008 | Vizual laboratoriya: har bir rejim dvigatel funksiyalari orqali (UI da qoida takrorlanmaydi); "o'quv namunasi" belgisi; hech narsa saqlanmaydi va hisobotga chiqmaydi | `src/ui/vizlab/app.js`; `src/ui/vizlab/model.js` | `tests/ui/vizlab.test.js` | ✅ verified | O'quv ko'rinishida MCM n_dig = 1 bilan (ekranda yozilgan); gistogramma — illyustrativ oqim (R-29 #1) |
 | REQ-UIX-009 | Harakat: faqat CSS (transform / opacity); `prefers-reduced-motion: reduce` da o'chadi; JS sikli faqat Vizual laboratoriya va MC progressida | `src/css/motion.css` | `tests/ui/motion.test.js` | ✅ verified | — |
-| REQ-UIX-010 | Inline uslublar: P16 qismlarida yo'q; qolganlari soni oshmaydi; `validation.html` da `style-src 'self'` | `index.html`; `validation.html` | `tests/security/inline-style.test.js` | ✅ verified | index / admin / superadmin da 'unsafe-inline' qolgan (R-29 #3) |
+| REQ-UIX-010 | Inline uslublar: P16 qismlarida yo'q; qolganlari soni oshmaydi; `validation.html` da `style-src 'self'` (XAV-01 dan: son 0 — REQ-UIX-019) | `index.html`; `validation.html` | `tests/security/inline-style.test.js` | ✅ verified | XAV-01 (2026-12-07): 'unsafe-inline' hech bir sahifada yo'q, son 0 — REQ-UIX-019 |
+| REQ-UIX-019 | CSP `style-src 'self'` barcha sayt sahifalarida (index, admin, superadmin, ai, validation, privacy, terms) — `'unsafe-inline'`, nonce, hash yo'q; inline uslub soni 0 (HTML da `style=` / `<style>`, JS dagi HTML satrlarida `style=`, `setAttribute('style')`, `cssText` — yo'q; istisno — `legacy-warning.js`, alohida CSSOM xossalari); CSP ning qolgan direktivalari o'zgarmagan; haqiqiy brauzerda har bir ekrandan keyin `securitypolicyviolation` ro'yxati bo'sh | `index.html`; `admin.html`; `superadmin.html`; `ai.html`; `src/css/admin.css`; `src/css/auth.css`; `src/ui/templates.js`; `src/js/table.js`; `src/ui/legacy-warning.js` | `tests/security/inline-style.test.js`; `tests/security/ai-csp.test.js`; `tests/security/vendor.test.js`; `tests/crossbrowser/csp.js`; `tests/crossbrowser/admin-cases.js` | ✅ verified | Brauzerda: npm run test:screens va test:site (Chromium lokal; Firefox / WebKit — CI). Jonli saytda qo'lda ko'rish — egasida |
 | REQ-UIX-011 | Brauzerda: 390 / 834 / 1440 px, ikkala mavzu — konsol xatosi yo'q, bosiladigan maydon ≥ 44 px, kontrast ≥ 4,5:1, gorizontal surilish yo'q, klaviatura (Ctrl+K, Esc, ko'rinadigan fokus) | `tests/crossbrowser/screens.js` | — | ✋ manual | `npm run test:screens` — Playwright (CI `validation` job; `npm test` tarkibida emas). Safari va real qurilmalar — qo'lda, PQ |
 | REQ-UIX-012 | Hisob o'zgarmagan: `src/engine/` ga tegilmagan; misollar natijasi bit darajasida bir xil | `scripts/cases-snapshot.js` | `tests/validation/snapshot.test.js`; `tests/security/static.test.js` | ✅ verified | Solishtirish natijasi PR tavsifida: 91 / 91, farq 0 |
 | REQ-UIX-013 | Shablon kartasidagi "Manba bilan mos" belgisi avtomatik: shablon hisobi etalon misol (tests/fixtures) bilan solishtiriladi → `templates/validation/builtin.json` (`source`, `clause`, `status`, `relDiff`); qo'lda bayroq yo'q; fayl eskirsa test xatosi; foydalanuvchi natijasida belgi yo'q Fayl `_generated` belgili, yozuvlar: templateId, templateHash, ENGINE_VERSION, testId, source, clause, relDiff, date; runtime'da xesh / versiya mos kelmasa yoki shablon builtin bo'lmasa — unverified; CI qayta yaratib solishtiradi; A4 hisobotida bitta qator (holat + manba + ENGINE_VERSION). | `scripts/template-validation.js::build`; `scripts/lib/template-cases.js`; `src/templates/validation-status.js::templateValidation`; `src/ui/tpl/view.js` | `tests/templates/validation-badge.test.js`; `tests/templates/builtin.test.js` | ✅ verified | Etalon: zichlik, gazoanalizator (3 nuqta), termometr (5 nuqta) Excel fayllari; termometrda Δ = 0,087 % (D-02), ma'lum farq D-03 |

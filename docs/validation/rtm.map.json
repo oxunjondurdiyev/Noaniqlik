@@ -4457,7 +4457,29 @@
    "tests/security/inline-style.test.js"
   ],
   "status": "verified",
-  "note": "index / admin / superadmin da 'unsafe-inline' qolgan (R-29 #3)"
+  "note": "XAV-01 (2026-12-07): 'unsafe-inline' hech bir sahifada yo'q, son 0 — REQ-UIX-019"
+ },
+ "REQ-UIX-019": {
+  "code": [
+   "index.html",
+   "admin.html",
+   "superadmin.html",
+   "ai.html",
+   "src/css/admin.css",
+   "src/css/auth.css",
+   "src/ui/templates.js",
+   "src/js/table.js",
+   "src/ui/legacy-warning.js"
+  ],
+  "tests": [
+   "tests/security/inline-style.test.js",
+   "tests/security/ai-csp.test.js",
+   "tests/security/vendor.test.js",
+   "tests/crossbrowser/csp.js",
+   "tests/crossbrowser/admin-cases.js"
+  ],
+  "status": "verified",
+  "note": "Brauzerda: npm run test:screens va test:site (Chromium lokal; Firefox / WebKit — CI). Jonli saytda qo'lda ko'rish — egasida"
  },
  "REQ-UIX-011": {
   "code": [

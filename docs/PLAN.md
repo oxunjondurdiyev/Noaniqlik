@@ -227,7 +227,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 ### P16 dan keyingi ishlar (egasi qarorlari 2026-11-20, `docs/RISKS.md` R-29)
 
 - **P16b — MCM gistogrammasi** (alohida PR): dvigatelda `opts.histogram` (opt-in) → natijada gistogramma; sonli natija bit darajasida o'zgarmaydi (snapshot 91 / 91); keyingi minor versiya (2.11.0 ni P20 oldi); Ref: JCGM 101:2008 §7.5; shundan keyin tasmada va Vizual laboratoriyada haqiqiy gistogramma.
-- **Xavfsizlik PR'i — `style-src 'unsafe-inline'` ni to'liq olib tashlash**: index / admin / superadmin / ai dagi inline uslublar sinflarga; `npm run test:rules` + sayt tutun-testi shart; `tests/security/inline-style.test.js` dagi son — 0.
+- **Xavfsizlik PR'i (XAV-01) — `style-src 'unsafe-inline'` ni to'liq olib tashlash** — **bajarildi (2026-12-07, hisob o'zgarmagan):** index / admin / superadmin / ai da `style-src 'self'`; inline uslublar sinflarga (`src/css/admin.css` yangi); `tests/security/inline-style.test.js` dagi son — 0; brauzerda CSP buzilishi nazorati — `tests/crossbrowser/csp.js`, admin / superadmin ekranlari — `admin-cases.js` (`CHANGELOG.md` "[xavfsizlik] — XAV-01"). Egasi: birlashtirgandan keyin jonli saytda kirish / ro'yxatdan o'tish / admin / superadmin ni qo'lda ko'radi.
 - **P21 — Kragten usuli** (avval "P17" deb rejalashtirilgan; egasi qarori 2026-11-21 — raqam o'zgardi) (QUAM:2012 Appendix E.2): solishtirish ko'rinishi (LPU o'rnini bosmaydi; farq hisobotda); kutilgan qiymatlar faqat QUAM ishlangan misolidan, sahifa havolasi bilan; minor versiya.
 
 ### Raqamlash (egasi qarori 2026-11-21) — P18 … P21
