@@ -34,6 +34,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import { parse, compileAst, derivative, splitFormula } from '../parser.js';
 import { evaluateMultivariate, OUTPUT_SETTINGS } from './lpu.js';
+import { mcmUnevaluated } from '../mcm-decision.js';
 import { choleskyLower, luFactor, qrHouseholder, matMul, transpose, zeros, norm1, correlationMatrix } from './linalg.js';
 import { gaussianRegion } from './region.js';
 
@@ -297,6 +298,10 @@ export function evaluateImplicit(state, evalSingle) {
     r.symbol = names[j]; r.formulaText = eqText(j); r.unit = unknowns[j].unit || '';
     if (r.outputs && r.outputs[0]) { r.outputs[0].symbol = names[j]; r.outputs[0].formula = eqText(j); r.outputs[0].unit = r.unit; }
     r.secondOrder = null;                                  // chiziqli ekvivalentning 2-tartibli hadlari nol — diagnostika emas
+    // P24: LPU → MCM qaror qoidasi. (a) nochiziqlilik BAHOLANMAYDI: 2-tartibli hadlar indeksi chiziqli ekvivalentda aynan nol,
+    // c = 0 esa tuzilmaviy nol (C_y·C = C_x) — o'ylab topilmaydi; natijada mcm.unevaluated: ['a'], `required` faqat
+    // (b), (c), (d) dan (egasi qarori 2026-12-07). Ref: JCGM 101:2008 §5.7, §5.8; JCGM 102:2011 §6.3
+    if (r.mcm) r.mcm = mcmUnevaluated(r.mcm, ['a']);
     r.verify = null;
     r.notes = [{ code: 'implicit_model' }];
     r.units = { checked: false, output: null };

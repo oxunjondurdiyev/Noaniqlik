@@ -6,7 +6,7 @@
 export { ENGINE_VERSION } from './version.js';
 export { evaluate, prepareModel } from './evaluate.js';
 // P20: LPU → MCM avtomatik qaror qoidasi (result.mcm); chegaralar — loyiha qarori
-export { mcmDecision, mcmState, mcmMissing, MCM_THRESHOLDS, MCM_NON_NORMAL, MCM_ASYMMETRIC, MCM_REFS, MCM_STATES } from './mcm-decision.js';
+export { mcmDecision, mcmState, mcmMissing, mcmRequired, mcmUnsupported, mcmList, physicalBoundsOf, MCM_THRESHOLDS, MCM_NON_NORMAL, MCM_ASYMMETRIC, MCM_REFS, MCM_STATES } from './mcm-decision.js';
 // P06: Monte-Karlo 2.0 (JCGM 101:2008) — adaptiv protsedura, generator va taqsimotlar src/engine/mc/ da
 export {
   monteCarlo, createMonteCarlo, mcOptions, numericalTolerance, coverageIntervals,
