@@ -5375,5 +5375,89 @@
   "tests": [],
   "status": "manual",
   "note": "Egasi bajaradi: Safari va haqiqiy telefon (R-29), Firestore qoidalari konsol bilan solishtiruvi (docs/SECURITY_SETUP.md §5)"
+ },
+ "REQ-APR-001": {
+  "code": [
+   "schemas/approval.schema.json",
+   "templates/approvals/_example.json"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-002": {
+  "code": [
+   "scripts/approval-packet.js::build",
+   "scripts/approval-packet.js::diff"
+  ],
+  "tests": [
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-003": {
+  "code": [
+   "scripts/lib/approval.js::formulaText",
+   "scripts/approval-packet.js::formulasOf"
+  ],
+  "tests": [
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-004": {
+  "code": [
+   "scripts/approve-template.js::approve",
+   "scripts/lib/approval.js::evaluateRecord"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js"
+  ],
+  "status": "verified",
+  "note": "Testlar vaqtinchalik nusxada — repodagi shablonlar o'zgarmaydi"
+ },
+ "REQ-APR-005": {
+  "code": [
+   "scripts/lib/approval.js::evaluateRecord",
+   "scripts/lib/approval.js::blockers"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-006": {
+  "code": [
+   "docs/templates/APPROVAL_CHECKLIST.md",
+   "scripts/lib/approval.js::loadChecklist"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-007": {
+  "code": [
+   "scripts/approval-packet.js",
+   "scripts/lib/template-cases.js"
+  ],
+  "tests": [
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-008": {
+  "code": [
+   "templates/builtin/index.json",
+   "schemas/methodology.schema.json"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified",
+  "note": "APPROVED / REVIEWED holati — egasi yozuvni qo'llagach; ungacha barcha ichki shablonlar DRAFT"
  }
 }

@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 421 |
-| Kamida bitta testga bog'langan | 407 |
-| ✅ verified | 352 |
+| Talablar | 429 |
+| Kamida bitta testga bog'langan | 415 |
+| ✅ verified | 360 |
 | ⚠️ verified (farq bilan) | 6 |
 | ❔ unverified | 25 |
 | ⏳ pending | 32 |
@@ -547,4 +547,17 @@
 | REQ-DEP-008 | Reliz faqat qo'lda (`release.yml`): testlar o'tgan commit'ga `v<version>` teg va GitHub Release; reliz matni — `scripts/release-notes.js` (CHANGELOG ning oldingi reliz tegidan keyingi bo'limlari, `ENGINE_VERSION`, build SHA, validatsiya hisoboti havolasi); yozish ruxsati (`contents: write`) faqat shu workflow'ning `release` job'ida | `.github/workflows/release.yml`; `scripts/release-notes.js::releaseNotes`; `scripts/release-notes.js::newSections` | `tests/build/release-notes.test.js`; `tests/build/workflows.test.js` | ⏳ pending | Reliz matni va workflow tuzilmasi testda; birinchi relizni egasi qo'lda ishga tushiradi (docs/DEPLOY.md §9) — Claude Code teg / reliz yaratmaydi |
 | REQ-DEP-009 | GitHub Actions `uses:` havolalari to'liq commit SHA (40 belgi) bilan qotirilgan, izohda versiya; mahalliy `./` workflow'lar bundan mustasno; `.github/dependabot.yml` (`github-actions`, haftalik) | `.github/workflows/test.yml`; `.github/workflows/deploy.yml`; `.github/workflows/release.yml`; `.github/dependabot.yml` | `tests/build/workflows.test.js` | ✅ verified | — |
 | REQ-DEP-010 | Deploy'dan keyingi qo'lda tekshiruvlar (IQ / OQ): Safari (macOS / iOS) va haqiqiy telefon; konsoldagi Firestore qoidalari repodagi `firestore.rules` bilan bir xilligi; Firebase kirishi — ro'yxat `docs/DEPLOY.md` §5 da, natija PQ protokoliga yoziladi | `docs/DEPLOY.md` | — | ✋ manual | Egasi bajaradi: Safari va haqiqiy telefon (R-29), Firestore qoidalari konsol bilan solishtiruvi (docs/SECURITY_SETUP.md §5) |
+
+## APR — Ichki shablonlarni tasdiqlash paketi (P28)
+
+| ID | Talab | Kod | Test | Holat | Izoh |
+|---|---|---|---|---|---|
+| REQ-APR-001 | Tasdiqlash yozuvi formati `uc-approval/1` (`schemas/approval.schema.json`; `templates/approvals/<templateId>.json` — egasi to'ldiradi): `templateId`, `templateVersion`, `templateHash`, `standards[]` (shifr, nashr, band), `openQuestions[]` javoblari (uch tilda), `verifiedCase`, `uutInput`, `steps[]` (`to`, `role`, `date`, `note`, `checklist`); `role` — login yoki lavozim, F.I.Sh. emas (taqiq maydon tavsifida); noma'lum maydon rad etiladi; namuna `_example.json` haqiqiy shablonga bog'lanmagan | `schemas/approval.schema.json`; `templates/approvals/_example.json` | `tests/templates/approval.test.js` | ✅ verified | — |
+| REQ-APR-002 | Tasdiqlash paketlari `docs/templates/approval/<id>.md` + `README.md` avtomatik yaratiladi (`node scripts/approval-packet.js --write`), deterministik, qo'lda tahrirlanmaydi; eskirgan paket — `npm test` xatosi; har paketda xulosa, standartlar, 7 ta avtomatik tekshiruv ("avtomatik — o'tdi / o'tmadi"), APPROVAL_CHECKLIST bandlari ID bilan, ochiq savollar (`blocking`), "REVIEWED / APPROVED ga tayyor" satrlari; paket shablonni o'zgartirmaydi va nashr yilini o'ylab topmaydi | `scripts/approval-packet.js::build`; `scripts/approval-packet.js::diff` | `tests/build/approval-packet.test.js` | ✅ verified | — |
+| REQ-APR-003 | Paketdagi formula qayta tahlil qilinmaydi: o'qiladigan ko'rinish — `src/ui/tpl/formula.js::formulaHTML` (dvigatelning `tokenize` orqali), manba matni aynan ko'rsatiladi; matn ekvivalenti tokenlari manba formulasi tokenlari bilan mos | `scripts/lib/approval.js::formulaText`; `scripts/approval-packet.js::formulasOf` | `tests/build/approval-packet.test.js` | ✅ verified | — |
+| REQ-APR-004 | `scripts/approve-template.js <id> [--dry-run]` faqat yozuvda bor qadamni qo'llaydi; holat FAQAT `interpreter.js::transition()` orqali o'zgaradi (`by` = `role`, `at` = `date`, `note`); nashr / band `standards[]` ga, javoblar `sourceNote` ga yoziladi; shablonga boshqa maydon qo'shilmaydi; `--dry-run` hech narsa yozmaydi | `scripts/approve-template.js::approve`; `scripts/lib/approval.js::evaluateRecord` | `tests/templates/approval.test.js` | ✅ verified | Testlar vaqtinchalik nusxada — repodagi shablonlar o'zgarmaydi |
+| REQ-APR-005 | Rad etish (aniq sabab kodi bilan, hech narsa yozilmaydi): `templateHash` mos emas; `blocking` savol yopilmagan; nashr yili bo'sh yoki standart ko'rsatilmagan (Q-28c — REVIEWED ga ham); APPROVED da `verifiedCase` yo'q / `verified` emas / shu shablonga bog'lanmagan; BETA rejim; checklist da `false`, to'ldirilmagan yoki noma'lum band; holat o'tishi tartibga zid; tekshiruvchi va tasdiqlovchi `role` bir xil (Q-28a); kalibrlanayotgan asbobga MPE belgili manba bog'langan | `scripts/lib/approval.js::evaluateRecord`; `scripts/lib/approval.js::blockers` | `tests/templates/approval.test.js` | ✅ verified | — |
+| REQ-APR-006 | APPROVAL_CHECKLIST bandlari barqaror ID ga ega (`C<bo'lim>.<tartib>`); ro'yxat hujjatdan o'qiladi (kodda nusxa yo'q); REVIEWED — C1.\*, APPROVED — C2.\*–C4.\*; har rad etish kodi hujjatda yozilgan | `docs/templates/APPROVAL_CHECKLIST.md`; `scripts/lib/approval.js::loadChecklist` | `tests/templates/approval.test.js`; `tests/build/approval-packet.test.js` | ✅ verified | — |
+| REQ-APR-007 | Birinchi nomzodlar ro'yxati (README boshida) `scripts/lib/template-cases.js` dan o'qiladi; ichki shablonning APPROVED holati ma'nosi (Q-28b: "platforma egasi tomonidan manba bilan tekshirilgan"; laboratoriya o'z usulini o'zi verifikatsiya qiladi) paketlarda va README da yozilgan | `scripts/approval-packet.js`; `scripts/lib/template-cases.js` | `tests/build/approval-packet.test.js` | ✅ verified | — |
+| REQ-APR-008 | P28 hech bir ichki shablon holatini va mazmunini o'zgartirmaydi: 45 shablon DRAFT; tasdiqni egasi qo'yadi (repoda `templates/approvals/` da faqat namuna); `transition()` qo'yadigan qulf (`DEFAULT_LOCKED`) shablon sxemasidagi `locked` ro'yxatida bor | `templates/builtin/index.json`; `schemas/methodology.schema.json` | `tests/templates/approval.test.js`; `tests/build/approval-packet.test.js` | ✅ verified | APPROVED / REVIEWED holati — egasi yozuvni qo'llagach; ungacha barcha ichki shablonlar DRAFT |
 
