@@ -239,7 +239,9 @@ function evaluateCore(spec) {
                     nu: cm.nu, u: cm.u, c: inp.c, contrib: (inp.c * cm.u) ** 2,
                     // P11: reestrdan tanlangan manba (sertifikat nusxasi) va drift manbasi asosi — faqat hisobot uchun
                     ...(cm.registry && typeof cm.registry === 'object' ? { registry: { ...cm.registry } } : {}),
-                    ...(cm.drift && typeof cm.drift === 'object' ? { drift: { ...cm.drift } } : {}) });
+                    ...(cm.drift && typeof cm.drift === 'object' ? { drift: { ...cm.drift } } : {}),
+                    // P27a: regressiyadan olingan x₀ (nusxa yozuvi — src/engine/regression/link.js) — faqat hisobot va linter uchun
+                    ...(cm.regression && typeof cm.regression === 'object' ? { regression: { ...cm.regression } } : {}) });
     });
   });
   pairs.forEach(p => {

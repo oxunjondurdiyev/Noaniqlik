@@ -73,5 +73,15 @@
            OUTPUT_SETTINGS qiymati — warning; `cmc` bo'lsa error. Yangi: outputSettingsIn.
            SONLAR O'ZGARMAGAN: 91 ta misol `--ignore '(^|\.)mcm(\.|$)'` bilan 2.17.0 ga bit darajasida teng; ignore'siz
            faqat vektor / oshkormas misollarning `mcm` maydoni farq qiladi (CHANGELOG).
+   2.19.0 — P27a: (1) reestr CMC jadvali chiqishga xos (egasi qarori Q-27a, 2026-12-08): OUTPUT_SETTINGS ga `cmcRows`, `cmcX`,
+           `cmcRow` qo'shildi — ko'p chiqishli hisobda har chiqishning U_j si O'Z CMC qatori bilan solishtiriladi
+           (`outputs[j].cmcCheck`, `outputs[j].cmc`; `below_cmc` qiymatida chiqish nomi); umumiy sozlamada qolgan
+           `cmcRows` / `cmcX` / `cmcRow` endi hech bir chiqishga qo'llanmaydi → MV3 error (avval har chiqishga bir xil
+           qo'llanar edi — shu sababli minor versiya). Yangi: OUTPUT_CMC_SETTINGS. Ref: ILAC P14:09/2020 §5.5.
+           (2) regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish (Q-27b, Q-27c): x0Link, x0Covariance
+           (regression/link.js — bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi: loyiha hosilasi, unverified);
+           B tur manbadagi `regression` nusxa yozuvi byudjet qatoriga o'tadi (faqat hisobot / linter);
+           linter RG1 `regression_double_count`, RG2 `regression_shared_curve` / `regression_corr_unverified`.
+           SONLAR O'ZGARMAGAN: 91 ta misol 2.18.0 bilan bit darajasida teng (cases-snapshot --compare, ignore'siz).
 */
-export const ENGINE_VERSION = '2.18.0';
+export const ENGINE_VERSION = '2.19.0';

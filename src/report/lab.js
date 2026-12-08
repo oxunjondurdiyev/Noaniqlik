@@ -29,6 +29,19 @@ export function registrySources(r) {
   return out;
 }
 
+/** Byudjetdagi regressiyadan olingan manbalar (P27a; takrorlanmas: kirish + yozuv id). */
+export function regressionSources(r) {
+  const seen = new Set(), out = [];
+  for (const b of (r && r.budget) || []) {
+    if (!b.regression) continue;
+    const key = `${b.param}@${b.regression.id}@${b.regression.y0}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ param: b.param, ...b.regression });
+  }
+  return out;
+}
+
 export function driftSources(r) {
   return ((r && r.budget) || []).filter(b => b.drift).map(b => ({ name: b.name, param: b.param, unit: b.unit || '', u: b.u, ...b.drift }));
 }
@@ -48,7 +61,8 @@ export function labSectionHTML(env, r, opt = {}) {
   const line = (html, attr) => `<p class="report-line"${attr || ''}>${html}</p>`;
   const parts = [];
 
-  const src = registrySources(r);
+  // P27a: opt.only === 'cmc' — faqat CMC tekshiruvi (ko'p chiqishli hisobda har chiqishning o'z bo'limi; reestr manbalari takrorlanmaydi)
+  const src = opt.only ? [] : registrySources(r);
   if (src.length) {
     const rows = src.map(s => {
       const trace = [s.route ? t('lr_route_' + s.route) : '', s.traceability].filter(Boolean).join(' — ');
@@ -68,7 +82,18 @@ export function labSectionHTML(env, r, opt = {}) {
       ${line(esc(t('lr_correction_note')))}`);
   }
 
-  const c = r.cmcCheck;
+  // P27a: regressiyadan olingan kirish kattaliklari (nusxa yozuvi — hisob saqlangan regressiyaga murojaat qilmaydi).
+  // Ref: ISO 28037:2026 §10.2 (teskari baholash). Bitta egri chiziqdan olingan ikki qiymat orasidagi kovariatsiya — loyiha
+  // hosilasi: topilma `regression_corr_unverified` / `regression_shared_curve` (linter RG2) hisobotda alohida chiqadi.
+  const rg = opt.only === 'cmc' ? [] : regressionSources(r);
+  if (rg.length) {
+    parts.push(head('lr_reg_title') + rg.map(g => line(esc(fill(t('lr_reg_line'), {
+      name: `${g.param}: ${g.title || t('lr_reg_untitled')}`, v: g.revision, y0: num(g.y0, 8), x0: num(g.x0, 8), u: num(g.u, 4), nu: g.nu === null || g.nu === undefined ? '∞' : num(g.nu, 4),
+      m: [g.method, g.uncertaintyMethod].filter(Boolean).join(' / ') || '—', nb: g.nuBasis || '—', e: g.engineVersion || '—', h: String(g.docHash || '').slice(0, 12) || '—',
+    })), ` data-report-regression="${esc(g.id || '')}"`)).join('') + line(esc(t('lr_reg_note'))));
+  }
+
+  const c = opt.only === 'regression' ? null : r.cmcCheck;
   if (c) {
     const unit = c.unit ? ' ' + c.unit : '';
     const rowText = fill(t('lr_cmc_row'), { q: c.quantity || '—', min: num(c.min), max: num(c.max), unit: c.unit || '', m: c.method || '—', id: c.rowId || '—', v: c.tableVersion || '—' });
@@ -89,7 +114,7 @@ export function labSectionHTML(env, r, opt = {}) {
     parts.push(`${head('lr_cmc_title')}${line(esc(rowText))}${line(esc(status), ` data-report-cmc-check="${state}"`)}${decision}`);
   }
 
-  const dr = driftSources(r);
+  const dr = opt.only ? [] : driftSources(r);
   if (dr.length) {
     parts.push(head('lr_drift_title') + dr.map(d => {
       const cals = (d.calibrations || []).map(k => `${k.certificate || '—'} (${k.date || '—'}; C = ${num(k.correction)})`).join('; ');

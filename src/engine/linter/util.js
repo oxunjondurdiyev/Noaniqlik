@@ -82,6 +82,8 @@ const RX = {
   resolution: /rezoly|ajratish\s+qobiliyati|diskret|разреш|дискрет|resolution|readab|reading|bo['ʻ’`]?linma|цена\s+делени|oxirgi\s+xona|младш\w*\s+разряд|o['ʻ’`]?qish|interpolyats|интерполяц|отсч[её]т|shkala|шкал/i,
   hysteresis: /gisterezis|histerezis|hysteres|гистерезис|variatsiya|вариаци/i,
   drift: /dreyf|drift|дрейф|barqarorlik|стабильн|stabil|uzoq\s+muddat|долговремен|eskirish|старени|ageing|aging/i,
+  // takrorlanuvchanlik (P27a, RG1): regressiyadan olingan x₀ ning u(x₀) si allaqachon u(y₀) ni o'z ichiga oladi
+  repeatability: /takrorlanuvchan|qaytariluvchan|повторяем|сходимост|repeatab/i,
 };
 const nameOf = c => String((c && c.name) || '');
 
@@ -90,6 +92,7 @@ export const isReferenceLike = c => !!c && (c.kind === 'reference' || c.kind ===
 export const isCertificateLike = c => !!c && (c.kind === 'certificate' || RX.certificate.test(nameOf(c)));
 export const isResolutionLike = c => !!c && (c.kind === 'resolution' || c.distribution === 'resol' || RX.resolution.test(nameOf(c)));
 export const isHysteresisLike = c => RX.hysteresis.test(nameOf(c));
+export const isRepeatabilityLike = c => !!c && (c.kind === 'repeatability' || RX.repeatability.test(nameOf(c)));
 export const isDriftLike = c => !!c && (c.kind === 'drift' || RX.drift.test(nameOf(c)));
 
 /** B tur manbalar ro'yxati (param har doim to'ldirilgan — dvigatel bilan bir xil qoida). */
