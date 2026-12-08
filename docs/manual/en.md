@@ -533,6 +533,23 @@ When a JSON file is opened, the program runs the calculation again from the inpu
 
 After that the calculation can be opened with **Open in the editor**. This check is also convenient for the laboratory's own validation (section 12).
 
+### 11.6. Saved calculations
+
+The **Saved calculations** item in the left menu opens the list of saved works. It holds calculations of every mode: GUM (single and multiple outputs), regression, top-down and the special modes. Result numbers are not shown in the list — only the name or formula, the mode, the template, the date modified and the number of versions.
+
+- **Saving.** After calculating, choose **Save…**: in GUM — in the **More** menu on the **Result** step; on the **Regression**, **Top-down** and **Special modes** tabs — in the row of export buttons. The name is optional; do not put personal data (full name, phone number) in it. The **Calculate** button itself saves nothing.
+- **Versions.** If you change a saved work and choose **Save…** again, the next version of that work is created; earlier versions are not changed and are not lost. If you prefer, choose **As a new calculation** in the dialog. If nothing has changed, no new version is created. Every version is listed under **Versions (N)** in the row and can be opened, exported or deleted separately. There is no side-by-side comparison of versions.
+- **Opening.** **Open** loads the calculation into the screen of its own mode and recalculates it with the current engine. If the version was saved with a different engine version, a note appears next to the result: "The engine version differs — the result was recalculated." If the editor has unsaved changes, the program asks for confirmation first.
+- **Copy and name.** In the **More** menu of the row: **Make a copy** creates an independent new work; **Rename** does not create a new version.
+- **Export and import.** **Export (JSON)** gives exactly the saved `uc-calc/1` document (section 11.3). **Open calculation file** checks the file (hash, recalculation — section 11.5) and saves it as a new work; the row shows a mark such as "Recalculation: bit-identical".
+- **Deleting.** **Delete** removes the whole work with all its versions, **Delete this version** removes one version; both ask for confirmation. A deleted calculation cannot be restored. A record stays in the audit trail: what, who (role) and when — without the content.
+
+Search works on the name, the formula and the template ID; the filters are mode, with / without a template and a date range. The **View all** link in the list of recent calculations on the home page leads to this screen.
+
+Saved calculations are kept only in this browser (section 1.4); the link between the calculation in the editor and a saved work is also remembered only in this browser. To move a calculation to another computer, use **Export (JSON)** and **Open calculation file**.
+
+To try it: open the "Density" sample (reference example `excel-density`), calculate, choose **Save…**, change one observation and save again — the list shows one work and **Versions (2)**.
+
 ## 12. Validation and version
 
 ### 12.1. The "Validation" page

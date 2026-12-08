@@ -20,7 +20,8 @@ Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (
 - **Tezlik (Chromium, o'lchov):** 1000 ta ish — ombordan o'qish ≈ 0,10 s, ekranni ochish ≈ 0,16 s, qidiruv ≈ 0,01 s; 5000 ta ish — ≈ 0,43 s, ≈ 0,65 s, ≈ 0,05 s.
 - **Testlar:** `tests/storage/calculations.test.js` (U-01 a–c, sxema 3 → 4, versiyalar, nomlash / o'chirish auditi, import → saqlash → eksport bayt darajasida), `tests/ui/saved.test.js` (sof filtr modeli; jsdom ekran), `tests/ui/{shell,home}.test.js`, `tests/i18n.test.js`; `test:screens --only=saved` (`tests/crossbrowser/saved-cases.js`: toza profil, besh rejim, 1440×900 / 1024×768 / 390×844, ochish oqimi, CSP kuzatuvchisi ostida).
 - **O'zgarmagan:** `uc-calc/1` formati va `jcsHash`; shablon fayllari; CSP (`style-src 'self'`), inline uslub soni 0; Firebase'ga hech narsa yozilmaydi; yangi shaxsiy maydon yo'q (`savedBy` — faqat rol).
-- **Qilinmagan:** Firebase bilan sinxronlash, ulashish, ro'yxatda natija raqamlari; `saved` qismi CI da Firefox / WebKit da (ish oqimi fayli — P29a oqimida); qo'llanma (uch til) yangilanmagan.
+- **CI:** `test.yml` — `saved` qismi Firefox va WebKit da (`bounds` qadami uslubida; yakuniy tekshiruvga kiradi). **Qo'llanma:** §11.6 "Saqlangan hisoblar" (uz / ru / en).
+- **Qilinmagan:** Firebase bilan sinxronlash, ulashish, ro'yxatda natija raqamlari; versiyalar farqini ko'rsatish (keyinroq — egasi qarori 2026-12-08).
 ## [ilova] — P29a (hisob o'zgarmagan): ishga tushirish infratuzilmasi — jonli sayt tutun-testi, qaytarish, reliz (2026-12-08)
 
 **HISOB O'ZGARMAGAN.** `ENGINE_VERSION` o'zgarmagan (2.18.0); `src/`, sahifalar (`*.html`), CSP va `tests/crossbrowser/csp.js` istisnolariga **tegilmagan** — o'zgarishlar faqat `.github/`, `scripts/`, `tests/crossbrowser/`, `tests/build/`, `docs/`, `package.json` (bitta skript qatori). `node scripts/cases-snapshot.js --compare` (asos ↔ yangi holat, `--ignore` siz): misollar 91; bit darajasida bir xil 91 / 91.

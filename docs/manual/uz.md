@@ -533,6 +533,23 @@ JSON faylni ochganda dastur hisobni kirishlardan qayta bajaradi va saqlangan nat
 
 Keyin hisobni **Muharrirda ochish** mumkin. Bu tekshiruv laboratoriyaning o'z validatsiyasi uchun ham qulay (12-bo'lim).
 
+### 11.6. Saqlangan hisoblar
+
+Chap menyudagi **Saqlangan hisoblar** bandi saqlangan ishlar ro'yxatini ochadi. Bu yerda barcha rejimlar hisoblari bor: GUM (bitta va ko'p chiqishli), regressiya, top-down va maxsus rejimlar. Ro'yxatda natija raqamlari ko'rsatilmaydi — faqat nom yoki formula, rejim, shablon, o'zgartirilgan sana va versiyalar soni.
+
+- **Saqlash.** Natija hisoblangach **Saqlash…** ni bosing: GUM da — **Natija** qadamidagi **Ko'proq** menyusida; **Regressiya**, **Top-down** va **Maxsus rejimlar** yorliqlarida — eksport tugmalari qatorida. Nom ixtiyoriy; nomda shaxsiy ma'lumot (F.I.Sh., telefon) yozmang. **Hisoblash** tugmasining o'zi hech narsa saqlamaydi.
+- **Versiyalar.** Saqlangan ishni o'zgartirib, yana **Saqlash…** ni bossangiz, shu ishning navbatdagi versiyasi yaratiladi; avvalgi versiyalar o'zgarmaydi va yo'qolmaydi. Xohlasangiz, dialogda **Yangi hisob sifatida** ni tanlang. Hech narsa o'zgarmagan bo'lsa, yangi versiya yaratilmaydi. Har bir versiya qatordagi **Versiyalar (N)** ro'yxatida turadi va alohida ochiladi, eksport qilinadi yoki o'chiriladi. Versiyalarni yonma-yon solishtirish ko'rinishi yo'q.
+- **Ochish.** **Ochish** hisobni o'z rejimining ekraniga yuklaydi va joriy dvigatelda qayta hisoblaydi. Versiya boshqa dvigatel versiyasida saqlangan bo'lsa, natija yonida izoh chiqadi: "Dvigatel versiyasi boshqacha — natija qayta hisoblandi." Muharrirda saqlanmagan o'zgarish bo'lsa, dastur avval tasdiq so'raydi.
+- **Nusxa va nom.** Qatordagi **Ko'proq** menyusida: **Nusxa olish** — mustaqil yangi ish yaratadi; **Nomini o'zgartirish** — yangi versiya yaratmaydi.
+- **Eksport va import.** **Eksport (JSON)** — aynan saqlangan `uc-calc/1` hujjatini beradi (11.3-bo'lim). **Hisob faylini ochish** — faylni tekshiradi (xesh, qayta hisob — 11.5-bo'lim) va yangi ish sifatida saqlaydi; qatorda "Qayta hisob: bit darajasida mos" kabi belgi chiqadi.
+- **O'chirish.** **O'chirish** — butun ishni barcha versiyalari bilan, **Shu versiyani o'chirish** — bitta versiyani o'chiradi; ikkalasida ham tasdiq so'raladi. O'chirilgan hisob tiklanmaydi. Audit izida yozuv qoladi: nima, kim (rol) va qachon — mazmunsiz.
+
+Qidiruv nom, formula va shablon ID bo'yicha ishlaydi; filtrlar — rejim, shablonli / shablonsiz va sanalar oralig'i. Bosh sahifadagi so'nggi hisoblar ro'yxatidan **Hammasi** havolasi shu ekranga olib keladi.
+
+Saqlangan hisoblar faqat shu brauzerda saqlanadi (1.4-bo'lim); muharrirdagi hisobning qaysi saqlangan ishga tegishli ekani ham faqat shu brauzerda eslab qolinadi. Boshqa kompyuterga ko'chirish uchun **Eksport (JSON)** va **Hisob faylini ochish** dan foydalaning.
+
+Sinab ko'rish uchun: "Zichlik" namunasini oching (etalon misol `excel-density`), hisoblang, **Saqlash…** ni bosing, bitta kuzatuvni o'zgartirib yana saqlang — ro'yxatda bitta ish va **Versiyalar (2)** paydo bo'ladi.
+
 ## 12. Validatsiya va versiya
 
 ### 12.1. "Validatsiya" sahifasi
