@@ -106,6 +106,38 @@ export function fitRows(state, max = MAX_ROWS) {
   return used >= max ? used : used + 1;
 }
 
+/**
+ * P24: chiqishlar ro'yxatini yangilash va fizik chegarani bitta chiqish ↔ ko'p chiqish o'rtasida ko'chirish
+ * (egasi qarori 2026-12-08). Ko'p chiqishli hisobda chegara chiqishga xos (`outputs[j].settings.physicalBounds`),
+ * umumiy `settings.physicalBounds` ishlatilmaydi — shuning uchun:
+ *   • bitta → ko'p chiqish: umumiy chegara birinchi chiqishga BIR MARTA ko'chadi (faqat birinchi chiqishda chegara bo'lmasa);
+ *   • ko'p → bitta chiqish: birinchi chiqish chegarasi umumiy sozlamaga qaytadi;
+ *   • ko'p chiqish ichidagi tahrir (formula / birlik): birinchi chiqishning chegarasi saqlanadi.
+ * Qiymat o'zgarmaydi va tekshirilmaydi (tekshiruv — dvigatelning physicalBoundsOf). Boshqa chiqish sozlamalariga tegilmaydi.
+ * Sof funksiya. @returns {{ patch: object, moved: 'to_output'|'to_settings'|null }}
+ */
+export function outputsPatch(state, model, extras) {
+  const st = state || {};
+  const list = Array.isArray(extras) ? extras : [];
+  const prev = Array.isArray(st.outputs) && st.outputs.length > 1 ? st.outputs : null;
+  const copy = v => JSON.parse(JSON.stringify(v));
+  const has = pb => !!pb && typeof pb === 'object' && Object.keys(pb).length > 0;
+  const global = (st.settings || {}).physicalBounds;
+  const own = prev ? ((prev[0] || {}).settings || {}).physicalBounds : undefined;
+  const first = { formula: (model && model.formula) || '', unit: (model && model.unit) || '' };
+  const without = () => { const s = { ...(st.settings || {}) }; delete s.physicalBounds; return s; };
+  if (list.length) {
+    if (has(own)) { first.settings = { physicalBounds: copy(own) }; return { patch: { outputs: [first].concat(list) }, moved: null }; }
+    if (!prev && has(global)) {
+      first.settings = { physicalBounds: copy(global) };
+      return { patch: { outputs: [first].concat(list), settings: without() }, moved: 'to_output' };
+    }
+    return { patch: { outputs: [first].concat(list) }, moved: null };
+  }
+  if (prev && has(own)) return { patch: { outputs: undefined, settings: { ...(st.settings || {}), physicalBounds: copy(own) } }, moved: 'to_settings' };
+  return { patch: { outputs: undefined }, moved: null };
+}
+
 /** Yangi (bo'sh) hisob holati — mavzu va til saqlanadi (appState ularni alohida saqlaydi). */
 export function blankCalc() {
   return {

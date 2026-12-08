@@ -356,3 +356,76 @@ test('eski saqlangan yozuvlar (IndexedDB `calculations`): Bosh sahifadan ochish 
   assert.ok(st.combined && st.combined.y === result.y, 'saqlangan natija joyida');
   assert.deepEqual(J(Object.keys(st.typeA)), pd.params, 'A tur avtomatik tiklanadi');
 });
+
+/* ─── P24 (egasi qarori 2026-12-08): fizik chegara bitta chiqish ↔ ko'p chiqish o'rtasida ko'chadi ─── */
+test('P24 outputsPatch (sof): bitta → ko\'p — umumiy chegara birinchi chiqishga BIR MARTA (faqat unda chegara bo\'lmasa); ko\'p → bitta — qaytadi; ko\'p chiqish ichidagi tahrirda saqlanadi; kirish o\'zgarmaydi', () => {
+  const model = { formula: 'Y = X1 + X2', unit: 'g' };
+  const single = { model, settings: { P: 0.9545, physicalBounds: { lower: 0, upper: 100 } } };
+  const before = JSON.stringify(single);
+  const a = Flow.outputsPatch(single, model, [{ formula: 'Z = X1 - X2', unit: 'g' }]);
+  assert.equal(JSON.stringify(single), before, 'kirish holati o\'zgarmaydi');
+  assert.equal(a.moved, 'to_output');
+  assert.deepEqual(a.patch.outputs, [{ formula: 'Y = X1 + X2', unit: 'g', settings: { physicalBounds: { lower: 0, upper: 100 } } }, { formula: 'Z = X1 - X2', unit: 'g' }]);
+  assert.deepEqual(a.patch.settings, { P: 0.9545 }, 'umumiy sozlamada chegara qolmaydi (ikki joyda emas); boshqa sozlamalar o\'z joyida');
+  // ko'p chiqish ichida: formula / birlik tahriri, yana chiqish qo'shish — ko'chirish takrorlanmaydi, chegara saqlanadi
+  const multi = { ...single, ...a.patch };
+  const b = Flow.outputsPatch(multi, { formula: 'Y = X1 + 2*X2', unit: 'kg' }, multi.outputs.slice(1).concat([{ formula: '', unit: '' }]));
+  assert.equal(b.moved, null);
+  assert.equal(b.patch.settings, undefined);
+  assert.deepEqual(b.patch.outputs[0], { formula: 'Y = X1 + 2*X2', unit: 'kg', settings: { physicalBounds: { lower: 0, upper: 100 } } });
+  assert.equal(b.patch.outputs.length, 3);
+  // qo'shimcha chiqishlarning o'z chegarasi tegilmaydi
+  const withOwn = { ...multi, outputs: [multi.outputs[0], { formula: 'Z = X1 - X2', unit: 'g', settings: { physicalBounds: { lower: -5 } } }] };
+  assert.deepEqual(Flow.outputsPatch(withOwn, model, withOwn.outputs.slice(1)).patch.outputs[1].settings, { physicalBounds: { lower: -5 } });
+  // ko'p → bitta: birinchi chiqish chegarasi umumiy sozlamaga qaytadi
+  const c = Flow.outputsPatch(multi, model, []);
+  assert.equal(c.moved, 'to_settings');
+  assert.equal(c.patch.outputs, undefined);
+  assert.deepEqual(c.patch.settings, { P: 0.9545, physicalBounds: { lower: 0, upper: 100 } });
+  // chegarasiz hisob — hech narsa ko'chmaydi, sozlamaga tegilmaydi
+  const plain = { model, settings: { P: 0.9545 } };
+  const d = Flow.outputsPatch(plain, model, [{ formula: 'Z = X1', unit: '' }]);
+  assert.deepEqual([d.moved, d.patch.settings, d.patch.outputs[0]], [null, undefined, { formula: 'Y = X1 + X2', unit: 'g' }]);
+  assert.deepEqual(Flow.outputsPatch({ ...plain, ...d.patch }, model, []), { patch: { outputs: undefined }, moved: null });
+  // birinchi chiqishda chegara ALLAQACHON bor (eski saqlangan holat: umumiy ham, chiqishniki ham) — umumiy ustiga yozilmaydi
+  const both = { model, settings: { physicalBounds: { upper: 5 } }, outputs: [{ formula: model.formula, unit: 'g', settings: { physicalBounds: { upper: 100 } } }, { formula: 'Z = X1', unit: '' }] };
+  const e = Flow.outputsPatch(both, model, both.outputs.slice(1));
+  assert.deepEqual([e.moved, e.patch.settings, e.patch.outputs[0].settings], [null, undefined, { physicalBounds: { upper: 100 } }]);
+  // bo'sh obyekt — chegara emas
+  assert.equal(Flow.outputsPatch({ model, settings: { physicalBounds: {} } }, model, [{ formula: 'Z = X1', unit: '' }]).moved, null);
+});
+
+test('P24 Model qadami: ikkinchi chiqish qo\'shilganda chegara birinchi chiqishga ko\'chadi va BITTA bildirishnoma chiqadi; formula tahririda saqlanadi; chiqish o\'chirilganda qaytadi; dvigatel har holatda o\'sha chegarani ko\'radi', () => {
+  const w = mount(null);
+  w.toastKeys = [];
+  w.showToast = (m, type) => { w.toasts.push(type); w.toastKeys.push(m); };
+  w.appState.set({ ...Flow.blankCalc(), params: ['X1', 'X2'], n: 1, measurements: { X1: ['10'], X2: ['5'] }, model: { formula: 'Y = X1 + X2', unit: 'g' },
+    typeB: [{ id: 'b1', param: 'X1', name: 'a', dist: 'normal', halfWidth: '0.1', k: '1' }, { id: 'b2', param: 'X2', name: 'b', dist: 'normal', halfWidth: '0.1', k: '1' }],
+    settings: { paired: false, P: 0.9545, modelKind: 'unknown', physicalBounds: { lower: 0, upper: 15.1 } } });
+  const boundOf = () => J(E.evaluate(w.appState.get()));
+  assert.deepEqual(boundOf().physicalBounds, { lower: 0, upper: 15.1 });
+  const doc = w.document;
+  doc.querySelector('[data-out-add]').click();
+  assert.deepEqual(J(w.toastKeys), [w.i18n.t('pb_moved_to_output')], 'bitta bildirishnoma');
+  assert.deepEqual(J(w.toasts), ['info']);
+  assert.equal(J(w.appState.get('settings')).physicalBounds, undefined);
+  assert.deepEqual(J(w.appState.get('outputs'))[0].settings, { physicalBounds: { lower: 0, upper: 15.1 } });
+  // ikkinchi formula yoziladi, asosiy formula ham tahrirlanadi — chegara joyida, yangi bildirishnoma yo'q
+  const f2 = doc.querySelector('[data-out-formula="0"]'); f2.value = 'Z = X1 - X2'; fire(w, f2, 'change');
+  typeFormula(w, 'Y = X1 + X2 + 0');
+  doc.querySelector('[data-out-add]').click();
+  assert.equal(w.toastKeys.length, 1, 'ko\'chirish bir marta');
+  assert.deepEqual(J(w.appState.get('outputs'))[0], { formula: 'Y = X1 + X2 + 0', unit: 'g', settings: { physicalBounds: { lower: 0, upper: 15.1 } } });
+  doc.querySelector('[data-out-remove="1"]').click();
+  const mv = boundOf();
+  assert.equal(mv.mode, 'MULTIVARIATE');
+  assert.deepEqual(mv.results[0].physicalBounds, { lower: 0, upper: 15.1 }, 'dvigatel chiqishga xos chegarani ko\'radi');
+  assert.equal(mv.results[1].physicalBounds, undefined);
+  // qaytish: ko'p → bitta
+  doc.querySelector('[data-out-remove="0"]').click();
+  assert.equal(w.appState.get('outputs'), undefined);
+  assert.deepEqual(J(w.appState.get('settings')).physicalBounds, { lower: 0, upper: 15.1 });
+  assert.deepEqual(J(w.toastKeys), [w.i18n.t('pb_moved_to_output'), w.i18n.t('pb_moved_to_settings')]);
+  assert.deepEqual(boundOf().physicalBounds, { lower: 0, upper: 15.1 });
+  for (const lang of ['uz', 'ru', 'en']) for (const k of ['pb_moved_to_output', 'pb_moved_to_settings']) { w.i18n.setLang(lang); assert.ok(w.i18n.t(k) && w.i18n.t(k) !== k, lang + '.' + k); }
+});
