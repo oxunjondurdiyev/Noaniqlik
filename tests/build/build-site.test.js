@@ -211,8 +211,9 @@ test('HAQIQIY repo: sayt yig\'iladi — versiyasiz mahalliy havola yo\'q, taqiql
 
 test('deploy workflow: test job dan keyin, rasmiy Pages action\'lari (aniq versiya), minimal ruxsatlar', () => {
   const y = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
-  assert.match(y, /uses: actions\/upload-pages-artifact@v\d+(\.\d+)*\b/);
-  assert.match(y, /uses: actions\/deploy-pages@v\d+(\.\d+)*\b/);
+  // P29a: to'liq commit SHA + izohda versiya (qoida — tests/build/workflows.test.js)
+  assert.match(y, /uses: actions\/upload-pages-artifact@[0-9a-f]{40} # v\d+\.\d+\.\d+\n/);
+  assert.match(y, /uses: actions\/deploy-pages@[0-9a-f]{40} # v\d+\.\d+\.\d+\n/);
   assert.match(y, /pages: write/);
   assert.match(y, /id-token: write/);
   assert.match(y, /contents: read/);

@@ -2,13 +2,21 @@ name: deploy
 
 # P13 (egasi qarori A, 2026-11-19 — docs/RISKS.md R-22 (b)): versiyalangan deploy.
 # Asosiy branch'ga push → testlar (test.yml) → sayt yig'iladi (scripts/build-site.js: ?v=<sha>, build.json, validatsiya hisoboti)
-# → GitHub Pages. Egasi bajaradigan amallar va birinchi deploy'dan keyingi tekshiruv — docs/DEPLOY.md.
+# → GitHub Pages → P29a: jonli sayt tutun-testi (smoke). Egasi bajaradigan amallar va tekshiruvlar — docs/DEPLOY.md.
+# P29a — qaytarish (rollback): Actions → deploy → Run workflow → "ref" (teg yoki commit): AYNAN shu ref tekshiriladi, yig'iladi va
+# joylanadi; smoke saytda shu commit chiqqanini tekshiradi (docs/DEPLOY.md §7).
 on:
   push:
     branches:
       - main
       - 'claude/create-uncertainty-platform-y5EVM'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Qaytarish: yig'iladigan teg yoki commit (bo'sh — tanlangan branch'ning oxirgi commit'i)"
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -20,44 +28,91 @@ concurrency:
 jobs:
   test:
     uses: ./.github/workflows/test.yml
+    with:
+      ref: ${{ inputs.ref }}
 
   build:
     name: Saytni yig'ish (_site)
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Yig'ilgan commit — checkout qilingan ref niki (qaytarishda GITHUB_SHA emas: u Run workflow dagi branch'ning commit'i)
+      - name: Yig'iladigan commit
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Validatsiya hisobotini olish (test.yml → validation job)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: validation-report
           path: .
       - name: Yig'ish (oq ro'yxat, ?v=<commit>, build.json, tekshiruv)
-        run: node scripts/build-site.js --out=_site --validation=_validation
+        env:
+          BUILD_SHA: ${{ steps.sha.outputs.sha }}
+        run: node scripts/build-site.js --out=_site --validation=_validation --sha="$BUILD_SHA"
       - name: build.json
         run: cat _site/build.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
 
   deploy:
     name: GitHub Pages
     # Pages manbasi "GitHub Actions" ga o'tkazilgach, egasi repozitoriy o'zgaruvchisini qo'yadi: PAGES_DEPLOY = actions (docs/DEPLOY.md).
-    # Ungacha bu job o'tkazib yuboriladi va sayt avvalgidek branch'dan (build qadamisiz) chiqadi.
+    # Ungacha bu job (va smoke) o'tkazib yuboriladi va sayt avvalgidek branch'dan (build qadamisiz) chiqadi.
     if: vars.PAGES_DEPLOY == 'actions'
     needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+
+  # P29a: deploy'dan keyingi tekshiruv — HAQIQIY saytda, uch brauzerda, faqat o'qish (tests/crossbrowser/live.js).
+  # Skript chaqiruvchi commit'dan olinadi (qaytarishda ham — eski ref da u bo'lmasligi mumkin); tekshiriladigan narsa — saytning o'zi.
+  # Muvaffaqiyatsiz bo'lsa job QIZIL; avtomatik qaytarish YO'Q — qaror egasiniki (docs/DEPLOY.md §7).
+  smoke:
+    name: Jonli sayt tutun-testi (Chromium, Firefox, WebKit)
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Brauzerlarni o'rnatish (Playwright — versiya package.json da)
+        run: npx playwright install --with-deps chromium firefox webkit
+      # Pages kechikishi: build.json kutilgan commit'ni ko'rsatguncha 15 s oralatib ko'pi bilan 48 marta (12 daqiqa) qayta so'raladi —
+      # GitHub Pages javoblari max-age=600 bilan beriladi (docs/DEPLOY.md §8); chegara — tests/crossbrowser/live-lib.js::WAIT.
+      - name: Tutun-testi (build.json commit'i, sahifalar, CSP, ?v=, etalon hisob, Monte-Karlo worker, yozuv yo'q)
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          EXPECT_SHA: ${{ needs.build.outputs.sha }}
+        run: node tests/crossbrowser/live.js --url="$PAGE_URL" --expect-sha="$EXPECT_SHA" --out=live-smoke.json --summary="$GITHUB_STEP_SUMMARY"
+      - name: live-smoke.json ni artifact sifatida saqlash
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: live-smoke
+          path: live-smoke.json
+          if-no-files-found: warn
+          retention-days: 90

@@ -1,0 +1,106 @@
+name: release
+
+# P29a: reliz — FAQAT qo'lda (Actions → release → Run workflow; kirishlar: version, ref). Testlar o'tgan ref ga `v<version>` teg
+# qo'yiladi va GitHub Release yaratiladi; matn — scripts/release-notes.js (CHANGELOG ning oldingi reliz tegidan keyingi bo'limlari,
+# ENGINE_VERSION, build SHA, validatsiya hisoboti). Sayt bu yerda JOYLANMAYDI (deploy — deploy.yml). Tartib — docs/DEPLOY.md §9.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Reliz versiyasi, semver, \"v\" siz (masalan 1.0.0)"
+        required: true
+        type: string
+      ref:
+        description: "Teg qo'yiladigan commit yoki branch (masalan main yoki 40 belgili SHA)"
+        required: true
+        type: string
+
+# Yozish ruxsati faqat `release` job'ida (contents: write) — boshqa job va workflow'larda yo'q (tests/build/workflows.test.js)
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Versiya va ref ni tekshirish
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.ref.outputs.sha }}
+      prev: ${{ steps.ref.outputs.prev }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Versiya semver ko'rinishida, teg hali yo'q
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/release-notes.js --check --version="$VERSION"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then echo "v$VERSION tegi allaqachon bor"; exit 1; fi
+      - name: Ref → commit; oldingi reliz tegi
+        id: ref
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          sha="$(git rev-parse -q --verify "$REF^{commit}" || git rev-parse -q --verify "origin/$REF^{commit}")"
+          test -n "$sha"
+          prev="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$sha" 2>/dev/null || true)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "prev=$prev" >> "$GITHUB_OUTPUT"
+          echo "Reliz commit: $sha; oldingi reliz tegi: ${prev:-yo'q}"
+
+  test:
+    needs: check
+    uses: ./.github/workflows/test.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
+
+  release:
+    name: Teg va GitHub Release
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Skriptlar chaqiruvchi commit'dan; reliz qilinadigan holat (CHANGELOG, ENGINE_VERSION) — `git show <commit>:…` orqali
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Validatsiya hisobotini olish (shu ishga tushirishdagi test.yml → validation job)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: validation-report
+          path: _release/validation-report
+      - name: Reliz matni (scripts/release-notes.js)
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.check.outputs.sha }}
+          PREV: ${{ needs.check.outputs.prev }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git show "$SHA:CHANGELOG.md" > _release/CHANGELOG.md
+          git show "$SHA:src/engine/version.js" > _release/version.js
+          set -- --version="$VERSION" --commit="$SHA" --changelog=_release/CHANGELOG.md --version-js=_release/version.js --run-url="$RUN_URL" --repo-url="$REPO_URL" --out=_release/notes.md
+          if [ -n "$PREV" ]; then
+            git show "$PREV:CHANGELOG.md" > _release/CHANGELOG.prev.md
+            set -- "$@" --prev-tag="$PREV" --prev-changelog=_release/CHANGELOG.prev.md
+          fi
+          node scripts/release-notes.js "$@"
+          cat _release/notes.md >> "$GITHUB_STEP_SUMMARY"
+          (cd _release/validation-report && zip -qr "../validation-report-v$VERSION.zip" .)
+      - name: Teg v<version> va GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.check.outputs.sha }}
+        run: gh release create "v$VERSION" --target "$SHA" --title "UncertaintyCalc v$VERSION" --notes-file _release/notes.md "_release/validation-report-v$VERSION.zip"
