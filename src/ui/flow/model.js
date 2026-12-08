@@ -8,6 +8,7 @@
    Foydalanuvchi kiritgan qiymat hech qachon jimgina o'chirilmaydi: formulada qolmagan, lekin ma'lumoti bor parametr
    saqlanadi va `unused` ro'yxatida qaytadi (ekranda ogohlantirish + "olib tashlash" — foydalanuvchi qarori).
 ═══════════════════════════════════════════════════════════════ */
+import { outputSettingsIn } from '../../engine/multivariate/lpu.js';
 
 /** Jadval qatorlarining yuqori chegarasi (avvalgi `n` maydonining max qiymati bilan bir xil). */
 export const MAX_ROWS = 100;
@@ -107,35 +108,43 @@ export function fitRows(state, max = MAX_ROWS) {
 }
 
 /**
- * P24: chiqishlar ro'yxatini yangilash va fizik chegarani bitta chiqish ↔ ko'p chiqish o'rtasida ko'chirish
- * (egasi qarori 2026-12-08). Ko'p chiqishli hisobda chegara chiqishga xos (`outputs[j].settings.physicalBounds`),
- * umumiy `settings.physicalBounds` ishlatilmaydi — shuning uchun:
- *   • bitta → ko'p chiqish: umumiy chegara birinchi chiqishga BIR MARTA ko'chadi (faqat birinchi chiqishda chegara bo'lmasa);
- *   • ko'p → bitta chiqish: birinchi chiqish chegarasi umumiy sozlamaga qaytadi;
- *   • ko'p chiqish ichidagi tahrir (formula / birlik): birinchi chiqishning chegarasi saqlanadi.
- * Qiymat o'zgarmaydi va tekshirilmaydi (tekshiruv — dvigatelning physicalBoundsOf). Boshqa chiqish sozlamalariga tegilmaydi.
- * Sof funksiya. @returns {{ patch: object, moved: 'to_output'|'to_settings'|null }}
+ * P24: chiqishlar ro'yxatini yangilash va CHIQISHGA XOS SOZLAMALARNI bitta chiqish ↔ ko'p chiqish o'rtasida ko'chirish
+ * (egasi qarorlari 2026-12-08). Ko'p chiqishli hisobda OUTPUT_SETTINGS (MPE, model turi, nominal, diapazon, CMC, qaror
+ * qoidasi va chegaralari, fizik chegara) chiqishga xos — `outputs[j].settings`; umumiy `settings` dagi shu kalitlar
+ * hisobga kirmaydi. Shuning uchun (barcha kalitlar uchun AYNAN bir xil qoida — yagona mexanizm):
+ *   • bitta → ko'p chiqish: umumiy sozlamadagi qiymatlar birinchi chiqishga BIR MARTA ko'chadi (faqat u yerda qiymat bo'lmasa);
+ *   • ko'p → bitta chiqish: birinchi chiqish sozlamalari umumiy sozlamaga qaytadi;
+ *   • ko'p chiqish ichidagi tahrir (formula / birlik): birinchi chiqish sozlamalari saqlanadi, hech narsa ko'chmaydi.
+ * Qiymatlar o'zgarmaydi va tekshirilmaydi. `decisionPreset` ko'chishi bayonot qoidasini o'zgartirmaydi: `decisionRule`
+ * faqat foydalanuvchi tasdiqlagach yoziladi (P05b) — bu yerda hech qachon yaratilmaydi. "Qiymat bor" ta'rifi — dvigatelda
+ * (outputSettingsIn; `modelKind: 'unknown'` — qiymat emas). Sof funksiya.
+ * @returns {{ patch: object, moved: 'to_output'|'to_settings'|null, keys: string[] }}  keys — ko'chgan sozlamalar (OUTPUT_SETTINGS tartibida)
  */
 export function outputsPatch(state, model, extras) {
   const st = state || {};
   const list = Array.isArray(extras) ? extras : [];
   const prev = Array.isArray(st.outputs) && st.outputs.length > 1 ? st.outputs : null;
-  const copy = v => JSON.parse(JSON.stringify(v));
-  const has = pb => !!pb && typeof pb === 'object' && Object.keys(pb).length > 0;
-  const global = (st.settings || {}).physicalBounds;
-  const own = prev ? ((prev[0] || {}).settings || {}).physicalBounds : undefined;
+  const copy = v => (v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v);
+  const global = { ...(st.settings || {}) };
+  const own = prev && prev[0] && prev[0].settings ? copy(prev[0].settings) : {};
   const first = { formula: (model && model.formula) || '', unit: (model && model.unit) || '' };
-  const without = () => { const s = { ...(st.settings || {}) }; delete s.physicalBounds; return s; };
+  const clear = k => { if (k === 'modelKind') global.modelKind = 'unknown'; else delete global[k]; };
   if (list.length) {
-    if (has(own)) { first.settings = { physicalBounds: copy(own) }; return { patch: { outputs: [first].concat(list) }, moved: null }; }
-    if (!prev && has(global)) {
-      first.settings = { physicalBounds: copy(global) };
-      return { patch: { outputs: [first].concat(list), settings: without() }, moved: 'to_output' };
+    let keys = [];
+    if (!prev) {
+      const has = outputSettingsIn(own);
+      keys = outputSettingsIn(global).filter(k => !has.includes(k));
+      for (const k of keys) { own[k] = copy(global[k]); clear(k); }
     }
-    return { patch: { outputs: [first].concat(list) }, moved: null };
+    if (Object.keys(own).length) first.settings = own;
+    const patch = { outputs: [first].concat(list) };
+    if (keys.length) patch.settings = global;
+    return { patch, moved: keys.length ? 'to_output' : null, keys };
   }
-  if (prev && has(own)) return { patch: { outputs: undefined, settings: { ...(st.settings || {}), physicalBounds: copy(own) } }, moved: 'to_settings' };
-  return { patch: { outputs: undefined }, moved: null };
+  const keys = prev ? outputSettingsIn(own) : [];
+  if (!keys.length) return { patch: { outputs: undefined }, moved: null, keys: [] };
+  for (const k of keys) global[k] = own[k];
+  return { patch: { outputs: undefined, settings: global }, moved: 'to_settings', keys };
 }
 
 /** Yangi (bo'sh) hisob holati — mavzu va til saqlanadi (appState ularni alohida saqlaydi). */
