@@ -206,7 +206,8 @@ test('oshkormas model (JCGM 102 §9.5): (c) → talab qilinadi, lekin MCM YO\'Q 
     assert.equal(panel.hidden, false);
     assert.ok(panel.textContent.includes(w.i18n.t('mcm_warn_unsupported')), lang);
     assert.ok(panel.textContent.includes(w.i18n.t('mcm_unevaluated_a')), lang);
-    assert.match(w.i18n.t('mcm_warn_unsupported'), /JCGM 101:2008 5\.7/);
+    assert.match(w.i18n.t('mcm_warn_unsupported'), /JCGM 101:2008 §5\.7/);
+    for (const k of ['pb_hint', 'rf_draft_reason_mcm_unsupported']) assert.match(w.i18n.t(k), /JCGM 101:2008 §5\.7/, lang + '.' + k);   // egasi qarori 2026-12-08: P24 matnlari "§" bilan
     assert.ok(doc.querySelector('[data-finding="mcm_unsupported"]'), lang);
     assert.equal(doc.querySelector('[data-mcm-run]'), null, 'ishga tushirish tugmasi yo\'q');
     assert.equal(doc.querySelectorAll('.vector-settings [data-pb-row][data-pb-kind="implicit"]').length, 10);
