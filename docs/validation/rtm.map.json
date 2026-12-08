@@ -4791,6 +4791,20 @@
   "status": "verified",
   "note": "sintetik sonlar (qoida / tenglik testi); ichki shablonlar xeshi o'zgarmagan (`validate:templates`)"
  },
+ "REQ-AUD-015": {
+  "code": [
+   "src/ui/flow/model.js::outputsPatch",
+   "src/js/table.js",
+   "src/ui/tpl/outputs.js::setOutputBound",
+   "src/ui/tpl/outputs.js::outputsHTML"
+  ],
+  "tests": [
+   "tests/ui/flow.test.js",
+   "tests/templates/outputs-editor.test.js"
+  ],
+  "status": "verified",
+  "note": "loyiha qoidasi (egasi qarori 2026-12-08) — sintetik sonlar; hisob o'zgarmagan"
+ },
  "REQ-UXF-001": {
   "code": [
    "src/js/app.js",
