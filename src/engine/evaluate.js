@@ -26,7 +26,7 @@ import { evaluateMultivariate, isMultiOutput, MULTIVARIATE_MODE } from './multiv
 import { evaluateImplicit, isImplicit } from './multivariate/implicit.js';
 import { evaluatePT, PT_FORMAT } from './pt/index.js';
 import { evaluateValidation, VALIDATION_FORMAT } from './validation/index.js';
-import { mcmDecision } from './mcm-decision.js';
+import { mcmDecision, physicalBoundsOf } from './mcm-decision.js';
 
 const DEFAULT_NONLIN_THRESHOLD = 0.01; // 1 % (PLAN P03 5-band; laboratoriya sozlamasi)
 
@@ -384,6 +384,9 @@ function evaluateCore(spec) {
   };
   // P20 (MET-01): LPU → MCM avtomatik qaror qoidasi — sonli natijani O'ZGARTIRMAYDI, faqat result.mcm ni qo'shadi.
   // Ref: JCGM 100:2008 §5.1.2 NOTE; JCGM 101:2008 §5.7, §5.8; chegaralar — loyiha qarori (src/engine/mcm-decision.js)
+  // P24: fizik chegara (settings.physicalBounds, Y birligida) — FAQAT (c) shartiga kiradi; y, u_c, U va MCM namunalari qirqilmaydi.
+  const bounds = physicalBoundsOf(settings);
+  if (bounds && bounds.error) return bounds;
   const mcm = mcmDecision({ y, uc, U, nuEff, budget, inputs, secondOrder }, settings);
   return {
     engineVersion: ENGINE_VERSION,
@@ -395,6 +398,7 @@ function evaluateCore(spec) {
     modelKind, nominal: modelKind === 'value' && isFinite(nominal) ? nominal : null, deviation,
     decision, mcm,
     ...(cmcInfo ? { cmcCheck: cmcInfo } : {}),
+    ...(bounds ? { physicalBounds: bounds } : {}),
     ...(isBlank(settings.measurementDate) ? {} : { measurementDate: String(settings.measurementDate) }),
     y, mean: y, uc2, uc, ucNoCorr, uc2FirstOrder: Math.max(0, uc2First),
     corrEffectPct: ucNoCorr > 0 ? (uc - ucNoCorr) / ucNoCorr * 100 : 0,

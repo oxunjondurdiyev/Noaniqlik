@@ -8,6 +8,7 @@
    Foydalanuvchi kiritgan qiymat hech qachon jimgina o'chirilmaydi: formulada qolmagan, lekin ma'lumoti bor parametr
    saqlanadi va `unused` ro'yxatida qaytadi (ekranda ogohlantirish + "olib tashlash" — foydalanuvchi qarori).
 ═══════════════════════════════════════════════════════════════ */
+import { outputSettingsIn } from '../../engine/multivariate/lpu.js';
 
 /** Jadval qatorlarining yuqori chegarasi (avvalgi `n` maydonining max qiymati bilan bir xil). */
 export const MAX_ROWS = 100;
@@ -104,6 +105,46 @@ export function usedRows(state) {
 export function fitRows(state, max = MAX_ROWS) {
   const used = usedRows(state);
   return used >= max ? used : used + 1;
+}
+
+/**
+ * P24: chiqishlar ro'yxatini yangilash va CHIQISHGA XOS SOZLAMALARNI bitta chiqish ↔ ko'p chiqish o'rtasida ko'chirish
+ * (egasi qarorlari 2026-12-08). Ko'p chiqishli hisobda OUTPUT_SETTINGS (MPE, model turi, nominal, diapazon, CMC, qaror
+ * qoidasi va chegaralari, fizik chegara) chiqishga xos — `outputs[j].settings`; umumiy `settings` dagi shu kalitlar
+ * hisobga kirmaydi. Shuning uchun (barcha kalitlar uchun AYNAN bir xil qoida — yagona mexanizm):
+ *   • bitta → ko'p chiqish: umumiy sozlamadagi qiymatlar birinchi chiqishga BIR MARTA ko'chadi (faqat u yerda qiymat bo'lmasa);
+ *   • ko'p → bitta chiqish: birinchi chiqish sozlamalari umumiy sozlamaga qaytadi;
+ *   • ko'p chiqish ichidagi tahrir (formula / birlik): birinchi chiqish sozlamalari saqlanadi, hech narsa ko'chmaydi.
+ * Qiymatlar o'zgarmaydi va tekshirilmaydi. `decisionPreset` ko'chishi bayonot qoidasini o'zgartirmaydi: `decisionRule`
+ * faqat foydalanuvchi tasdiqlagach yoziladi (P05b) — bu yerda hech qachon yaratilmaydi. "Qiymat bor" ta'rifi — dvigatelda
+ * (outputSettingsIn; `modelKind: 'unknown'` — qiymat emas). Sof funksiya.
+ * @returns {{ patch: object, moved: 'to_output'|'to_settings'|null, keys: string[] }}  keys — ko'chgan sozlamalar (OUTPUT_SETTINGS tartibida)
+ */
+export function outputsPatch(state, model, extras) {
+  const st = state || {};
+  const list = Array.isArray(extras) ? extras : [];
+  const prev = Array.isArray(st.outputs) && st.outputs.length > 1 ? st.outputs : null;
+  const copy = v => (v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v);
+  const global = { ...(st.settings || {}) };
+  const own = prev && prev[0] && prev[0].settings ? copy(prev[0].settings) : {};
+  const first = { formula: (model && model.formula) || '', unit: (model && model.unit) || '' };
+  const clear = k => { if (k === 'modelKind') global.modelKind = 'unknown'; else delete global[k]; };
+  if (list.length) {
+    let keys = [];
+    if (!prev) {
+      const has = outputSettingsIn(own);
+      keys = outputSettingsIn(global).filter(k => !has.includes(k));
+      for (const k of keys) { own[k] = copy(global[k]); clear(k); }
+    }
+    if (Object.keys(own).length) first.settings = own;
+    const patch = { outputs: [first].concat(list) };
+    if (keys.length) patch.settings = global;
+    return { patch, moved: keys.length ? 'to_output' : null, keys };
+  }
+  const keys = prev ? outputSettingsIn(own) : [];
+  if (!keys.length) return { patch: { outputs: undefined }, moved: null, keys: [] };
+  for (const k of keys) global[k] = own[k];
+  return { patch: { outputs: undefined, settings: global }, moved: 'to_settings', keys };
 }
 
 /** Yangi (bo'sh) hisob holati — mavzu va til saqlanadi (appState ularni alohida saqlaydi). */

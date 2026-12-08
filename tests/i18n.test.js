@@ -680,8 +680,9 @@ test('P05a: i18n-linter.js oldingi fayllardagi kalitlarni bosib ketmaydi; har bi
     for (const m of code.matchAll(/\bt\('((?:fnd|mk|mark|lab)_[a-z0-9_]+)'\)/g)) if (!m[1].endsWith('_')) need(m[1]);
   }
   assert.deepEqual([...new Set(missing)], []);
-  // matnlardagi o'rinbosarlar: faqat {p}, {s}, {v} (va belgilar uchun {M}, {seed})
-  for (const l of LANGS) for (const k of new Set(mine)) assert.ok(!/\{(?!p\}|s\}|v\}|M\}|seed\})/.test(T[l][k]), `${l}.${k}`);
+  // matnlardagi o'rinbosarlar: faqat {p}, {s}, {v} (va belgilar uchun {M}, {seed}); {o} — sozlama yorliqlari ro'yxati (MV3, P24 —
+  // src/report/findings.js::findingText, yorliqlar os_<kalit>)
+  for (const l of LANGS) for (const k of new Set(mine)) assert.ok(!/\{(?!p\}|s\}|v\}|o\}|M\}|seed\})/.test(T[l][k]), `${l}.${k}`);
 });
 
 /* ── P05b: hisobot shakllari, rekvizitlar, qaror qoidasi matnlari ── */

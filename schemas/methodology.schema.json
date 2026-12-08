@@ -72,7 +72,12 @@
           "symbol": { "$ref": "#/definitions/symbol" },
           "name": { "$ref": "#/definitions/text" },
           "unit": { "type": "string" },
-          "formula": { "type": "string" }
+          "formula": { "type": "string" },
+          "settings": {
+            "$comment": "P24: chiqishga xos sozlama — hozircha faqat fizik chegara (birinchi chiqishniki — settings.physicalBounds).",
+            "type": "object", "additionalProperties": false,
+            "properties": { "physicalBounds": { "$ref": "#/definitions/physicalBounds" } }
+          }
         }
       }
     },
@@ -323,8 +328,14 @@
         "mpe": { "type": ["number", "string"] },
         "range": { "type": ["number", "string"] },
         "cmc": { "type": ["number", "string"] },
+        "physicalBounds": { "$ref": "#/definitions/physicalBounds" },
         "typeA": { "type": "object" }
       }
+    },
+    "physicalBounds": {
+      "description": "P24: o'lchanuvchi Y ning fizik chegarasi, Y birligida (kirish kattaliklariniki emas); ikkalasi ixtiyoriy, lower < upper (validator tekshiradi). Standart qiymat — foydalanuvchi kiritgani ustun; `locked` da `settings` bo'lsa — qulflangan. Hisobga ta'siri faqat LPU → MCM qaror qoidasining (c) sharti (JCGM 101:2008 §5.7); natija qirqilmaydi. Builtin shablonlarda qiymat yo'q.",
+      "type": "object", "additionalProperties": false,
+      "properties": { "lower": { "type": "number" }, "upper": { "type": "number" } }
     },
     "regression": {
       "description": "REGRESSION rejimi (P08): kalibrlash egri chizig'i y = a + b·(x − xRef) [+ c·(x − xRef)² + d·(x − xRef)³]. x va y — inputs[] dagi belgilar. Raqamli maydonlar (kalibrlash nuqtalari, y₀, u) shablonda bo'sh; namunaviy ma'lumot faqat demo: true bilan.",

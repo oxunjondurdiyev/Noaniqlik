@@ -62,5 +62,16 @@
            Bir o'lchovli MCM (wichmann-hill-2006) uchun; eski generator va ko'p o'lchovli MCM da qo'llanmaydi.
            HISOB NATIJALARI O'ZGARMAGAN: 91 ta misol 2.16.0 bilan bit darajasida bir xil (cases-snapshot, ignore'siz);
            `histogram: true` natijasi `histogram` maydonidan tashqari `false` dagi bilan bit darajasida bir xil (test).
+   2.18.0 — P24: fizik chegara va vektor / oshkormas modelda MCM qarori (KL-187). settings.physicalBounds { lower?, upper? }
+           (Y birligida; matn ham; noto'g'ri chegara — xato `bad_physical_bounds`; ko'p chiqishda — outputs[j].settings):
+           natijada `physicalBounds`; linter PB1 `y_outside_bounds` (warning, project-rule). Hisobga ta'siri FAQAT qaror
+           qoidasining (c) sharti — LPU natijasi va MCM namunalari qirqilmaydi. Oshkormas natijada `mcm.unevaluated: ['a']`
+           ((a) baholanmaydi; `required` faqat (b), (c), (d) dan — egasi qarori 2026-12-07); vektor natijada formulada
+           qatnashmagan kirish uchun '(a) c = 0' sababi chiqarilmaydi (egasi qarori 2026-12-07). Yangi: mcmRequired,
+           mcmUnsupported, mcmList, physicalBoundsOf; mcmState — vektor natija va 'unsupported' holati.
+           Linter MV3 `output_settings_ignored` (egasi qarori 2026-12-08): vektor hisobda umumiy sozlamada qolgan
+           OUTPUT_SETTINGS qiymati — warning; `cmc` bo'lsa error. Yangi: outputSettingsIn.
+           SONLAR O'ZGARMAGAN: 91 ta misol `--ignore '(^|\.)mcm(\.|$)'` bilan 2.17.0 ga bit darajasida teng; ignore'siz
+           faqat vektor / oshkormas misollarning `mcm` maydoni farq qiladi (CHANGELOG).
 */
-export const ENGINE_VERSION = '2.17.0';
+export const ENGINE_VERSION = '2.18.0';

@@ -249,6 +249,18 @@ The histogram is not exported to the calculation file (JSON) and does not appear
 
 In the Monte Carlo demonstration of the **Learning lab**, once the animation has finished, the **Compare with the engine histogram** button overlays the histogram computed by the engine on the teaching histogram in a second colour.
 
+### 4.6. Physical bound and the MCM decision
+
+Some quantities have a physical bound: purity cannot exceed 100 %, a concentration cannot be negative. When the result is close to such a bound, the interval y ± U based on a normal or t-distribution may extend beyond it — the GUM result should then be checked by the Monte Carlo method (JCGM 101:2008 §5.7, §5.8).
+
+- On the **Result** screen, in the **Calculation settings** card, there are **Physical bound** fields: a lower and an upper bound. This is the bound of the **measurand Y**, **in the unit of Y** (not of the input quantities). Both are optional; if both are given, the lower bound must be less than the upper bound.
+- If a bound is given and |y − bound| < U, the program requires a Monte Carlo check and starts it automatically. Until the check has been performed, the report is marked "DRAFT".
+- The bound affects **only this decision**: y, u_c, U and k do not change; neither the result nor the Monte Carlo samples are truncated at the bound.
+- If y lies outside the bound, a warning is shown — check the entered bound and the data.
+- The report contains one line: "Physical bound: [lower; upper] — JCGM 101:2008 §5.7". The bound is written to the calculation file (JSON).
+- A template may provide a default bound; the value you enter takes precedence. If an approved template locks the settings, the field cannot be changed.
+- It does not apply to regression, top-down or the special modes.
+
 ## 5. Multi-output and implicit models (JCGM 102:2011)
 
 ### 5.1. Several output quantities
@@ -258,6 +270,7 @@ In the **Measurement model** box, **Add an output formula** adds a second and fu
 - The U of each output is separate, obtained with that output's own univariate rule.
 - Joint coverage is given only through the **Coverage region**: an ellipse or ellipsoid (k_p) and a rectangular region (k_q) — JCGM 102:2011 §6.5. For two outputs a drawing of the ellipse is shown.
 - The result and the calculation path of a single-output calculation are unchanged.
+- The MCM decision (section 4.6) is made separately for each output; the **Physical bound** is also entered separately for each output (when a second output is added to a single-output calculation, the bound, MPE, CMC and decision rule already entered move to the first output, and move back when you return to a single output; a notification is shown). If Monte Carlo is required for any output, the multivariate Monte Carlo method starts automatically and its state is shown in the badge above the result; until it has been performed, the report is marked "DRAFT".
 - A multivariate Monte Carlo method is also available (JCGM 102:2011 §7). For two outputs the Monte Carlo result also gives the **Smallest coverage region (approximation)**.
 
 ### 5.2. Implicit model
@@ -266,7 +279,7 @@ A model of the form h(Y, X) = 0 (JCGM 102:2011 §6.3) is supported, but for now 
 
 ### 5.3. Limitations
 
-- There is no Monte Carlo method for an implicit model: the program does not silently linearise, it reports an error.
+- There is no Monte Carlo method for an implicit model: the program does not silently linearise, it reports an error. If the MCM decision (section 4.6) requires Monte Carlo for such a model, the result screen shows the state "MCM required — not available for implicit models" and the report is marked "DRAFT" (it is not blocked); the non-linearity condition is not evaluated for this model — the report says so.
 - The smallest coverage region is available for two outputs only.
 - With several outputs and several calibration points there is no single k; joint coverage is given separately for each point.
 - The linter threshold for output correlation (|r| > 0.5) is awaiting the owner's confirmation.

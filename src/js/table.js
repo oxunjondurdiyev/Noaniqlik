@@ -81,8 +81,18 @@ const Table = (() => {
     const o = state && Array.isArray(state.outputs) ? state.outputs : [];
     return o.length > 1 ? o.slice(1) : [];
   }
+  /* P24 (egasi qarorlari 2026-12-08): chiqishga xos sozlamalar (OUTPUT_SETTINGS — MPE, CMC, qaror qoidasi, fizik chegara …)
+     bitta chiqish ↔ ko'p chiqish o'rtasida ko'chadi — sof qoida src/ui/flow/model.js::outputsPatch da; ko'chganda BITTA
+     bildirishnoma, ko'chgan sozlamalar ro'yxati bilan (jimgina emas). */
   function outputsPatch(model, extras) {
-    return { outputs: extras.length ? [{ formula: model.formula || '', unit: model.unit || '' }].concat(extras) : undefined };
+    const F = Flow();
+    if (!F || !F.outputsPatch) return { outputs: extras.length ? [{ formula: model.formula || '', unit: model.unit || '' }].concat(extras) : undefined };
+    const { patch, moved, keys } = F.outputsPatch(appState.get(), model, extras);
+    if (moved && window.showToast) {
+      const names = keys.map(k => i18n.t('os_' + k)).join(', ');
+      window.showToast(i18n.t(moved === 'to_output' ? 'os_moved_to_output' : 'os_moved_to_settings').replace('{o}', names), 'info', 8000);
+    }
+    return patch;
   }
 
   function renderModelBox(force) {

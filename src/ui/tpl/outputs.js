@@ -58,17 +58,64 @@ export function setOutputField(tpl, n, field, value, lang = 'uz') {
   return t;
 }
 
-/** Jadval HTML'i. @param {{t:Function, esc:Function, lang?:string}} ctx  @param {boolean} locked  bo'lim qulflangan (APPROVED) */
-export function outputsHTML(tpl, ctx, locked) {
+/**
+ * Jadval HTML'i. Har chiqish qatorida ikki chegara maydoni (P24, egasi qarori 2026-12-08) — asosiy sozlamadagi kabi.
+ * @param {{t:Function, esc:Function, lang?:string}} ctx
+ * @param {boolean} locked        `outputs` bo'limi qulflangan (APPROVED)
+ * @param {boolean} [boundsLocked] chegara maydonlari qulflangan (`settings` yoki `outputs` bo'limi qulflangan)
+ */
+export function outputsHTML(tpl, ctx, locked, boundsLocked) {
   const { t, esc } = ctx, lang = ctx.lang || 'uz';
   const dis = locked ? ' disabled' : '';
+  const bdis = locked || boundsLocked ? ' disabled' : '';
   const list = tpl.outputs || [];
+  const bval = v => (v === undefined || v === null ? '' : String(v));
+  const bound = (o, n, side) => `<td><input type="text" inputmode="decimal" class="mono" data-ed-out-bound="${side}" data-n="${n}" aria-label="${esc(t(side === 'lower' ? 'pb_lower' : 'pb_upper'))} — ${esc(o.symbol || '')}" value="${esc(bval(((o.settings || {}).physicalBounds || {})[side]))}"${bdis} autocomplete="off" /></td>`;
   const cell = (o, n, f, cls) => `<td><input type="text" data-ed-out="${n}" data-ed-out-field="${f}"${cls ? ` class="${cls}"` : ''} value="${esc(f === 'name' ? ((o.name || {})[lang] || (o.name || {}).uz || '') : (o[f] || ''))}"${dis} autocomplete="off" /></td>`;
   return `<div class="tpl-ed-sub" data-ed-outputs="${list.length}">${esc(t('ed_outputs'))}</div>
     <p class="text-xs text-muted">${esc(t('ed_outputs_hint'))}</p>
-    ${list.length ? `<table class="data-table tpl-ed-outputs"><thead><tr><th>${esc(t('ed_symbol'))}</th><th>${esc(t('unit_ph'))}</th><th>${esc(t('ed_output_formula'))}</th><th>${esc(t('ed_name'))}</th><th></th></tr></thead><tbody>
-      ${list.map((o, n) => `<tr data-ed-out-row="${n}">${cell(o, n, 'symbol', 'mono')}${cell(o, n, 'unit')}${cell(o, n, 'formula', 'mono')}${cell(o, n, 'name')}
+    ${list.length ? `<table class="data-table tpl-ed-outputs"><thead><tr><th>${esc(t('ed_symbol'))}</th><th>${esc(t('unit_ph'))}</th><th>${esc(t('ed_output_formula'))}</th><th>${esc(t('ed_name'))}</th><th>${esc(t('pb_lower'))}</th><th>${esc(t('pb_upper'))}</th><th></th></tr></thead><tbody>
+      ${list.map((o, n) => `<tr data-ed-out-row="${n}">${cell(o, n, 'symbol', 'mono')}${cell(o, n, 'unit')}${cell(o, n, 'formula', 'mono')}${cell(o, n, 'name')}${bound(o, n, 'lower')}${bound(o, n, 'upper')}
         <td><button type="button" class="btn btn-ghost btn-sm" data-ed="del-output" data-n="${n}"${dis} title="${esc(t('ed_output_del'))}">×</button></td></tr>`).join('')}
     </tbody></table>` : ''}
     <button type="button" class="btn btn-outline btn-sm" data-ed="add-output"${locked || list.length >= MAX_OUTPUTS ? ' disabled' : ''}>${esc(t('ed_output_add'))}</button>`;
+}
+
+/* ── P24: fizik chegara (settings.physicalBounds) — shablon muharriridagi ikki maydon ──────────────
+   O'lchanuvchi Y ning fizik chegarasi (Y birligida); ikkalasi ixtiyoriy. Bo'sh — kalit olib tashlanadi (ikkalasi bo'sh —
+   `physicalBounds` ham). Son bo'lmagan matn AYNAN yoziladi — sxema tekshiruvi (checkTemplate) xatoni ko'rsatadi.
+   Qo'shimcha chiqishlarning chegarasi (outputs[j].settings.physicalBounds) — chiqishlar jadvalida (setOutputBound).
+   Tekshiruv bu yerda YO'Q: yagona joy — dvigatelning physicalBoundsOf (checkTemplate orqali). Sof funksiyalar. */
+function putBound(holder, side, value) {
+  const raw = String(value === null || value === undefined ? '' : value).trim();
+  const settings = { ...(holder.settings || {}) };
+  const pb = { ...(settings.physicalBounds || {}) };
+  if (!raw) delete pb[side];
+  else { const n = Number(raw.replace(',', '.')); pb[side] = isFinite(n) ? n : raw; }
+  if (Object.keys(pb).length) settings.physicalBounds = pb; else delete settings.physicalBounds;
+  if (Object.keys(settings).length) holder.settings = settings; else delete holder.settings;
+}
+export function setBound(tpl, side, value) {
+  const t = clone(tpl);
+  if (side !== 'lower' && side !== 'upper') return t;
+  putBound(t, side, value);
+  return t;
+}
+/** n-chi qo'shimcha chiqishning chegarasi → outputs[n].settings.physicalBounds (bo'sh — kalit olib tashlanadi). */
+export function setOutputBound(tpl, n, side, value) {
+  const t = clone(tpl);
+  const o = (t.outputs || [])[n];
+  if (!o || (side !== 'lower' && side !== 'upper')) return t;
+  putBound(o, side, value);
+  return t;
+}
+/** @param {boolean} locked  `settings` bo'limi qulflangan (APPROVED shablonda `locked` ro'yxatida) */
+export function boundsHTML(tpl, ctx, locked) {
+  const { t, esc } = ctx;
+  const pb = (tpl.settings && tpl.settings.physicalBounds) || {};
+  const val = v => (v === undefined || v === null ? '' : String(v));
+  const inp = side => `<label>${esc(t(side === 'lower' ? 'pb_lower' : 'pb_upper'))}<input type="text" inputmode="decimal" class="mono" data-ed-bound="${side}" value="${esc(val(pb[side]))}"${locked ? ' disabled' : ''} autocomplete="off" /></label>`;
+  return `<div class="tpl-ed-sub" data-ed-bounds="1">${esc(t('pb_title'))}</div>
+    <p class="text-xs text-muted">${esc(t('pb_hint'))} ${esc(t('ed_bounds_hint'))}</p>
+    <div class="tpl-ed-row">${inp('lower')}${inp('upper')}</div>`;
 }
