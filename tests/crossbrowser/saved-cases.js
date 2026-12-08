@@ -19,12 +19,15 @@ const VARIANTS = [{ theme: 'dark', lang: 'uz' }, { theme: 'light', lang: 'en' }]
 const XSS = 'Zichlik <script>window.__svXss=1</script>';
 const OPEN = [['Regressiya', 'tab-regression'], ['Top-down', 'tab-topdown'], ['Sifatli', 'tab-special'], ['Vektor', 'tab-results'], ['Zichlik', 'tab-results']];
 
-async function dialogSave(page, name, choice) {
+async function dialogSave(page, scope, name, choice) {
   await page.waitForSelector('#saved-dialog:not([hidden])');
   if (name !== null) await page.fill('#saved-dialog-input', name);
   if (choice) await page.check(`#saved-dialog input[value="${choice}"]`);
+  const before = await page.evaluate(sc => (window.UCSaved.link(sc) || {}).id || '', scope);
   await page.click('#saved-dialog-ok');
   await page.waitForSelector('#saved-dialog', { state: 'hidden' });
+  // saqlash asinxron: muharrir yangi versiyaga bog'languncha kutiladi (aks holda test ilovadan o'zib ketadi)
+  await page.waitForFunction(([sc, id]) => { const l = window.UCSaved.link(sc); return !!l && l.id !== id; }, [scope, before], { timeout: 15000 });
 }
 const count = page => page.evaluate(async () => (await window.UCTemplates.listCalculations()).length);
 const waitCount = (page, n) => page.waitForFunction(async k => (await window.UCTemplates.listCalculations()).length === k, n, { timeout: 15000 });
@@ -44,9 +47,11 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
     await page.route('**/*', route => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
     page.on('pageerror', e => errors.push('pageerror: ' + (e && e.message || e)));
     csp.onConsole(page, errors);
+    let step = 'boshlanish';
     const shot = async (file, what) => { await page.screenshot({ path: path.join(out, `${name}-saved-${tag}-${file}.png`) }); await csp.check(what, page); };
     try {
       /* ── U-01: toza profil ── */
+      step = 'U-01: toza profil';
       await page.goto(server.url + '/index.html', { waitUntil: 'load' });
       await page.click('#btn-home-start');
       await page.reload({ waitUntil: 'load' });
@@ -71,6 +76,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await shot('empty', 'bo\'sh holat');
 
       /* ── Besh rejimdan yozuv ── */
+      step = 'Besh rejimdan yozuv';
       await RESULT_CASES[0].load(page);
       await showResults(page);
       if (await count(page) !== 0) bad('Q-26a: "Hisoblash" o\'zi yozuv yaratdi');
@@ -86,21 +92,23 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await page.waitForSelector('#saved-dialog', { state: 'hidden' });
       if (await count(page) !== 0) bad('Esc dan keyin yozuv saqlandi');
       await page.evaluate(() => { window.UCSaved.save('gum'); });
-      await dialogSave(page, XSS);
+      await dialogSave(page, 'gum', XSS);
       await waitCount(page, 1);
+      step = 'ikkinchi versiya';
       // o'zgarish → qayta saqlash = shu ishning 2-versiyasi
       await page.evaluate(() => { const st = window.appState.get(); const p = st.params[0]; const m = { ...st.measurements }; m[p] = [...m[p]]; m[p][0] = String(Number(m[p][0]) + 0.001); window.appState.set({ measurements: m }); window.UCShell.goStep('typeb'); window.TypeB.calculate(); });
       await page.waitForFunction(() => window.UCSaved.dirty('gum') && !!window.appState.get('combined'));
       await page.evaluate(() => { window.UCSaved.save('gum'); });
-      await dialogSave(page, null);
+      await dialogSave(page, 'gum', null);
       await waitCount(page, 2);
 
+      step = 'vektor';
       await page.evaluate(() => window.App.newCalculation());
       await page.waitForSelector('#tab-model.active');
       await VECTOR_CASE.load(page);
       await showResults(page);
       await page.evaluate(() => { window.UCSaved.save('gum'); });
-      await dialogSave(page, 'Vektor');
+      await dialogSave(page, 'gum', 'Vektor');
       await waitCount(page, 3);
 
       await page.evaluate(() => { window.UCShell.go('regression');
@@ -108,23 +116,24 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
         window.UCRegression.setState({ method: 'WLS', unitX: 'N·m', unitY: 'N·m', rows: pts.map(([x, y, uy]) => ({ x: String(x), ux: '', y: String(y), uy: String(uy) })), y0: '0.4', uy0: '0.005', uncertaintyMethod: 'gum-consistent', evaluation: { mode: 'inverse', x0: '', ux0: '' } });
         window.UCRegression.calculate(); });
       await page.click('[data-saved-act="save"][data-saved-scope="regression"]');
-      await dialogSave(page, 'Regressiya');
+      await dialogSave(page, 'regression', 'Regressiya');
       await waitCount(page, 4);
 
       await page.evaluate(() => { window.UCShell.go('topdown');
         window.UCTopDown.setState({ step: 1, basis: 'sR', rwSources: [], bias: 'none', scale: 'absolute', unit: '% m/m', empirical: true, covers: [], sR: '0,29', sr: '', additional: [{ name: 'T', category: 'temperature', u: '0,05' }] });
         window.UCTopDown.calculate(); });
       await page.click('[data-saved-act="save"][data-saved-scope="topdown"]');
-      await dialogSave(page, 'Top-down');
+      await dialogSave(page, 'topdown', 'Top-down');
       await waitCount(page, 5);
 
       await page.evaluate(() => { window.UCShell.go('special'); const s = window.UCSpecial.getState();
         window.UCSpecial.setState({ ...s, mode: 'qualitative', qlTp: '90', qlFn: '10', qlFp: '5', qlTn: '95' }); window.UCSpecial.calculate(); });
       await page.click('[data-saved-act="save"][data-saved-scope="special"]');
-      await dialogSave(page, 'Sifatli');
+      await dialogSave(page, 'special', 'Sifatli');
       await waitCount(page, 6);
 
       /* ── Ekran: uch o'lcham ── */
+      step = 'Ekran: uch o\'lcham';
       for (const [w, h] of SIZES) {
         await page.setViewportSize({ width: w, height: h });
         await page.evaluate(() => { window.UCShell.go('saved'); window.scrollTo(0, 0); });
@@ -159,6 +168,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await page.setViewportSize({ width: 1440, height: 900 });
 
       /* ── Qidiruv, filtr, versiyalar ── */
+      step = 'Qidiruv, filtr, versiyalar';
       await page.fill('#sv-search', 'regressiya');
       await page.waitForFunction(() => document.querySelectorAll('#sv-list [data-sv-row]').length === 1);
       await page.fill('#sv-search', '');
@@ -172,6 +182,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await page.waitForFunction(() => document.querySelectorAll('#sv-list [data-sv-row]').length === 5);
 
       /* ── Ochish: har rejim o'z ekranida; o'zgarish yo'q — tasdiq so'ralmaydi ── */
+      step = 'Ochish: har rejim o\'z ekranida; o\'zgar';
       for (const [title, tab] of OPEN) {
         await page.evaluate(() => window.UCShell.go('saved'));
         await page.waitForSelector('#tab-saved.active #sv-list [data-sv-row]');
@@ -193,6 +204,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await shot('opened', 'ochilgan hisob');
 
       /* ── Boshqa dvigatel versiyasida saqlangan yozuv: natija qayta hisoblanadi va bu ko'rsatiladi ── */
+      step = 'Boshqa dvigatel versiyasida saqlangan yo';
       await page.evaluate(async () => {
         const db = await window.UCTemplates.store();
         const r = (await db.list('calculations')).find(x => x.title === 'Regressiya');
@@ -210,6 +222,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await shot('engine-note', 'dvigatel izohi');
 
       /* ── Bosh sahifa: barcha rejimlar, ish bo'yicha bitta qator, "Hammasi" ── */
+      step = 'Bosh sahifa: barcha rejimlar, ish bo\'yi';
       await page.evaluate(() => window.App.showScreen('dash'));
       await page.waitForSelector('#dash-screen [data-home-session]');
       const home = await page.evaluate(() => ({ n: document.querySelectorAll('#dash-screen [data-home-session]').length, all: !!document.querySelector('#dash-screen [data-home-all]'), text: document.getElementById('dash-screen').innerText }));
@@ -220,7 +233,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await page.waitForSelector('#tab-saved.active #sv-list [data-sv-row]');
       rows.push({ screen: 'saved-open', size: '1440x900', theme, lang, tap: 0, contrast: 0, overflow: false });
     } catch (e) {
-      bad(String(e && e.message || e).split('\n')[0]);
+      bad(`[${step}] ` + String(e && e.message || e).split('\n')[0]);
     }
     await csp.check('oxiri', page);
     if (errors.length) bad([...new Set(errors)].slice(0, 4).join(' | '));
