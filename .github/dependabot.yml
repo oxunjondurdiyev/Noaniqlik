@@ -1,0 +1,10 @@
+# P29a: GitHub Actions `uses:` havolalari to'liq commit SHA bilan qotirilgan (izohda versiya — `# v4.4.0`).
+# Dependabot haftada bir marta yangi versiyaga PR ochadi (SHA va izohni birga yangilaydi); birlashtirish — egasi qarori bilan.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
