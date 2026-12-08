@@ -29,7 +29,7 @@ export const REPRODUCE_REL_LIMIT = 1e-14;        // egasi qarori B (2026-11-19, 
 export const CALC_FORMAT = 'uc-calc/1';
 export const APP_NAME = 'UncertaintyCalc';
 export const MAX_JSON_BYTES = 5 * 1024 * 1024;   // import chegarasi (5 MB)
-const MODES = ['GUM', 'REGRESSION', 'TOP_DOWN', 'SAMPLING', 'QUALITATIVE', 'MICRO', 'MEDICAL', 'MULTIVARIATE'];   // 'MULTIVARIATE' — P07 (vektor natija)
+export const MODES = Object.freeze(['GUM', 'REGRESSION', 'TOP_DOWN', 'SAMPLING', 'QUALITATIVE', 'MICRO', 'MEDICAL', 'MULTIVARIATE']);   // 'MULTIVARIATE' — P07 (vektor natija)
 const FORBIDDEN_KEYS = ['__proto__', 'constructor', 'prototype'];
 
 export function modeOfResult(result) {
