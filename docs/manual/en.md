@@ -271,6 +271,7 @@ In the **Measurement model** box, **Add an output formula** adds a second and fu
 - Joint coverage is given only through the **Coverage region**: an ellipse or ellipsoid (k_p) and a rectangular region (k_q) — JCGM 102:2011 §6.5. For two outputs a drawing of the ellipse is shown.
 - The result and the calculation path of a single-output calculation are unchanged.
 - The MCM decision (section 4.6) is made separately for each output; the **Physical bound** is also entered separately for each output (when a second output is added to a single-output calculation, the bound, MPE, CMC and decision rule already entered move to the first output, and move back when you return to a single output; a notification is shown). If Monte Carlo is required for any output, the multivariate Monte Carlo method starts automatically and its state is shown in the badge above the result; until it has been performed, the report is marked "DRAFT".
+- **Per-output settings.** In a calculation with several outputs the settings of the **Type B** step show an **Output quantity** selector: the model type, MPE, span, CMC (including the CMC table from the registry), decision rule and limits are entered for the selected output — separately for each one. In the result and the report every output has its own **Conformity assessment** block; the decision rule is confirmed for each output separately. If an output-specific value is left in the common settings (an older calculation opened from a file), the check results show a warning; if a CMC is left there — an error.
 - A multivariate Monte Carlo method is also available (JCGM 102:2011 §7). For two outputs the Monte Carlo result also gives the **Smallest coverage region (approximation)**.
 
 ### 5.2. Implicit model
@@ -311,6 +312,8 @@ On the **Regression** tab, the x and y values are entered in the **Calibration p
 | Polynomial of degree 2 and 3 | unverified |
 
 When an unverified method is used, the report carries a mark.
+
+**Using a regression result in a GUM calculation.** To take an inverse-evaluation result (x₀ and u(x₀)) as an input quantity, save the regression calculation with **Save…**, then on the **Type B** step of the GUM calculation choose **More → Take from regression…**: pick the saved calculation and the input quantity and, if needed, enter another y₀ for the same line. The value of the input quantity becomes x₀ and its source u(x₀) (normal distribution, k = 1, ν from the regression); u(x₀) already includes u(y₀) — do not enter repeatability separately (a warning appears if you do). This is a **copy**: if the saved regression changes later, the GUM calculation does not change; editing the value or the source by hand breaks the link. When two inputs are taken from the same line, the covariance between them is suggested and is added only when you press **Apply the covariance**; its formula is a project derivation and is marked "(unverified)" in the report. Straight line and inverse evaluation only.
 
 ### 6.1. Example: thermometer calibration
 

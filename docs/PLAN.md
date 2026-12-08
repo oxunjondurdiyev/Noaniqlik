@@ -239,11 +239,23 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P20** | Audit (21.11.2026) bo'yicha P0 tuzatishlar — pastda | **bajarildi (2026-11-21)** |
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | **bajarildi (2026-12-07, ENGINE 2.16.0)** — LPU bilan solishtirish ko'rinishi; Table A1.3, A2.3, A3.3 bilan verified |
 | **P24** | Fizik chegara (`physicalBounds`) kiritish maydoni; ko'p chiqishli va oshkormas modelda MCM qarori (KL-187) | **bajarildi (2026-12-07, ENGINE 2.18.0)** — natija ekranidagi maydonlar, vektor hisobda avtomatik MCM va QORALAMA sharti, oshkormas modelda `mcm_unsupported`; shablonda ixtiyoriy chegara; `docs/RISKS.md` R-30 |
+| **P27a** | Ko'p chiqishli hisobda chiqishga xos sozlamalar interfeysi (MPE, qaror qoidasi, CMC jadvali); regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish (A oqimi) | **bajarildi (2026-12-08, ENGINE 2.19.0)** — pastda |
+| **P27b** | Oshkormas model uchun Monte-Karlo (KL-187 qoldig'i); oshkormas modelda bir nechta noma'lum uchun chiqishga xos sozlamalar | rejalashtirilgan |
+| **P27c** | ISO 11352:2025 Annex A | rejalashtirilgan |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
 | **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
 | **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0), P22-3 (2026-11-30), P22-7 (2026-11-30), P22-4 (2026-12-01), P22-5 (2026-12-01), P22-6a (2026-12-02), P22-6b (2026-12-03) bajarildi |
 
 Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16) endi **P21** deb o'qiladi. P16b (MCM gistogrammasi) va `'unsafe-inline'` xavfsizlik PR'i — raqamsiz, avvalgidek.
+
+## P27a — Chiqishga xos sozlamalar va regressiyadan x₀ ± u(x₀) (A oqimi)
+
+**Bajarildi (2026-12-08, ENGINE 2.19.0; mavjud natijalar o'zgarmagan — `cases-snapshot --compare` `--ignore` siz 91 / 91).** Egasi qarorlari (2026-12-08): **Q-27a** — CMC jadvali chiqishga xos; **Q-27b** — bitta egri chiziqdan olingan ikki x₀ ning korrelyatsiyasi hisoblanadi va taklif qilinadi, foydalanuvchi tasdiqlaydi, "(unverified — loyiha hosilasi)"; **Q-27c** — regressiya natijasi nusxa sifatida, faqat teskari baholash.
+
+- **A qism:** B tur qadamidagi sozlamalar formasida chiqish tanlovi (`#sel-settings-output`) — maydonlar `outputs[j].settings` ga (`src/ui/flow/model.js::settingsPatch` / `settingsView` — yagona mexanizm); qaror qoidasi tasdig'i va model turi savoli har chiqish uchun (`report.js::vectorChoosers`); hisobotda har chiqishning muvofiqlik bloki (`sections.js::mvConformity`); `OUTPUT_SETTINGS` ga `cmcRows`, `cmcX`, `cmcRow`; `results[j].cmcCheck`; MV3 — CMC kalitlarida error.
+- **B qism:** `src/engine/regression/link.js` (`x0Link`, `x0Covariance`), `src/ui/reglink/` ("Ko'proq" → "Regressiyadan olish…"), `typeB[].regression` nusxa yozuvi, linter RG1 / RG2, hisobot satri (`report/lab.js`), `uc-calc/1` da saqlanadi.
+- **Testlar:** `tests/engine/p27a.test.js`, `tests/ui/{outputs-settings,reglink}.test.js`, `tests/report/p27a.test.js`, `tests/io/reglink.test.js`, `test:screens --only=p27a` (`tests/crossbrowser/p27a-cases.js`; CI da Firefox va WebKit ham). Talablar REQ-MVR-034, 035; REQ-REG-022, 023; REQ-LNT-018.
+- **Qoldiq (`docs/RISKS.md` R-30, R-34):** oshkormas modelda bir nechta noma'lum uchun chiqishga xos sozlamalar interfeysi (P27b); x₀ kovariatsiyasi formulasi — manba misolisiz (unverified); RG1 da takrorlanuvchanlik manbasini aniqlash — nom bo'yicha (egasi tasdig'ini kutadi); polinom uchun x₀ kartasi; regressiyaga jonli bog'lanish — qilinmaydi (Q-27c).
 
 ## P28 — Ichki shablonlarni tasdiqlash paketi (B oqimi)
 

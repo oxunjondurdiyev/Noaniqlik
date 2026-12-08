@@ -271,6 +271,7 @@ Ba'zi kattaliklar fizik chegaraga ega: tozalik 100 % dan oshmaydi, konsentratsiy
 - Birgalikdagi qamrov faqat **Qamrov sohasi** orqali beriladi: ellips yoki ellipsoid (k_p) va to'g'ri burchakli soha (k_q) — JCGM 102:2011 §6.5. Ikki chiqishda ellips chizmasi ko'rsatiladi.
 - Bitta chiqishli hisobning natijasi va hisob yo'li o'zgarmagan.
 - MCM qarori (4.6-band) har bir chiqish uchun alohida chiqariladi; **Fizik chegara** ham har chiqish uchun alohida kiritiladi (bitta chiqishli hisobga ikkinchi chiqish qo'shilganda kiritilgan chegara, MPE, CMC va qaror qoidasi birinchi chiqishga ko'chadi, bitta chiqishga qaytilganda — qaytadi; bu haqda bildirishnoma chiqadi). Biror chiqishda Monte-Karlo talab qilinsa, ko'p o'lchovli Monte-Karlo avtomatik boshlanadi va holati natija ustidagi nishonda ko'rsatiladi; bajarilmagan bo'lsa, hisobot "QORALAMA" belgisi bilan chiqadi.
+- **Chiqishga xos sozlamalar.** Ko'p chiqishli hisobda **B tur** qadamidagi sozlamalarda **Chiqish kattaligi** tanlovi paydo bo'ladi: model turi, MPE, diapazon, CMC (jumladan reestrdagi CMC jadvali), qaror qoidasi va chegaralar tanlangan chiqish uchun kiritiladi — har bir chiqish uchun alohida. Natija va hisobotda har chiqish o'z **Muvofiqlikni baholash** bloki bilan chiqadi; qaror qoidasi har chiqish uchun alohida tasdiqlanadi. Umumiy sozlamada chiqishga xos qiymat qolgan bo'lsa (fayldan ochilgan eski hisob), tekshiruv natijalarida ogohlantirish chiqadi; CMC qolgan bo'lsa — xato.
 - Ko'p o'lchovli Monte-Karlo ham bor (JCGM 102:2011 §7). Ikki chiqishda Monte-Karlo natijasidan **Eng kichik qamrov sohasi (yaqinlashuv)** ham ko'rsatiladi.
 
 ### 5.2. Oshkor bo'lmagan model
@@ -311,6 +312,8 @@ Chiqishlar umumiy X3 kirishi tufayli korrelyatsiyalangan.
 | 2- va 3-darajali polinom | unverified |
 
 Tasdiqlanmagan usul ishlatilsa, hisobotda belgi chiqadi.
+
+**Regressiya natijasini GUM hisobida ishlatish.** Teskari baholash natijasini (x₀ va u(x₀)) kirish kattaligi sifatida olish uchun regressiya hisobini **Saqlash…** orqali saqlang, so'ng GUM hisobining **B tur** qadamida **Ko'proq → Regressiyadan olish…** ni tanlang: saqlangan hisob va kirish kattaligi tanlanadi, kerak bo'lsa shu egri chiziq uchun boshqa y₀ kiritiladi. Kirish kattaligining qiymati x₀ ga, uning manbasi u(x₀) ga (normal taqsimot, k = 1, ν — regressiyadan) teng bo'ladi; u(x₀) u(y₀) ni o'z ichiga oladi — takrorlanuvchanlikni alohida kiritmang (kiritilsa, ogohlantirish chiqadi). Bu **nusxa**: saqlangan regressiya keyin o'zgarsa, GUM hisobi o'zgarmaydi; qiymat yoki manba qo'lda o'zgartirilsa, bog'lanish uziladi. Bitta egri chiziqdan ikki kirish olinsa, ular orasidagi kovariatsiya taklif qilinadi va faqat **Kovariatsiyani qo'llash** bosilganda qo'shiladi; uning formulasi — loyiha hosilasi, hisobotda "(unverified)" belgisi bilan chiqadi. Faqat to'g'ri chiziq va teskari baholash uchun.
 
 ### 6.1. Misol: termometr kalibrlash
 
