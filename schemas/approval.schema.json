@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "uc-approval/1",
+  "title": "Ichki (builtin) shablonni tasdiqlash yozuvi",
+  "description": "templates/approvals/<templateId>.json — EGASI to'ldiradi (P28, egasi qarori 2026-12-08). Yozuvni scripts/approve-template.js tekshiradi va shablonga mavjud transition() orqali qo'llaydi. SHAXSIY MA'LUMOT YOZILMAYDI: `role` — login yoki lavozim, F.I.Sh. EMAS; `note` va javob matnlarida ism, telefon, email, STIR bo'lmasin (CLAUDE.md). Nashr yillari va bandlarni faqat egasi kiritadi.",
+  "type": "object",
+  "required": ["schemaVersion", "templateId", "templateVersion", "templateHash", "standards", "openQuestions", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": "uc-approval/1" },
+    "templateId": { "type": "string", "minLength": 1, "description": "Shablon ID (fayl nomi bilan bir xil: templates/approvals/<templateId>.json)" },
+    "templateVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Yozuv tegishli bo'lgan shablon versiyasi" },
+    "templateHash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Skript ishga tushirilayotgan paytdagi shablon faylining RFC 8785 → SHA-256 xeshi (docs/templates/approval/<id>.md dan). Mos kelmasa yozuv rad etiladi. Bir qadam qo'llangach shablon (va xesh) o'zgaradi — keyingi qadam uchun xesh paketdan yangilanadi." },
+    "uutInput": { "type": "string", "minLength": 1, "description": "\"Qaysi kirish — kalibrlanayotgan asbob?\" savoliga javob: kirish belgisi yoki \"@none\" (sinov / to'g'ridan-to'g'ri o'lchash). Soha CALIBRATION bo'lib, shablonda MPE / `specification` belgili manba bo'lsa — majburiy (src/templates/mpe.js). Shablonga YOZILMAYDI." },
+    "standards": {
+      "type": "array",
+      "description": "Egasi tasdiqlagan standartlar. `code` shablondagi shifr bilan mos kelsa — nashr va band o'sha yozuvga qo'yiladi (variantlardagi nusxalariga ham); mos kelmasa — shablonning `standards[]` iga qo'shiladi.",
+      "items": {
+        "type": "object",
+        "required": ["code", "edition"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "edition": { "type": "string", "minLength": 1, "description": "Nashr (yil) — faqat egasi kiritadi" },
+          "clause": { "type": "string", "minLength": 1, "description": "Band / formula / jadval raqami" }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "description": "Shablondagi ochiq savollarga javoblar. Javob shablonning `sourceNote` iga ko'chiriladi, savol `openQuestions` dan olinadi.",
+      "items": {
+        "type": "object",
+        "required": ["id", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^Q\\d+$" },
+          "answer": {
+            "type": "object",
+            "required": ["uz", "ru", "en"],
+            "additionalProperties": false,
+            "properties": {
+              "uz": { "type": "string", "minLength": 1 },
+              "ru": { "type": "string", "minLength": 1 },
+              "en": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "verifiedCase": { "type": "string", "minLength": 1, "description": "APPROVED uchun majburiy: shu shablonga scripts/lib/template-cases.js da bog'langan, `status: \"verified\"` misol ID si (tests/cases/**; SP-04 uchun — tests/fixtures/iso20914/)" },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["to", "role", "date", "note", "checklist"],
+        "additionalProperties": false,
+        "properties": {
+          "to": { "enum": ["REVIEWED", "APPROVED"] },
+          "role": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^@]+$", "description": "LOGIN YOKI LAVOZIM — F.I.Sh., telefon, email EMAS. Shablon tarixiga (`history[].by`) yoziladi. Tekshiruvchi va tasdiqlovchi roli bir xil bo'lishi mumkin emas (Q-28a)." },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Sana (YYYY-MM-DD) — `history[].at`" },
+          "note": { "type": "string", "minLength": 10, "description": "Sabab / izoh (shaxsiy ma'lumotsiz) — `history[].note`" },
+          "checklist": {
+            "type": "object",
+            "description": "docs/templates/APPROVAL_CHECKLIST.md bandlari: REVIEWED — C1.*, APPROVED — C2.*, C3.*, C4.*. Har band: true | false | \"n/a\". `false` — rad.",
+            "patternProperties": { "^C\\d+\\.\\d+$": { "enum": [true, false, "n/a"] } },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}

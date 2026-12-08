@@ -5,6 +5,7 @@ Shablon — bitta o'lchash yoki sinov metodikasining JSON tavsifi: o'lchash mode
 - Sxema: [`schemas/methodology.schema.json`](../schemas/methodology.schema.json) (format `uc-template/1`).
 - Ichki shablonlar: [`templates/builtin/`](../templates/builtin/) (ro'yxat — `index.json`).
 - 1-to'lqin spetsifikatsiyasi: [`docs/templates/WAVE1_SPEC.md`](templates/WAVE1_SPEC.md); tasdiqlash tartibi: [`docs/templates/APPROVAL_CHECKLIST.md`](templates/APPROVAL_CHECKLIST.md).
+- Ichki shablonlarni tasdiqlash paketlari (P28): [`docs/templates/approval/README.md`](templates/approval/README.md) — avtomatik (`node scripts/approval-packet.js --write`); oqim "paket → yozuv (`templates/approvals/<id>.json`, `uc-approval/1`) → `node scripts/approve-template.js <id>`" — [APPROVAL_CHECKLIST §5](templates/APPROVAL_CHECKLIST.md). Tasdiqni faqat egasi qo'yadi.
 
 ## 1. Asosiy qoidalar
 

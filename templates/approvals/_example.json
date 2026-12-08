@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "uc-approval/1",
+  "templateId": "EXAMPLE-00",
+  "templateVersion": "0.1.0",
+  "templateHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "uutInput": "@none",
+  "standards": [
+    { "code": "STANDART-SHIFRI", "edition": "YYYY", "clause": "band raqami" }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q1",
+      "answer": {
+        "uz": "Namuna javob (egasi yozadi).",
+        "ru": "Пример ответа (пишет владелец).",
+        "en": "Sample answer (written by the owner)."
+      }
+    }
+  ],
+  "verifiedCase": "misol-id",
+  "steps": [
+    {
+      "to": "REVIEWED",
+      "role": "tekshiruvchi-lavozimi",
+      "date": "2026-01-01",
+      "note": "Namuna: standart nashri bilan solishtirildi.",
+      "checklist": { "C1.1": true, "C1.2": true, "C1.3": "n/a", "C1.4": true, "C1.5": true, "C1.6": true, "C1.7": "n/a", "C1.8": true }
+    },
+    {
+      "to": "APPROVED",
+      "role": "tasdiqlovchi-lavozimi",
+      "date": "2026-01-02",
+      "note": "Namuna: real hisob bilan solishtirildi.",
+      "checklist": { "C2.1": true, "C2.2": true, "C2.3": true, "C2.4": "n/a", "C3.1": true, "C3.2": true, "C3.3": true, "C4.1": true, "C4.2": true, "C4.3": true }
+    }
+  ]
+}
