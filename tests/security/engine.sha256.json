@@ -1,6 +1,6 @@
 {
-  "sha256": "ad5b11c2467259868152af31ece9c24c49d314950475c9d5617bdf1ef5f56ff8",
-  "engineVersion": "2.18.0",
-  "files": 118,
+  "sha256": "cefeec9b70d72ae39a07c9676418bba356aa7105d677524c79a3b39db5844ed4",
+  "engineVersion": "2.19.0",
+  "files": 121,
   "ref": "src/engine/ + src/report/ (P03: dvigatel ajratildi; P08: regression/; P09: topdown/; P10: maxsus rejimlar; P05a: linter/)"
 }
