@@ -8,11 +8,11 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 435 |
-| Kamida bitta testga bog'langan | 421 |
-| ✅ verified | 366 |
+| Talablar | 440 |
+| Kamida bitta testga bog'langan | 426 |
+| ✅ verified | 370 |
 | ⚠️ verified (farq bilan) | 6 |
-| ❔ unverified | 25 |
+| ❔ unverified | 26 |
 | ⏳ pending | 32 |
 | ✋ manual | 6 |
 | Testsiz (faqat aniq belgi bilan: unverified / pending / manual) | 14 |
@@ -148,6 +148,8 @@
 | REQ-MVR-031 | Ko'p chiqish + ko'p nuqta: yagona k yo'q; U_j — o'z k_j bilan; birgalikda — faqat k_p (§6.5) | `src/report/summary.js::vectorSummaryRows` | `tests/ui/multivariate.test.js` | ✅ verified | (egasi qarori 2026-11-19); real brauzerda ko'rilmagan |
 | REQ-MVR-032 | Mavjud natijalar o'zgarmagan (P07b) | `src/engine/evaluate.js::evaluate`; `src/engine/montecarlo.js::monteCarlo` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
 | REQ-MVR-033 | Oshkormas model uchun MCM; eng kichik soha m > 2; nuqtalar orasidagi birgalikdagi soha | — | — | ⏳ pending | ❌ qilinmagan (R-24) |
+| REQ-MVR-034 | Ko'p chiqishli hisobda chiqishga xos sozlamalar interfeysi: sozlamalar formasida chiqish tanlovi; maydon tanlangan chiqishning `outputs[j].settings` iga yoziladi (yagona mexanizm — `settingsPatch`); bitta chiqishli hisobda forma va holat avvalgidek; qaror qoidasi tasdig'i va muvofiqlik bloki — har chiqish uchun alohida | `src/ui/flow/model.js::settingsPatch`; `src/ui/flow/model.js::settingsView`; `src/js/typeB.js`; `src/js/report.js`; `src/report/sections.js` | `tests/ui/outputs-settings.test.js`; `tests/report/p27a.test.js`; `tests/io/reglink.test.js` | ✅ verified | — |
+| REQ-MVR-035 | CMC jadvali chiqishga xos (`cmcRows`, `cmcX`, `cmcRow` — `OUTPUT_SETTINGS`; egasi qarori Q-27a, ILAC P14:09/2020 §5.5): `results[j].cmcCheck`; `below_cmc` chiqish nomi bilan; umumiy sozlamada qolsa — MV3 error; mavjud vektor misollarda MV3 / `below_cmc` yo'q | `src/engine/multivariate/lpu.js`; `src/engine/linter/rules/mv03-output-settings-ignored.js` | `tests/engine/p27a.test.js`; `tests/ui/outputs-settings.test.js` | ✅ verified | — |
 
 ## REG — Regressiya va kalibrlash egri chiziqlari (P08)
 
@@ -174,6 +176,8 @@
 | REQ-REG-019 | `chi2_failed` (§10.2 NOTE 4), `x0_extrapolation` (loyiha qoidasi), `b_zero` (§10.2 NOTE 3 — aniq xato) | `src/engine/regression/evaluation.js::evaluateAt`; `src/engine/regression/index.js::evaluateRegression` | `tests/engine/regression-x0.test.js`; `tests/ui/regression.test.js`; `tests/i18n.test.js` | ✅ verified | — |
 | REQ-REG-020 | x–y regressiya, GUM ga mos kovariatsiya (`uncertaintyMethod: 'gum-consistent'`; ISO 28037:2026 §7.2.1, Annex F): E.3.2 — u(a) = 11,7272; u(b) = 12,1996; u(a, b) = −142,8465; r = −0,9985; maydon yo'q ≡ `'ts2010-approx'` (avvalgi natija o'zgarmagan); `ill_conditioned` | `src/engine/regression/gdr.js::fitGdr` | `tests/engine/regression-iso28037-clause7.test.js`; `tests/engine/regression-iso28037.test.js` | ✅ verified | — |
 | REQ-REG-021 | Regressiya ekrani va hisoboti: natija kartasi x₀ = (… ± U) (k, P, ν), rejim tanlovi, kovariatsiya usuli; eski saqlangan hisobda bo'lim bo'sh, xato yo'q; uch tilda | `src/ui/regression/app.js::migrateState`; `src/report/sections.js` | `tests/ui/regression-app.test.js`; `tests/ui/regression.test.js` | ✅ verified | — |
+| REQ-REG-022 | Regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish — NUSXA (egasi qarori Q-27c; faqat teskari baholash): qiymat = x₀, B tur manbasi normal, k = 1, yarim kenglik = u(x₀), ν = `evaluation.nu`; `typeB[].regression` nusxa yozuvi (shaxsiy ma'lumotsiz); x₀ va u(x₀) bit darajasida (QUAM:2012 A5 egri chizig'i); qo'lda o'zgartirilsa bog'lanish uziladi; `uc-calc/1` nusxani saqlaydi | `src/engine/regression/link.js::x0Link`; `src/ui/reglink/model.js`; `src/ui/reglink/app.js`; `src/report/lab.js::regressionSources` | `tests/engine/p27a.test.js`; `tests/ui/reglink.test.js`; `tests/io/reglink.test.js`; `tests/report/p27a.test.js` | ✅ verified | — |
+| REQ-REG-023 | Bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (`x0Covariance`; egasi qarori Q-27b — taklif qilinadi, foydalanuvchi tasdiqlaydi; loyiha hosilasi — unverified): mustaqil qo'lda hisob va Monte-Karlo tekshiruvi | `src/engine/regression/link.js::x0Covariance`; `src/ui/reglink/model.js::sharedPairs` | `tests/engine/p27a.test.js`; `tests/ui/reglink.test.js` | ❔ unverified | loyiha hosilasi — manba misoli yo'q (egasi qarori Q-27b: "(unverified)" belgisi bilan) |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 
@@ -267,6 +271,7 @@
 | REQ-LNT-015 | Barcha topilmalar bosma hisobotda; "RASMIY EMAS"; U = 0 / U < CMC belgisi yoki bloklash; ν qoidasi, MC seed va M, BETA (RISKS R-05) | `src/report/findings.js`; `src/js/report.js` | `tests/ui/findings.test.js` | ✅ verified | — |
 | REQ-LNT-016 | Matnlar uch tilda; i18n'dan tashqari matn yo'q (RISKS R-13) | `src/js/i18n-linter.js`; `src/js/i18n-admin.js` | `tests/i18n.test.js`; `tests/tools/hardcoded-text.js` | ✅ verified | — |
 | REQ-LNT-017 | Mavjud natijalar o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
+| REQ-LNT-018 | RG1 `regression_double_count` (warning; regressiyadan olingan kirishda A tur kuzatuvlari yoki takrorlanuvchanlik manbasi; hissa olib tashlanmaydi), RG2 `regression_shared_curve` (warning) / `regression_corr_unverified` (info) — ijobiy va salbiy holat; uch tilda | `src/engine/linter/rules/rg01-regression-double-count.js`; `src/engine/linter/rules/rg02-regression-shared-curve.js` | `tests/engine/p27a.test.js` | ✅ verified | — |
 
 ## RIO — Import / eksport, hisobot shakllari, qaror qoidasi (P05b)
 
