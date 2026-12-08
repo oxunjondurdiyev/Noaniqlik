@@ -767,11 +767,9 @@ Manba: ISO/TS 20914:2019 (E), 1-nashr. Litsenziyali nusxa egasida; PDF repoga jo
 **U-01 yechimi va chekka holat:** ilova toza profilda yaratgan holat `stateOrigin: 'app'` belgisi bilan — ko'chirilmaydi. P26 gacha ilovani ochgan, lekin ombor hech qachon ochilmagan (migratsiya ishlamagan) profilda belgi yo'q: holat avvalgidek bir marta ko'chiriladi — ma'lumot yo'qolmasligi soxta yozuv xavfidan ustun qo'yilgan. Avval yaratilib qolgan soxta yozuvlar avtomatik o'chirilmaydi (haqiqiy hisobdan ishonchli ajratib bo'lmaydi) — foydalanuvchi "Saqlangan hisoblar" ekranida o'chiradi.
 
 **Qoldiq:**
-- muharrir ↔ saqlangan ish bog'lanishi (`uc_saved_link_v1`) faqat shu brauzerda; boshqa oynada ochilgan bir ish ikki marta "yangi versiya" sifatida saqlanishi mumkin (versiyalar yo'qolmaydi, raqamlar ketma-ket);
+- muharrir ↔ saqlangan ish bog'lanishi (`uc_saved_link_v1`) faqat shu brauzerda — loyiha qoidasiga mos (ma'lumot brauzerda; egasi tasdiqladi 2026-12-08; qo'llanma §11.6 da yozilgan);
 - eski (`calc-state/v2`) yozuvlarda "o'zgartirilgan" sana yo'q — yaratilgan sana ko'rsatiladi; ular joriy dvigatelda qayta hisoblanib eksport qilinadi;
-- versiyalarni solishtirish (farq ko'rinishi) yo'q; ro'yxat 100 tadan sahifalanadi (5000 ta ishda ekran ≈ 0,65 s — o'lchov CHANGELOG da);
-- `test:screens --only=saved` CI da faqat Chromium (to'liq yugurish tarkibida); Firefox / WebKit qadami ish oqimi fayliga qo'shilmagan (P29a oqimi shu faylni o'zgartirmoqda) — birlashtirilgach qo'shiladi;
-- qo'llanma (`docs/manual/`, uch til) "Saqlangan hisoblar" ekrani bo'yicha yangilanmagan;
+- versiyalarni solishtirish (farq ko'rinishi) yo'q — bu bosqichda qilinmaydi, keyinroq (egasi qarori 2026-12-08); ro'yxat 100 tadan sahifalanadi (5000 ta ishda ekran ≈ 0,65 s — o'lchov CHANGELOG da);
 - Firebase bilan sinxronlash, ulashish — qilinmaydi (egasi qarorisiz).
 
 ### R-33. Standartlar yangilanishi: qarorlar va qoldiq (O) — P23 (2026-11-29, ENGINE 2.13.0)
