@@ -245,6 +245,14 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 
 Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16) endi **P21** deb o'qiladi. P16b (MCM gistogrammasi) va `'unsafe-inline'` xavfsizlik PR'i — raqamsiz, avvalgidek.
 
+## P29a — Ishga tushirish infratuzilmasi: jonli sayt tutun-testi, qaytarish, reliz (B oqimi)
+
+**Bajarildi (2026-12-08; hisob o'zgarmagan, `ENGINE_VERSION` o'zgarmagan).** Egasi qarori (2026-12-08): A oqimi (P24 → P26 → P27) bilan parallel — `src/`, sahifalar, CSP ga tegilmaydi; kirish rejimi `open-test` qoladi.
+
+- `tests/crossbrowser/live.js` — jonli sayt tutun-testi (faqat o'qish; `npm run test:live`); `deploy.yml` → `smoke` job (deploy'dan keyin, uch brauzer, `--expect-sha`); qaytarish — `workflow_dispatch` kirishi `ref`; `release.yml` + `scripts/release-notes.js` (faqat qo'lda); action'lar commit SHA bilan + Dependabot; `docs/DEPLOY.md` §4.1, §5, §7, §9; REQ-DEP-001…010.
+- **Egasi bajaradi:** Pages manbasi → "GitHub Actions", `PAGES_DEPLOY = actions`; birinchi deploy'dan keyin `smoke`; birinchi reliz; Safari / haqiqiy telefon (R-29); Firestore qoidalari konsol bilan solishtiruvi.
+- **Keyin:** P29b — band yozuvini "§" ga bir xillashtirish (alohida, oxirida).
+
 ## P20 — Audit (21.11.2026) bo'yicha P0 tuzatishlar
 
 > **Holat: bajarildi (2026-11-21, ENGINE_VERSION 2.11.0 — sonli natijalar o'zgarmagan; 91 snapshot bit darajasida bir xil, yangi `mcm` maydonidan tashqari).** Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)" (egasining hujjati) va egasi qarorlari (2026-11-21). Topshiriqda "P18 (M9) tugagandan keyin" deyilgan — P18 repoda yo'qligi sababli P20 P16 (`e460e89`) ustida bajarildi; P18 birlashtirilganda `src/engine/evaluate.js`, `CHANGELOG.md` va `ENGINE_VERSION` da ziddiyat bo'lishi mumkin (R-30).
