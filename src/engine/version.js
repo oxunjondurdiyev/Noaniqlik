@@ -69,6 +69,8 @@
            ((a) baholanmaydi; `required` faqat (b), (c), (d) dan — egasi qarori 2026-12-07); vektor natijada formulada
            qatnashmagan kirish uchun '(a) c = 0' sababi chiqarilmaydi (egasi qarori 2026-12-07). Yangi: mcmRequired,
            mcmUnsupported, mcmList, physicalBoundsOf; mcmState — vektor natija va 'unsupported' holati.
+           Linter MV3 `output_settings_ignored` (egasi qarori 2026-12-08): vektor hisobda umumiy sozlamada qolgan
+           OUTPUT_SETTINGS qiymati — warning; `cmc` bo'lsa error. Yangi: outputSettingsIn.
            SONLAR O'ZGARMAGAN: 91 ta misol `--ignore '(^|\.)mcm(\.|$)'` bilan 2.17.0 ga bit darajasida teng; ignore'siz
            faqat vektor / oshkormas misollarning `mcm` maydoni farq qiladi (CHANGELOG).
 */

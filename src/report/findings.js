@@ -31,10 +31,13 @@ function fill(text, f, sep) {
  */
 export function findingText(f, t, sep) {
   const get = key => { const v = t(key); return v === key ? '' : v; };
+  // {o} — sozlamalar ro'yxati (MV3: f.settings — kalitlar; yorliq `os_<kalit>`, bo'lmasa kalitning o'zi). Son emas — sep qo'llanmaydi.
+  const names = Array.isArray(f.settings) ? f.settings.map(k => get('os_' + k) || k).join(', ') : '';
+  const put = text => fill(text, f, sep).replace(/\{o\}/g, names);
   return {
-    what: fill(get('w_' + f.code) || f.code, f, sep),
-    why: fill(get('why_' + f.code), f, sep),
-    fix: fill(get('fix_' + f.code), f, sep),
+    what: put(get('w_' + f.code) || f.code),
+    why: put(get('why_' + f.code)),
+    fix: put(get('fix_' + f.code)),
   };
 }
 

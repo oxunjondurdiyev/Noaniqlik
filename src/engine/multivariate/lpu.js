@@ -20,6 +20,22 @@ export const MULTIVARIATE_MODE = 'MULTIVARIATE';
 /** Chiqishga xos sozlamalar (umumiy sozlamalardan olib tashlanadi; outputs[j].settings orqali beriladi) */
 export const OUTPUT_SETTINGS = Object.freeze(['mpe', 'modelKind', 'nominal', 'range', 'cmc', 'decisionRule', 'guardR', 'decisionStatement', 'tolLower', 'tolUpper', 'agreement', 'decisionPreset', 'physicalBounds']);
 
+/**
+ * Sozlamalar obyektida OUTPUT_SETTINGS dan QIYMATI BOR kalitlar (OUTPUT_SETTINGS tartibida). Yagona ta'rif — ko'chirish
+ * (src/ui/flow/model.js::outputsPatch) va linter MV3 shundan foydalanadi (egasi qarori 2026-12-08).
+ * "Qiymat yo'q": undefined / null / bo'sh matn / bo'sh obyekt; `modelKind: 'unknown'` — standart holat (qiymat emas).
+ */
+export function outputSettingsIn(settings) {
+  const s = settings || {};
+  return OUTPUT_SETTINGS.filter(k => {
+    const v = s[k];
+    if (v === undefined || v === null || v === false) return false;
+    if (typeof v === 'string') return k === 'modelKind' ? (v === 'error' || v === 'value') : v.trim() !== '';
+    if (typeof v === 'object') return Object.keys(v).length > 0;
+    return true;
+  });
+}
+
 /** Holatda bir nechta chiqish bormi */
 export const isMultiOutput = state => !!state && Array.isArray(state.outputs) && state.outputs.length > 1;
 

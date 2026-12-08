@@ -15,7 +15,7 @@ export {
 } from './montecarlo.js';
 export { monteCarloLegacy } from './mc/legacy.js';
 // P07: vektor chiqish (JCGM 102:2011) — LPU, qamrov sohasi, ko'p o'lchovli Monte-Karlo
-export { evaluateMultivariate, isMultiOutput, singleState, MULTIVARIATE_MODE, OUTPUT_SETTINGS } from './multivariate/lpu.js';
+export { evaluateMultivariate, isMultiOutput, singleState, MULTIVARIATE_MODE, OUTPUT_SETTINGS, outputSettingsIn } from './multivariate/lpu.js';
 export { evaluateImplicit, isImplicit, newtonSolve, luSolve, annexB, IMPLICIT_DEFAULTS, IMPLICIT_ERRORS, SINGULAR_PIVOT } from './multivariate/implicit.js';
 export { gaussianRegion, ellipsoidFactor, rectangleFactor, ellipseOf, smallestRegion, SINGULAR_RATIO, SMALLEST_MESH } from './multivariate/region.js';
 export { createMultivariateMonteCarlo, MIN_BLOCKS as MC_MIN_BLOCKS, maxTrialsFor } from './multivariate/montecarlo.js';
