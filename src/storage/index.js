@@ -7,7 +7,12 @@ export { LocalAdapter, DB_NAME, DB_VERSION } from './local-adapter.js';
 export { RemoteAdapter, REMOTE_ENDPOINTS } from './remote-adapter.js';
 export { makeEntry, verifyChain, GENESIS } from './audit.js';
 export { canonicalize, sha256Hex, hashOf, canonicalizeJcs, jcsHash, portable, fromPortable } from './canonical.js';
-export { migrateLegacy, migrateSchema, upgradeCalcState, CALC_STATE_SCHEMA, SCHEMA_KEY, LEGACY_KEY, BACKUP_KEY, MIGRATION_KEY, LEGACY_CALC_ID } from './migrate.js';
+export { migrateLegacy, migrateSchema, upgradeCalcState, CALC_STATE_SCHEMA, SCHEMA_KEY, LEGACY_KEY, BACKUP_KEY, MIGRATION_KEY, LEGACY_CALC_ID, STATE_ORIGIN } from './migrate.js';
+// P26: saqlangan hisoblar — ish (seriya) va versiyalar
+export {
+  CALC_STORE, CALC_DOC_RECORD, CALC_STATE_RECORD, CALC_MODES, TITLE_MAX, CHECK_VALUES, cleanTitle, modeOfRecord, summaryOfDoc, upgradeCalcRecord, viewOfRecord,
+  listCalcSeries, saveCalcRevision, renameCalcSeries, removeCalcRevision, removeCalcSeries, copyCalcRecord,
+} from './calculations.js';
 export { acceptFinding, revokeAcceptance, acceptancesFromAudit, cleanRole, ACCEPT_ACTION, REVOKE_ACTION, ACCEPT_ENTITY, MIN_COMMENT, ACCEPTABLE_SEVERITIES } from './acceptance.js';
 export { exportAll, importAll, inspectExport, EXPORT_FORMAT } from './export.js';
 export {
