@@ -12,7 +12,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const doc = new JSDOM(read('index.html')).window.document;
 const DICT = (() => {
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
-  return dom.window.eval(['i18n.js', 'i18n-ext.js', 'i18n-templates.js', 'i18n-report.js', 'i18n-admin.js', 'i18n-shell.js', 'i18n-advisor.js', 'i18n-access.js'].map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
+  return dom.window.eval(['i18n.js', 'i18n-ext.js', 'i18n-templates.js', 'i18n-report.js', 'i18n-admin.js', 'i18n-shell.js', 'i18n-advisor.js', 'i18n-access.js', 'i18n-saved.js'].map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
 })();
 const keysIn = root => [...root.querySelectorAll('[data-i18n], [data-i18n-ph], [data-i18n-title], [data-i18n-aria]')]
   .flatMap(el => ['i18n', 'i18nPh', 'i18nTitle', 'i18nAria'].map(k => el.dataset[k]).filter(Boolean));
@@ -105,7 +105,14 @@ test('model: so\'nggi sessiyalar — yangilari oldinda, chegaralangan, buzuq yoz
   const rec = (id, at, extra = {}) => ({ id, createdAt: at, engineVersion: '2.10.0', state: { n: 6, params: ['m', 'V'], model: { formula: 'ρ = m / V', unit: 'g/cm³' }, measurements: { m: [1, 2, 3, 4, 5, ''], V: [2, 2, 2, '', '', ''] }, typeB: [] }, result: { y: 0.5, U: 0.1, engineVersion: '2.10.0' }, ...extra });
   const rows = M.recentSessions([rec('a', '2026-11-01T10:00:00.000Z'), null, { id: 'x' }, rec('b', '2026-11-03T08:30:00.000Z', { templateRef: { id: 'legacy-density', version: '1.0.0' }, copyOf: 'a' }), rec('c', '2026-11-02T00:00:00.000Z')]);
   assert.deepEqual(rows.map(r => r.id), ['b', 'c', 'a']);
-  assert.deepEqual(rows[0], { id: 'b', formula: 'ρ = m / V', params: ['m', 'V'], n: 5 /* to'ldirilgan qatorlar — bo'sh oxirgi qator sanalmaydi (P22-1) */, template: 'legacy-density v1.0.0', engineVersion: '2.10.0', createdAt: '2026-11-03T08:30:00.000Z', copy: true });
+  // P26: bir ish — bitta qator (oxirgi versiya); eski yozuv — alohida ish, nomsiz, GUM
+  assert.deepEqual(rows[0], { id: 'b', seriesId: 'b', title: null, mode: 'GUM', formula: 'ρ = m / V', params: ['m', 'V'], template: 'legacy-density v1.0.0', engineVersion: '2.10.0', createdAt: '2026-11-03T08:30:00.000Z', stamp: '2026-11-03T08:30:00.000Z', versions: 1, copy: true });
+  // versiyalar bitta qatorga yig'iladi; saralash — o'zgartirilgan sana (updatedAt ?? createdAt); barcha rejimlar
+  const doc = mode => ({ format: 'uc-calc/1', mode, input: { rows: [] }, result: { y: 0.5 }, hash: 'h', engineVersion: '2.18.0' });
+  const v = (id, rev, at, mode = 'REGRESSION') => ({ id, format: 'calc-doc/1', schema: 4, seriesId: 's1', revision: rev, title: 'Kalibrlash egri chizig\'i', mode, createdAt: at, updatedAt: at, doc: doc(mode) });
+  const mixed = M.recentSessions([rec('a', '2026-11-01T10:00:00.000Z'), v('s1', 1, '2026-10-01T00:00:00.000Z'), v('s1b', 2, '2026-12-01T00:00:00.000Z')]);
+  assert.deepEqual(mixed.map(r => [r.id, r.seriesId, r.versions, r.mode, r.title]), [['s1b', 's1', 2, 'REGRESSION', 'Kalibrlash egri chizig\'i'], ['a', 'a', 1, 'GUM', null]]);
+  assert.equal(M.sessionTitle(mixed[0]), 'Kalibrlash egri chizig\'i');
   assert.ok(!JSON.stringify(rows).includes('0.5'), 'y / U ro\'yxatda yo\'q (yaxlitlash faqat hisobot qatlamida)');
   assert.equal(M.recentSessions(Array.from({ length: 20 }, (_, i) => rec('r' + i, `2026-11-${String(i + 1).padStart(2, '0')}T00:00:00.000Z`))).length, M.RECENT_LIMIT);
   assert.deepEqual(M.recentSessions(undefined), []);

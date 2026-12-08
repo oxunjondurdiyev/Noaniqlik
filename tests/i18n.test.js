@@ -36,6 +36,7 @@ const I18N_FILES = [
   'src/js/i18n-advisor.js', // P22-2: menyu (9 band) va usul maslahatchisi
   'src/js/i18n-explain.js', // P22-7: deterministik "Tushuntirish" va manba taklifi (AI'siz)
   'src/js/i18n-access.js', // kirish rejimi (ochiq test rejimi belgisi; 2026-11-24)
+  'src/js/i18n-saved.js',   // P26: saqlangan hisoblar ekrani, dialoglar, versiyalar
   'src/js/i18n-legal.js',   // faqat privacy.html / terms.html da yuklanadi (P20)
 ];
 

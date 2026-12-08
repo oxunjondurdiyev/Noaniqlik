@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
    HOME/MODEL.JS — "Bosh sahifa" ning sof modeli (DOM yo'q — Node'da test qilinadi).
-   So'nggi sessiyalar — IndexedDB `calculations` omboridagi yozuvlardan (src/ui/tpl/app.js::saveCalculation).
+   So'nggi sessiyalar — IndexedDB `calculations` omboridagi yozuvlardan (P26: src/storage/calculations.js — ish / versiya).
    Bu yerda HISOB YO'Q va natija raqamlari ko'rsatilmaydi (yaxlitlash — faqat hisobot qatlamida): faqat tavsif.
 ═══════════════════════════════════════════════════════════════ */
 
-import { usedRows } from '../flow/model.js';
+import { listCalcSeries } from '../../storage/calculations.js';
 import { METHODS, methodForSuggestion } from '../method/model.js';
 import { suggestMethod, DATA_KINDS } from '../../engine/method-advisor.js';
 import { STD_ISO_11352, STD_NORDTEST, STD_ISO_21748 } from '../../engine/topdown/standards.js';
@@ -14,35 +14,28 @@ import { PT_LIMITS_REF } from '../../engine/pt/index.js';
 export const RECENT_LIMIT = 8;
 
 /**
+ * P26: bir ish — bitta qator (oxirgi versiya); barcha rejimlar; saralash — o'zgartirilgan sana (`updatedAt ?? createdAt`).
  * @param {Array<object>} records `calculations` yozuvlari
  * @param {number} [limit]
- * @returns {{id:string, formula:string, params:string[], n:number|null, template:string|null, engineVersion:string, createdAt:string, copy:boolean}[]}
+ * @returns {{id:string, seriesId:string, title:string|null, mode:string|null, formula:string, params:string[], template:string|null,
+ *            engineVersion:string, createdAt:string, stamp:string, versions:number, copy:boolean}[]}
  *          yangilari oldinda; buzuq yozuvlar tashlanadi
  */
 export function recentSessions(records, limit = RECENT_LIMIT) {
-  return (Array.isArray(records) ? records : [])
-    .filter(r => r && typeof r.id === 'string' && r.state && typeof r.state === 'object')
-    .map(r => {
-      const st = r.state;
-      const tr = r.templateRef && typeof r.templateRef.id === 'string' ? `${r.templateRef.id} v${r.templateRef.version || ''}`.trim() : null;
-      return {
-        id: r.id,
-        formula: String((st.model && st.model.formula) || '').trim(),
-        params: Array.isArray(st.params) ? st.params.map(String) : [],
-        n: usedRows(st) || null,          // P22-1: kiritilgan kuzatuv qatorlari (jadvaldagi bo'sh oxirgi qator sanalmaydi)
-        template: tr,
-        engineVersion: String(r.engineVersion || (r.result && r.result.engineVersion) || ''),
-        createdAt: typeof r.createdAt === 'string' ? r.createdAt : '',
-        copy: typeof r.copyOf === 'string',
-      };
-    })
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
-    .slice(0, limit);
+  return listCalcSeries(records).slice(0, limit).map(s => {
+    const v = s.latest;
+    return {
+      id: v.id, seriesId: s.seriesId, title: s.title, mode: v.mode,
+      formula: v.formula, params: v.params,
+      template: v.templateId ? `${v.templateId} v${v.templateVersion}`.trim() : null,
+      engineVersion: v.engineVersion, createdAt: v.createdAt, stamp: s.stamp, versions: s.count, copy: v.copy,
+    };
+  });
 }
 
 /** Yozuv sarlavhasi: formula, bo'lmasa kirish kattaliklari ro'yxati */
 export function sessionTitle(row) {
-  return row.formula || row.params.join(', ') || row.id;
+  return row.title || row.formula || row.params.join(', ') || row.id;
 }
 
 /** ISO vaqt → 'YYYY-MM-DD HH:MM' (mahalliy vaqt zonasisiz — yozuvdagi UTC; til va joyga bog'liq emas) */

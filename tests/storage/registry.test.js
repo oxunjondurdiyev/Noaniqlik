@@ -92,7 +92,7 @@ test('ro\'yxat tur bo\'yicha; reestr hisobga ID va versiya bilan bog\'lanadi; re
   assert.equal((await S.getRegistry(db, 'std:t1')).version, 2);
 });
 
-test('migratsiya 2 → 3: qo\'lda kiritilgan B tur manbalari o\'zgarishsiz (reestrga bog\'lanmagan), ma\'lumot yo\'qolmaydi, audit izi bor, idempotent', async () => {
+test('migratsiya 2 → 3 (P26 dan → 4): qo\'lda kiritilgan B tur manbalari o\'zgarishsiz (reestrga bog\'lanmagan), ma\'lumot yo\'qolmaydi, audit izi bor, idempotent', async () => {
   const db = await fresh();
   const raw = fs.readFileSync(path.join(__dirname, 'fixtures', fs.readdirSync(path.join(__dirname, 'fixtures')).filter(f => f.endsWith('.json'))[0]), 'utf8');
   const old = JSON.parse(raw);
@@ -101,11 +101,11 @@ test('migratsiya 2 → 3: qo\'lda kiritilgan B tur manbalari o\'zgarishsiz (rees
   await db.save('calculations', { id: 'old-0', format: 'calc-state/v2', state: old });                       // sxema raqamisiz (P04)
   await db.save('calculations', { id: 'raw-1', format: 'raw', raw: '{buzilgan' });
   const r = await S.migrateSchema(db, { at: '2026-11-18T00:00:00.000Z' });
-  assert.deepEqual([r.status, r.from, r.to, r.changed], ['migrated', null, 3, 2]);
-  assert.equal(S.CALC_STATE_SCHEMA, 3);
+  assert.deepEqual([r.status, r.from, r.to, r.changed], ['migrated', null, 4, 2]);
+  assert.equal(S.CALC_STATE_SCHEMA, 4);                                                // P26: 3 → 4 (ish / versiya maydonlari; mazmun o'zgarmaydi)
   for (const id of ['old-1', 'old-0']) {
     const rec = await db.get('calculations', id);
-    assert.equal(rec.schema, 3);
+    assert.equal(rec.schema, 4);
     assert.deepEqual(rec.state.typeB, old.typeB, id);                                   // aynan o'sha manbalar
     assert.ok(rec.state.typeB.every(c => !('registry' in c) && !('drift' in c)));
     assert.deepEqual(rec.state.measurements, old.measurements);
@@ -115,7 +115,7 @@ test('migratsiya 2 → 3: qo\'lda kiritilgan B tur manbalari o\'zgarishsiz (rees
   const mig = (await db.listAudit()).filter(e => e.action === 'migrate');
   assert.equal(mig.length, 3);                                                          // 2 hisob + belgi
   assert.equal(mig[0].before.schema === 2 || mig[0].before.schema === undefined, true);  // oldingi qiymat auditda
-  assert.deepEqual((await db.get('meta', S.SCHEMA_KEY)).calcState, 3);
+  assert.deepEqual((await db.get('meta', S.SCHEMA_KEY)).calcState, 4);
   const again = await S.migrateSchema(db);
   assert.deepEqual([again.status, again.changed], ['already', 0]);
   assert.equal((await db.listAudit()).filter(e => e.action === 'migrate').length, 3);

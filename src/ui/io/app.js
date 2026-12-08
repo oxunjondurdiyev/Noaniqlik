@@ -519,6 +519,44 @@ function editorHasData(tab) {
   return true;
 }
 
+/* P26: saqlangan hisobni ochish — fayldan ochish bilan AYNAN bir yo'l (xesh tekshiruvi → muharrirga yuklash; natija joriy
+   dvigatelda qayta hisoblanadi). Oyna ko'rsatilmaydi: tasdiq (saqlanmagan o'zgarish) — src/ui/saved/app.js da.
+   @returns {Promise<{ok:true, tab:string, sameEngine:boolean} | {ok:false, reason:string}>} */
+async function openDoc(doc) {
+  let parsed;
+  try { parsed = await parseCalcDoc(JSON.stringify(doc)); } catch (_) { return { ok: false, reason: 'bad_format' }; }
+  if (!parsed.ok) return { ok: false, reason: parsed.reason };
+  const tab = TAB_OF_MODE[parsed.doc.mode] || 'gum';
+  let done = false;
+  try { done = loadIntoEditor(parsed, tab); } catch (_) { done = false; }
+  return done ? { ok: true, tab, sameEngine: parsed.doc.engineVersion === window.Calc.ENGINE_VERSION } : { ok: false, reason: 'load' };
+}
+/** P26: fayl matni → tekshirilgan hujjat va qayta hisob natijasi (muharrirga yuklamaydi) — "Saqlangan hisoblar" importi. */
+async function checkCalcText(text) {
+  const parsed = await parseCalcDoc(text);
+  if (!parsed.ok) return { ok: false, reason: parsed.reason };
+  let rep;
+  try { rep = reproduce(parsed, window.Calc.evaluate, window.Calc.ENGINE_VERSION); } catch (_) { rep = { identical: false, close: false }; }
+  return { ok: true, doc: parsed.doc, check: rep.identical ? 'identical' : rep.close ? 'close' : 'differs' };
+}
+/** P26: P26 gacha saqlangan GUM yozuvidan (`state`) hisob hujjati — eksport uchun (joriy dvigatelda hisoblanadi). Muammo — null. */
+async function docFromState(state, meta) {
+  try {
+    const rt = window.UCTemplates;
+    const parts = gumDocParts(state, window.Calc.evaluate, rt && rt.evaluateState ? rt.evaluateState : undefined);
+    if (!parts.result || parts.result.error) return null;
+    const ui = { tab: 'gum' };
+    if (state.template) { ui.state = gumInput(state); ui.points = []; }
+    return await docFromParts({ input: parts.input, result: parts.result, points: parts.points, template: tplMeta(state.template), ui, acceptances: {}, meta: window.Calc.metaFor(parts.result, meta) });
+  } catch (_) { return null; }
+}
+/** P26: hujjatni fayl sifatida yuklab olish (saqlangan versiya — aynan saqlangan hujjat). */
+function downloadDoc(doc) {
+  const name = 'uncertaintycalc-' + safeId(doc.id) + '.json';
+  download(name, serializeCalcDoc(doc), 'application/json');
+  return name;
+}
+
 function loadIntoEditor(parsed, tab) {
   const Calc = window.Calc;
   const ui = isObj(parsed.ui) ? parsed.ui : {};
@@ -670,6 +708,15 @@ window.UCIO = Object.freeze({
   calcDoc,
   openCalcFile,
   importCalcText,
+  // P26: saqlangan hisoblar (src/ui/saved/app.js)
+  openDoc, checkCalcText, docFromState, downloadDoc,
+  hasData: tab => { try { return editorHasData(tab); } catch (_) { return false; } },
+  pickCalcText: async () => {
+    const f = await pickFile('.json,application/json');
+    if (!f) return { ok: false, reason: 'cancelled' };
+    if (f.size > MAX_JSON_BYTES) return { ok: false, reason: 'too_large' };
+    try { return { ok: true, text: typeof f.text === 'function' ? await f.text() : new TextDecoder('utf-8').decode(await readBytes(f)) }; } catch (_) { return { ok: false, reason: 'read_failed' }; }
+  },
   closeDialog: closeModal,
 });
 
