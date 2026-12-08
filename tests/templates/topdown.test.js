@@ -4,6 +4,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { templates, byId, schema } = require('./lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 const T = require('../../src/templates/interpreter.js');
 const { validate } = require('../../src/templates/validator.js');
 const E = require('../../src/engine/index.js');
@@ -14,10 +15,10 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const TD = ['TD-01', 'TD-02', 'TD-03', 'TD-04'].map(id => byId[id]);
 const errs = (id, mut) => { const t = clone(byId[id]); mut(t); return T.checkTemplate(t, schema).errors.join(' | '); };
 
-test('TD-01…TD-04: DRAFT, TOP_DOWN, sxema va semantik tekshiruvdan o\'tadi; katalogda bor', () => {
+test('TD-01…TD-04: holat — tasdiqlash yozuvidan (yozuv yo\'q — DRAFT), TOP_DOWN, sxema va semantik tekshiruvdan o\'tadi; katalogda bor', () => {
   for (const t of TD) {
     assert.ok(t, 'shablon yo\'q');
-    assert.deepEqual([t.status, t.evaluationMode, t.domain], ['DRAFT', 'TOP_DOWN', 'TESTING'], t.id);
+    assert.deepEqual([t.status, t.evaluationMode, t.domain], [expectedStatus(t.id), 'TOP_DOWN', 'TESTING'], t.id);
     assert.deepEqual(T.checkTemplate(t, schema).errors, [], t.id);
     assert.ok(T.isTopDown(t) && !T.isRegression(t));
     assert.ok(templates.some(x => x.file === t.id + '.json'));
@@ -99,7 +100,7 @@ test('shablon → usta holati: sonli maydonlar bo\'sh, birlik va empiriklik shab
     assert.equal(b.state.additional.length, 4);
     assert.ok(b.state.additional.every(a => a.u === '' && a.name));
     assert.equal(b.state.additional[0].name, byId['TD-03'].topDown.additional[0].name[lang]);
-    assert.deepEqual([b.meta.mode, b.meta.status, b.meta.linkedTemplate, b.meta.isEmpiricalMeasurand], ['TOP_DOWN', 'DRAFT', 'T-03', true]);
+    assert.deepEqual([b.meta.mode, b.meta.status, b.meta.linkedTemplate, b.meta.isEmpiricalMeasurand], ['TOP_DOWN', expectedStatus('TD-03'), 'T-03', true]);
     assert.equal(b.meta.hint, byId['TD-03'].topDown.hint[lang]);
     assert.equal(b.meta.openQuestionList.length, 2);
   }
@@ -148,9 +149,9 @@ test('TD-04 (AAS): kalibrlash R_w ichida — R-01 dagi u(c₀) qo\'shilsa X11', 
 });
 
 /* ── P23b: TD-02 matni yangilandi (ISO 21748:2017), versiya 0.1.0 → 0.2.0; hisob o'zgarmagan ── */
-test('P23b: TD-02 v0.2.0 — DRAFT; matnda ISO 21748:2017 §10 Formula (14)–(15), 11-band Table 1, n_r / p / n izohi; "tekshirilmagan" izohi yo\'q', () => {
+test('P23b: TD-02 v0.2.0 — holat tasdiqlash yozuvidan; matnda ISO 21748:2017 §10 Formula (14)–(15), 11-band Table 1, n_r / p / n izohi; "tekshirilmagan" izohi yo\'q', () => {
   const t = byId['TD-02'];
-  assert.equal(t.version, '0.2.0'); assert.equal(t.status, 'DRAFT');
+  assert.equal(t.version, '0.2.0'); assert.equal(t.status, expectedStatus('TD-02'));
   for (const lang of ['uz', 'ru', 'en']) {
     const hint = t.topDown.hint[lang], q2 = t.openQuestions.find(q => q.id === 'Q2').text[lang];
     assert.match(hint, /ISO 21748:2017 §10, Formula \(14\)–\(15\)/, lang);

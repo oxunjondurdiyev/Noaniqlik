@@ -5436,5 +5436,117 @@
   "tests": [],
   "status": "manual",
   "note": "Egasi bajaradi: Safari va haqiqiy telefon (R-29), Firestore qoidalari konsol bilan solishtiruvi (docs/SECURITY_SETUP.md §5)"
+ },
+ "REQ-APR-001": {
+  "code": [
+   "schemas/approval.schema.json",
+   "templates/approvals/_example.json"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-002": {
+  "code": [
+   "scripts/approval-packet.js::build",
+   "scripts/approval-packet.js::diff"
+  ],
+  "tests": [
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-003": {
+  "code": [
+   "scripts/lib/approval.js::formulaText",
+   "scripts/approval-packet.js::formulasOf"
+  ],
+  "tests": [
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-004": {
+  "code": [
+   "scripts/approve-template.js::approve",
+   "scripts/lib/approval.js::evaluateRecord"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js"
+  ],
+  "status": "verified",
+  "note": "Testlar vaqtinchalik nusxada — repodagi shablonlar o'zgarmaydi"
+ },
+ "REQ-APR-005": {
+  "code": [
+   "scripts/lib/approval.js::evaluateRecord",
+   "scripts/lib/approval.js::blockers"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-006": {
+  "code": [
+   "docs/templates/APPROVAL_CHECKLIST.md",
+   "scripts/lib/approval.js::loadChecklist"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-007": {
+  "code": [
+   "scripts/approval-packet.js",
+   "scripts/lib/template-cases.js"
+  ],
+  "tests": [
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-008": {
+  "code": [
+   "templates/builtin/index.json",
+   "schemas/methodology.schema.json",
+   "tests/tools/expected-status.js"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js",
+   "tests/templates/wave1.test.js"
+  ],
+  "status": "verified",
+  "note": "Kutilgan holat templates/approvals/*.json dan; yozuv yo'q — DRAFT"
+ },
+ "REQ-APR-009": {
+  "code": [
+   "scripts/lib/approval.js::basisOf",
+   "scripts/lib/approval.js::basisFor",
+   "scripts/approval-packet.js",
+   "docs/templates/APPROVAL_CHECKLIST.md"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-010": {
+  "code": [
+   "scripts/lib/approval-questions.js",
+   "scripts/lib/approval.js::packetQuestionsOpen",
+   "scripts/lib/approval.js::applyAnswers"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified",
+  "note": "SP-04 P1 — javobni egasi yozadi (G1 fixture ↔ standart matni)"
  }
 }

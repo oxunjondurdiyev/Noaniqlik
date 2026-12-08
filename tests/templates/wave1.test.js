@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const T = require('../../src/templates/interpreter.js');
 const { schema, templates, ROOT } = require('./lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 
 const wave = templates.filter(x => /^T-\d\d$/.test(x.tpl.id)).map(x => x.tpl);
 const SPEC = fs.readFileSync(path.join(ROOT, 'docs/templates/WAVE1_SPEC.md'), 'utf8');
@@ -19,9 +20,9 @@ const specSection = id => {
   return m || '';
 };
 
-test('24 ta shablon, T-01 … T-24, hammasi DRAFT', () => {
+test('24 ta shablon, T-01 … T-24; holat — tasdiqlash yozuvidan (templates/approvals/; yozuv yo\'q — DRAFT)', () => {
   assert.deepEqual(wave.map(t => t.id), Array.from({ length: 24 }, (_, i) => 'T-' + String(i + 1).padStart(2, '0')));
-  for (const t of wave) assert.equal(t.status, 'DRAFT', t.id);
+  for (const t of wave) assert.equal(t.status, expectedStatus(t.id), t.id);
 });
 
 test('katalog bo\'limlari: construction (T-01…T-16), food_chem (T-17…T-21), electrical (T-22…T-24)', () => {
