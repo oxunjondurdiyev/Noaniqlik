@@ -5322,5 +5322,119 @@
   ],
   "status": "verified",
   "note": "har rejimning haqiqiy ochilishi — test:screens --only=saved (tests/crossbrowser/saved-cases.js)"
+ },
+ "REQ-DEP-001": {
+  "code": [
+   "tests/crossbrowser/live-lib.js::classifyRequest",
+   "tests/crossbrowser/live.js"
+  ],
+  "tests": [
+   "tests/build/live-smoke.test.js"
+  ],
+  "status": "verified",
+  "note": "Sof qism — npm test; brauzer qismi — `node tests/crossbrowser/live.js --local` (CI `validation` job, uch brauzer) va deploy.yml → smoke"
+ },
+ "REQ-DEP-002": {
+  "code": [
+   "tests/crossbrowser/live-lib.js::parseArgs",
+   "tests/crossbrowser/live-lib.js::shaMatches",
+   "tests/crossbrowser/live-lib.js::cleanBuild",
+   "tests/crossbrowser/live-lib.js::summarize",
+   "tests/crossbrowser/live.js"
+  ],
+  "tests": [
+   "tests/build/live-smoke.test.js"
+  ],
+  "status": "verified",
+  "note": "Sof qism — npm test; brauzer qismi — `node tests/crossbrowser/live.js --local` (CI `validation` job, uch brauzer) va deploy.yml → smoke"
+ },
+ "REQ-DEP-003": {
+  "code": [
+   "tests/crossbrowser/live-lib.js::unversioned",
+   "tests/crossbrowser/live.js",
+   "tests/crossbrowser/csp.js"
+  ],
+  "tests": [
+   "tests/build/live-smoke.test.js"
+  ],
+  "status": "verified",
+  "note": "Sof qism — npm test; brauzer qismi — `node tests/crossbrowser/live.js --local` (CI `validation` job, uch brauzer) va deploy.yml → smoke"
+ },
+ "REQ-DEP-004": {
+  "code": [
+   "tests/crossbrowser/live-lib.js::compareReference",
+   "tests/crossbrowser/live-lib.js::inputDiffs",
+   "tests/crossbrowser/live.js"
+  ],
+  "tests": [
+   "tests/build/live-smoke.test.js"
+  ],
+  "status": "verified",
+  "note": "Sof qism — npm test; brauzer qismi — `node tests/crossbrowser/live.js --local` (CI `validation` job, uch brauzer) va deploy.yml → smoke. Namunadagi harorat manbasi yaxlitlangan sezgirlik bilan yozilgan — xom U misoldan ≈ 10⁻⁶ nisbiy farq qiladi; hukm faqat yaxlitlangan qiymatlar bo'yicha (10⁻⁹ solishtiruv — tests/run-cases.test.js)"
+ },
+ "REQ-DEP-005": {
+  "code": [
+   "tests/crossbrowser/live.js"
+  ],
+  "tests": [
+   "tests/build/live-smoke.test.js"
+  ],
+  "status": "verified",
+  "note": "Sof qism — npm test; brauzer qismi — `node tests/crossbrowser/live.js --local` (CI `validation` job, uch brauzer) va deploy.yml → smoke"
+ },
+ "REQ-DEP-006": {
+  "code": [
+   ".github/workflows/deploy.yml",
+   "tests/crossbrowser/live.js"
+  ],
+  "tests": [
+   "tests/build/workflows.test.js"
+  ],
+  "status": "pending",
+  "note": "Workflow tuzilmasi testda; GitHub'dagi birinchi haqiqiy ishga tushirish — egasi Pages manbasini \"GitHub Actions\" ga o'tkazgach (docs/DEPLOY.md §4)"
+ },
+ "REQ-DEP-007": {
+  "code": [
+   ".github/workflows/deploy.yml",
+   ".github/workflows/test.yml"
+  ],
+  "tests": [
+   "tests/build/workflows.test.js"
+  ],
+  "status": "pending",
+  "note": "Workflow tuzilmasi testda; haqiqiy qaytarish hali bajarilmagan (docs/DEPLOY.md §7)"
+ },
+ "REQ-DEP-008": {
+  "code": [
+   ".github/workflows/release.yml",
+   "scripts/release-notes.js::releaseNotes",
+   "scripts/release-notes.js::newSections"
+  ],
+  "tests": [
+   "tests/build/release-notes.test.js",
+   "tests/build/workflows.test.js"
+  ],
+  "status": "pending",
+  "note": "Reliz matni va workflow tuzilmasi testda; birinchi relizni egasi qo'lda ishga tushiradi (docs/DEPLOY.md §9) — Claude Code teg / reliz yaratmaydi"
+ },
+ "REQ-DEP-009": {
+  "code": [
+   ".github/workflows/test.yml",
+   ".github/workflows/deploy.yml",
+   ".github/workflows/release.yml",
+   ".github/dependabot.yml"
+  ],
+  "tests": [
+   "tests/build/workflows.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-DEP-010": {
+  "code": [
+   "docs/DEPLOY.md"
+  ],
+  "tests": [],
+  "status": "manual",
+  "note": "Egasi bajaradi: Safari va haqiqiy telefon (R-29), Firestore qoidalari konsol bilan solishtiruvi (docs/SECURITY_SETUP.md §5)"
  }
 }

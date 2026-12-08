@@ -16,7 +16,8 @@
     "validation:report": "node scripts/validation-report.js",
     "build:site": "node scripts/build-site.js",
     "test:site": "node tests/crossbrowser/site.js",
-    "test:screens": "node tests/crossbrowser/screens.js"
+    "test:screens": "node tests/crossbrowser/screens.js",
+    "test:live": "node tests/crossbrowser/live.js"
   },
   "engines": {
     "node": ">=20"
