@@ -98,8 +98,9 @@ export class LocalAdapter extends StorageAdapter {
     if (store === 'audit') throw new Error('audit_append_only');
     const before = await this.get(store, key);
     if (before === undefined) return false;
+    // P26 (egasi qarori Q-26c): `ctx.summary` berilsa audit yozuviga mazmun EMAS, shu qisqa tavsif kiradi (saqlangan hisoblar)
     await this._withAudit(store, os => os.delete(key), {
-      action: 'delete', entity: store, entityId: key, before, after: null, actor: ctx.actor, reason: ctx.reason, at: ctx.at,
+      action: 'delete', entity: store, entityId: key, before: ctx.summary !== undefined ? clone(ctx.summary) : before, after: null, actor: ctx.actor, reason: ctx.reason, at: ctx.at,
     });
     return true;
   }

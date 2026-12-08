@@ -3,6 +3,10 @@
 ═══════════════════════════════════════════════════════════════ */
 
 const STATE_KEY = 'uc_state_v2';
+/* P26 (audit U-01): joriy ilova YARATGAN holat belgisi. Toza profilda (kalit bo'sh) birinchi holat shu belgi bilan
+   yaratiladi; P04 gacha bo'lgan haqiqiy eski ma'lumotda belgi yo'q va u o'qilganda ham qo'shilmaydi — shuning uchun
+   src/storage/migrate.js::migrateLegacy ilovaning o'z holatini "eski versiya" deb ko'chirmaydi (qiymat — STATE_ORIGIN). */
+const STATE_ORIGIN = 'app';
 
 const DEFAULT_STATE = {
   n: 10,                  // number of measurements
@@ -60,7 +64,7 @@ class AppState {
       const raw = localStorage.getItem(STATE_KEY);
       if (raw) return upgradeState({ ...DEFAULT_STATE, ...JSON.parse(raw) });
     } catch(_) {}
-    return { ...DEFAULT_STATE };
+    return { ...DEFAULT_STATE, stateOrigin: STATE_ORIGIN };   // toza profil — eski ma'lumot yo'q (U-01)
   }
 
   _save() {
@@ -88,7 +92,8 @@ class AppState {
   reset() {
     const theme = this._state.theme;
     const lang  = this._state.lang;
-    this._state = JSON.parse(JSON.stringify({ ...DEFAULT_STATE, theme, lang }));
+    const origin = this._state.stateOrigin;                    // U-01: belgi bor / yo'qligi o'zgarmaydi
+    this._state = JSON.parse(JSON.stringify({ ...DEFAULT_STATE, theme, lang, ...(origin ? { stateOrigin: origin } : {}) }));
     this._save();
     this._notify(null);
   }

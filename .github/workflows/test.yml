@@ -114,6 +114,10 @@ jobs:
         id: bounds
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=bounds --browsers=firefox,webkit --out=_screens/bounds
+      - name: '"Saqlangan hisoblar" — toza profil (U-01), besh rejimdan yozuv, ekran (1440×900, 1024×768, 390×844), ochish oqimi — Firefox va WebKit (P26; Chromium yuqoridagi qadamda)'
+        id: saved
+        continue-on-error: true
+        run: node tests/crossbrowser/screens.js --only=saved --browsers=firefox,webkit --out=_screens/saved
       - name: Admin, superadmin va auth qismlari, CSP buzilishi nazorati — Firefox va WebKit (XAV-01; Chromium yuqoridagi qadamda)
         id: admin
         continue-on-error: true
@@ -154,5 +158,6 @@ jobs:
           test "${{ steps.kragten.outcome }}" = "success"
           test "${{ steps.histogram.outcome }}" = "success"
           test "${{ steps.bounds.outcome }}" = "success"
+          test "${{ steps.saved.outcome }}" = "success"
           test "${{ steps.admin.outcome }}" = "success"
           test "${{ steps.cspselftest.outcome }}" = "success"

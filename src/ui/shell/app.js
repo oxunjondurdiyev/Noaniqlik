@@ -69,7 +69,7 @@ function runAction(action) {
   if (action === 'home') { if (window.App) window.App.showScreen('dash'); }
   else if (action === 'new') newCalc();
   else if (action === 'templates') go('templates');          // moslik: P22-5 dan katalog — yorliq (`#tab-templates`)
-  else if (action === 'saved') { if (window.App) window.App.showScreen('dash'); setTimeout(() => focusEl($('home-recent-title')), 0); }
+  else if (action === 'saved') go('saved');                  // moslik: P26 dan "Saqlangan hisoblar" — yorliq (`#tab-saved`)
   else if (action === 'settings') openSettings();
   else if (action === 'valreport') openSettings(() => focusEl(document.querySelector('[data-program-validation]')));
   else if (action === 'manual') { const a = $('nav-manual'); if (a && !a.hidden) window.location.href = a.getAttribute('href'); }

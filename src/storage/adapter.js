@@ -10,7 +10,7 @@
 
 /** Store nomi → kalit (keyPath) */
 export const STORES = Object.freeze({
-  calculations: 'id',            // { id, format: 'calc-state/v2', state, result?, templateRef?, createdAt, updatedAt }
+  calculations: 'id',            // P26: { id, format: 'calc-doc/1', seriesId, revision, title, mode, doc, … } — ./calculations.js; avvalgi: 'calc-state/v2'
   templates: ['id', 'version'],  // uc-template/1 (har bir versiya alohida yozuv)
   settings: 'key',               // { key: 'lab', value: {P, kMethod, nuRule, rounding, decisionRule, secondOrder, cmcMode, ciMethod} }
   registries: 'id',              // etalonlar reestri va h.k. (P11)
@@ -39,7 +39,7 @@ export class StorageAdapter {
   async list(store) { throw new Error('not_implemented'); }
   /** Yozish + audit ('create' | 'update'). ctx: { actor, reason, action? } */
   async save(store, obj, ctx = {}) { throw new Error('not_implemented'); }
-  /** O'chirish + audit ('delete'; asl qiymat audit `before` da saqlanadi) */
+  /** O'chirish + audit ('delete'; asl qiymat audit `before` da saqlanadi; `ctx.summary` berilsa — o'rniga shu qisqa tavsif, P26) */
   async remove(store, key, ctx = {}) { throw new Error('not_implemented'); }
   /** Audit yozuvini qo'shish (faqat qo'shish) */
   async appendAudit(ev) { throw new Error('not_implemented'); }

@@ -152,6 +152,7 @@ window.UCSpecial = Object.freeze({
   currentSpec: () => (last[state.mode] ? lastSpec[state.mode] || null : null),
   getState: () => JSON.parse(JSON.stringify(state)),
   setState: s => { state = { ...defaults(), ...s }; save(); render(); },
+  isDefault: () => JSON.stringify(state) === JSON.stringify(defaults()),   // P26: muharrir bo'shmi (saqlanmagan o'zgarish tekshiruvi)
   loadTemplate,
   calculate,
   buildSpec,
