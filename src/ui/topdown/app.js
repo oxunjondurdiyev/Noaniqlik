@@ -199,6 +199,7 @@ window.UCTopDown = Object.freeze({
   current: () => last,
   getState: () => JSON.parse(JSON.stringify(state)),
   setState: s => { state = { ...defaults(), ...s }; last = null; save(); render(); },
+  isDefault: () => JSON.stringify(state) === JSON.stringify(defaults()),   // P26: muharrir bo'shmi (saqlanmagan o'zgarish tekshiruvi)
   loadTemplate,
   calculate,
   buildSpec,
