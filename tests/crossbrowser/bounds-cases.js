@@ -143,8 +143,8 @@ export async function runBounds({ browser, server, name, out, problems, rows, au
     if (errors.length) bad([...new Set(errors)].slice(0, 4).join(' | '));
     await ctx.close();
   }
-  /* Egasi qarori 2026-12-08: Model qadamida ikkinchi chiqish qo'shilganda chegara birinchi chiqishga ko'chadi (bitta
-     bildirishnoma), chiqish o'chirilganda — umumiy sozlamaga qaytadi. Haqiqiy brauzerda, CSP kuzatuvchisi ostida. */
+  /* Egasi qarori 2026-12-08: Model qadamida ikkinchi chiqish qo'shilganda chiqishga xos sozlamalar (MPE, CMC, fizik chegara …)
+     birinchi chiqishga ko'chadi (bitta bildirishnoma, ro'yxat bilan), chiqish o'chirilganda — umumiy sozlamaga qaytadi. Haqiqiy brauzerda, CSP kuzatuvchisi ostida. */
   for (const { theme, lang } of VARIANTS) {
     const [w, h] = SIZES[0];
     const tag = `migrate-${theme}-${lang}-${w}x${h}`;
@@ -165,17 +165,17 @@ export async function runBounds({ browser, server, name, out, problems, rows, au
       await page.waitForSelector('#tab-model.active');
       await page.fill('#model-formula', 'Y = a + b');
       await page.dispatchEvent('#model-formula', 'change');
-      await page.evaluate(() => window.appState.set({ settings: { ...window.appState.get('settings'), physicalBounds: { lower: 0, upper: 100 } } }));
+      await page.evaluate(() => window.appState.set({ settings: { ...window.appState.get('settings'), modelKind: 'error', mpe: 5, cmc: 0.5, physicalBounds: { lower: 0, upper: 100 } } }));
       await page.click('[data-out-add]');
       const moved = await page.evaluate(() => { const st = window.appState.get(); const toast = document.querySelector('.toast');
-        return { global: (st.settings || {}).physicalBounds || null, first: ((st.outputs || [])[0] || {}).settings || null, n: (st.outputs || []).length, toast: toast ? toast.textContent : '', want: window.i18n.t('pb_moved_to_output'), toasts: document.querySelectorAll('.toast').length }; });
-      if (moved.global || moved.n !== 2 || JSON.stringify(moved.first) !== JSON.stringify({ physicalBounds: { lower: 0, upper: 100 } })) bad(`chegara birinchi chiqishga ko'chmadi: ${JSON.stringify(moved)}`);
+        return { global: ['mpe', 'cmc', 'physicalBounds'].some(k => (st.settings || {})[k] !== undefined) || (st.settings || {}).modelKind !== 'unknown', first: ((st.outputs || [])[0] || {}).settings || null, n: (st.outputs || []).length, toast: toast ? toast.textContent : '', want: window.i18n.t('os_moved_to_output').replace('{o}', ['mpe', 'modelKind', 'cmc', 'physicalBounds'].map(k => window.i18n.t('os_' + k)).join(', ')), toasts: document.querySelectorAll('.toast').length }; });
+      if (moved.global || moved.n !== 2 || JSON.stringify(moved.first) !== JSON.stringify({ mpe: 5, modelKind: 'error', cmc: 0.5, physicalBounds: { lower: 0, upper: 100 } })) bad(`sozlamalar birinchi chiqishga ko'chmadi: ${JSON.stringify(moved)}`);
       if (moved.toasts !== 1 || !moved.toast.includes(moved.want)) bad(`bildirishnoma: ${JSON.stringify([moved.toasts, moved.toast])}`);
       await page.screenshot({ path: path.join(out, `${name}-bounds-${tag}.png`) });
       await csp.check('ko\'chirish', page);
       await page.click('[data-out-remove="0"]');
-      const back = await page.evaluate(() => { const st = window.appState.get(); return { global: (st.settings || {}).physicalBounds || null, outputs: st.outputs === undefined, toast: (document.querySelector('.toast') || {}).textContent || '', want: window.i18n.t('pb_moved_to_settings') }; });
-      if (!back.outputs || JSON.stringify(back.global) !== JSON.stringify({ lower: 0, upper: 100 })) bad(`chegara umumiy sozlamaga qaytmadi: ${JSON.stringify(back)}`);
+      const back = await page.evaluate(() => { const st = window.appState.get(); const g = st.settings || {}; return { global: { mpe: g.mpe, modelKind: g.modelKind, cmc: g.cmc, physicalBounds: g.physicalBounds }, outputs: st.outputs === undefined, toast: (document.querySelector('.toast') || {}).textContent || '', want: window.i18n.t('os_moved_to_settings').split('{o}')[0] }; });
+      if (!back.outputs || JSON.stringify(back.global) !== JSON.stringify({ mpe: 5, modelKind: 'error', cmc: 0.5, physicalBounds: { lower: 0, upper: 100 } })) bad(`sozlamalar umumiy sozlamaga qaytmadi: ${JSON.stringify(back)}`);
       if (!back.toast.includes(back.want)) bad(`qaytish bildirishnomasi yo'q: ${back.toast}`);
       rows.push({ screen: 'bounds-migrate', size: `${w}x${h}`, theme, lang, tap: 0, contrast: 0, overflow: false });
     } catch (e) {
