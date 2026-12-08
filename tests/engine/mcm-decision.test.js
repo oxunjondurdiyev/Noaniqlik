@@ -162,3 +162,127 @@ test('linter M5 mcm_required: evaluate() chiqarmaydi; lintMcm — natija yo\'q b
   assert.deepEqual(E.lintMcm(E.evaluate(linear(NORMAL)), null), []);                                        // salbiy: talab qilinmaydi
   assert.equal(E.FINDING_CODES.mcm_required.rule, 'M5');
 });
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   P24 (2.18.0) — fizik chegara (settings.physicalBounds; JCGM 101:2008 §5.7, §5.8 — (c) shart), ko'p chiqishli va
+   oshkormas modelda MCM qarori. Kutilgan qiymatlar — qoidaning o'zi (egasi qarorlari 2026-12-07): bu yerda yangi son
+   hisoblanmaydi (y, U — dvigatelning o'zgarmagan natijasi; JCGM 102:2011 §9.2.2 va §9.5 misollari — tests/cases/jcgm102/).
+--------------------------------------------------------------------------------------------------------------------- */
+const case102 = id => JSON.parse(JSON.stringify(require('../cases/jcgm102/' + id + '.json').modelSpec));
+
+test('P24 physicalBoundsOf: yo\'q ≡ null; matn → son (o\'nlik vergul ham); bitta chegara; quyi ≥ yuqori va son bo\'lmagan qiymat — xato', () => {
+  assert.equal(E.physicalBoundsOf({}), null);
+  assert.equal(E.physicalBoundsOf(undefined), null);
+  assert.equal(E.physicalBoundsOf({ physicalBounds: null }), null);
+  assert.equal(E.physicalBoundsOf({ physicalBounds: {} }), null);
+  assert.equal(E.physicalBoundsOf({ physicalBounds: { lower: '', upper: '  ' } }), null);
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { lower: '0', upper: '1,5' } }), { lower: 0, upper: 1.5 });
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { lower: 0 } }), { lower: 0 });
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { upper: '100' } }), { upper: 100 });
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { lower: 'abc' } }), { error: 'bad_physical_bounds', detail: 'lower' });
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { upper: Infinity } }), { error: 'bad_physical_bounds', detail: 'upper' });
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { lower: 1, upper: 1 } }), { error: 'bad_physical_bounds', detail: 'order' });
+  assert.deepEqual(E.physicalBoundsOf({ physicalBounds: { lower: 2, upper: 1 } }), { error: 'bad_physical_bounds', detail: 'order' });
+});
+
+test('P24 evaluate: chegara faqat (c) ga ta\'sir qiladi — y, u_c, U, k, byudjet bit darajasida o\'zgarmaydi; matn chegarasi; quyi ≥ yuqori — xato; chegarasiz natijada physicalBounds maydoni yo\'q', () => {
+  const base = E.evaluate(linear(NORMAL));
+  assert.ok(!('physicalBounds' in base));
+  assert.equal(base.mcm.required, false);
+  const far = E.evaluate(linear(NORMAL, { physicalBounds: { lower: '0', upper: '100' } }));
+  assert.equal(far.mcm.required, false);
+  assert.deepEqual(far.physicalBounds, { lower: 0, upper: 100 });
+  const near = E.evaluate(linear(NORMAL, { physicalBounds: { upper: '15,01' } }));      // |y − 15,01| = 0,01 < U
+  assert.equal(near.mcm.required, true);
+  assert.deepEqual(near.mcm.reasons.map(x => [x.code, x.source, x.bound]), [['c', 'upper', 15.01]]);
+  assert.ok(near.mcm.reasons[0].value < near.mcm.reasons[0].threshold);
+  assert.equal(near.mcm.reasons[0].threshold, near.U);
+  const strip = r => { const o = JSON.parse(JSON.stringify(r)); delete o.mcm; delete o.physicalBounds; o.findings = o.findings.filter(f => f.rule !== 'PB1'); return JSON.stringify(o); };
+  assert.equal(strip(far), strip(base));
+  assert.equal(strip(near), strip(base));
+  assert.deepEqual(E.evaluate(linear(NORMAL, { physicalBounds: { lower: 20, upper: 10 } })).error, 'bad_physical_bounds');
+  assert.equal(E.evaluate(linear(NORMAL, { physicalBounds: { lower: 'x' } })).detail, 'lower');
+});
+
+test('P24 linter PB1 y_outside_bounds: y chegaradan tashqarida — warning (project-rule); ichida va chegarasiz — yo\'q; MCM ham talab qilinadi yoki yo\'q — |y − chegara| < U bo\'yicha', () => {
+  const out = E.evaluate(linear(NORMAL, { physicalBounds: { lower: 16 } }));            // y = 15 < 16
+  const f = out.findings.filter(x => x.code === 'y_outside_bounds');
+  assert.equal(f.length, 1);
+  assert.deepEqual([f[0].rule, f[0].severity, f[0].mode], ['PB1', 'warning', 'GUM']);
+  assert.match(f[0].ref, /^project-rule/);
+  assert.equal(out.mcm.required, false, '|y − 16| = 1 > U — (c) alohida mezon');
+  const out2 = E.evaluate(linear(NORMAL, { physicalBounds: { upper: 14.99 } }));
+  assert.equal(out2.findings.filter(x => x.code === 'y_outside_bounds').length, 1);
+  assert.equal(out2.mcm.required, true);
+  for (const s of [undefined, { physicalBounds: { lower: 0, upper: 100 } }, { physicalBounds: { lower: 15 } }]) {    // salbiy (chegaraning o'zi — ichkarida)
+    assert.equal(E.evaluate(linear(NORMAL, s)).findings.some(x => x.code === 'y_outside_bounds'), false);
+  }
+  assert.equal(E.FINDING_CODES.y_outside_bounds.rule, 'PB1');
+});
+
+test('P24 ko\'p chiqishli model (JCGM 102:2011 §9.2.2): chegarasiz — talab qilinmaydi, qatnashmagan kirish uchun "(a) c = 0" yo\'q (egasi qarori 2026-12-07); chiqishga xos chegara → (c), faqat o\'sha chiqishda', () => {
+  const spec = case102('jcgm102-9-2-2-guf');
+  const r0 = E.evaluate(spec);
+  assert.equal(r0.mode, 'MULTIVARIATE');
+  assert.deepEqual(r0.results.map(x => x.mcm), [{ required: false, reasons: [] }, { required: false, reasons: [] }]);
+  assert.ok(r0.results[0].findings.some(f => f.code === 'c_zero' && f.param === 'X2'), 'bir o\'lchovli natijaning o\'zida c = 0 bor — filtr faqat MCM sabablariga');
+  assert.equal(E.mcmRequired(r0), false);
+  assert.equal(E.mcmState(r0, null), 'not_required');
+  spec.state.outputs[1].settings = { physicalBounds: { lower: '-1,5' } };                // Y2 = 0, U = 2,77 → |y − (−1,5)| < U
+  const r = E.evaluate(spec);
+  assert.equal(r.results[0].mcm.required, false);
+  assert.deepEqual(r.results[1].mcm.reasons.map(x => [x.code, x.source, x.bound]), [['c', 'lower', -1.5]]);
+  assert.deepEqual(r.results[1].physicalBounds, { lower: -1.5 });
+  assert.equal(E.mcmList(r).length, 2);
+  assert.equal(E.mcmRequired(r), true);
+  assert.equal(E.mcmUnsupported(r), false);
+  assert.equal(E.mcmState(r, null), 'pending');
+  assert.equal(E.mcmMissing(r, null), true);
+  assert.equal(E.mcmMissing(r, { error: 'mc_nonnormal_correlation' }), true, 'egasi qarori 2026-12-07: vektorda ham xato bilan tugagan MCM — bajarilmagan');
+  assert.equal(E.mcmMissing(r, { validated: true, adaptive: { enabled: true, converged: true } }), false);
+  const m5 = E.lintMcm(r, null);
+  assert.deepEqual(m5.map(f => [f.rule, f.code, f.severity, f.mode, f.value]), [['M5', 'mcm_required', 'warning', 'MULTIVARIATE', 'c']]);
+  // y, U, kovariatsiya — o'zgarmagan
+  assert.deepEqual([r.y, r.covariance, r.results.map(x => x.U)], [r0.y, r0.covariance, r0.results.map(x => x.U)]);
+  // umumiy settings.physicalBounds ko'p chiqishli hisobda ishlatilmaydi (mpe kabi chiqishga xos sozlama — OUTPUT_SETTINGS): faqat outputs[j].settings
+  const s2 = case102('jcgm102-9-2-2-guf'); s2.state.settings.physicalBounds = { upper: 1 };
+  assert.deepEqual(E.evaluate(s2).results.map(x => x.mcm.required), [false, false]);
+  const s3 = case102('jcgm102-9-2-2-guf'); s3.state.outputs[0].settings = { physicalBounds: { lower: 5, upper: 1 } };
+  assert.equal(E.evaluate(s3).error, 'bad_physical_bounds');
+});
+
+test('P24 oshkormas model (JCGM 102:2011 §9.5): mcm maydoni bor, (a) baholanmagan (unevaluated) va o\'zi "talab" emas; (c) → required → unsupported; lintMcm — mcm_unsupported', () => {
+  for (const id of ['jcgm102-9-5-2-single', 'jcgm102-9-5-3-several']) {
+    const r = E.evaluate(case102(id));
+    const list = E.mcmList(r);
+    assert.ok(list.length >= 1, id);
+    list.forEach(m => assert.deepEqual(m.mcm, { required: false, reasons: [], unevaluated: ['a'] }, id));
+    assert.equal(E.mcmRequired(r), false, id);
+    assert.equal(E.mcmUnsupported(r), false, id);
+    assert.deepEqual(E.lintMcm(r, null), [], id);
+  }
+  // bitta noma'lumli oshkormas model: chegara umumiy sozlamada
+  const one = case102('jcgm102-9-5-2-single'); one.state.settings = { ...(one.state.settings || {}), physicalBounds: { upper: '20,03' } };   // θ ≈ 20,023 °C; U ≈ 0,0088
+  const r1 = E.evaluate(one);
+  assert.deepEqual([r1.mcm.required, r1.mcm.reasons.map(x => x.code), r1.mcm.unevaluated], [true, ['c'], ['a']]);
+  assert.equal(E.mcmState(r1, null), 'unsupported');
+  const spec = case102('jcgm102-9-5-3-several');
+  const r0 = E.evaluate(spec);
+  spec.state.implicit.unknowns[0].settings = { physicalBounds: { lower: 0.009 } };       // θ1 ≈ 0,00998 °C; U ≈ 0,0036
+  const r = E.evaluate(spec);
+  assert.deepEqual(r.results[0].mcm.reasons.map(x => x.code), ['c']);
+  assert.deepEqual(r.results[0].mcm.unevaluated, ['a']);
+  assert.equal(E.mcmRequired(r), true);
+  assert.equal(E.mcmUnsupported(r), true);
+  assert.equal(E.mcmState(r, null), 'unsupported');
+  assert.equal(E.mcmState(r, { error: 'implicit_mc_unsupported' }), 'unsupported');
+  assert.equal(E.mcmMissing(r, null), false, 'alohida sabab: mcm_unsupported ("mcm" emas)');
+  const f = E.lintMcm(r, null);
+  assert.deepEqual(f.map(x => [x.rule, x.code, x.severity]), [['M5', 'mcm_unsupported', 'warning']]);
+  assert.match(f[0].ref, /JCGM 101:2008 §5\.7/);
+  assert.deepEqual(r.y, r0.y);
+  assert.deepEqual(r.covariance, r0.covariance);
+  assert.equal(E.monteCarlo(spec, { M: 1000 }).error, 'implicit_mc_unsupported', 'o\'zgarmagan: oshkormas modelda MCM yo\'q');
+  assert.ok(E.MCM_STATES.includes('unsupported'));
+  assert.deepEqual(E.MCM_THRESHOLDS, { ratio: 0.5, nuEff: 6 });
+});

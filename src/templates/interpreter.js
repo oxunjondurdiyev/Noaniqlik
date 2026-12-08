@@ -22,7 +22,7 @@
      • includeByDefault: false — standart holatda kiritilmaydigan manba.
      • unit       — har bir kirish va natija birligi (units.js o'lchamlik tekshiruvi).
 ═══════════════════════════════════════════════════════════════ */
-import { evaluate, toModel, typeAx, typeB as typeBStd, valueOrExpr, parseUnit, pairKey, isBlank, toNum, splitFormula, parse, analyzeDimensions, dimText } from '../engine/index.js';
+import { evaluate, physicalBoundsOf, toModel, typeAx, typeB as typeBStd, valueOrExpr, parseUnit, pairKey, isBlank, toNum, splitFormula, parse, analyzeDimensions, dimText } from '../engine/index.js';
 
 /** U / k ko'rinishida beriladigan taqsimotlar (k sertifikatdan): normal va log-normal (P06) */
 const KDIST = d => d === 'normal' || d === 'lognorm';
@@ -148,6 +148,16 @@ export function checkTemplate(tpl, schema, opts) {
       errors.push(`correlation ${c.id}: no source with instrument "${c.sharedInstrument}"`);
     }
   }
+  // P24: fizik chegara (settings.physicalBounds, outputs[j].settings.physicalBounds) — quyi < yuqori; builtin shablonda qiymat
+  // taqiqlangan (1-to'lqin qoidasi: ichki shablonda raqam yo'q). Tekshiruv — dvigatelning physicalBoundsOf (yagona joy).
+  const pbCheck = (settings, tag) => {
+    if (!settings || settings.physicalBounds === undefined) return;
+    const pb = physicalBoundsOf(settings);
+    if (pb && pb.error) errors.push(`${tag}.physicalBounds: lower must be less than upper`);
+    if (opts && opts.builtin && pb && !pb.error) errors.push(`${tag}.physicalBounds: not allowed in builtin templates (numbers are never added to builtin templates)`);
+  };
+  pbCheck(tpl.settings, 'settings');
+  (tpl.outputs || []).forEach((o, n) => pbCheck(o.settings, 'outputs[' + n + '].settings'));
   // P07b: qo'shimcha chiqishlar (vektor model, JCGM 102:2011 §6.2) — belgi takrorlanmasligi, formula tahlil qilinishi,
   // formuladagi belgilar ma'lum bo'lishi, chap tomondagi belgi `symbol` bilan mos kelishi
   if (Array.isArray(tpl.outputs)) {
@@ -654,6 +664,23 @@ export function buildState(tpl, data = {}, opts = {}) {
   if (Object.keys(settingsTypeA).length || Object.keys(tplTypeA).length) {
     settings.typeA = { ...clone(tplTypeA), ...settingsTypeA, ...(((data.settings || {}).typeA) || {}) };
   }
+  // P24: fizik chegara — shablon qiymati standart, foydalanuvchi qiymati ustun (yuqoridagi birlashtirish); shablonning `locked`
+  // ro'yxatida `settings` bo'lsa — QULFLANGAN: shablon qiymati qoladi (yo'q bo'lsa — chegara yo'q). Chiqishga xos chegaralar:
+  // birinchi chiqish — settings.physicalBounds, qo'shimchalar — outputs[j].settings.physicalBounds (data.outputBounds[belgi] ustun).
+  const boundsLocked = lockedSections(tpl).includes('settings');   // mavjud qulf mexanizmi (APPROVED / RETIRED)
+  if (boundsLocked) {
+    if (tpl.settings && tpl.settings.physicalBounds) settings.physicalBounds = clone(tpl.settings.physicalBounds);
+    else delete settings.physicalBounds;
+  }
+  const outBounds = (o) => {
+    const own = !boundsLocked && data.outputBounds && data.outputBounds[o.symbol];
+    const pb = own || (o.settings && o.settings.physicalBounds);
+    return pb ? { settings: { physicalBounds: clone(pb) } } : {};
+  };
+  const mainBounds = settings.physicalBounds ? { settings: { physicalBounds: clone(settings.physicalBounds) } } : {};
+  // Ko'p chiqishli shablonda asosiy chiqish chegarasi outputs[0].settings ga o'tadi — umumiy sozlamada nusxasi QOLMAYDI
+  // (u yerda baribir e'tiborga olinmaydi; qolsa linter MV3 `output_settings_ignored` soxta chiqadi — egasi qarori 2026-12-08).
+  if (Array.isArray(tpl.outputs) && tpl.outputs.length) delete settings.physicalBounds;
 
   const directions = data.directions ? [...data.directions] : (tpl.directions ? [...tpl.directions] : []);
 
@@ -663,14 +690,15 @@ export function buildState(tpl, data = {}, opts = {}) {
     directions,
     model: { formula: variant.formula, unit: variant.measurand.unit || '' },
     // P07: qo'shimcha chiqishlar (shablonda `outputs`) → vektor model: state.outputs = [asosiy, …qo'shimchalar]
-    ...(Array.isArray(tpl.outputs) && tpl.outputs.length ? { outputs: [{ formula: variant.formula, unit: variant.measurand.unit || '' }].concat(tpl.outputs.map(o => ({ formula: o.formula, unit: o.unit || '' }))) } : {}),
+    ...(Array.isArray(tpl.outputs) && tpl.outputs.length ? { outputs: [{ formula: variant.formula, unit: variant.measurand.unit || '', ...mainBounds }].concat(tpl.outputs.map(o => ({ formula: o.formula, unit: o.unit || '', ...outBounds(o) }))) } : {}),
     // P07b: oshkor bo'lmagan model — y⁽⁰⁾: foydalanuvchi qiymati (data.implicitStart) → shablondagi standart → yo'q
     // (yo'q bo'lsa dvigatel `implicit_bad_start` qaytaradi: y⁽⁰⁾ o'ylab topilmaydi)
     ...(hasImplicit(tpl) ? { implicit: {
-      unknowns: tpl.implicit.unknowns.map(u => {
+      unknowns: tpl.implicit.unknowns.map((u, j) => {
         const own = data.implicitStart && data.implicitStart[u.symbol];
         const start = !isBlank(own) ? toNum(own) : (u.start === null || u.start === undefined ? undefined : u.start);
-        return { name: u.symbol, ...(start === undefined ? {} : { start }), unit: u.unit || '' };
+        // P24: bir nechta noma'lum — birinchisining (measurand) fizik chegarasi chiqishga xos sozlama sifatida beriladi
+        return { name: u.symbol, ...(start === undefined ? {} : { start }), unit: u.unit || '', ...(j === 0 && tpl.implicit.unknowns.length > 1 ? mainBounds : {}) };
       }),
       equations: [...tpl.implicit.equations],
     } } : {}),
@@ -681,6 +709,7 @@ export function buildState(tpl, data = {}, opts = {}) {
     template: {
       id: tpl.id, version: tpl.version, status: tpl.status, title: clone(tpl.title),
       variant: variant.id, demo, aux, correlations, excluded,
+      ...(boundsLocked ? { boundsLocked: true } : {}),
       ...(opts.ui ? {
         excludedEntries,
         inputInfo: Object.fromEntries([...modelInputs, ...modelConsts].map(i => [i.symbol, { name: tr(i.name, lang), hint: tr(i.hint, lang), kind: i.kind || 'constant' }])),

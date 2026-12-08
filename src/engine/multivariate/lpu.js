@@ -14,10 +14,27 @@ import { splitFormula, parse } from '../parser.js';
 import { cholesky } from '../mc/distributions.js';
 import { sandwich, correlationMatrix, zeros } from './linalg.js';
 import { gaussianRegion } from './region.js';
+import { mcmForUsedInputs } from '../mcm-decision.js';
 
 export const MULTIVARIATE_MODE = 'MULTIVARIATE';
 /** Chiqishga xos sozlamalar (umumiy sozlamalardan olib tashlanadi; outputs[j].settings orqali beriladi) */
-export const OUTPUT_SETTINGS = Object.freeze(['mpe', 'modelKind', 'nominal', 'range', 'cmc', 'decisionRule', 'guardR', 'decisionStatement', 'tolLower', 'tolUpper', 'agreement', 'decisionPreset']);
+export const OUTPUT_SETTINGS = Object.freeze(['mpe', 'modelKind', 'nominal', 'range', 'cmc', 'decisionRule', 'guardR', 'decisionStatement', 'tolLower', 'tolUpper', 'agreement', 'decisionPreset', 'physicalBounds']);
+
+/**
+ * Sozlamalar obyektida OUTPUT_SETTINGS dan QIYMATI BOR kalitlar (OUTPUT_SETTINGS tartibida). Yagona ta'rif — ko'chirish
+ * (src/ui/flow/model.js::outputsPatch) va linter MV3 shundan foydalanadi (egasi qarori 2026-12-08).
+ * "Qiymat yo'q": undefined / null / bo'sh matn / bo'sh obyekt; `modelKind: 'unknown'` — standart holat (qiymat emas).
+ */
+export function outputSettingsIn(settings) {
+  const s = settings || {};
+  return OUTPUT_SETTINGS.filter(k => {
+    const v = s[k];
+    if (v === undefined || v === null || v === false) return false;
+    if (typeof v === 'string') return k === 'modelKind' ? (v === 'error' || v === 'value') : v.trim() !== '';
+    if (typeof v === 'object') return Object.keys(v).length > 0;
+    return true;
+  });
+}
 
 /** Holatda bir nechta chiqish bormi */
 export const isMultiOutput = state => !!state && Array.isArray(state.outputs) && state.outputs.length > 1;
@@ -86,6 +103,9 @@ export function evaluateMultivariate(state, evalSingle) {
 
   const outputs = results.map((r, j) => {
     const used = referenced(state.outputs[j].formula, params);
+    // P24: j-chiqish formulasida qatnashmagan kirish uchun MCM qaror qoidasining '(a) c = 0' sababi chiqarilmaydi
+    // (tuzilmaviy nol — pastdagi c_zero filtri bilan bir xil qoida; egasi qarori 2026-12-07). Sonlar o'zgarmaydi.
+    if (r.mcm) r.mcm = mcmForUsedInputs(r.mcm, params.filter(p => used.has(p)));
     return {
       ...r.outputs[0], symbol: symbols[j],
       relU: r.relU, relUc: r.relUc, conf: r.conf, decision: r.decision, modelKind: r.modelKind, deviation: r.deviation, gamma: r.gamma,

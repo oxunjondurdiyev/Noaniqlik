@@ -324,3 +324,19 @@ Shablon muharririda (GUM rejimi) "Qo'shimcha chiqish kattaliklari" jadvali bor: 
 - Raqamli asos — `validationBasis` bo'limida: `{ source: 'validation', sourceHash, date, precision: { test, sI, sr, sb, nuSr, nuSI, nuSIRule, k, N, negativeComponent }, recovery? }`. `sourceHash` — validatsiya to'plamining RFC 8785 (JCS) SHA-256 xeshi; `sourceNote` da ham yoziladi.
 - `validationBasis` **builtin shablonda taqiqlangan** (`checkTemplate(tpl, schema, { builtin: true })` xato beradi; `tests/templates/validation-draft.test.js` barcha builtin shablonlarni tekshiradi) — builtin shablonlarga raqam qo'shilmaydi (avvalgi qoida).
 - APPROVED holatiga faqat [APPROVAL_CHECKLIST](templates/APPROVAL_CHECKLIST.md) bo'yicha: s_I nazorat namunasining butun tahlil jarayonini qamrashi, qamralmagan omillar (`topDown.additional`), metodika standarti — qoralamadagi `openQuestions` Q1, Q2.
+
+## 14. Fizik chegara (P24)
+
+O'lchanuvchi Y ning fizik chegarasi (masalan, tozalik 100 % dan oshmaydi, konsentratsiya manfiy bo'lmaydi) shablonda **ixtiyoriy** beriladi — Y birligida:
+
+```json
+"settings": { "physicalBounds": { "lower": 0, "upper": 100 } },
+"outputs": [ { "symbol": "X", "formula": "X = …", "unit": "%", "settings": { "physicalBounds": { "lower": 0 } } } ]
+```
+
+- `lower` va `upper` — son; ikkalasi ham ixtiyoriy; ikkalasi berilsa `lower < upper` (aks holda `checkTemplate` xato beradi). Asosiy chiqish — `settings.physicalBounds`, qo'shimcha chiqishlar — `outputs[j].settings.physicalBounds`. Ko'p chiqishli shablonda boshqa chiqishga xos sozlamalar (MPE, model turi, CMC, qaror qoidasi) ham `outputs[j].settings` da beriladi: shablonning umumiy `settings` ida qolsa, hisobda ogohlantirish `output_settings_ignored` chiqadi (CMC bo'lsa — xato).
+- Chegara **faqat** LPU → MCM qaror qoidasining (c) shartiga ta'sir qiladi (|y − chegara| < U → MCM talab qilinadi; JCGM 101:2008 §5.7, §5.8). Natija va MCM namunalari chegarada kesilmaydi.
+- **Shablon qiymati — standart, foydalanuvchi qiymati ustun** (natija ekranidagi sozlamalar → "Fizik chegara"). Shablon APPROVED bo'lib, `locked` ro'yxatida `settings` bo'lsa — maydon qulflangan: shablon qiymati qoladi (yo'q bo'lsa — chegara yo'q).
+- **Ichki (builtin) shablonlarda qiymat yo'q va qo'shilmaydi** (1-to'lqin qoidasi; `checkTemplate(tpl, schema, { builtin: true })` xato beradi).
+- Muharrirda: "Fizik chegara" — ikki maydon (asosiy chiqish); qo'shimcha chiqishlarning chegarasi — chiqishlar jadvalidagi "Quyi chegara" / "Yuqori chegara" ustunlarida (egasi qarori 2026-12-08; `outputs` yoki `settings` bo'limi qulflangan bo'lsa — disabled). "Shablondan ajratib tahrirlash" da chegara saqlanadi (`tests/templates/bounds.test.js`).
+- Regressiya, top-down va maxsus rejim shablonlariga qo'llanilmaydi.

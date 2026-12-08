@@ -307,3 +307,68 @@ test('§7.7.4: to\'r o\'lchami sozlanadi (10 × 10 da yuz kattaroq — Figure 7 
   const tiny = E.smallestRegion([0, 0, 0, 1], [0, 0, 0, 1], 4, 0.75, 10);
   assert.deepEqual([tiny.cells, tiny.count, tiny.rows[0]], [1, 3, [[0, 0]]]);
 });
+
+/* ── MV3 (P24; egasi qarori 2026-12-08): ko'p chiqishli hisobda umumiy sozlamada qolgan chiqishga xos sozlamalar ── */
+test('MV3: umumiy sozlamada OUTPUT_SETTINGS qiymati qolgan → output_settings_ignored (warning; qaysi sozlamalar — value / settings); cmc bor → error va hisobot "RASMIY EMAS"; chiqishga xos / bo\'sh / standart qiymatlarda — yo\'q', async () => {
+  const withSettings = s => { const sp = ADD(); sp.state.settings = { ...sp.state.settings, ...s }; return sp; };
+  const mv3 = sp => E.evaluate(sp).findings.filter(f => f.rule === 'MV3');
+  // salbiy holatlar: hech narsa / bo'sh qiymatlar / `modelKind: unknown` (standart) / chiqishga xos sozlama
+  assert.deepEqual(mv3(ADD()), []);
+  assert.deepEqual(mv3(withSettings({ modelKind: 'unknown', mpe: '', cmc: null, range: '  ', physicalBounds: {}, agreement: '' })), []);
+  const own = ADD(); own.state.outputs[0].settings = { mpe: 5, modelKind: 'error', cmc: 0.1, decisionRule: 'simple' };
+  assert.deepEqual(mv3(own), []);
+  assert.ok(E.evaluate(own).findings.some(f => f.code === 'below_cmc') === (E.evaluate(own).results[0].U < 0.1), 'chiqishga xos CMC tekshiriladi');
+  // ijobiy: MPE va qaror qoidasi — warning; ro'yxat OUTPUT_SETTINGS tartibida
+  const [w] = mv3(withSettings({ decisionRule: 'simple', modelKind: 'error', mpe: 5 }));
+  assert.deepEqual({ id: w.id, rule: w.rule, code: w.code, severity: w.severity, value: w.value, settings: w.settings, mode: w.mode },
+    { id: 'MV3/output_settings_ignored', rule: 'MV3', code: 'output_settings_ignored', severity: 'warning', value: 'mpe, modelKind, decisionRule', settings: ['mpe', 'modelKind', 'decisionRule'], mode: 'MULTIVARIATE' });
+  assert.match(w.ref, /project-rule/);
+  assert.equal(E.reportStatus(E.evaluate(withSettings({ mpe: 5, modelKind: 'error' })).findings, {}).official, true, 'warning — hisobot rasmiyligicha qoladi');
+  // ijobiy: CMC — error (U < CMC tekshiruvi bajarilmay qoladi) → "RASMIY EMAS"; asoslangan qabul bilan — rasmiy
+  const r = E.evaluate(withSettings({ cmc: 100, physicalBounds: { lower: 0 } }));
+  const [e] = r.findings.filter(f => f.rule === 'MV3');
+  assert.deepEqual([e.severity, e.value], ['error', 'cmc, physicalBounds']);
+  assert.ok(!r.findings.some(f => f.code === 'below_cmc'), 'umumiy CMC hech bir chiqishga qo\'llanmagan — shuning uchun MV3 error');
+  assert.deepEqual(E.reportStatus(r.findings, {}), { ...E.reportStatus(r.findings, {}), official: false, openErrors: ['MV3/output_settings_ignored'] });
+  assert.equal(E.reportStatus(r.findings, { 'MV3/output_settings_ignored': { comment: 'CMC bu hisobga taalluqli emas' } }).official, true);
+  // topilma hisobni o'zgartirmaydi
+  const a = E.evaluate(ADD()), b = E.evaluate(withSettings({ cmc: 100, mpe: 5 }));
+  assert.deepEqual([b.y, b.covariance, b.results.map(x => [x.U, x.k])], [a.y, a.covariance, a.results.map(x => [x.U, x.k])]);
+  // bitta chiqishli hisobda qoida qo'llanmaydi (umumiy sozlama ishlatiladi)
+  const single = withSettings({ cmc: 100, mpe: 5, modelKind: 'error' }); delete single.state.outputs;
+  assert.ok(!E.evaluate(single).findings.some(f => f.rule === 'MV3'));
+  // oshkormas model, bir nechta noma'lum — xuddi shunday
+  const imp = load('jcgm102/jcgm102-9-5-3-several'); imp.state.settings = { ...imp.state.settings, cmc: 1 };
+  assert.deepEqual(E.evaluate(imp).findings.filter(f => f.rule === 'MV3').map(f => [f.severity, f.value]), [['error', 'cmc']]);
+  // outputSettingsIn — yagona ta'rif
+  assert.deepEqual(E.outputSettingsIn({ P: 0.95, mpe: 0, modelKind: 'value', nominal: '', agreement: false, tolUpper: '1,5' }), ['mpe', 'modelKind', 'tolUpper']);
+  assert.deepEqual(E.outputSettingsIn(null), []);
+  // matnlar uch tilda: {o} — sozlama yorliqlari; "har chiqish uchun" yo'li
+  const { JSDOM } = require('jsdom');
+  const F = await import('../../src/report/findings.js');
+  const read = f => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
+  const D = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' }).window.eval(['src/js/i18n.js', 'src/js/i18n-p20.js', 'src/js/i18n-linter.js'].map(read).join('\n;\n') + '\n;TRANSLATIONS');
+  for (const lang of ['uz', 'ru', 'en']) {
+    const t = k => (D[lang][k] === undefined ? k : D[lang][k]);
+    const txt = F.findingText(e, t, lang === 'en' ? '.' : ',');
+    assert.ok(txt.what.includes('CMC') && txt.what.includes(D[lang].os_physicalBounds), lang + ': ' + txt.what);
+    assert.ok(!/\{[a-z]\}/.test(txt.what + txt.why + txt.fix), lang);
+    assert.match(txt.why, /ILAC P14 §5\.5/);
+    assert.ok(txt.fix.includes('outputs[j].settings'), lang);
+    for (const k of E.OUTPUT_SETTINGS) assert.ok(typeof D[lang]['os_' + k] === 'string' && D[lang]['os_' + k], lang + '.os_' + k);
+  }
+});
+
+test('MV3: mavjud vektor misollar (tests/cases) va ichki shablonlarning hech birida chiqmaydi (egasi sharti 2026-12-08)', () => {
+  const walk = d => fs.readdirSync(d).flatMap(f => { const p = path.join(d, f); return fs.statSync(p).isDirectory() ? walk(p) : (p.endsWith('.json') ? [p] : []); });
+  let n = 0;
+  for (const f of walk(path.join(__dirname, '..', 'cases'))) {
+    const sp = JSON.parse(fs.readFileSync(f, 'utf8')).modelSpec;
+    if (!sp) continue;
+    let r; try { r = E.evaluate(sp); } catch (_) { continue; }
+    if (!r || r.mode !== 'MULTIVARIATE') continue;
+    n++;
+    assert.deepEqual((r.findings || []).filter(x => x.rule === 'MV3'), [], path.basename(f));
+  }
+  assert.ok(n >= 20, 'vektor misollar soni: ' + n);
+});
