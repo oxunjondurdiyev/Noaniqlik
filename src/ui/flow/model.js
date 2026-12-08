@@ -8,7 +8,7 @@
    Foydalanuvchi kiritgan qiymat hech qachon jimgina o'chirilmaydi: formulada qolmagan, lekin ma'lumoti bor parametr
    saqlanadi va `unused` ro'yxatida qaytadi (ekranda ogohlantirish + "olib tashlash" — foydalanuvchi qarori).
 ═══════════════════════════════════════════════════════════════ */
-import { outputSettingsIn } from '../../engine/multivariate/lpu.js';
+import { outputSettingsIn, OUTPUT_SETTINGS } from '../../engine/multivariate/lpu.js';
 
 /** Jadval qatorlarining yuqori chegarasi (avvalgi `n` maydonining max qiymati bilan bir xil). */
 export const MAX_ROWS = 100;
@@ -129,12 +129,14 @@ export function outputsPatch(state, model, extras) {
   const own = prev && prev[0] && prev[0].settings ? copy(prev[0].settings) : {};
   const first = { formula: (model && model.formula) || '', unit: (model && model.unit) || '' };
   const clear = k => { if (k === 'modelKind') global.modelKind = 'unknown'; else delete global[k]; };
+  // P27a: hamroh kalit (hisobga kirmaydigan interfeys yorlig'i) asosiy kaliti bilan birga ko'chadi — alohida sanalmaydi
+  const companion = (k, from, to) => { const c = OUTPUT_COMPANIONS[k]; if (c && from[c] !== undefined) { to[c] = copy(from[c]); delete from[c]; } };
   if (list.length) {
     let keys = [];
     if (!prev) {
       const has = outputSettingsIn(own);
       keys = outputSettingsIn(global).filter(k => !has.includes(k));
-      for (const k of keys) { own[k] = copy(global[k]); clear(k); }
+      for (const k of keys) { own[k] = copy(global[k]); clear(k); companion(k, global, own); }
     }
     if (Object.keys(own).length) first.settings = own;
     const patch = { outputs: [first].concat(list) };
@@ -143,8 +145,61 @@ export function outputsPatch(state, model, extras) {
   }
   const keys = prev ? outputSettingsIn(own) : [];
   if (!keys.length) return { patch: { outputs: undefined }, moved: null, keys: [] };
-  for (const k of keys) global[k] = own[k];
+  for (const k of keys) { global[k] = own[k]; companion(k, own, global); }
   return { patch: { outputs: undefined, settings: global }, moved: 'to_settings', keys };
+}
+
+/** Hamroh kalitlar: `cmcKey` — tanlangan CMC kattaligining nomi (faqat interfeys; hisobga kirmaydi) `cmcRows` bilan yuradi. */
+export const OUTPUT_COMPANIONS = Object.freeze({ cmcRows: 'cmcKey' });
+const OUTPUT_KEYS = new Set([...OUTPUT_SETTINGS, ...Object.values(OUTPUT_COMPANIONS)]);
+/** Kalit chiqishga xosmi (OUTPUT_SETTINGS yoki uning hamrohi)? */
+export const isOutputSetting = key => OUTPUT_KEYS.has(key);
+
+/**
+ * P27a: sozlamalarni YOZISH — yagona joy (B tur qadamidagi sozlamalar formasi, reestr CMC tanlovi, natija ekranidagi
+ * qaror qoidasi tasdig'i va fizik chegara shundan foydalanadi; boshqa yozish yo'li yozilmaydi).
+ *   • bitta chiqishli hisob: hamma kalit umumiy `settings` ga (avvalgi xatti-harakat — o'zgarmagan);
+ *   • ko'p chiqishli hisob: chiqishga xos kalitlar (isOutputSetting) — `outputs[j].settings` ga, qolganlari — umumiy `settings` ga.
+ * `undefined` qiymat — kalit olib tashlanadi; bo'sh qolgan `outputs[j].settings` obyekti qoldirilmaydi (eksport o'zgarmasligi uchun).
+ * Qiymatlar tekshirilmaydi va o'zgartirilmaydi. Sof funksiya.
+ * @param {object} state
+ * @param {number} j        chiqish tartib raqami (bitta chiqishli hisobda e'tiborsiz)
+ * @param {object} changes  { kalit: qiymat }
+ * @returns {object} appState.set() uchun patch: { settings } va / yoki { outputs }
+ */
+export function settingsPatch(state, j, changes) {
+  const st = state || {};
+  const multi = Array.isArray(st.outputs) && st.outputs.length > 1;
+  const put = (target, k, v) => { if (v === undefined) delete target[k]; else target[k] = v; };
+  const global = { ...(st.settings || {}) };
+  const idx = multi ? Math.min(Math.max(Number(j) || 0, 0), st.outputs.length - 1) : 0;
+  const own = multi ? { ...(st.outputs[idx].settings || {}) } : null;
+  let touchedGlobal = false, touchedOwn = false;
+  for (const [k, v] of Object.entries(changes || {})) {
+    if (multi && isOutputSetting(k)) { put(own, k, v); touchedOwn = true; } else { put(global, k, v); touchedGlobal = true; }
+  }
+  const patch = {};
+  if (touchedGlobal) patch.settings = global;
+  if (touchedOwn) {
+    patch.outputs = st.outputs.map((o, i) => {
+      if (i !== idx) return o;
+      const next = { ...o };
+      if (Object.keys(own).length) next.settings = own; else delete next.settings;
+      return next;
+    });
+  }
+  return patch;
+}
+
+/** Forma ko'rsatadigan sozlamalar: bitta chiqish — umumiy; ko'p chiqish — umumiy (chiqishga xos kalitlarsiz) + j-chiqishniki. */
+export function settingsView(state, j) {
+  const st = state || {};
+  const global = st.settings || {};
+  if (!(Array.isArray(st.outputs) && st.outputs.length > 1)) return global;
+  const view = {};
+  for (const [k, v] of Object.entries(global)) if (!isOutputSetting(k)) view[k] = v;
+  const o = st.outputs[Math.min(Math.max(Number(j) || 0, 0), st.outputs.length - 1)] || {};
+  return { ...view, ...(o.settings || {}) };
 }
 
 /** Yangi (bo'sh) hisob holati — mavzu va til saqlanadi (appState ularni alohida saqlaydi). */

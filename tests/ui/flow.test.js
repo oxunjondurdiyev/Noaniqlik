@@ -387,7 +387,9 @@ test('P24 outputsPatch (sof): fizik chegara — bitta → ko\'p: birinchi chiqis
 test('P24 outputsPatch (sof): MPE, model turi, nominal, diapazon, CMC, qaror qoidasi va chegaralari — fizik chegara bilan AYNAN bir xil qoida; decisionPreset ko\'chadi, lekin decisionRule yaratilmaydi; ko\'chgan kalitlar ro\'yxati OUTPUT_SETTINGS tartibida', () => {
   const model = { formula: 'Y = X1 + X2', unit: 'g' };
   const full = { mpe: '0.04*abs(X1)', modelKind: 'value', nominal: 15, range: '100', cmc: 0.5, decisionRule: 'guarded', guardR: '1', decisionStatement: 'binary',
-    tolLower: -1, tolUpper: 1, agreement: 'shartnoma 12', decisionPreset: { rule: 'simple', source: 'lab' }, physicalBounds: { lower: 0 } };
+    tolLower: -1, tolUpper: 1, agreement: 'shartnoma 12', decisionPreset: { rule: 'simple', source: 'lab' }, physicalBounds: { lower: 0 },
+    // P27a (Q-27a): reestr CMC jadvali ham chiqishga xos; `cmcKey` — hamroh kalit (faqat interfeys), `cmcRows` bilan birga ko'chadi
+    cmcRows: [{ id: 'r1', quantity: 'massa', min: 0, max: 100, unit: 'g', type: 'abs', value: 0.01 }], cmcX: 'X1', cmcRow: { id: 'r0', quantity: 'massa', min: 0, max: 10, unit: 'g', type: 'abs', value: 0.02 }, cmcKey: 'massa' };
   const single = { model, settings: { paired: false, P: 0.9545, kMethod: 't', typeA: { X1: { method: 1 } }, ...full } };
   const a = Flow.outputsPatch(single, model, [{ formula: 'Z = X1 - X2', unit: 'g' }]);
   assert.deepEqual(a.keys, [...E.OUTPUT_SETTINGS], 'hamma kalit, OUTPUT_SETTINGS tartibida');
