@@ -17,7 +17,7 @@ export const NAV = Object.freeze([
   { key: 'home', group: 'calc', action: 'home', labelKey: 'sh_n_home' },
   { key: 'new', group: 'calc', action: 'new', labelKey: 'sh_n_new' },
   { key: 'templates', group: 'calc', tab: 'templates', labelKey: 'sh_n_templates' },          // P22-5: katalog — qobiq ichidagi yorliq
-  { key: 'saved', group: 'calc', action: 'saved', labelKey: 'sh_n_saved' },
+  { key: 'saved', group: 'calc', tab: 'saved', labelKey: 'sh_n_saved' },                      // P26: "Saqlangan hisoblar" — qobiq ichidagi yorliq
   { key: 'lab-control', group: 'lab', tab: 'lab', lab: 'qc', covers: ['qc', 'standards', 'cmc'], labelKey: 'sh_n_labcontrol' },
   { key: 'lab-quality', group: 'lab', tab: 'lab', lab: 'pt', covers: ['pt', 'validation'], labelKey: 'sh_n_labquality' },
   { key: 'settings', group: 'lab', action: 'settings', labelKey: 'sh_n_settings' },

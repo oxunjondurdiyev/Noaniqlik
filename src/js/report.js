@@ -519,14 +519,17 @@ const Results = (() => {
 
   /* P24: vektor natija ekranidagi holat chizig'i — MCM holati nishoni (bitta chiqishli ekrandagi statusLine bilan bir xil
      belgi va panel; P22-3: nuqta nishonidan keyin). To'liq matn — renderMcmStatus (sabablar chiqish belgisi bilan). */
+  /* P26: saqlangan hisob ochilganda dvigatel versiyasi boshqa bo'lsa — izoh (window.UCSaved.note); bo'lmasa null */
+  function savedNote() { return window.UCSaved && window.UCSaved.note ? window.UCSaved.note('gum') : null; }
+  const savedNotePanel = () => { const sv = savedNote(); return sv ? `<div class="status-panel" data-status-panel="saved"><p class="text-sm" data-saved-engine-note="1">${escHtml(sv.text)} ${escHtml(sv.long)}</p></div>` : ''; };
   function vectorStatusLine(mv) {
-    if (!Calc.mcmRequired(mv)) { const info = sec().mcmSection(mv, { mc: null }); return info ? `<div class="status-panel" data-status-panel="mcm-info">${info}</div>` : ''; }
+    if (!Calc.mcmRequired(mv)) { const info = sec().mcmSection(mv, { mc: null }); return (info ? `<div class="status-panel" data-status-panel="mcm-info">${info}</div>` : '') + savedNotePanel(); }
     const state = mcJob ? 'running' : Calc.mcmState(mv, mcFor(mv));
     const missing = !mcJob && Calc.mcmMissing(mv, mcFor(mv));
     const open = statusOpen.mcm !== undefined ? statusOpen.mcm : (missing || state === 'unsupported');
     const label = `MCM: ${escHtml(i18n.t('mcm_state_' + state))}`;
     return `<div class="hero-status" data-hero-status="1"><button type="button" class="status-chip ${state === 'validated' ? 'status-ok' : state === 'running' ? 'status-run' : 'status-warn'}" data-status-chip="mcm" aria-expanded="${open}" aria-controls="status-panel-mcm">${label}</button></div>
-      <div class="status-panel" id="status-panel-mcm" data-status-panel="mcm"${open ? '' : ' hidden'}>${renderMcmStatus(mv)}</div>`;
+      <div class="status-panel" id="status-panel-mcm" data-status-panel="mcm"${open ? '' : ' hidden'}>${renderMcmStatus(mv)}</div>${savedNotePanel()}`;
   }
 
   /* ─── P22-7: "Tushuntirish" bloki — deterministik (src/ui/explain/), AI'siz; topilmalardan keyin, standart holatda yopiq.
@@ -605,6 +608,9 @@ const Results = (() => {
       add('template', `${escHtml(i18n.t('rs_chip_template'))}: ${escHtml(String(meta.id || ''))}${meta.status ? ' (' + escHtml(String(meta.status)) + ')' : ''}`,
         meta.status !== 'APPROVED' || meta.demo ? 'status-warn' : '', tpl, meta.status === 'AI_DRAFT');
     }
+    // P26: saqlangan hisob boshqa dvigatel versiyasida hisoblangan — natija qayta hisoblandi (src/ui/saved/app.js); nuqta va MCM nishonlaridan keyin
+    const sv = savedNote();
+    if (sv) add('saved', escHtml(sv.chip), 'status-warn', `<p class="text-sm" data-saved-engine-note="1">${escHtml(sv.text)} ${escHtml(sv.long)}</p>`, true);
     const notes = notesHtml(r);
     if (notes) add('notes', `ⓘ ${escHtml(i18n.t('rs_chip_notes'))}: ${(r.notes || []).length + (r.implicit ? 1 : 0)}`, '', notes, false);
     if (!chips.length) return '';
