@@ -109,6 +109,7 @@ P24 (2.18.0; egasi qarorlari 2026-12-07): ko'p chiqishli natijada qoida har chiq
 | MV1 | `outputs_correlated` | info | chiqishlar juftida \|r(y_i, y_j)\| > 0,5 — natijalar birgalikda ishlatilsa kovariatsiya hisobga olinishi kerak | JCGM 102:2011 §6.5.2.3 a), EXAMPLE 2; §7.8.2.4 (chegara — loyiha qarori, §4 #24) |
 | MV1 | `outputs_singular` | info | U_y singular (λ_min / λ_max < 10⁻⁹) — chiqishlar chiziqli bog'liq; ellipsoid past o'lchamli | JCGM 102:2011 §9.4.2.3 Note 2, §7.8.1.2 Note 6 (chegara — loyiha qarori) |
 | MV2 | `implicit_lu_fallback` | info | oshkor bo'lmagan model: U_x ning Cholesky ko'paytuvchisi yo'q (U_x singular) — U_y Annex B o'rniga C = C_y⁻¹C_x, U_y = C·U_x·Cᵀ bilan hisoblangan; topilmada cond₁(C_y). Rejimlar: `GUM`, `MULTIVARIATE` | JCGM 102:2011 §6.3.1.5, Annex B (egasi qarori 2026-11-19) |
+| MV3 | `output_settings_ignored` | warning; **error** — e'tiborga olinmaganlar orasida `cmc` bo'lsa | ko'p chiqishli hisobda (m > 1; oshkormas modelda bir nechta noma'lum ham) **umumiy** `settings` da `OUTPUT_SETTINGS` dan qiymat qolgan (`mpe`, `modelKind`, `nominal`, `range`, `cmc`, `decisionRule`, `guardR`, `decisionStatement`, `tolLower`, `tolUpper`, `agreement`, `decisionPreset`, `physicalBounds`) — u hech bir chiqishga qo'llanmaydi. Topilmada ro'yxat (`value`, `settings`); "qiymat bor" ta'rifi — `outputSettingsIn` (bo'sh / `modelKind: 'unknown'` — qiymat emas). `cmc` bo'lsa U < CMC tekshiruvi bajarilmay qoladi → error → hisobot "RASMIY EMAS" (asoslangan qabul mumkin) | project-rule (loyiha qoidasi, P24; egasi qarori 2026-12-08); U < CMC — ILAC P14:09/2020 §5.5 |
 
 ### 2.2c. Laboratoriya reestri qoidalari (P11; rejim `GUM`)
 
@@ -183,6 +184,7 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 | 23b | M5, PB1 (P24) — **egasi qarorlari (2026-12-07)** | (1) vektor hisobda MCM xato bilan tugasa (`mc_nonnormal_correlation`) — QORALAMA, sabab `mcm`; (2) oshkormas modelda faqat (b), (c), (d); (a) baholanmaydi va "talab" emas, hisobotda "(a) baholanmagan" izohi; MCM talab qilinsa — `mcm_unsupported` + QORALAMA (alohida sabab), bloklanmaydi; (3) vektor hisobda chiqishda qatnashmagan kirish uchun "(a) c = 0" yo'q; (4) y chegaradan tashqarida — warning (`ref: project-rule`); yangi son chegara qo'shilmagan (`MCM_THRESHOLDS` o'zgarmagan) | JCGM 101 §5.7, §5.8: fizik chegara yaqinida LPU ning normal / t yaqinlashuvi yaroqsiz bo'lishi mumkin — son yo'q; JCGM 102 da oshkormas model uchun MCM tartibi bor, dasturda qilinmagan |
 | 24 | MV1 (P07) — **egasi tasdig'ini kutadi** | \|r\| > **0,5** → info (`outputs_correlated`); singular chegarasi λ_min / λ_max < 10⁻⁹ → info (`outputs_singular`) | JCGM 102 da son yo'q; 0,5 — X4 dagi chegara bilan bir xil olindi |
 | 24a | MV2 (P07b) — **egasi qarori (2026-11-19)** | U_x singular → LU yo'li + **info** `implicit_lu_fallback` | JCGM 102 §6.3.1.5: (10) + (9) yo'li "not recommended"; daraja haqida manbada hech narsa yo'q |
+| 24b | MV3 (P24) — **egasi qarori (2026-12-08)** | umumiy sozlamada chiqishga xos qiymat qolgan → **warning** `output_settings_ignored`; ro'yxatda `cmc` bor → **error** (hisobot "RASMIY EMAS"). Son chegara yo'q | Me'yoriy band emas — loyiha qoidasi: "hech qachon jimgina emas"; error darajasi — "U < CMC bo'lgan natija ogohlantirishsiz hisobotga chiqmaydi" qoidasidan (ILAC P14:09/2020 §5.5) |
 
 **P11 — egasi tasdiqladi (2026-11-18):**
 
@@ -207,5 +209,5 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 9 ta etalon nuqtadagi topilmalar (dvigatel natijasida; hammasi info — P20 dan keyin ham o'zgarmagan. Hisobot qatlamida bundan tashqari **M5** chiqadi, agar MCM bajarilmagan bo'lsa: 9 nuqtaning hammasida `result.mcm.required = true`, sabab (b)): gaz 1 — `zero_s`, `n_small`, `x10_no_drift`; gaz 2, 3 — `n_small`, `x10_no_drift`; termometr 1 — `zero_s`; termometr 4 — `zero_s`, `x5_resolution_rect`; zichlik, termometr 2, 3, 5 — topilma yo'q.
 - `tests/engine/montecarlo.test.js`, `tests/engine/mc-legacy.test.js` — M2, M3, M4: har biri uchun ijobiy va salbiy holat (P06).
 - `tests/engine/mcm-decision.test.js` — M5 va qaror qoidasi (a)–(d): ijobiy va salbiy holat (P20); P24: fizik chegara, PB1, ko'p chiqishli va oshkormas model (`mcm_unsupported`).
-- `tests/engine/multivariate.test.js` — MV1: ijobiy va salbiy holat (P07).
+- `tests/engine/multivariate.test.js` — MV1: ijobiy va salbiy holat (P07); MV3: ijobiy (warning / `cmc` → error) va salbiy holat, mavjud vektor misollarda chiqmasligi (P24).
 - `tests/engine/lab.test.js` — L1, L2: har bir kod uchun ijobiy va salbiy holat (P11).

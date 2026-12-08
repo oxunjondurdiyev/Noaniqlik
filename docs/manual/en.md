@@ -270,7 +270,7 @@ In the **Measurement model** box, **Add an output formula** adds a second and fu
 - The U of each output is separate, obtained with that output's own univariate rule.
 - Joint coverage is given only through the **Coverage region**: an ellipse or ellipsoid (k_p) and a rectangular region (k_q) — JCGM 102:2011 §6.5. For two outputs a drawing of the ellipse is shown.
 - The result and the calculation path of a single-output calculation are unchanged.
-- The MCM decision (section 4.6) is made separately for each output; the **Physical bound** is also entered separately for each output (when a second output is added to a single-output calculation, the bound already entered moves to the first output, and moves back when you return to a single output; a notification is shown). If Monte Carlo is required for any output, the multivariate Monte Carlo method starts automatically and its state is shown in the badge above the result; until it has been performed, the report is marked "DRAFT".
+- The MCM decision (section 4.6) is made separately for each output; the **Physical bound** is also entered separately for each output (when a second output is added to a single-output calculation, the bound, MPE, CMC and decision rule already entered move to the first output, and move back when you return to a single output; a notification is shown). If Monte Carlo is required for any output, the multivariate Monte Carlo method starts automatically and its state is shown in the badge above the result; until it has been performed, the report is marked "DRAFT".
 - A multivariate Monte Carlo method is also available (JCGM 102:2011 §7). For two outputs the Monte Carlo result also gives the **Smallest coverage region (approximation)**.
 
 ### 5.2. Implicit model
