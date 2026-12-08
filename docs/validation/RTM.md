@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 409 |
-| Kamida bitta testga bog'langan | 396 |
-| ✅ verified | 344 |
+| Talablar | 410 |
+| Kamida bitta testga bog'langan | 397 |
+| ✅ verified | 345 |
 | ⚠️ verified (farq bilan) | 6 |
 | ❔ unverified | 25 |
 | ⏳ pending | 29 |
@@ -501,6 +501,7 @@
 | REQ-AUD-012 | Ko'p chiqishli hisobda MCM qarori: har chiqish uchun `results[j].mcm` (qatnashmagan kirish uchun "(a) c = 0" yo'q); biror chiqishda talab qilinsa — ko'p o'lchovli MCM avtomatik (bir natija uchun bir marta), holat nishoni; bajarilmagan / xato bilan tugagan MCM — hisobot "QORALAMA" (sabab `mcm`), bajarilgach — "Yakuniy"; ko'p nuqtali vektor hisobotda har nuqta alohida | `src/engine/mcm-decision.js::mcmForUsedInputs`; `src/engine/mcm-decision.js::mcmRequired`; `src/engine/multivariate/lpu.js`; `src/report/forms.js::draftReasons`; `src/js/report.js` | `tests/engine/mcm-decision.test.js`; `tests/ui/bounds.test.js`; `tests/report/draft.test.js` | ✅ verified | JCGM 102:2011 §9.2.2 holati + chiqishga xos chegara; jsdom da soxta bajaruvchi, haqiqiy Web Worker — test:screens --only=bounds |
 | REQ-AUD-013 | Oshkormas modelda MCM qarori: `mcm` maydoni `unevaluated: ['a']` bilan ((a) baholanmaydi va o'zi "talab" emas); talab qilinsa — MCM ishga tushirilmaydi, holat "MCM talab qilinadi — oshkormas modelda yo'q", linter `mcm_unsupported`, hisobot "QORALAMA" alohida sabab `mcm_unsupported` bilan (bloklanmaydi); `implicit_mc_unsupported` o'zgarmagan | `src/engine/mcm-decision.js::mcmUnevaluated`; `src/engine/mcm-decision.js::mcmUnsupported`; `src/engine/multivariate/implicit.js`; `src/engine/linter/rules/m05-mcm-required.js`; `src/report/forms.js::draftReasons` | `tests/engine/mcm-decision.test.js`; `tests/ui/bounds.test.js`; `tests/report/draft.test.js` | ✅ verified | JCGM 102:2011 §9.5 holatlari; oshkormas model uchun MCM qilinmagan (KL-187) — (a) sharti baholanmaydi |
 | REQ-AUD-014 | Shablonda ixtiyoriy `settings.physicalBounds` va `outputs[j].settings.physicalBounds`: shablon qiymati — standart, foydalanuvchi qiymati ustun; `locked` da `settings` bo'lsa qulflangan; quyi < yuqori tekshiruvi; ichki shablonlarda qiymat yo'q; shablondan ajratilganda saqlanadi | `schemas/methodology.schema.json`; `src/templates/interpreter.js::buildState`; `src/templates/interpreter.js::checkTemplate`; `src/templates/interpreter.js::detachState`; `src/ui/tpl/outputs.js::setBound` | `tests/templates/bounds.test.js`; `tests/templates/outputs-editor.test.js` | ✅ verified | sintetik sonlar (qoida / tenglik testi); ichki shablonlar xeshi o'zgarmagan (`validate:templates`) |
+| REQ-AUD-015 | Bitta chiqishli hisobga ikkinchi chiqish qo'shilganda umumiy `settings.physicalBounds` birinchi chiqishga bir marta ko'chadi (faqat unda chegara bo'lmasa) va bitta bildirishnoma chiqadi; bitta chiqishga qaytilganda — umumiy sozlamaga qaytadi; ko'p chiqish ichidagi tahrirda saqlanadi. Shablon muharririda har chiqish uchun quyi / yuqori chegara maydoni (tekshiruv — `physicalBoundsOf`; qulf; ichki shablonda taqiq) | `src/ui/flow/model.js::outputsPatch`; `src/js/table.js`; `src/ui/tpl/outputs.js::setOutputBound`; `src/ui/tpl/outputs.js::outputsHTML` | `tests/ui/flow.test.js`; `tests/templates/outputs-editor.test.js` | ✅ verified | loyiha qoidasi (egasi qarori 2026-12-08) — sintetik sonlar; hisob o'zgarmagan |
 
 ## UXF — Yagona "Yangi hisob" oqimi (P22-1)
 

@@ -338,5 +338,5 @@ O'lchanuvchi Y ning fizik chegarasi (masalan, tozalik 100 % dan oshmaydi, konsen
 - Chegara **faqat** LPU → MCM qaror qoidasining (c) shartiga ta'sir qiladi (|y − chegara| < U → MCM talab qilinadi; JCGM 101:2008 §5.7, §5.8). Natija va MCM namunalari chegarada kesilmaydi.
 - **Shablon qiymati — standart, foydalanuvchi qiymati ustun** (natija ekranidagi sozlamalar → "Fizik chegara"). Shablon APPROVED bo'lib, `locked` ro'yxatida `settings` bo'lsa — maydon qulflangan: shablon qiymati qoladi (yo'q bo'lsa — chegara yo'q).
 - **Ichki (builtin) shablonlarda qiymat yo'q va qo'shilmaydi** (1-to'lqin qoidasi; `checkTemplate(tpl, schema, { builtin: true })` xato beradi).
-- Muharrirda: "Fizik chegara" — ikki maydon (asosiy chiqish); qo'shimcha chiqishlarning chegarasi — JSON orqali. "Shablondan ajratib tahrirlash" da chegara saqlanadi (`tests/templates/bounds.test.js`).
+- Muharrirda: "Fizik chegara" — ikki maydon (asosiy chiqish); qo'shimcha chiqishlarning chegarasi — chiqishlar jadvalidagi "Quyi chegara" / "Yuqori chegara" ustunlarida (egasi qarori 2026-12-08; `outputs` yoki `settings` bo'limi qulflangan bo'lsa — disabled). "Shablondan ajratib tahrirlash" da chegara saqlanadi (`tests/templates/bounds.test.js`).
 - Regressiya, top-down va maxsus rejim shablonlariga qo'llanilmaydi.

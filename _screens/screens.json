@@ -16,542 +16,134 @@
     "qc",
     "report",
     "vizlab",
+    "regression",
+    "templates",
     "home",
     "auth",
     "auth-register",
-    "ai"
+    "results-single",
+    "results-multi",
+    "results-template",
+    "results-vector",
+    "typeb-density",
+    "typeb-multi",
+    "typeb-template",
+    "ai",
+    "landing",
+    "tour",
+    "annex-single",
+    "annex-multi",
+    "kragten",
+    "kragten-na",
+    "histogram",
+    "histogram-vizlab",
+    "bounds-single",
+    "bounds-vector",
+    "admin",
+    "admin-invoice",
+    "admin-cred",
+    "superadmin-login",
+    "superadmin",
+    "auth-pending",
+    "auth-invoice",
+    "paywall",
+    "validation",
+    "privacy",
+    "terms"
   ],
   "results": [
     {
       "browser": "chromium",
       "rows": [
         {
-          "screen": "model",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "data",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "results",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "input",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "qc",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "report",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "vizlab",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "home",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth-register",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "ai",
-          "size": "390x844",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "model",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "data",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "results",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "input",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "qc",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "report",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "vizlab",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "home",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth-register",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "ai",
-          "size": "390x844",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "model",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "data",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "results",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "input",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "qc",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "report",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "vizlab",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "home",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth-register",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "ai",
-          "size": "834x1194",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "model",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "data",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "results",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "input",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "qc",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "report",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "vizlab",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "home",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth-register",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "ai",
-          "size": "834x1194",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "model",
+          "screen": "bounds-single",
           "size": "1440x900",
           "theme": "dark",
+          "lang": "uz",
           "tap": 0,
           "contrast": 0,
-          "overflow": 0
+          "overflow": false
         },
         {
-          "screen": "data",
+          "screen": "bounds-vector",
           "size": "1440x900",
           "theme": "dark",
+          "lang": "uz",
           "tap": 0,
           "contrast": 0,
-          "overflow": 0
+          "overflow": false
         },
         {
-          "screen": "results",
+          "screen": "bounds-single",
+          "size": "390x844",
+          "theme": "dark",
+          "lang": "uz",
+          "tap": 0,
+          "contrast": 0,
+          "overflow": false
+        },
+        {
+          "screen": "bounds-vector",
+          "size": "390x844",
+          "theme": "dark",
+          "lang": "uz",
+          "tap": 0,
+          "contrast": 0,
+          "overflow": false
+        },
+        {
+          "screen": "bounds-single",
+          "size": "1440x900",
+          "theme": "light",
+          "lang": "en",
+          "tap": 0,
+          "contrast": 0,
+          "overflow": false
+        },
+        {
+          "screen": "bounds-vector",
+          "size": "1440x900",
+          "theme": "light",
+          "lang": "en",
+          "tap": 0,
+          "contrast": 0,
+          "overflow": false
+        },
+        {
+          "screen": "bounds-single",
+          "size": "390x844",
+          "theme": "light",
+          "lang": "en",
+          "tap": 0,
+          "contrast": 0,
+          "overflow": false
+        },
+        {
+          "screen": "bounds-vector",
+          "size": "390x844",
+          "theme": "light",
+          "lang": "en",
+          "tap": 0,
+          "contrast": 0,
+          "overflow": false
+        },
+        {
+          "screen": "bounds-migrate",
           "size": "1440x900",
           "theme": "dark",
+          "lang": "uz",
           "tap": 0,
           "contrast": 0,
-          "overflow": 0
+          "overflow": false
         },
         {
-          "screen": "input",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "qc",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "report",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "vizlab",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "home",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth-register",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "ai",
-          "size": "1440x900",
-          "theme": "dark",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "model",
+          "screen": "bounds-migrate",
           "size": "1440x900",
           "theme": "light",
+          "lang": "en",
           "tap": 0,
           "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "data",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "results",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "input",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "qc",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "report",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "vizlab",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "home",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "auth-register",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
-        },
-        {
-          "screen": "ai",
-          "size": "1440x900",
-          "theme": "light",
-          "tap": 0,
-          "contrast": 0,
-          "overflow": 0
+          "overflow": false
         }
       ],
       "problems": []

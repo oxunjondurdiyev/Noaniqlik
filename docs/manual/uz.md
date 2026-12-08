@@ -270,7 +270,7 @@ Ba'zi kattaliklar fizik chegaraga ega: tozalik 100 % dan oshmaydi, konsentratsiy
 - Har bir chiqishning U qiymati — alohida, o'z bir o'lchovli qoidasi bilan.
 - Birgalikdagi qamrov faqat **Qamrov sohasi** orqali beriladi: ellips yoki ellipsoid (k_p) va to'g'ri burchakli soha (k_q) — JCGM 102:2011 §6.5. Ikki chiqishda ellips chizmasi ko'rsatiladi.
 - Bitta chiqishli hisobning natijasi va hisob yo'li o'zgarmagan.
-- MCM qarori (4.6-band) har bir chiqish uchun alohida chiqariladi; **Fizik chegara** ham har chiqish uchun alohida kiritiladi. Biror chiqishda Monte-Karlo talab qilinsa, ko'p o'lchovli Monte-Karlo avtomatik boshlanadi va holati natija ustidagi nishonda ko'rsatiladi; bajarilmagan bo'lsa, hisobot "QORALAMA" belgisi bilan chiqadi.
+- MCM qarori (4.6-band) har bir chiqish uchun alohida chiqariladi; **Fizik chegara** ham har chiqish uchun alohida kiritiladi (bitta chiqishli hisobga ikkinchi chiqish qo'shilganda kiritilgan chegara birinchi chiqishga ko'chadi, bitta chiqishga qaytilganda — qaytadi; bu haqda bildirishnoma chiqadi). Biror chiqishda Monte-Karlo talab qilinsa, ko'p o'lchovli Monte-Karlo avtomatik boshlanadi va holati natija ustidagi nishonda ko'rsatiladi; bajarilmagan bo'lsa, hisobot "QORALAMA" belgisi bilan chiqadi.
 - Ko'p o'lchovli Monte-Karlo ham bor (JCGM 102:2011 §7). Ikki chiqishda Monte-Karlo natijasidan **Eng kichik qamrov sohasi (yaqinlashuv)** ham ko'rsatiladi.
 
 ### 5.2. Oshkor bo'lmagan model
