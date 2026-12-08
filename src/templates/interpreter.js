@@ -678,6 +678,9 @@ export function buildState(tpl, data = {}, opts = {}) {
     return pb ? { settings: { physicalBounds: clone(pb) } } : {};
   };
   const mainBounds = settings.physicalBounds ? { settings: { physicalBounds: clone(settings.physicalBounds) } } : {};
+  // Ko'p chiqishli shablonda asosiy chiqish chegarasi outputs[0].settings ga o'tadi — umumiy sozlamada nusxasi QOLMAYDI
+  // (u yerda baribir e'tiborga olinmaydi; qolsa linter MV3 `output_settings_ignored` soxta chiqadi — egasi qarori 2026-12-08).
+  if (Array.isArray(tpl.outputs) && tpl.outputs.length) delete settings.physicalBounds;
 
   const directions = data.directions ? [...data.directions] : (tpl.directions ? [...tpl.directions] : []);
 
