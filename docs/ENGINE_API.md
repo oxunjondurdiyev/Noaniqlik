@@ -696,7 +696,7 @@ Manba: JCGM 102:2011 (`docs/references/`). Modullar: `src/engine/multivariate/` 
 
 - `uc-model/1`: `outputs: [{ symbol, formula, unit?, settings? }, …]` (kamida 1; 0 → `multi_output`).
 - `calc-state/v2`: `state.outputs = [{ formula: 'R = …', unit }, …]`; birinchi element `state.model` bilan bir xil. `outputs` yo'q yoki uzunligi 1 — bir o'lchovli hisob.
-- Chiqishga xos sozlamalar (`OUTPUT_SETTINGS`: `mpe`, `modelKind`, `nominal`, `range`, `cmc`, qaror qoidasi maydonlari) faqat `outputs[j].settings` orqali; umumiy `settings` dagi shu maydonlar vektor hisobda e'tiborga olinmaydi (bitta MPE bir nechta kattalikka qo'llanilmasin).
+- Chiqishga xos sozlamalar (`OUTPUT_SETTINGS`: `mpe`, `modelKind`, `nominal`, `range`, `cmc`, qaror qoidasi maydonlari) faqat `outputs[j].settings` orqali; umumiy `settings` dagi shu maydonlar vektor hisobda e'tiborga olinmaydi (bitta MPE bir nechta kattalikka qo'llanilmasin). **Hech qachon jimgina emas (P24, egasi qarori 2026-12-08):** umumiy sozlamada shulardan qiymat qolgan bo'lsa — linter **MV3 `output_settings_ignored`** (warning; ro'yxatda `cmc` bo'lsa — error), topilmada `settings: [kalitlar]`. `outputSettingsIn(settings)` — qiymati bor kalitlar ro'yxati (yagona ta'rif: bo'sh matn / `null` / bo'sh obyekt / `modelKind: 'unknown'` — qiymat emas); interfeysdagi ko'chirish (`src/ui/flow/model.js::outputsPatch`) ham shundan foydalanadi.
 
 ### 13.2. Natija (`mode: 'MULTIVARIATE'`)
 

@@ -334,7 +334,7 @@ O'lchanuvchi Y ning fizik chegarasi (masalan, tozalik 100 % dan oshmaydi, konsen
 "outputs": [ { "symbol": "X", "formula": "X = …", "unit": "%", "settings": { "physicalBounds": { "lower": 0 } } } ]
 ```
 
-- `lower` va `upper` — son; ikkalasi ham ixtiyoriy; ikkalasi berilsa `lower < upper` (aks holda `checkTemplate` xato beradi). Asosiy chiqish — `settings.physicalBounds`, qo'shimcha chiqishlar — `outputs[j].settings.physicalBounds`.
+- `lower` va `upper` — son; ikkalasi ham ixtiyoriy; ikkalasi berilsa `lower < upper` (aks holda `checkTemplate` xato beradi). Asosiy chiqish — `settings.physicalBounds`, qo'shimcha chiqishlar — `outputs[j].settings.physicalBounds`. Ko'p chiqishli shablonda boshqa chiqishga xos sozlamalar (MPE, model turi, CMC, qaror qoidasi) ham `outputs[j].settings` da beriladi: shablonning umumiy `settings` ida qolsa, hisobda ogohlantirish `output_settings_ignored` chiqadi (CMC bo'lsa — xato).
 - Chegara **faqat** LPU → MCM qaror qoidasining (c) shartiga ta'sir qiladi (|y − chegara| < U → MCM talab qilinadi; JCGM 101:2008 §5.7, §5.8). Natija va MCM namunalari chegarada kesilmaydi.
 - **Shablon qiymati — standart, foydalanuvchi qiymati ustun** (natija ekranidagi sozlamalar → "Fizik chegara"). Shablon APPROVED bo'lib, `locked` ro'yxatida `settings` bo'lsa — maydon qulflangan: shablon qiymati qoladi (yo'q bo'lsa — chegara yo'q).
 - **Ichki (builtin) shablonlarda qiymat yo'q va qo'shilmaydi** (1-to'lqin qoidasi; `checkTemplate(tpl, schema, { builtin: true })` xato beradi).
