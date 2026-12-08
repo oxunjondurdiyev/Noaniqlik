@@ -155,7 +155,7 @@ test('haqiqiy ma\'lumot: misollar yig\'iladi (manba, tolerans sababi, D-ID), rep
   assert.equal(typeof require('../../scripts/lib/test-reporter.js'), 'function');
   const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/test.yml'), 'utf8');
   assert.match(yml, /node scripts\/validation-report\.js --out=_validation --crossbrowser=crossbrowser-results\.json/);
-  assert.match(yml, /uses: actions\/upload-artifact@v\d+/);
+  assert.match(yml, /uses: actions\/upload-artifact@[0-9a-f]{40} # v\d+\.\d+\.\d+/);      // P29a: commit SHA bilan qotirilgan (tests/build/workflows.test.js)
   assert.match(yml, /node tests\/crossbrowser\/run\.js/);
   assert.match(yml, /playwright install --with-deps chromium firefox webkit/);
 });
