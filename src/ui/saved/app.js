@@ -195,6 +195,7 @@ async function save(scope) {
   const sc = SCOPES.includes(scope) ? scope : 'gum';
   const doc = IO() && IO().calcDoc ? await IO().calcDoc(sc) : null;
   if (!doc) { toast(t('sv_need_result'), 'error', 5000); return null; }
+  const fp = fpOf(sc);                    // barmoq izi — hujjat olingan paytdagi holat (saqlash tugaguncha kiritilgan o'zgarish "saqlangan" bo'lib qolmaydi)
   await reload();
   if (loadFailed) { fail('sv_save_failed'); return null; }
   const link = linkOf(sc);
@@ -211,13 +212,13 @@ async function save(scope) {
   try {
     const db = await store();
     if (asRevision && cur.latest.hash === doc.hash && cur.title === title) {
-      setLink(sc, { seriesId: cur.seriesId, id: cur.latest.id, fp: fpOf(sc) });
+      setLink(sc, { seriesId: cur.seriesId, id: cur.latest.id, fp });
       toast(t('sv_no_change'), 'info');
       return null;
     }
     if (asRevision && cur.title !== title) await Store.renameCalcSeries(db, cur.seriesId, title, { role: role() });
     const rec = await Store.saveCalcRevision(db, { doc, title, seriesId: asRevision ? cur.seriesId : undefined, role: role() });
-    setLink(sc, { seriesId: rec.seriesId, id: rec.id, fp: fpOf(sc) });
+    setLink(sc, { seriesId: rec.seriesId, id: rec.id, fp });
     toast(asRevision ? fill(t('sv_saved_rev'), { n: rec.revision }) : t('sv_saved_new'), 'success');
     await refresh();
     changed();
