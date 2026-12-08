@@ -34,12 +34,14 @@
        (1440×900 va 390×844; ikkala mavzu). Faqat shu qism: `--only=histogram`.
      • P24: "Fizik chegara" maydonlari va ko'p chiqishli hisobdagi MCM holati nishoni — tests/crossbrowser/bounds-cases.js
        (1440×900 va 390×844; uz — vergul, en — nuqta). Faqat shu qism: `--only=bounds`.
+     • P26: "Saqlangan hisoblar" — toza profil (U-01), besh rejimdan yozuv, ekran (1440×900, 1024×768, 390×844), ochish oqimi —
+       tests/crossbrowser/saved-cases.js. Faqat shu qism: `--only=saved`.
      • XAV-01: CSP buzilishi (`securitypolicyviolation`) — tests/crossbrowser/csp.js: sahifa yuklanishidan oldin ulanadi; HAR BIR
        skrinshotdan keyin ro'yxat bo'sh bo'lishi shart (style-src — alohida xabar; boshqa direktiva ham xato; yagona ma'lum
        istisno — WebKit + Firebase Auth `apis.google.com`). Admin / superadmin (mock sessiya), ro'yxatdan o'tish hisob-fakturasi,
        to'lov oynasi, validation / privacy / terms — tests/crossbrowser/admin-cases.js. Faqat shu qism: `--only=admin`.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
-     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|kragten|histogram|bounds|admin|csp-selftest] [--root=<boshqa nusxa>] */
+     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|kragten|histogram|bounds|saved|admin|csp-selftest] [--root=<boshqa nusxa>] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -52,6 +54,7 @@ import { runAnnex } from './annex-cases.js';
 import { runKragten } from './kragten-cases.js';
 import { runHistogram } from './histogram-cases.js';
 import { runBounds } from './bounds-cases.js';
+import { runSaved } from './saved-cases.js';
 import { runAdmin } from './admin-cases.js';
 import { watchCsp, knownLines } from './csp.js';
 import { runCspSelftest } from './csp-selftest.js';
@@ -66,7 +69,7 @@ const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
 const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi; 'annex' — P22-9 qismi; 'admin' — XAV-01 qismi
-if (!['', 'main', 'onboarding', 'annex', 'kragten', 'histogram', 'bounds', 'admin', 'csp-selftest'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex, kragten, histogram, bounds, admin yoki csp-selftest bo'lishi kerak`); process.exit(2); }
+if (!['', 'main', 'onboarding', 'annex', 'kragten', 'histogram', 'bounds', 'saved', 'admin', 'csp-selftest'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex, kragten, histogram, bounds, saved, admin yoki csp-selftest bo'lishi kerak`); process.exit(2); }
 // Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
 const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
@@ -176,7 +179,9 @@ const SCREENS = [
   // P22-5: shablonlar katalogi — qobiq ichidagi yorliq (menyu, yuqori panel va Ctrl+K saqlanadi)
   { key: 'templates', label: 'Shablonlar katalogi', go: async p => { await p.evaluate(() => window.UCShell.go('templates')); await p.waitForSelector('#tab-templates.active #tpl-catalog [data-tpl-card]', { timeout: 15000 }); } },
   // P16 davomi: Bosh sahifa (so'nggi sessiyalar ro'yxati bilan) va kirish / ro'yxatdan o'tish ekrani
-  { key: 'home', label: 'Bosh sahifa', go: async p => { await p.evaluate(() => window.App.showScreen('dash')); await p.waitForSelector('#dash-screen [data-home-session]', { timeout: 15000 }); await p.waitForSelector('#home-foot [data-home-validation]'); },
+  { key: 'home', label: 'Bosh sahifa', go: async p => { // P26 (Q-26a): "Hisoblash" yozuv yaratmaydi — ro'yxat uchun joriy hisob "Saqlash…" orqali saqlanadi
+    await p.evaluate(() => { window.UCSaved.save('gum'); }); await p.waitForSelector('#saved-dialog:not([hidden])'); await p.click('#saved-dialog-ok'); await p.waitForSelector('#saved-dialog', { state: 'hidden' });
+    await p.evaluate(() => window.App.showScreen('dash')); await p.waitForSelector('#dash-screen [data-home-session]', { timeout: 15000 }); await p.waitForSelector('#home-foot [data-home-validation]'); },
     after: async p => { await p.evaluate(() => window.App.showScreen('app')); } },
   { key: 'auth', label: 'Kirish', go: async p => { await p.evaluate(() => window.UCAuthScreen.show('login')); await p.waitForSelector('#auth-screen:not([hidden]) #login-user'); },
     after: async p => { await p.evaluate(() => window.UCAuthScreen.hide()); } },
@@ -298,6 +303,7 @@ async function run(name, playwright, server) {
     if (ONLY === '' || ONLY === 'kragten') await runKragten({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'histogram') await runHistogram({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'bounds') await runBounds({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
+    if (ONLY === '' || ONLY === 'saved') await runSaved({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'onboarding') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     for (const [w, h] of (ONLY === '' || ONLY === 'main' ? SIZES : [])) for (const theme of THEMES) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
@@ -907,7 +913,7 @@ function hoverContrastInPage({ sel, index, tokenNames }) {
   return { hovered: row.matches(':hover'), changed: parse(rowBg)[3] > 0 || (!!cellBg && parse(cellBg)[3] > 0), bg: rowBg + ' / ' + cellBg, theme: document.documentElement.getAttribute('data-theme'), colors, tokens, nu: !!nuEl, nuRatio };
 }
 
-fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour', 'annex-single', 'annex-multi', 'kragten', 'kragten-na', 'histogram', 'histogram-vizlab', 'bounds-single', 'bounds-vector', 'admin', 'admin-invoice', 'admin-cred', 'superadmin-login', 'superadmin', 'auth-pending', 'auth-invoice', 'paywall', 'validation', 'privacy', 'terms'], results, ok: problems.length === 0 }, null, 2));
+fs.writeFileSync(path.join(OUT, 'screens.json'), JSON.stringify({ sizes: SIZES.map(s => s.join('x')), themes: THEMES, screens: [...SCREENS.map(s => s.key), ...RESULT_CASES.map(c => 'results-' + c.key), 'results-' + VECTOR_CASE.key, ...TYPEB_CASES.map(c => 'typeb-' + c.key), 'ai', 'landing', 'tour', 'annex-single', 'annex-multi', 'kragten', 'kragten-na', 'histogram', 'histogram-vizlab', 'bounds-single', 'bounds-vector', 'saved', 'saved-open', 'admin', 'admin-invoice', 'admin-cred', 'superadmin-login', 'superadmin', 'auth-pending', 'auth-invoice', 'paywall', 'validation', 'privacy', 'terms'], results, ok: problems.length === 0 }, null, 2));
 console.log(`skrinshotlar: ${results.reduce((n, r) => n + r.rows.length, 0)} ta → ${path.relative(ROOT, OUT)}/`);
 for (const p of problems) console.log('  ✗ ' + p);
 for (const l of knownLines()) console.log(l);

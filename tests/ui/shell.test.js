@@ -153,8 +153,9 @@ test('Ctrl+K (P22-2): eski nomlar bilan ham topiladi — uch tilda; usul bandlar
     }
     // har bir usul va menyu bandi qidiruvda bor
     for (const m of METHODS.filter(x => x.key !== 'AUTO')) assert.ok(items.some(i => i.target.method === m.key), m.key);
-    for (const a of ['home', 'new', 'saved', 'settings', 'manual']) assert.ok(items.some(i => i.target.action === a), a);
+    for (const a of ['home', 'new', 'settings', 'manual']) assert.ok(items.some(i => i.target.action === a), a);
     assert.ok(items.some(i => i.target.nav === 'templates'), 'P22-5: "Shablonlar" — yorliq (nav), amal emas');
+    assert.ok(items.some(i => i.target.nav === 'saved'), 'P26: "Saqlangan hisoblar" — yorliq (nav), amal emas');
   }
 });
 
@@ -222,7 +223,8 @@ test('mavzu: tanlov localStorage `uc_theme` da saqlanadi (eski kalit o\'zgarmaga
   assert.match(js, /localStorage\.getItem\('uc_theme'\) \|\| 'dark'/);
 });
 
-test('chap menyu (P22-2): amal bandlari mavjud ishlovchilar orqali; 1-qadamda "Shablondan boshlash" va usul qatori', () => {
+test('chap menyu (P22-2): amal bandlari mavjud ishlovchilar orqali; 1-qadamda "Shablondan boshlash" va usul qatori', async () => {
+  const { NAV, WORKFLOW_TABS, activeNav } = await load();
   const doc = new JSDOM(read('index.html')).window.document;
   const act = k => doc.querySelector(`#side-nav [data-nav-action="${k}"]`);
   assert.ok(act('home').hasAttribute('data-go-home'), 'Bosh sahifa — mavjud ishlovchi (src/ui/home/app.js)');
@@ -230,7 +232,11 @@ test('chap menyu (P22-2): amal bandlari mavjud ishlovchilar orqali; 1-qadamda "S
   assert.equal(act('templates'), null);
   assert.ok(doc.querySelector('#side-nav [data-nav="templates"]'), 'Shablonlar — data-nav (go → switchTab)');
   assert.ok(act('settings').hasAttribute('data-open-lab'), 'Sozlamalar va ma\'lumotlar — mavjud laboratoriya sozlamalari oynasi');
-  assert.ok(act('new') && act('saved') && act('manual'));
+  assert.ok(act('new') && act('manual'));
+  // P26: "Saqlangan hisoblar" — amal bandi emas, qobiq ichidagi yorliq (`#tab-saved`); menyu hamon 9 band
+  assert.equal(act('saved'), null);
+  assert.ok(doc.querySelector('#side-nav [data-nav="saved"]') && doc.getElementById('tab-saved'), 'Saqlangan hisoblar — data-nav (go → switchTab)');
+  assert.equal(doc.querySelectorAll('#side-nav .nav-item').length, 9);
   // amal bandlari yorliq almashtirmaydi (data-nav yo'q); har birida ikonka va qisqa nom (tor ustun uchun)
   for (const b of doc.querySelectorAll('#side-nav .nav-item')) {
     assert.ok(['BUTTON', 'A'].includes(b.tagName));
@@ -241,8 +247,11 @@ test('chap menyu (P22-2): amal bandlari mavjud ishlovchilar orqali; 1-qadamda "S
   // "Yangi hisob": kiritilgan ma'lumot bor hisob jimgina o'chirilmaydi
   assert.match(shellApp, /const busy = window\.UCFlow && window\.UCFlow\.hasSession\(state\(\)\);\s*if \(busy && \$\('confirm-new'\)\) \{ openConfirm\(\); return; \}\s*window\.App\.newCalculation\(\);/);
   assert.ok(!/window\.confirm\(/.test(shellApp), 'brauzer confirm() ishlatilmaydi — ilova ichidagi dialog');
-  // "Saqlangan hisoblar": Bosh sahifa + ro'yxat sarlavhasiga o'tish va fokus
-  assert.match(shellApp, /action === 'saved'\) \{ if \(window\.App\) window\.App\.showScreen\('dash'\); setTimeout\(\(\) => focusEl\(\$\('home-recent-title'\)\), 0\); \}/);
+  // "Saqlangan hisoblar" (P26): eski amal kaliti (Ctrl+K, eski havolalar) — yangi yorliqni ochadi
+  assert.match(shellApp, /action === 'saved'\) go\('saved'\)/, 'moslik: runAction(\'saved\')');
+  assert.deepEqual([NAV.find(n => n.key === 'saved').tab, NAV.find(n => n.key === 'saved').action], ['saved', undefined]);
+  assert.equal(activeNav('saved', 'qc'), 'saved');
+  assert.ok(!WORKFLOW_TABS.includes('saved'), 'GUM qadamlari stepper\'i bu yorliqda ko\'rinmaydi');
   assert.ok(doc.getElementById('home-recent-title') && doc.getElementById('home-sessions'));
   // yangi holat mashinasi yo'q: yorliq faqat window.switchTab orqali almashadi
   assert.ok(!/classList\.(add|remove|toggle)\('active'\)[^\n]*tab-panel/.test(shellApp + read('src/ui/method/app.js')));

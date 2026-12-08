@@ -5262,6 +5262,67 @@
   "status": "verified",
   "note": "test:screens: ilovali A4 ko'rinish (uz, 1440×900) va bosma emulyatsiyasi — ilova alohida sahifada, pastki qism ko'rinadi"
  },
+ "REQ-UXF-025": {
+  "code": [
+   "src/js/state.js",
+   "src/storage/migrate.js::migrateLegacy"
+  ],
+  "tests": [
+   "tests/storage/calculations.test.js"
+  ],
+  "status": "verified",
+  "note": "test:screens --only=saved: toza profil — bildirishnoma, yozuv va zaxira kaliti yo'q"
+ },
+ "REQ-UXF-026": {
+  "code": [
+   "src/storage/calculations.js::saveCalcRevision",
+   "src/storage/calculations.js::upgradeCalcRecord",
+   "src/storage/calculations.js::removeCalcSeries",
+   "src/storage/calculations.js::renameCalcSeries",
+   "src/storage/migrate.js::migrateSchema",
+   "src/storage/local-adapter.js"
+  ],
+  "tests": [
+   "tests/storage/calculations.test.js",
+   "tests/storage/registry.test.js",
+   "tests/ui/saved.test.js"
+  ],
+  "status": "verified",
+  "note": "ISO/IEC 17025:2017 §7.5.2 ga havola — unverified (standart repoda yo'q)"
+ },
+ "REQ-UXF-027": {
+  "code": [
+   "src/ui/saved/filter.js::applySaved",
+   "src/ui/saved/app.js",
+   "src/storage/calculations.js::listCalcSeries",
+   "src/ui/home/model.js::recentSessions",
+   "src/ui/shell/model.js",
+   "src/css/saved.css",
+   "src/js/i18n-saved.js"
+  ],
+  "tests": [
+   "tests/ui/saved.test.js",
+   "tests/ui/shell.test.js",
+   "tests/ui/home.test.js",
+   "tests/i18n.test.js"
+  ],
+  "status": "verified",
+  "note": "test:screens --only=saved: 1440×900, 1024×768, 390×844; besh rejim; CSP kuzatuvchisi ostida"
+ },
+ "REQ-UXF-028": {
+  "code": [
+   "src/ui/saved/app.js",
+   "src/ui/saved/filter.js::fingerprint",
+   "src/ui/io/app.js",
+   "src/js/report.js"
+  ],
+  "tests": [
+   "tests/ui/saved.test.js",
+   "tests/storage/calculations.test.js"
+  ],
+  "status": "verified",
+  "note": "har rejimning haqiqiy ochilishi — test:screens --only=saved (tests/crossbrowser/saved-cases.js)"
+ },
  "REQ-DEP-001": {
   "code": [
    "tests/crossbrowser/live-lib.js::classifyRequest",

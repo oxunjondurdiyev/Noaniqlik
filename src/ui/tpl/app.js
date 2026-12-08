@@ -671,22 +671,6 @@ async function importTemplate() {
   showCheck(tpl);
 }
 
-/* ─── Hisob saqlash (audit bilan) ─── */
-const SNAP_KEYS = ['n', 'params', 'measurements', 'directions', 'typeB', 'model', 'settings', 'covB', 'units', 'template'];
-function saveCalculation(state, result) {
-  if (!db) return;
-  const snap = {};
-  SNAP_KEYS.forEach(k => { if (state[k] !== undefined) snap[k] = clone(state[k]); });
-  const tm = state.template;
-  const rec = {
-    id: 'calc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6), format: 'calc-state/v2',
-    state: snap, result: clone(result), engineVersion: result.engineVersion,
-    templateRef: tm ? { id: tm.id, version: tm.version, status: tm.status, variant: tm.variant, demo: !!tm.demo } : null,
-    createdAt: new Date().toISOString(),
-  };
-  db.save('calculations', rec, { action: 'calculate', reason: tm ? `${tm.id}@${tm.version}` : 'manual' }).catch(() => {});
-}
-
 /* ─── Ulash ─── */
 function bind() {
   document.addEventListener('click', e => {
@@ -741,23 +725,15 @@ window.UCTemplates = Object.freeze({
   reportNoticeHTML: (meta, result) => View.reportNoticeHTML(meta, { ...ctx(), validation: validationOfMeta(meta) }, result),
   validationOf: meta => validationOfMeta(meta),
   // Bosh sahifa (src/ui/home/): saqlangan hisoblar (IndexedDB `calculations`) va builtin shablonlar validatsiyasi xulosasi
+  // P26: saqlangan hisoblar (src/ui/saved/app.js, src/ui/home/app.js) — ombor; yozish / o'chirish src/storage/calculations.js orqali
+  store: async () => { await ready; return db; },
   listCalculations: async () => { await ready; return db ? db.list('calculations') : []; },
   getCalculation: async id => { await ready; return db ? db.get('calculations', id) : null; },
-  copyCalculation: async id => {
-    await ready;
-    const rec = db ? await db.get('calculations', id) : null;
-    if (!rec) return null;
-    const copy = { ...clone(rec), id: 'calc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6), createdAt: new Date().toISOString(), copyOf: rec.id };
-    await db.save('calculations', copy, { action: 'copy', reason: rec.id });
-    return copy;
-  },
-  removeCalculation: async id => { await ready; if (!db) return false; await db.remove('calculations', id, { action: 'delete', reason: 'home' }); return true; },
   // P22-7: deterministik manba taklifi (src/ui/sources/) uchun — ichki va foydalanuvchi shablonlari nusxasi (faqat o'qish)
   listTemplates: async () => { await ready; return [...builtins.map(t => ({ template: clone(t), builtin: true })), ...locals.map(t => ({ template: clone(t), builtin: false }))]; },
   validationSummary: () => ({ total: builtins.length, verified: builtins.filter(b => validationOf(b, false).status === 'verified').length, engineVersion: ENGINE_VERSION }),
   missingText: list => View.missingText(list, ctx()),
   labSettings: () => ({ ...labCache }),
-  saveCalculation,
   openCatalog,
   openLab,          // P22-2: "Sozlamalar va ma'lumotlar" (menyu, Ctrl+K)
   openData,

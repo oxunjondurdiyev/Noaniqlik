@@ -1,0 +1,44 @@
+/* ═══════════════════════════════════════════════════════════════
+   SAVED.CSS — P26: "Saqlangan hisoblar" ekrani (#tab-saved), saqlash dialogi maydonlari, natija yonidagi izoh.
+   Faqat tokenlar (src/css/tokens.css) — qattiq yozilgan rang yo'q. < 720 px — ro'yxat ko'rinishi (qator ustma-ust).
+═══════════════════════════════════════════════════════════════ */
+.sv-toolbar { align-items: center; margin: 0 0 var(--s-3); gap: var(--s-2); }
+.sv-toolbar input[type="search"] { flex: 1 1 260px; min-height: var(--tap); padding: 0 var(--s-3); }
+.sv-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); margin: var(--s-3) 0; }
+.sv-field { display: grid; gap: var(--s-1); font-size: .8rem; color: var(--c-text-2); min-width: 0; }
+.sv-field select, .sv-field input { min-height: 44px; font: inherit; color: var(--c-text); background: var(--c-surface-solid); border: 1px solid var(--c-border-strong); border-radius: var(--r-ctl); padding: 0 var(--s-3); max-width: 100%; }
+.sv-field select:focus-visible, .sv-field input:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.sv-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-2); }
+.sv-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-3); align-items: center;
+  padding: var(--s-3) var(--s-4); background: var(--c-surface-solid); border: 1px solid var(--c-border); border-radius: var(--r-card);
+}
+.sv-main { display: grid; gap: var(--s-1); min-width: 0; }
+.sv-title { color: var(--c-text); font-weight: 600; overflow-wrap: anywhere; }
+.sv-badges { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.sv-meta { overflow-wrap: anywhere; }
+.sv-actions { display: flex; gap: var(--s-2); align-items: center; }
+.sv-actions .btn, .sv-version-actions .btn, .sv-more, .home-all { min-height: 44px; }
+.sv-actions .more-list { right: 0; left: auto; }
+.sv-versions { grid-column: 1 / -1; }
+.sv-versions > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--c-text-2); font-size: .85rem; }
+.sv-versions > summary:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.sv-version-list { list-style: none; margin: var(--s-1) 0 0; padding: 0; display: grid; gap: var(--s-1); }
+.sv-version { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-1) 0; border-top: 1px solid var(--c-border); }
+.sv-version-actions { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.sv-more { margin-top: var(--s-3); }
+.home-all { margin-top: var(--s-2); }
+.sv-dialog-body { display: grid; gap: var(--s-3); }
+.sv-dialog-body .sv-field input { width: 100%; }
+.sv-hint { margin: 0; }
+.sv-choices { display: grid; gap: var(--s-2); }
+.sv-choice { display: flex; gap: var(--s-2); align-items: flex-start; min-height: 44px; color: var(--c-text); line-height: 1.4; cursor: pointer; }
+.sv-choice input { margin-top: .2rem; flex: none; }
+.saved-note { margin: var(--s-2) 0 0; flex-basis: 100%; color: var(--c-amber); }
+.saved-note[hidden] { display: none; }
+@media (max-width: 719px) {
+  .sv-row { grid-template-columns: minmax(0, 1fr); }
+  .sv-actions { justify-content: flex-start; }
+  .sv-actions .more-list { left: 0; right: auto; }
+  .sv-filters .sv-field { flex: 1 1 9rem; }
+}
