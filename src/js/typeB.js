@@ -746,7 +746,8 @@ const TypeB = (() => {
 
     // P05b: hisob identifikatori va vaqti — JSON eksport va hisobot xeshi shu meta bilan (src/io/calc-meta.js)
     appState.set({ typeA, combined: result, calcMeta: Calc.newMeta() });
-    if (tplRT) tplRT.saveCalculation(state, result);   // IndexedDB + audit izi (P04)
+    // P26 (egasi qarori Q-26a): "Hisoblash" saqlangan hisob / versiya YARATMAYDI — faqat joriy holat ("Davom ettirish").
+    // Saqlash — foydalanuvchi "Ko'proq → Saqlash…" ni tanlaganda (src/ui/saved/app.js).
     showToast(i18n.t('toast_calc_done'), 'success');
     switchTab('results');
     Results.render();

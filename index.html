@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="src/css/vizlab.css" />
   <link rel="stylesheet" href="src/css/home.css" />
   <link rel="stylesheet" href="src/css/tour.css" />
+  <link rel="stylesheet" href="src/css/saved.css" />
   <link rel="stylesheet" href="src/css/print.css" />
   <link rel="stylesheet" href="src/css/motion.css" />
 </head>
@@ -459,6 +460,8 @@
         <h2 class="home-h2" id="home-recent-title" data-i18n="hm_recent">Recent sessions</h2>
         <p class="text-xs text-muted" data-i18n="hm_recent_note"></p>
         <div id="home-sessions" aria-live="polite"></div>
+        <!-- P26: to'liq ro'yxat — "Saqlangan hisoblar" ekrani (qobiq ichidagi yorliq) -->
+        <button type="button" class="btn btn-ghost btn-sm home-all" data-home-all="1" data-i18n="sv_home_all">View all</button>
       </section>
 
       <section class="home-section" aria-labelledby="home-links-title">
@@ -607,7 +610,7 @@
         <li><button type="button" class="nav-item" data-go-home="1" data-nav-action="home"><svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg><span class="nav-label" data-i18n="sh_n_home"></span><span class="nav-short" data-i18n="sh_s_home" aria-hidden="true"></span></button></li>
         <li><button type="button" class="nav-item" data-nav-action="new"><svg class="ic" aria-hidden="true"><use href="#ic-gum"/></svg><span class="nav-label" data-i18n="sh_n_new"></span><span class="nav-short" data-i18n="sh_s_new" aria-hidden="true"></span></button></li>
         <li><button type="button" class="nav-item" data-nav="templates"><svg class="ic" aria-hidden="true"><use href="#ic-templates"/></svg><span class="nav-label" data-i18n="sh_n_templates"></span><span class="nav-short" data-i18n="sh_s_templates" aria-hidden="true"></span></button></li>
-        <li><button type="button" class="nav-item" data-nav-action="saved"><svg class="ic" aria-hidden="true"><use href="#ic-data"/></svg><span class="nav-label" data-i18n="sh_n_saved"></span><span class="nav-short" data-i18n="sh_s_saved" aria-hidden="true"></span></button></li>
+        <li><button type="button" class="nav-item" data-nav="saved"><svg class="ic" aria-hidden="true"><use href="#ic-data"/></svg><span class="nav-label" data-i18n="sh_n_saved"></span><span class="nav-short" data-i18n="sh_s_saved" aria-hidden="true"></span></button></li>
       </ul>
       <p class="nav-group" data-i18n="sh_g_lab">Laboratory</p>
       <ul class="nav-list" data-nav-group="lab">
@@ -651,6 +654,7 @@
         <button class="tab-btn" data-tab="report" data-i18n="sh_st_report">Report</button>
         <button class="tab-btn" data-tab="vizlab" data-i18n="sh_n_vizlab">Visual lab</button>
         <button class="tab-btn" data-tab="templates" data-i18n="sh_n_templates">Templates</button>
+        <button class="tab-btn" data-tab="saved" data-i18n="sh_n_saved">Saved calculations</button>
       </div>
 
       <!-- QADAM 1: MODEL (P22-1) — formula, birliklar; parametrlar formuladan (src/ui/flow/model.js) -->
@@ -752,6 +756,9 @@
               <span data-i18n="rs_more">More</span><svg class="ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
             </button>
             <div class="more-list io-menu" id="results-more-menu" role="menu" aria-labelledby="btn-results-more" data-io-bar="gum" hidden>
+              <!-- P26: "Saqlash…" — nom so'raydigan dialog (#saved-dialog); yangi versiya faqat shu yerda yaratiladi (src/ui/saved/app.js) -->
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-more-own-focus="1" data-saved-act="save" data-saved-scope="gum" data-i18n="sv_save">Save…</button>
+              <div class="more-sep" role="separator"></div>
               <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="gum" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
               <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="gum" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
               <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="gum" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
@@ -781,10 +788,12 @@
         <div class="io-bar io-bar-bottom" data-io-bar="regression">
           <span class="text-muted text-sm" data-i18n="io_bar_title">Export and import</span>
           <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-table" data-io-target="regression" data-i18n="io_import_file">Import from file</button>
+          <button type="button" class="btn btn-sm btn-outline" data-saved-act="save" data-saved-scope="regression" data-i18n="sv_save">Save…</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="regression" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="regression" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="regression" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
           <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+          <p class="saved-note text-sm" data-saved-note="regression" role="status" hidden></p>
         </div>
       </div>
 
@@ -793,10 +802,12 @@
         <div id="topdown-root"></div>
         <div class="io-bar io-bar-bottom" data-io-bar="topdown">
           <span class="text-muted text-sm" data-i18n="io_bar_title">Export and import</span>
+          <button type="button" class="btn btn-sm btn-outline" data-saved-act="save" data-saved-scope="topdown" data-i18n="sv_save">Save…</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="topdown" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="topdown" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="topdown" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
           <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+          <p class="saved-note text-sm" data-saved-note="topdown" role="status" hidden></p>
         </div>
       </div>
 
@@ -805,10 +816,12 @@
         <div id="special-root"></div>
         <div class="io-bar io-bar-bottom" data-io-bar="special">
           <span class="text-muted text-sm" data-i18n="io_bar_title">Export and import</span>
+          <button type="button" class="btn btn-sm btn-outline" data-saved-act="save" data-saved-scope="special" data-i18n="sv_save">Save…</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="special" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="special" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
           <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="special" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
           <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+          <p class="saved-note text-sm" data-saved-note="special" role="status" hidden></p>
         </div>
       </div>
 
@@ -845,6 +858,23 @@
         <p class="text-xs text-muted" id="tpl-data-status" hidden></p>
         <div id="tpl-filters"></div>
         <div id="tpl-catalog" aria-live="polite"></div>
+      </div>
+
+      <!-- TAB: SAQLANGAN HISOBLAR (P26) — barcha rejimlar, versiyalar; qidiruv, filtr, saralash. Ochish faqat
+           switchTab('saved') orqali (menyu bandi, Bosh sahifadagi "Hammasi"); mazmunni src/ui/saved/app.js chizadi.
+           Natija raqamlari ro'yxatda ko'rsatilmaydi. -->
+      <div class="tab-panel" id="tab-saved">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" data-i18n="sv_title">Saved calculations</h2>
+          </div>
+        </div>
+        <div class="tpl-toolbar sv-toolbar">
+          <input type="search" id="sv-search" data-i18n-ph="sv_search_ph" placeholder="Name, formula or template ID" autocomplete="off" aria-label="Search saved calculations" data-i18n-aria="sv_search_ph" />
+          <button type="button" class="btn btn-outline btn-sm" id="sv-btn-import" data-i18n="sv_import">Open calculation file</button>
+        </div>
+        <div id="sv-filters"></div>
+        <div id="sv-list" aria-live="polite"></div>
       </div>
 
       <!-- TAB: VIZUAL LABORATORIYA (P16) — o'quv vositasi; modul birinchi ochilganda yuklanadi (src/ui/vizlab/app.js) -->
@@ -886,6 +916,20 @@
       <div class="report-bar" data-report-bar="1"></div>
       <div class="confirm-actions">
         <button type="button" class="btn btn-outline" id="rs-report-dialog-close" data-rs-dialog-close="1" data-i18n="rs_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- P26: saqlangan hisoblar dialogi (saqlash / nomlash / o'chirish / ochish tasdig'i) — ilova ichida (brauzer prompt() emas);
+       mazmunni src/ui/saved/app.js to'ldiradi (faqat textContent); Esc — bekor qilish, Tab oynadan chiqmaydi, fokus qaytadi -->
+  <div class="cmdk confirm" id="saved-dialog" hidden>
+    <div class="cmdk-backdrop" data-saved-cancel="1"></div>
+    <div class="cmdk-panel confirm-panel" role="dialog" aria-modal="true" aria-labelledby="saved-dialog-title">
+      <h2 class="confirm-title" id="saved-dialog-title"></h2>
+      <div class="sv-dialog-body" id="saved-dialog-body"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="saved-dialog-cancel" data-saved-cancel="1" data-i18n="sv_dlg_cancel">Cancel</button>
+        <button type="button" class="btn btn-outline" id="saved-dialog-ok"></button>
       </div>
     </div>
   </div>
@@ -1012,6 +1056,7 @@
 <script src="src/js/i18n-advisor.js"></script>
 <script src="src/js/i18n-explain.js"></script>
 <script src="src/js/i18n-access.js"></script>
+<script src="src/js/i18n-saved.js"></script>
 <script src="src/js/state.js"></script>
 <script type="module" src="src/js/calc.js"></script>
 <script type="module" src="src/ui/flow/app.js"></script>
@@ -1037,6 +1082,7 @@
 <script type="module" src="src/ui/ai-boot.js"></script>
 <script type="module" src="src/ui/shell/app.js"></script>
 <script type="module" src="src/ui/home/app.js"></script>
+<script type="module" src="src/ui/saved/app.js"></script>
 <script type="module" src="src/ui/tour/app.js"></script>
 <script src="src/ui/index-auth.js"></script>
 
