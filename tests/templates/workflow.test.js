@@ -8,6 +8,7 @@ const path = require('node:path');
 const T = require('../../src/templates/interpreter.js');
 const { validate } = require('../../src/templates/validator.js');
 const { schema, templates, byId, TPL_DIR } = require('./lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 
 /* ── validator ── */
 test('validator: type, required, enum, pattern, additionalProperties, $ref, anyOf, items', () => {
@@ -271,10 +272,10 @@ test('P06: shablon sxemasi yangi taqsimot nomlarini qabul qiladi (trap + beta, c
   }
 });
 
-test('P07: shablonda `outputs` (bir nechta formula) — MV-01 (R, X, Z; DRAFT, raqamsiz) vektor holatni quradi; mavjud shablonlar o\'zgarmagan', () => {
+test('P07: shablonda `outputs` (bir nechta formula) — MV-01 (R, X, Z; raqamsiz; holat — tasdiqlash yozuvidan) vektor holatni quradi; mavjud shablonlar o\'zgarmagan', () => {
   const E = require('../../src/engine/index.js');
   const tpl = byId['MV-01'];
-  assert.equal(tpl.status, 'DRAFT');
+  assert.equal(tpl.status, expectedStatus('MV-01'));
   assert.deepEqual(tpl.outputs.map(o => o.symbol), ['X', 'Z']);
   // raqamsiz: yarim kenglik, k va kuzatuvlar yo'q
   assert.ok(tpl.typeBSources.every(s => s.halfWidth === null && s.k === null));

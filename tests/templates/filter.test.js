@@ -5,6 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const F = require('../../src/ui/tpl/filter.js');
 const { templates } = require('./lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 
 const entries = templates.map(x => ({ tpl: x.tpl, local: false }));
 const ctx = { exampleWords: ['Namuna', 'Пример', 'Example'] };
@@ -67,7 +68,8 @@ test('"Namuna" holati: origin === \'example\' — status emas, origin ustun; AI_
   const draft = F.applyFilters(entries, { ...F.emptyFilters(), status: 'DRAFT' }, '', ctx);
   assert.equal(draft.length, count(t => t.status === 'DRAFT' && t.origin !== 'example'));
   assert.ok(draft.every(e => e.tpl.origin !== 'example'), 'namuna (statusi DRAFT bo\'lsa ham) "Qoralama" ga kirmaydi');
-  assert.equal(ex.length + draft.length, 45, 'hozir hamma builtin — DRAFT yoki Namuna');
+  // kutilgan holat — templates/approvals/*.json dan (Q-28d): yozuvsiz shablon — DRAFT yoki Namuna
+  assert.equal(ex.length + draft.length, 45 - count(t => t.origin !== 'example' && expectedStatus(t.id) !== 'DRAFT'), 'yozuvsiz builtin — DRAFT yoki Namuna');
   assert.equal(F.statusOf({ status: 'APPROVED', origin: 'example' }), 'EXAMPLE');
   assert.equal(F.statusOf({ status: 'AI_DRAFT' }), 'DRAFT');
   assert.equal(F.statusOf({ status: 'REVIEWED' }), 'REVIEWED');
@@ -119,8 +121,9 @@ test('facetCounts: har qiymat soni — shu guruhdan BOSHQA filtrlar (va qidiruv)
     }
   }
   // soni 0 bo'lgan qiymatlar ham natijada bor (ko'rinadi, lekin disabled — view.js)
-  assert.equal(c0.status.APPROVED, 0);
-  assert.equal(c0.status.REVIEWED, 0);
+  // kutilgan sonlar — tasdiqlash yozuvlaridan (templates/approvals/*.json; yozuv yo'q — 0)
+  for (const st of ['APPROVED', 'REVIEWED']) assert.equal(c0.status[st], count(t => t.origin !== 'example' && expectedStatus(t.id) === st), st);
+  assert.ok('APPROVED' in c0.status && 'REVIEWED' in c0.status);
 });
 
 test('qidiruv + filtr (VA): standart shifri, ID, nom; "Namuna" so\'rovi — o\'quv namunalari', () => {
@@ -162,9 +165,10 @@ test('sortEntries: APPROVED → REVIEWED → DRAFT / AI_DRAFT → Namuna → RET
   assert.deepEqual(ids(F.sortEntries(sorted)), ids(sorted));
   assert.equal(sorted.length, 45);
   const firstExample = sorted.findIndex(x => x.tpl.origin === 'example');
-  assert.ok(sorted.slice(firstExample).every(x => x.tpl.origin === 'example'), 'namunalar DRAFT lardan keyin');
+  assert.ok(sorted.slice(firstExample).every(x => x.tpl.origin === 'example'), 'namunalar oxirida');
   const drafts = sorted.slice(0, firstExample), labs = drafts.map(x => (typeof x.tpl.labCount === 'number' ? x.tpl.labCount : -1));
-  for (let i = 1; i < labs.length; i++) assert.ok(labs[i - 1] >= labs[i], `${drafts[i - 1].tpl.id} (${labs[i - 1]}) → ${drafts[i].tpl.id} (${labs[i]})`);
+  // labCount tartibi — bir xil holat guruhi ichida (holat ustun: APPROVED → REVIEWED → DRAFT)
+  for (let i = 1; i < labs.length; i++) if (F.statusOf(drafts[i - 1].tpl) === F.statusOf(drafts[i].tpl)) assert.ok(labs[i - 1] >= labs[i], `${drafts[i - 1].tpl.id} (${labs[i - 1]}) → ${drafts[i].tpl.id} (${labs[i]})`);
 });
 
 test('shablon obyektlari o\'zgarmaydi (filtr, sanash, saralash — faqat o\'qiydi)', () => {

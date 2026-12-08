@@ -4,7 +4,8 @@
    Paket FAQAT O'QIYDI: shablon holati va mazmuni o'zgarmaydi; tasdiqni egasi qo'yadi (templates/approvals/<id>.json →
    scripts/approve-template.js). Fayllar AVTOMATIK — qo'lda tahrirlanmaydi; eskirgan paket `npm test` xatosi
    (tests/build/approval-packet.test.js; RTM.md kabi). Chiqish deterministik (sana yo'q) — faqat shablonlar,
-   templates/validation/builtin.json, APPROVAL_CHECKLIST.md va scripts/lib/template-cases.js ga bog'liq (yozuvlarga EMAS).
+   templates/validation/builtin.json, APPROVAL_CHECKLIST.md, scripts/lib/template-cases.js, scripts/lib/approval-questions.js va
+   (faqat verified misolning asos turi uchun — Q-28d) templates/approvals/<id>.json ga bog'liq; yozuv o'zgarsa paket qayta yaratiladi.
    Formula qayta tahlil qilinmaydi: o'qiladigan ko'rinish — src/ui/tpl/formula.js::formulaHTML (dvigatel tokenize orqali).
      node scripts/approval-packet.js [--write] [--check] */
 'use strict';
@@ -99,18 +100,21 @@ function autoSection(tpl, ctx, pre) {
     val.status === 'verified' ? `verified — ${cell(val.source)}; ${cell(val.clause)}; Δ = ${val.relDiff}${val.known.length ? '; ma\'lum farq: ' + val.known.join(', ') : ''}` : `unverified (${val.reason})`]);
   rows.push(['Bog\'langan verified misollar (`scripts/lib/template-cases.js`)', res(cases.length > 0 && cases.every(c => c.status === 'verified')),
     cases.length ? cases.map(c => `${code(c.id)} — ${c.status || 'topilmadi'} (\`${c.file}\`)`).join('; ') : 'bog\'langan misol yo\'q']);
+  const bs = A.basisFor(tpl, ctx);
+  rows.push(['Verified misol asosi (Q-28d; yozuvning APPROVED qadami izohidan)', bs.basis && bs.data ? 'yozuvdan' : 'egasi kiritadi',
+    cases.length ? `asos turi: ${bs.basis ? code(bs.basis) : '**egasi kiritadi**'}; ma'lumot: ${bs.data ? code(bs.data) : '**egasi kiritadi**'} — ruxsat etilgan: asos — ${A.BASIS_TYPES.map(code).join(' / ')}; ma'lumot — ${A.DATA_KINDS.map(code).join(' / ')}` : 'bog\'langan misol yo\'q — asos turini misol bog\'langach **egasi kiritadi**']);
   rows.push(['BETA rejim', res(!beta), beta ? `${tpl.evaluationMode} — BETA: **APPROVED mumkin emas (P19)**` : 'BETA emas']);
   return ['## 3. Avtomatik tekshiruvlar', '', table(['Tekshiruv', 'Natija', 'Tafsilot'], rows)];
 }
 
-function ownerSection(tpl, checklist, hash) {
+function ownerSection(tpl, checklist, hash, ctx) {
   const L = ['## 4. Egasi to\'ldiradigan bandlar', '', 'Bandlar — [APPROVAL_CHECKLIST](../APPROVAL_CHECKLIST.md) dan (ID bilan). Har biri yozuvning `steps[].checklist` ida: `true` / `false` / `"n/a"`.', ''];
   const titles = { 1: '§1 — standartning amaldagi nashri (REVIEWED)', 2: '§2 — real hisob bilan solishtirish (APPROVED)', 3: '§3 — `verified` misol (APPROVED)', 4: '§4 — imzolar (APPROVED)' };
   for (const sec of [1, 2, 3, 4]) {
     L.push(`### ${titles[sec]}`, '', table(['ID', 'Band', 'Holat'], checklist.filter(i => i.section === sec).map(i => [i.id, cell(i.text), 'egasi tasdiqlaydi'])), '');
   }
   L.push('### Ochiq savollar', '');
-  const qs = tpl.openQuestions || [];
+  const qs = A.openQuestionsOf(tpl, ctx);
   if (!qs.length) L.push('Ochiq savol yo\'q.');
   else L.push(table(['ID', '`blocking`', 'Kim javob beradi', 'Savol', 'Javob'], qs.map(q => [q.id, q.blocking === true ? '**ha**' : 'yo\'q', cell(q.owner), cell(q.text), 'egasi yozadi'])));
   const draft = {
@@ -121,7 +125,7 @@ function ownerSection(tpl, checklist, hash) {
     steps: [{ to: 'REVIEWED', role: '', date: '', note: '', checklist: Object.fromEntries(A.stepItems(checklist, 'REVIEWED').map(i => [i.id, null])) }],
   };
   L.push('', '### Yozuv qoralamasi', '',
-    `Egasi \`templates/approvals/${tpl.id}.json\` ga ko'chirib to'ldiradi (bo'sh satr va \`null\` — sxemadan o'tmaydi: to'ldirilmaguncha yozuv rad etiladi). \`role\` — **login yoki lavozim, F.I.Sh. emas**. APPROVED uchun \`verifiedCase\` va ikkinchi qadam (\`to: "APPROVED"\`, bandlar ${A.stepItems(checklist, 'APPROVED').map(i => i.id).join(', ')}) qo'shiladi; REVIEWED qo'llangach \`templateHash\` yangilangan paketdan olinadi.`,
+    `Egasi \`templates/approvals/${tpl.id}.json\` ga ko'chirib to'ldiradi (bo'sh satr va \`null\` — sxemadan o'tmaydi: to'ldirilmaguncha yozuv rad etiladi). \`role\` — **login yoki lavozim, F.I.Sh. emas**. APPROVED uchun \`verifiedCase\` va ikkinchi qadam (\`to: "APPROVED"\`, bandlar ${A.stepItems(checklist, 'APPROVED').map(i => i.id).join(', ')}) qo'shiladi; APPROVED qadamining \`note\` ida verified misol asosi yoziladi (Q-28d): \`asos: ${A.BASIS_TYPES.join(' | ')}; ma'lumot: ${A.DATA_KINDS.join(' | ')}\`; REVIEWED qo'llangach \`templateHash\` yangilangan paketdan olinadi.`,
     '', '```json', JSON.stringify(draft, null, 2), '```');
   return L;
 }
@@ -140,7 +144,7 @@ function packet(entry, ctx, checklist) {
       ['Kelib chiqishi', tpl.origin === 'example' ? 'namuna (`origin: example`)' : 'metodika shabloni'],
       ['`templateHash` (RFC 8785 → SHA-256)', code(hash)],
     ]), ''];
-  L.push(...summary(tpl), '', ...standardsSection(tpl), '', ...autoSection(tpl, ctx, pre), '', ...ownerSection(tpl, checklist, hash), '', '## 5. Yakun', '');
+  L.push(...summary(tpl), '', ...standardsSection(tpl), '', ...autoSection(tpl, ctx, pre), '', ...ownerSection(tpl, checklist, hash, ctx), '', '## 5. Yakun', '');
   const reached = { REVIEWED: 1, APPROVED: 2, RETIRED: 2 }[tpl.status] || 0;
   L.push(`- **REVIEWED ga tayyor:** ${reached >= 1 ? 'bajarilgan (holat ' + tpl.status + ')' : yesNo(b.reviewed)}`);
   L.push(`- **APPROVED ga tayyor:** ${reached >= 2 ? 'bajarilgan (holat ' + tpl.status + ')' : yesNo(b.approved)}`);
@@ -159,10 +163,10 @@ function readme(rows, ctx) {
       `[${r.tpl.id}](${r.tpl.id}.md)`, cell(r.tpl.title), r.pre.cases.map(c => `${code(c.id)} (${c.status || 'topilmadi'})`).join(', '), r.pre.val.status,
       r.b.reviewed.length ? r.b.reviewed.map(x => x.text).join('; ') : '— (checklist C1.\\*)',
       r.b.approved.filter(x => !r.b.reviewed.includes(x)).length ? r.b.approved.filter(x => !r.b.reviewed.includes(x)).map(x => x.text).join('; ') : '— (checklist C2.\\*–C4.\\*, `verifiedCase`, ikki xil `role`)'])), '',
-    'Eslatma: bog\'langan misol "verified" bo\'lishi avtomatik shart; misolning laboratoriyaning **real** hisobi ekanini (C2.1) egasi tasdiqlaydi — masalan, termometr kuzatuvlari o\'quv namunasi (`tests/fixtures/README`).', '',
+    'Eslatma: bog\'langan misol "verified" bo\'lishi avtomatik shart; misol platformadan mustaqil, manbasi kuzatiladigan hisob ekanini (C2.1, Q-28d) egasi tasdiqlaydi va asos turini (`standard-worked-example` / `lab-excel` / `manual`) hamda ma\'lumot turini (`real` / `namunaviy`) APPROVED qadami izohida yozadi; kirish ma\'lumotlari namunaviy bo\'lishi mumkin — masalan, termometr kuzatuvlari o\'quv namunasi (`tests/fixtures/README`).', '',
     '## Barcha shablonlar', '',
     table(['ID', 'Nomi', 'Soha', 'Holat', 'Nashr yili berilganmi', 'Ochiq savollar (shundan `blocking`)', 'Verified misol', 'APPROVED ga nima yetishmaydi'], rows.map(r => {
-      const qs = r.tpl.openQuestions || [];
+      const qs = A.openQuestionsOf(r.tpl, ctx);
       const all = A.allStandards(r.tpl);
       return [`[${r.tpl.id}](${r.tpl.id}.md)`, cell(r.tpl.title), `${cell(r.tpl.domain)} / ${cell(r.tpl.section)}`, r.tpl.status,
         r.st.none ? 'standart ko\'rsatilmagan' : r.st.missing.length ? `yo'q (${all.length - all.filter(s => s.edition === null || s.edition === undefined || String(s.edition).trim() === '').length} / ${all.length})` : 'ha',

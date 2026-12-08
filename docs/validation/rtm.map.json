@@ -5451,13 +5451,41 @@
  "REQ-APR-008": {
   "code": [
    "templates/builtin/index.json",
-   "schemas/methodology.schema.json"
+   "schemas/methodology.schema.json",
+   "tests/tools/expected-status.js"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js",
+   "tests/templates/wave1.test.js"
+  ],
+  "status": "verified",
+  "note": "Kutilgan holat templates/approvals/*.json dan; yozuv yo'q — DRAFT"
+ },
+ "REQ-APR-009": {
+  "code": [
+   "scripts/lib/approval.js::basisOf",
+   "scripts/lib/approval.js::basisFor",
+   "scripts/approval-packet.js",
+   "docs/templates/APPROVAL_CHECKLIST.md"
+  ],
+  "tests": [
+   "tests/templates/approval.test.js",
+   "tests/build/approval-packet.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-APR-010": {
+  "code": [
+   "scripts/lib/approval-questions.js",
+   "scripts/lib/approval.js::packetQuestionsOpen",
+   "scripts/lib/approval.js::applyAnswers"
   ],
   "tests": [
    "tests/templates/approval.test.js",
    "tests/build/approval-packet.test.js"
   ],
   "status": "verified",
-  "note": "APPROVED / REVIEWED holati — egasi yozuvni qo'llagach; ungacha barcha ichki shablonlar DRAFT"
+  "note": "SP-04 P1 — javobni egasi yozadi (G1 fixture ↔ standart matni)"
  }
 }

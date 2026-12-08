@@ -6,12 +6,15 @@
      • Checklist bandlari ID lari docs/templates/APPROVAL_CHECKLIST.md dan o'qiladi (kodda nusxa yo'q).
      • Verified misol bog'lanishi — scripts/lib/template-cases.js (yagona joy); MPE belgisi — src/templates/mpe.js (yagona joy).
      • Formula qayta tahlil qilinmaydi: o'qiladigan ko'rinish — src/ui/tpl/formula.js::formulaHTML (dvigatelning tokenize orqali).
-   Egasi qarorlari: Q-28a (tekshiruvchi ≠ tasdiqlovchi `role`), Q-28b (APPROVED ma'nosi), Q-28c (nashr yili yo'q — REVIEWED ham yo'q). */
+     • Paket darajasidagi savollar (shablon mazmuniga tegmaydi) — scripts/lib/approval-questions.js (yagona joy).
+   Egasi qarorlari: Q-28a (tekshiruvchi ≠ tasdiqlovchi `role`), Q-28b (APPROVED ma'nosi), Q-28c (nashr yili yo'q — REVIEWED ham yo'q),
+   Q-28d (C2.1: mustaqil, manbasi kuzatiladigan hisob; APPROVED qadami izohida asos turi va ma'lumot turi). */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const LINKS = require('./template-cases.js');
+const PACKET_QUESTIONS = require('./approval-questions.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const T = require('../../src/templates/interpreter.js');
@@ -40,6 +43,7 @@ function context(o = {}) {
     checklistFile: o.checklistFile || path.join(ROOT, 'docs/templates/APPROVAL_CHECKLIST.md'),
     validationFile: o.validationFile || path.join(ROOT, 'templates/validation/builtin.json'),
     links: o.links || LINKS,
+    packetQuestions: o.packetQuestions || PACKET_QUESTIONS,
     caseStatus: o.caseStatus || defaultCaseStatus,
   };
 }
@@ -75,7 +79,40 @@ function standardsState(tpl) {
   return { none: all.length === 0, missing: [...new Set(all.filter(s => blank(s.edition)).map(s => s.code))] };
 }
 
-const blockingOpen = tpl => (tpl.openQuestions || []).filter(q => q.blocking === true).map(q => q.id);
+/** Paket darajasidagi savollardan hali javob berilmaganlari (javob — `sourceNote` dagi "[P1] " belgisi, uch tilda) */
+function packetQuestionsOpen(tpl, ctx) {
+  const list = ((ctx && ctx.packetQuestions) || {})[tpl.id] || [];
+  const note = tpl.sourceNote && typeof tpl.sourceNote === 'object' ? tpl.sourceNote : {};
+  return list.filter(q => !LANGS.every(l => String(note[l] || '').includes(`[${q.id}] `)));
+}
+/** Barcha ochiq savollar: shablonniki + paket darajasidagi (javobsiz) */
+const openQuestionsOf = (tpl, ctx) => [...(tpl.openQuestions || []), ...packetQuestionsOpen(tpl, ctx)];
+const blockingOpen = (tpl, ctx) => openQuestionsOf(tpl, ctx).filter(q => q.blocking === true).map(q => q.id);
+
+/** Q-28d: APPROVED qadami izohidagi asos turi va ma'lumot turi — "asos: lab-excel; ma'lumot: namunaviy" */
+const BASIS_TYPES = Object.freeze(['standard-worked-example', 'lab-excel', 'manual']);
+const DATA_KINDS = Object.freeze(['real', 'namunaviy']);
+function basisOf(note) {
+  const s = String(note || '');
+  const b = s.match(new RegExp('asos:\\s*(' + BASIS_TYPES.join('|') + ')(?![\\w-])', 'i'));
+  const d = s.match(new RegExp('ma[\'’ʻʼ`]lumot:\\s*(' + DATA_KINDS.join('|') + ')(?![\\w-])', 'i'));
+  return { basis: b ? b[1].toLowerCase() : null, data: d ? d[1].toLowerCase() : null };
+}
+
+/** Egasi yozgan yozuv (templates/approvals/<id>.json); yo'q — null. `_` bilan boshlanadigan fayllar (namuna) yozuv emas */
+function recordOf(id, ctx) {
+  if (String(id).startsWith('_')) return null;
+  const f = path.join(ctx.approvalsDir, id + '.json');
+  return fs.existsSync(f) ? readJSON(f) : null;
+}
+/** Verified misol asosi: yozuvning APPROVED qadami izohidan, bo'lmasa shablon tarixidagi APPROVED izohidan; yo'q — null lar */
+function basisFor(tpl, ctx) {
+  const rec = recordOf(tpl.id, ctx);
+  const step = rec && Array.isArray(rec.steps) ? rec.steps.find(s => s && s.to === 'APPROVED') : null;
+  const hist = [...(tpl.history || [])].reverse().find(h => h.status === 'APPROVED');
+  for (const note of [step && step.note, hist && hist.note]) { const r = basisOf(note); if (r.basis || r.data) return r; }
+  return { basis: null, data: null };
+}
 
 /** BETA rejim (hozir — mikrobiologiya, P19 gacha): yagona manba — checkTemplate xabarlari */
 const isBeta = check => [...check.errors, ...check.warnings].some(m => /is BETA/.test(m));
@@ -151,13 +188,13 @@ function blockers(tpl, ctx, pre) {
   const st = standardsState(tpl);
   if (st.none) reviewed.push({ code: 'no_standards', text: 'standart ko\'rsatilmagan (Q-28c) — egasi yozuvda kiritadi' });
   else if (st.missing.length) reviewed.push({ code: 'edition_missing', text: 'nashr yili yo\'q (Q-28c): ' + st.missing.join(', ') + ' — egasi kiritadi' });
-  const bo = blockingOpen(tpl);
+  const bo = blockingOpen(tpl, ctx);
   if (bo.length) reviewed.push({ code: 'blocking_open', text: 'yopilmagan `blocking` savol: ' + bo.join(', ') });
   if (mpeInfo(tpl).needsUut) reviewed.push({ code: 'uut_required', text: 'kalibrlash: "qaysi kirish — kalibrlanayotgan asbob?" javobi kerak (yozuvda `uutInput`)' });
   if (isBeta(check)) approved.push({ code: 'beta_mode', text: 'BETA rejim — APPROVED mumkin emas (P19)' });
   const cases = linkedCases(tpl.id, ctx);
   const val = validationOf(tpl, ctx);
-  if (!cases.length) approved.push({ code: 'verified_case_missing', text: 'verified misol bog\'lanmagan (laboratoriyaning real hisobi kerak — APPROVAL_CHECKLIST §2–3)' });
+  if (!cases.length) approved.push({ code: 'verified_case_missing', text: 'verified misol bog\'lanmagan (mustaqil, manbasi kuzatiladigan hisob kerak — APPROVAL_CHECKLIST §2–3, Q-28d)' });
   else if (cases.some(c => c.status !== 'verified')) approved.push({ code: 'verified_case_not_verified', text: 'bog\'langan misol `verified` emas: ' + cases.filter(c => c.status !== 'verified').map(c => c.id).join(', ') });
   else if (val.status !== 'verified') approved.push({ code: 'validation_not_verified', text: '"manba bilan mos" holati tasdiqlanmagan (' + val.reason + ')' });
   return { reviewed, approved: [...reviewed, ...approved] };
@@ -172,17 +209,18 @@ function applyStandards(t, list) {
   }
 }
 
-/** Javoblarni `sourceNote` ga ko'chirish; javob berilgan savol `openQuestions` dan olinadi. Qaytaradi: noma'lum savol ID lari */
-function applyAnswers(t, answers) {
+/** Javoblarni `sourceNote` ga ko'chirish; javob berilgan savol `openQuestions` dan olinadi (paket darajasidagi savol — `sourceNote`
+    dagi belgi bilan yopiladi). Qaytaradi: noma'lum savol ID lari */
+function applyAnswers(t, answers, ctx) {
   const unknown = [];
   for (const a of answers || []) {
-    const q = (t.openQuestions || []).find(x => x.id === a.id);
+    const q = (t.openQuestions || []).find(x => x.id === a.id) || packetQuestionsOpen(t, ctx).find(x => x.id === a.id);
     if (!q) { unknown.push(a.id); continue; }
     const note = t.sourceNote && typeof t.sourceNote === 'object' ? t.sourceNote : {};
     const next = {};
     for (const l of LANGS) next[l] = (blank(note[l]) ? '' : String(note[l]).trimEnd() + '\n') + `[${a.id}] ${T.tr(q.text, l)} — ${a.answer[l]}`;
     t.sourceNote = next;
-    t.openQuestions = t.openQuestions.filter(x => x.id !== a.id);
+    if (Array.isArray(t.openQuestions)) t.openQuestions = t.openQuestions.filter(x => x.id !== a.id);
   }
   if (Array.isArray(t.openQuestions) && !t.openQuestions.length) delete t.openQuestions;
   return unknown;
@@ -241,9 +279,9 @@ function evaluateRecord(tpl, record, ctx, o = {}) {
   // Yozuv mazmunini nusxaga qo'llash
   const t = clone(tpl);
   applyStandards(t, record.standards);
-  const unknownQ = applyAnswers(t, record.openQuestions);
+  const unknownQ = applyAnswers(t, record.openQuestions, ctx);
   if (unknownQ.length) bad('question_unknown', `shablonda bunday savol yo'q: ${unknownQ.join(', ')}`);
-  const bo = blockingOpen(t);
+  const bo = blockingOpen(t, ctx);
   if (bo.length) bad('blocking_open', `yopilmagan \`blocking\` savol: ${bo.join(', ')}`);
   const st = standardsState(t);
   if (st.none) bad('no_standards', 'standart ko\'rsatilmagan (Q-28c)');
@@ -261,6 +299,8 @@ function evaluateRecord(tpl, record, ctx, o = {}) {
   // APPROVED shartlari
   if (appr) {
     if (isBeta(check)) bad('beta_mode', `${tpl.evaluationMode} — BETA rejim, APPROVED mumkin emas (P19)`);
+    const bs = basisOf(appr.note);
+    if (!bs.basis || !bs.data) bad('basis_missing', `APPROVED qadami izohida (note) verified misol asosi yo'q (Q-28d): "asos: ${BASIS_TYPES.join(' | ')}; ma'lumot: ${DATA_KINDS.join(' | ')}"`);
     const cases = linkedCases(tpl.id, ctx);
     const vc = record.verifiedCase;
     if (blank(vc)) bad('verified_case_missing', 'APPROVED uchun `verifiedCase` kerak');
@@ -290,5 +330,5 @@ function evaluateRecord(tpl, record, ctx, o = {}) {
 module.exports = {
   ROOT, APPROVAL_FORMAT, STEP_SECTIONS, LANGS, context, hashOf, loadChecklist, stepItems, loadTemplates, allStandards, standardsState,
   blockingOpen, isBeta, checkOf, mpeInfo, unitInfo, linkedCases, validationOf, formulaReadable, formulaText, blockers, evaluateRecord,
-  applyStandards, applyAnswers, readJSON,
+  applyStandards, applyAnswers, readJSON, openQuestionsOf, packetQuestionsOpen, BASIS_TYPES, DATA_KINDS, basisOf, basisFor, recordOf,
 };

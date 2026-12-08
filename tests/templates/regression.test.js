@@ -7,14 +7,15 @@ const E = require('../../src/engine/index.js');
 const T = require('../../src/templates/interpreter.js');
 const { validate } = require('../../src/templates/validator.js');
 const { byId, schema, templates } = require('./lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 const A5 = require('../cases/quam/quam-a5-calibration.json');
 
 const R01 = byId['R-01'];
 const clone = o => JSON.parse(JSON.stringify(o));
 
-test('R-01: DRAFT, REGRESSION, sxema va semantik tekshiruvdan o\'tadi; katalogda bor', () => {
+test('R-01: holat — tasdiqlash yozuvidan (yozuv yo\'q — DRAFT), REGRESSION, sxema va semantik tekshiruvdan o\'tadi; katalogda bor', () => {
   assert.ok(R01);
-  assert.deepEqual([R01.status, R01.evaluationMode, R01.regression.method, R01.regression.degree], ['DRAFT', 'REGRESSION', 'OLS', 1]);
+  assert.deepEqual([R01.status, R01.evaluationMode, R01.regression.method, R01.regression.degree], [expectedStatus('R-01'), 'REGRESSION', 'OLS', 1]);
   assert.deepEqual(T.checkTemplate(R01, schema).errors, []);
   assert.equal(R01.regression.inverse.enabled, true);
   assert.equal(templates.filter(x => T.isRegression(x.tpl)).length, 1);

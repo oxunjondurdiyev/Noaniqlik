@@ -29,13 +29,13 @@
     },
     "openQuestions": {
       "type": "array",
-      "description": "Shablondagi ochiq savollarga javoblar. Javob shablonning `sourceNote` iga ko'chiriladi, savol `openQuestions` dan olinadi.",
+      "description": "Ochiq savollarga javoblar: shablonniki (`Q<n>`) va paket darajasidagi (`P<n>` — scripts/lib/approval-questions.js; paketda ko'rsatiladi). Javob shablonning `sourceNote` iga ko'chiriladi, shablon savoli `openQuestions` dan olinadi.",
       "items": {
         "type": "object",
         "required": ["id", "answer"],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^Q\\d+$" },
+          "id": { "type": "string", "pattern": "^[QP]\\d+$" },
           "answer": {
             "type": "object",
             "required": ["uz", "ru", "en"],
@@ -62,7 +62,7 @@
           "to": { "enum": ["REVIEWED", "APPROVED"] },
           "role": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[^@]+$", "description": "LOGIN YOKI LAVOZIM — F.I.Sh., telefon, email EMAS. Shablon tarixiga (`history[].by`) yoziladi. Tekshiruvchi va tasdiqlovchi roli bir xil bo'lishi mumkin emas (Q-28a)." },
           "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Sana (YYYY-MM-DD) — `history[].at`" },
-          "note": { "type": "string", "minLength": 10, "description": "Sabab / izoh (shaxsiy ma'lumotsiz) — `history[].note`" },
+          "note": { "type": "string", "minLength": 10, "description": "Sabab / izoh (shaxsiy ma'lumotsiz) — `history[].note`. APPROVED qadamida verified misol asosi SHART (Q-28d): \"asos: standard-worked-example | lab-excel | manual; ma'lumot: real | namunaviy\" (bittadan tanlanadi) — yo'q bo'lsa `basis_missing`." },
           "checklist": {
             "type": "object",
             "description": "docs/templates/APPROVAL_CHECKLIST.md bandlari: REVIEWED — C1.*, APPROVED — C2.*, C3.*, C4.*. Har band: true | false | \"n/a\". `false` — rad.",
