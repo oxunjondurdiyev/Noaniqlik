@@ -13,6 +13,7 @@ const V = require('../../src/ui/sources/view.js');
 const E = require('../../src/engine/index.js');
 const { escHtml } = require('../../src/ui/escape.js');
 const { looksLikeMpe, isMpeFlagged, UUT_NONE } = require('../../src/templates/mpe.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -168,7 +169,7 @@ test('ichki shablonlar bilan (real ma\'lumot): takliflar faqat qiymatsiz; funksi
   assert.equal(JSON.stringify([st, builtins]), before);
   assert.ok(r.length >= 4, 'T-01 va o\'xshashlar: ' + r.length);
   assert.ok(r.some(x => x.fromTemplate.id === 'T-01'));
-  assert.ok(r.every(x => x.fromTemplate.status === 'DRAFT' && ['F', 'd0'].includes(x.input)));   // hozir APPROVED shablon yo'q — hammasi "qoralama shablondan"
+  assert.ok(r.every(x => x.fromTemplate.status === expectedStatus(x.fromTemplate.id) && ['F', 'd0'].includes(x.input)));   // holat — tasdiqlash yozuvidan (yozuv yo'q — DRAFT: "qoralama shablondan")
   assert.equal(leaves(r).filter(v => typeof v === 'number').length, 0);
   assert.deepEqual(S.suggestSources(st, builtins, { lang: 'uz' }), r);
   assert.ok(builtins.every(b => b.template.status !== 'AI_DRAFT'));

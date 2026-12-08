@@ -13,6 +13,10 @@ const { tokenize, splitFormula, FUNCS, FUNCS2 } = require('../../src/engine/pars
 const { formulaHTML, identHTML } = require('../../src/ui/tpl/formula.js');
 const { escHtml } = require('../../src/ui/escape.js');
 const { templates, byId, ROOT } = require('../templates/lib.js');
+const { approvalRecords, expectedStatus } = require('../tools/expected-status.js');
+
+const records = approvalRecords();
+const ctx = A.context();
 
 const files = build();
 const checklist = A.loadChecklist(path.join(ROOT, 'docs/templates/APPROVAL_CHECKLIST.md'));
@@ -35,10 +39,12 @@ test('har paketda: xesh, standartlar, avtomatik tekshiruvlar, checklist ID lari,
     assert.ok(t.includes('`' + A.hashOf(tpl) + '`'), tpl.id + ': templateHash');
     for (const h of ['## 1. Xulosa', '## 2. Standartlar', '## 3. Avtomatik tekshiruvlar', '## 4. Egasi to\'ldiradigan bandlar', '### Ochiq savollar', '## 5. Yakun']) assert.ok(t.includes(h), tpl.id + ': ' + h);
     for (const i of checklist) assert.ok(t.includes(`| ${i.id} | `), tpl.id + ': ' + i.id);
-    assert.match(t, /- \*\*REVIEWED ga tayyor:\*\* (ha|yo'q — .+)/); assert.match(t, /- \*\*APPROVED ga tayyor:\*\* (ha|yo'q — .+)/);
+    assert.match(t, /- \*\*REVIEWED ga tayyor:\*\* (ha|yo'q — .+|bajarilgan \(holat \w+\))/); assert.match(t, /- \*\*APPROVED ga tayyor:\*\* (ha|yo'q — .+|bajarilgan \(holat \w+\))/);
     assert.match(t, /platforma egasi tomonidan manba bilan tekshirilgan/); assert.match(t, /§7\.2\.1\.5 — \(unverified\)/);
     assert.equal((t.match(/avtomatik — (o'tdi|\*\*o'tmadi\*\*)/g) || []).length, 7, tpl.id + ': 7 ta avtomatik tekshiruv');
-    for (const q of tpl.openQuestions || []) assert.ok(t.includes(`| ${q.id} | ${q.blocking === true ? '**ha**' : 'yo\'q'} |`), tpl.id + ': ' + q.id);
+    assert.match(t, /\| Verified misol asosi \(Q-28d[^\n]*\| (egasi kiritadi|yozuvdan) \|/, tpl.id + ': asos turi satri');
+    assert.match(t, /asos: standard-worked-example \| lab-excel \| manual; ma'lumot: real \| namunaviy/, tpl.id + ': yozuv qoralamasi yo\'riqnomasida asos turi');
+    for (const q of A.openQuestionsOf(tpl, ctx)) assert.ok(t.includes(`| ${q.id} | ${q.blocking === true ? '**ha**' : 'yo\'q'} |`), tpl.id + ': ' + q.id);
     for (const s of A.allStandards(tpl)) assert.ok(t.includes(s.code), tpl.id + ': ' + s.code);
     for (const s of tpl.typeBSources || []) assert.ok(t.includes('| `' + s.id + '` | `' + s.input + '` |'), tpl.id + ': manba ' + s.id);
     for (const i of tpl.inputs || []) assert.ok(t.includes('| `' + i.symbol + '` | '), tpl.id + ': kirish ' + i.symbol);
@@ -55,8 +61,8 @@ test('nashr yili: egasi bermagan joyda "egasi kiritadi" — paket nashr yilini o
     const years = (sec.match(/\| (\d{4}) \|/g) || []).length;
     assert.equal(years, A.allStandards(tpl).filter(s => /^\d{4}$/.test(String(s.edition || ''))).length, tpl.id + ': jadvaldagi yillar faqat shablondan');
   }
-  assert.match(files['T-19.md'], /Standart ko'rsatilmagan/);
-  assert.match(files['MV-01.md'], /REVIEWED ga tayyor:\*\* ha/);
+  if (!records['T-19']) assert.match(files['T-19.md'], /Standart ko'rsatilmagan/);
+  if (!records['MV-01']) assert.match(files['MV-01.md'], /REVIEWED ga tayyor:\*\* ha/);
 });
 
 test('BETA (mikrobiologiya) — "APPROVED mumkin emas (P19)"; MPE: kalibrlashda uutInput so\'raladi, sinovda — C1.8', () => {
@@ -101,18 +107,36 @@ test('README: birinchi nomzodlar — template-cases.js dan (taxminsiz); umumiy j
   const all = r.slice(r.indexOf('## Barcha shablonlar'));
   assert.deepEqual((all.match(/^\| \[([^\]]+)\]/gm) || []).map(x => x.slice(3, -1)), templates.map(x => x.tpl.id));
   for (const { tpl } of templates) assert.ok(all.includes(`| [${tpl.id}](${tpl.id}.md) | `), tpl.id);
-  assert.match(r, /Jami: 45 shablon; holatlar — DRAFT: 45, REVIEWED: 0, APPROVED: 0, RETIRED: 0\./);
-  assert.match(all, /\| \[SP-04\]\(SP-04\.md\) \|[^\n]*\| bor \|/);
-  assert.match(all, /\| \[T-01\]\(T-01\.md\) \|[^\n]*\| yo'q \(0 \/ 3\) \| 2 \(0\) \| yo'q \|/);
-  assert.match(all, /\| \[MV-01\]\(MV-01\.md\) \|[^\n]*\| ha \| 0 \(0\) \| yo'q \|/);
-  assert.equal(byId['MV-01'].status, 'DRAFT');
+  // holatlar — templates/approvals/*.json dan (Q-28d): yozuv yo'q — DRAFT; bor — oxirgi qadam
+  const n = st => templates.filter(x => expectedStatus(x.tpl.id, records) === st).length;
+  assert.ok(r.includes(`Jami: 45 shablon; holatlar — DRAFT: ${n('DRAFT')}, REVIEWED: ${n('REVIEWED')}, APPROVED: ${n('APPROVED')}, RETIRED: 0.`));
+  for (const { tpl } of templates) {
+    assert.equal(tpl.status, expectedStatus(tpl.id, records), tpl.id);
+    assert.ok(new RegExp(`\\| \\[${tpl.id}\\]\\(${tpl.id}\\.md\\) \\|[^\\n]*\\| ${tpl.status} \\|`).test(all), tpl.id + ': jadvalda holat');
+    assert.ok(files[tpl.id + '.md'].includes(`| Holat | **${tpl.status}** |`), tpl.id + ': paketda holat');
+  }
+  if (!records['SP-04']) { assert.match(all, /\| \[SP-04\]\(SP-04\.md\) \|[^\n]*\| 3 \(1\) \| bor \|/); assert.match(first, /\[SP-04\][^\n]*yopilmagan `blocking` savol: P1/); }
+  if (!records['T-01']) assert.match(all, /\| \[T-01\]\(T-01\.md\) \|[^\n]*\| yo'q \(0 \/ 3\) \| 2 \(0\) \| yo'q \|/);
+  if (!records['MV-01']) assert.match(all, /\| \[MV-01\]\(MV-01\.md\) \|[^\n]*\| ha \| 0 \(0\) \| yo'q \|/);
+  assert.match(r, /C2\.1, Q-28d/);
 });
 
-test('paket yozuvlarga (templates/approvals/) bog\'liq emas; hujjatlar oqimni tasvirlaydi', () => {
+test('Q-28d: SP-04 paketida blocking savol P1 (G1 fixture — egasi tekshiradi); C2.1 matni; yozuvdan faqat asos turi o\'qiladi; hujjatlar oqimni tasvirlaydi', () => {
+  if (!records['SP-04']) {
+    const sp = files['SP-04.md'];
+    assert.match(sp, /\| P1 \| \*\*ha\*\* \| egasi \| [^\n]*tests\/fixtures\/iso20914\/G1\.json[^\n]*\| egasi yozadi \|/);
+    assert.match(sp, /"id": "P1"/);
+    assert.match(sp, /REVIEWED ga tayyor:\*\* yo'q — [^\n]*yopilmagan `blocking` savol: P1/);
+  }
+  assert.equal(templates.filter(x => /\| P1 \| /.test(files[x.tpl.id + '.md'])).length, records['SP-04'] ? 0 : 1, 'P1 faqat SP-04 paketida');
+  const c21 = checklist.find(i => i.id === 'C2.1').text;
+  for (const w of ['Platformadan mustaqil, manbasi kuzatiladigan hisob bilan solishtirilgan', 'laboratoriya Excel\'i', 'standartning ishlangan misoli', 'qo\'lda qilingan hisob', 'kirish ma\'lumotlari namunaviy bo\'lishi mumkin', 'standard-worked-example | lab-excel | manual', 'real | namunaviy', 'Q-28d']) assert.ok(c21.includes(w), 'C2.1: ' + w);
+  // paket generatori yozuvni o'zi o'qimaydi — faqat kutubxonaning basisFor() orqali (asos turi uchun)
   const src = fs.readFileSync(path.join(ROOT, 'scripts/approval-packet.js'), 'utf8');
-  assert.doesNotMatch(src, /approvalsDir/);
+  assert.doesNotMatch(src, /approvalsDir|recordOf/);
+  assert.match(src, /A\.basisFor\(tpl, ctx\)/);
   const doc = fs.readFileSync(path.join(ROOT, 'docs/templates/APPROVAL_CHECKLIST.md'), 'utf8');
-  for (const s of ['approval-packet.js', 'approve-template.js', 'templates/approvals/', 'uc-approval/1', 'F.I.Sh. emas', 'Q-28a', 'Q-28b', 'Q-28c']) assert.ok(doc.includes(s), 'APPROVAL_CHECKLIST: ' + s);
+  for (const s of ['approval-packet.js', 'approve-template.js', 'templates/approvals/', 'uc-approval/1', 'F.I.Sh. emas', 'Q-28a', 'Q-28b', 'Q-28c', 'Q-28d', 'basis_missing', 'approval-questions.js']) assert.ok(doc.includes(s), 'APPROVAL_CHECKLIST: ' + s);
   assert.match(fs.readFileSync(path.join(ROOT, 'docs/TEMPLATE_GUIDE.md'), 'utf8'), /templates\/approval\/README\.md/);
   // har rad etish kodi hujjatda
   const lib = fs.readFileSync(path.join(ROOT, 'scripts/lib/approval.js'), 'utf8');

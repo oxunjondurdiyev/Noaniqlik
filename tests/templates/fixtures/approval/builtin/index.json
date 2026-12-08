@@ -1,0 +1,4 @@
+{
+  "_note": "P28 (Q-28d): tasdiqlash testlari uchun MUZLATILGAN DRAFT nusxalar — templates/builtin dagi shablon egasi tomonidan tasdiqlangach ham testlar DRAFT dan boshlanadi. Shablon DRAFT ekan (yozuv yo'q) nusxa repodagi fayl bilan bayt darajasida bir xil bo'lishi testda tekshiriladi.",
+  "templates": ["T-01.json", "T-03.json", "T-19.json", "MV-01.json", "SP-03.json", "SP-04.json", "legacy-density.json"]
+}

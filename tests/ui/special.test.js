@@ -14,6 +14,7 @@ const V = require('../../src/ui/special/view.js');
 const T = require('../../src/templates/interpreter.js');
 const { validate } = require('../../src/templates/validator.js');
 const { byId, schema } = require('../templates/lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 const { roundResult, roundHalfAway, roundUpAway } = require('../../src/report/rounding.js');
 const { fmt, fmtSci } = require('../../src/report/format.js');
 const { reportBridge } = require('./lib.js');
@@ -225,12 +226,12 @@ test('hisobot: xato — uch tilda matn', () => {
 
 /* ── shablonlar ── */
 
-test('shablonlar SP-01…SP-04: DRAFT, sxema va semantik tekshiruvdan o\'tadi, raqamsiz; BETA rejim APPROVED bo\'la olmaydi', () => {
+test('shablonlar SP-01…SP-04: holat — tasdiqlash yozuvidan (yozuv yo\'q — DRAFT), sxema va semantik tekshiruvdan o\'tadi, raqamsiz; BETA rejim APPROVED bo\'la olmaydi', () => {
   const modes = { 'SP-01': 'SAMPLING', 'SP-02': 'QUALITATIVE', 'SP-03': 'MICROBIOLOGY', 'SP-04': 'MEDICAL' };
   for (const [id, mode] of Object.entries(modes)) {
     const t = byId[id];
     assert.ok(t, id);
-    assert.deepEqual([t.status, t.evaluationMode], ['DRAFT', mode]);
+    assert.deepEqual([t.status, t.evaluationMode], [expectedStatus(id), mode]);
     const chk = T.checkTemplate(t, schema);
     assert.deepEqual(chk.errors, [], id);
     assert.ok(T.isSpecial(t));

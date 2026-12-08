@@ -10,6 +10,7 @@ const V = require('../../src/ui/tpl/view.js');
 const T = require('../../src/templates/interpreter.js');
 const { escHtml } = require('../../src/ui/escape.js');
 const { templates, byId, ROOT } = require('./lib.js');
+const { expectedStatus } = require('../tools/expected-status.js');
 
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
 const TR = dom.window.eval(['src/js/i18n.js', 'src/js/i18n-ext.js', 'src/js/i18n-engine.js', 'src/js/i18n-templates.js', 'src/js/i18n-shell.js', 'src/js/i18n-flow.js', 'src/js/i18n-advisor.js']
@@ -226,9 +227,10 @@ test('P22-5 filtrlar paneli: <fieldset> + <legend>, aria-pressed, har qiymat yon
         assert.equal(b.disabled, counts[key][b.dataset.value] === 0, key + ':' + b.dataset.value);
       }
     }
-    // hozir hamma builtin — DRAFT yoki Namuna: "Tasdiqlangan" / "Ko'rib chiqilgan" ko'rinadi, lekin disabled
+    // kutilgan holatlar — templates/approvals/*.json dan (Q-28d): shu holatda shablon yo'q bo'lsa tugma ko'rinadi, lekin disabled
+    const has = v => templates.some(x => x.tpl.origin !== 'example' && expectedStatus(x.tpl.id) === v);
     const st = v => p.querySelector(`[data-tpl-filter="status"][data-value="${v}"]`);
-    assert.ok(st('APPROVED').disabled && st('REVIEWED').disabled && !st('DRAFT').disabled && !st('EXAMPLE').disabled);
+    assert.deepEqual([st('APPROVED').disabled, st('REVIEWED').disabled, st('DRAFT').disabled, st('EXAMPLE').disabled], [!has('APPROVED'), !has('REVIEWED'), !has('DRAFT'), false]);
     assert.equal(st('EXAMPLE').querySelector('.tpl-chip-label').textContent, TR[lang].tpl_fst_EXAMPLE);
     // mikrobiologiya — BETA belgisi; tooltip — mavjud mt_beta_note
     const micro = p.querySelector('[data-tpl-filter="mode"][data-value="MICROBIOLOGY"]');

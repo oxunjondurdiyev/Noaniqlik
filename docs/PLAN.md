@@ -250,6 +250,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 **Bajarildi (2026-12-08; hisob o'zgarmagan, `ENGINE_VERSION` o'zgarmagan; hech bir shablon holati / mazmuni o'zgarmagan).** Egasi qarori (2026-12-08): A oqimi (P26) bilan parallel — `src/`, sahifalarga tegilmaydi; paketni Claude Code tayyorlaydi, tasdiqni egasi qo'yadi.
 
 - `schemas/approval.schema.json` (`uc-approval/1`), `templates/approvals/` (yozuvlar — egasi; `_example.json`), `scripts/approval-packet.js` → `docs/templates/approval/` (45 paket + README), `scripts/approve-template.js` (faqat `transition()` orqali), `docs/templates/APPROVAL_CHECKLIST.md` (band ID lari, §5 oqim), REQ-APR-001…008.
+- **Q-28d (2026-12-08):** C2.1 — mustaqil, manbasi kuzatiladigan hisob (Excel / standart misoli / qo'lda; ma'lumot namunaviy bo'lishi mumkin); APPROVED izohida `asos: …; ma'lumot: …`; SP-04 paketida `blocking` savol P1 (G1 fixture ↔ standart matni — egasi); holatga bog'liq testlar kutilgan holatni `templates/approvals/*.json` dan oladi.
 - **Egasi bajaradi:** 1) nashr yillarini (va bandlarni) yozuvlarga kiritish; 2) birinchi nomzodlar uchun REVIEWED; 3) verified misoli bor shablonlar (`legacy-density`, `legacy-gas_analyzer`, `legacy-thermometer`, `SP-04`) uchun APPROVED. Qolgan shablonlar APPROVED uchun laboratoriyaning real hisobini kutadi (APPROVAL_CHECKLIST §2–3).
 
 ## P29a — Ishga tushirish infratuzilmasi: jonli sayt tutun-testi, qaytarish, reliz (B oqimi)
