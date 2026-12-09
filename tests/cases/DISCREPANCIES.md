@@ -157,7 +157,7 @@ Eng qisqa interval (ma'lumot uchun): M = 2·10⁷ da [−0,011 21; 0,046 70]; M 
 
 Manba: egasi 2026-11-26 da Standartlar institutidan olgan rasmiy nusxalar. **Standart matni, PDF yoki skan repoda yo'q va joylanmaydi** (litsenziya — xizmat doirasida foydalanish); bu yerda faqat shifr, band / formula / jadval raqami va test uchun son qiymatlar. Band raqamlari va qiymatlarni egasi ko'chirgan (`transcribed: owner, 2026-11-26`).
 
-"Kodda (P23 gacha)" ustuni — audit paytidagi holat (`f1671a5`, ENGINE 2.12.0); fayl:qator o'sha holat bo'yicha.
+"Kodda (P23 gacha)" ustuni — audit paytidagi holat (`5dc1fb7`, ENGINE 2.12.0); fayl:qator o'sha holat bo'yicha.
 
 | # | Tekshirilgan joy | Kodda (P23 gacha) | Standartda | Farq | Nima qilindi |
 |---|---|---|---|---|---|

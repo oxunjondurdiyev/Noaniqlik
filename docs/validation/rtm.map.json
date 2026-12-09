@@ -1026,7 +1026,7 @@
    "tests/run-cases.test.js"
   ],
   "status": "verified",
-  "evidence": "61 misolning natija JSON'i 2.5.0 (`c1cccce`) bilan bayt darajasida bir xil; 9 Excel nuqtasi",
+  "evidence": "61 misolning natija JSON'i 2.5.0 (`32c4262`) bilan bayt darajasida bir xil; 9 Excel nuqtasi",
   "note": "Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001).",
   "codeNote": "`evaluate`"
  },
@@ -1478,7 +1478,7 @@
    "tests/run-cases.test.js"
   ],
   "status": "verified",
-  "evidence": "83 + 26 natija asosiy branch (`97e7586`, 2.8.0) bilan bit darajasida bir xil (nazorat skripti)",
+  "evidence": "83 + 26 natija asosiy branch (`2efc2c1`, 2.8.0) bilan bit darajasida bir xil (nazorat skripti)",
   "note": "Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001).",
   "codeNote": "`evaluate`, `monteCarlo`"
  },
@@ -5429,7 +5429,7 @@
    "tests/storage/storage.test.js"
   ],
   "status": "verified",
-  "note": "nuqta rejimi: 95 ko'rinish barmoq izi asos commit (9bddb64) bilan aynan; vergul rejimi: son kataklarida nuqta yo'q, vergulli ro'yxat yo'q (uz, ru, en); 9 etalon nuqta va 10-test ajratgichni nuqtaga keltirib solishtiriladi; test:screens — uz (vergul) va en (nuqta) natija kartasi va hisobot"
+  "note": "nuqta rejimi: 95 ko'rinish barmoq izi asos commit (b16c194) bilan aynan; vergul rejimi: son kataklarida nuqta yo'q, vergulli ro'yxat yo'q (uz, ru, en); 9 etalon nuqta va 10-test ajratgichni nuqtaga keltirib solishtiriladi; test:screens — uz (vergul) va en (nuqta) natija kartasi va hisobot"
  },
  "REQ-UXF-021": {
   "code": [

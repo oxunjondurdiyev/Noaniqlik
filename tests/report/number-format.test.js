@@ -1,7 +1,7 @@
 /* P22-6a (audit UX-15; egasi qarori 2026-12-01): o'nlik ajratgich — FAQAT ko'rsatish qatlami.
    • src/report/number-format.js — sof funksiyalar;
    • `decimalSep: 'point'` (env.decimalSep = '.' yoki berilmagan): hisobot HTML'i P22-6a dan OLDINGI holat bilan BAYT darajasida
-     bir xil — tayanch tests/report/point-mode.sha256.json (asos commit 9bddb64 da yaratilgan; tests/tools/report-snapshot.js);
+     bir xil — tayanch tests/report/point-mode.sha256.json (asos commit b16c194 da yaratilgan; tests/tools/report-snapshot.js);
    • vergul rejimi: son kataklarida o'nlik nuqta yo'q; sonlar orasida vergul bilan ajratilgan ro'yxat yo'q (';');
    • 9 etalon nuqta va 10-test (MCM intervali): vergul rejimidagi ko'rinish ',' → '.' dan keyin kanonik qiymat bilan AYNAN teng;
    • hisob, eksport (uc-calc/1, .xlsx, .csv) va dvigatel sozlamalari ajratgichga bog'liq emas. */
