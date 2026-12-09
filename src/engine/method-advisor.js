@@ -45,8 +45,8 @@ const R = Object.freeze({
   sampling_duplicates: { code: 'sampling_duplicates', ref: 'EURACHEM/CITAC UfS:2019 §9.4, Appendix A', verified: true },
   // Ref: EURACHEM/CITAC AQA:2021 (sifatli tahlil)
   binary: { code: 'binary', ref: 'EURACHEM/CITAC AQA:2021', verified: true },
-  // ISO 19036 — repoda yo'q (pullik); mikrobiologiya rejimi BETA (P19)
-  micro_count: { code: 'micro_count', ref: 'ISO 19036 (unverified)', verified: false },
+  // P19: ISO 19036:2019 — §5–§9, Annex A, C, D ishlangan misollari bilan tekshirilgan (tests/fixtures/iso19036-2019)
+  micro_count: { code: 'micro_count', ref: 'ISO 19036:2019', verified: true },
   // Ref: ISO/TS 20914:2019 (E) Annex A / C — ishlangan misollar tests/fixtures/iso20914/ da (P18)
   iqc_medical: { code: 'iqc_medical', ref: 'ISO/TS 20914:2019', verified: true },
   // Ref: JCGM 100:2008 §5.1 (noaniqlikning tarqalish qonuni)
