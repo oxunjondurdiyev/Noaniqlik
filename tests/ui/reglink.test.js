@@ -151,6 +151,38 @@ test('sharedPairs: bitta egri chiziq (seriesId + revision) — taklif = x0Covari
   assert.deepEqual(M.sharedPairs(null), []);
 });
 
+test('sharedPairs / taklif oynasi (P27b): x0Covariance xatosi (u(x₀) = 0; |r| > 1) — korrelyatsiya TAKLIF QILINMAYDI: cov = r = null, tugma disabled, xato matni role="alert" — uch tilda', async () => {
+  const V = await import(pathToFileURL(path.join(ROOT, 'src/ui/reglink/view.js')).href);
+  const rec = recOf(await docOf(INV(0.0712)), { id: 'a1', seriesId: 'sa', revision: 2 });
+  const g1 = M.snapshotOf(rec, E.evaluate).snapshot, g2 = M.snapshotOf(rec, E.evaluate, { y0: 0.15 }).snapshot;
+  const st = g => ({ params: ['c1', 'c2'], measurements: { c1: [String(g1.x0)], c2: [String(g2.x0)] }, covB: {}, typeB: [{ id: 'A', ...M.componentOf(g, 'c1', 'a') }, { id: 'B', ...M.componentOf(g2, 'c2', 'b') }] });
+  const cases = { x0_link_zero_u: { ...g1, u: 0 }, invalid_covariance: { ...g1, u: g1.u / 100 } };
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' });
+  dom.window.eval(I18N_FILES.map(read).join('\n;\n'));
+  for (const [code, g] of Object.entries(cases)) {
+    assert.equal(E.x0Covariance(g, g2).error, code);
+    const [p] = M.sharedPairs(st(g));
+    assert.deepEqual([p.error, p.cov, p.r, p.applied], [code, null, null, false]);
+    for (const lang of LANGS) {
+      dom.window.i18n.lang = lang;
+      const t = k => dom.window.i18n.t(k);
+      const box = new JSDOM(V.reglinkHTML({ items: [], pairs: [p] }, { t, esc, num: (v, d) => fmt(v, d) })).window.document;
+      const li = box.querySelector('[data-rl-pair="c1|c2"]');
+      const err = li.querySelector(`[data-rl-pair-error="${code}"]`);
+      assert.equal(err.getAttribute('role'), 'alert');
+      assert.equal(err.textContent, t('rl_pair_err_' + code));
+      assert.notEqual(t('rl_pair_err_' + code), 'rl_pair_err_' + code, lang);
+      assert.equal(li.querySelector('[data-rl="cov"]').disabled, true, 'qo\'llash tugmasi o\'chiq');
+      assert.ok(li.textContent.includes('= —'), 'son ko\'rsatilmaydi');
+    }
+  }
+  // noma'lum kod — umumiy matn (kalit ko'rsatilmaydi)
+  dom.window.i18n.lang = 'uz';
+  const other = new JSDOM(V.reglinkHTML({ items: [], pairs: [{ a: 'c1', b: 'c2', key: 'c1|c2', cov: null, r: null, applied: false, error: 'x0_link_bad_fit' }] }, { t: k => dom.window.i18n.t(k), esc, num: fmt })).window.document;
+  assert.equal(other.querySelector('[data-rl-pair-error]').textContent, dom.window.i18n.t('rl_pair_err_other'));
+});
+
 /* ───────────── (2) oyna ───────────── */
 
 let w, doc, db, toasts;

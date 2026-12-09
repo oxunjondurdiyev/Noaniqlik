@@ -280,7 +280,8 @@ h(Y, X) = 0 ko'rinishidagi model (JCGM 102:2011 §6.3) qo'llab-quvvatlanadi, lek
 
 ### 5.3. Cheklovlar
 
-- Oshkor bo'lmagan model uchun Monte-Karlo yo'q: dastur jimgina chiziqlashtirmaydi, xato beradi. MCM qarori (4.6-band) bunday modelda Monte-Karlo ni talab qilsa, natija ekranida "MCM talab qilinadi — oshkormas modelda yo'q" holati ko'rsatiladi va hisobot "QORALAMA" belgisi bilan chiqadi (bloklanmaydi); nochiziqlilik sharti bu modelda baholanmaydi — hisobotda shunday yoziladi.
+- **Oshkor bo'lmagan modelda Monte-Karlo.** Monte-Karlo bunday modelda ham bajariladi: har bir sinovda kirish kattaliklari tanlab olinadi va tenglama LPU dagi usul (Nyuton) bilan yechiladi, boshlang'ich nuqta — LPU bahosi; dastur modelni jimgina chiziqlashtirmaydi. MCM qarori (4.6-band) Monte-Karlo ni talab qilsa, u oshkor modeldagidek avtomatik ishga tushadi; hisobotda usul satri chiqadi (iteratsiyalar soni, yaqinlashmagan sinovlar soni). Birorta sinovda tenglama yechilmasa, natija **berilmaydi** (sinovlar tashlab yuborilmaydi) — xabarda yechilmagan va bajarilgan sinovlar soni ko'rsatiladi, hisobot "QORALAMA" belgisi bilan chiqadi (bloklanmaydi). Nochiziqlilik sharti (4.6-band, (a)) bu modelda baholanmaydi — hisobotda shunday yoziladi. Har sinovda tenglama yechilgani uchun hisob oshkor modeldagidan sekinroq (noma'lumlar ko'p bo'lsa — o'nlab soniya); jarayonni bekor qilish mumkin. Manbada (JCGM 102:2011 §9.5) bunday model uchun Monte-Karlo son qiymatlari yo'q — dastur natijasi oshkor yozuv bilan tenglik orqali tekshirilgan.
+- **Bir nechta noma'lum — sozlamalar.** Bir nechta noma'lumli oshkor bo'lmagan hisobda **B tur** qadamidagi sozlamalarda **Chiqish kattaligi** tanlovi noma'lumlarni ko'rsatadi: model turi, MPE, diapazon, CMC, qaror qoidasi va chegaralar tanlangan noma'lum uchun kiritiladi; natija va hisobotda har biri o'z muvofiqlik bloki bilan chiqadi.
 - Eng kichik qamrov sohasi — faqat ikki chiqish uchun.
 - Ko'p chiqish va ko'p kalibrlash nuqtasi birga bo'lsa, yagona k yo'q; birgalikdagi qamrov har bir nuqta uchun alohida.
 - Chiqishlar korrelyatsiyasi bo'yicha linter chegarasi (|r| > 0,5) egasi tasdig'ini kutmoqda.
@@ -583,7 +584,7 @@ Eng muhim cheklovlar (to'liq ro'yxat — [ma'lum cheklovlar](../validation/KNOWN
 - **ISO/IEC 17025:2017** matni repozitoriyda yo'q — unga havolalar va hisobot rekvizitlari ro'yxati tekshirilmagan.
 - **BETA rejim:** mikrobiologiya (ISO 19036) — manba misoli bilan tasdiqlanmagan. Tibbiy laboratoriyada manba misoli yo'q qismlar (proporsional bias tuzatishi, vaznli birlashtirish, sanoq) natijada belgilanadi.
 - **Unverified usullar:** regressiyada GLS, WTLS ning avvalgi yaqinlashuvi va polinom (x va y ning to'liq kovariatsiyasi — ISO 28037:2026 9-band — yo'q); top-down da ISO 21748:2017 ning misolsiz qismlari (u(δ̂), n_r > 1) va laboratoriya s_r tekshiruvi; log-normal taqsimot; PT ball formulalari va chegaralari (ISO 13528); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
-- **Oshkor bo'lmagan model:** Monte-Karlo yo'q; asosiy ekranda kiritish shakli yo'q.
+- **Oshkor bo'lmagan model:** asosiy ekranda kiritish shakli yo'q; Monte-Karlo sekinroq (har sinovda tenglama yechiladi) va manbada solishtirish uchun son qiymat yo'q.
 - **Eng kichik qamrov sohasi** — faqat ikki chiqish uchun.
 - **Monte-Karlo:** bit darajasidagi takrorlanuvchanlik faqat bir xil JS dvigateli versiyasi ichida; n_dig = 2 va δ/5 bilan hisob ko'pincha M chegarasiga yetadi (ogohlantirish bilan).
 - **Kirish birliklari** uchun interfeysda alohida maydon yo'q.

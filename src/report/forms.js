@@ -174,8 +174,9 @@ const DRAFT_MARK_PAGES = 24;   // ekrandagi A4 ko'rinishi uchun (eng uzun etalon
 /* P24: MCM sharti vektor (ko'p chiqishli) natijada ham — rejim 'MULTIVARIATE', natijalar o.mcmItems: [{ r, mc }] (har nuqta
    alohida; mc — ko'p o'lchovli MCM natijasi yoki null). Biror chiqishda MCM talab qilingan va bajarilmagan / xato → `mcm`
    ("yaqinlashmadi" — bajarilgan, R-30 (a); mc_nonnormal_correlation — xato, ya'ni `mcm`: egasi qarori 2026-12-07).
-     • mcm_unsupported — MCM talab qilinadi (JCGM 101:2008 §5.7), lekin oshkormas model uchun dasturda MCM yo'q
-       (mcmUnsupported; egasi qarori 2026-12-07) — `mcm` dan ALOHIDA sabab, matni boshqa. Bloklanmaydi.
+     • mcm_unsupported — ESKIRGAN (2.18.0–2.19.0: oshkormas model uchun MCM yo'q edi). P27b (2.20.0) dan oshkormas modelda
+       ham MCM bajariladi: bajarilmagan / xato (jumladan `implicit_mc_nonconvergence`) — oddiy `mcm` sababi. Bu sabab endi
+       CHIQMAYDI; nomi va matni moslik uchun qoldirilgan.
    Regressiya, top-down va maxsus rejimlarga qaror qoidasi QO'LLANILMAYDI (JCGM 101 §5.7 shartlari ular uchun aniqlanmagan). */
 function mcmItemsOf(o) {
   const mode = o.mode || 'GUM';

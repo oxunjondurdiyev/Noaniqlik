@@ -228,7 +228,7 @@ export { fitPolynomial, basis } from './fit.js';
 export { fitWtls } from './wtls.js';
 export { fitGdr, GDR_MAX_ITER, GDR_TOL, GDR_COND_LIMIT } from './gdr.js';
 export { evaluateAt, EVALUATION_MODES, EVALUATION_REFS, EVALUATION_ERRORS } from './evaluation.js';
-export { x0Link, x0Covariance, X0_LINK_REF, X0_COVARIANCE_REF, X0_LINK_ERRORS } from './link.js';
+export { x0Link, x0Covariance, X0_LINK_REF, X0_COVARIANCE_REF, X0_LINK_ERRORS, X0_R_EPS } from './link.js';
 export { chi2Cdf, chi2Quantile, gammaP } from './chi2.js';
 export { predict, inversePredict } from './predict.js';
 export { uRangeFunction, uRangeAt, URANGE_MODES } from './urange.js';

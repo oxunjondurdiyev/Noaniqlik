@@ -38,12 +38,14 @@
        tests/crossbrowser/saved-cases.js. Faqat shu qism: `--only=saved`.
      • P27a: chiqishga xos sozlamalar (chiqish tanlovi, har chiqish uchun qaror qoidasi) va "Regressiyadan olish…" oqimi —
        tests/crossbrowser/p27a-cases.js (1440×900 va 390×844; uz — vergul, en — nuqta). Faqat shu qism: `--only=p27a`.
+     P27b: oshkormas model (ikki noma'lum) — chiqish tanlovi, noma'lumga xos sozlamalar, avtomatik MCM —
+       tests/crossbrowser/p27b-cases.js. Faqat shu qism: `--only=p27b`.
      • XAV-01: CSP buzilishi (`securitypolicyviolation`) — tests/crossbrowser/csp.js: sahifa yuklanishidan oldin ulanadi; HAR BIR
        skrinshotdan keyin ro'yxat bo'sh bo'lishi shart (style-src — alohida xabar; boshqa direktiva ham xato; yagona ma'lum
        istisno — WebKit + Firebase Auth `apis.google.com`). Admin / superadmin (mock sessiya), ro'yxatdan o'tish hisob-fakturasi,
        to'lov oynasi, validation / privacy / terms — tests/crossbrowser/admin-cases.js. Faqat shu qism: `--only=admin`.
    Tashqi so'rovlar bekor qilinadi (tarmoqqa chiqilmaydi).
-     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|kragten|histogram|bounds|saved|p27a|admin|csp-selftest] [--root=<boshqa nusxa>] */
+     node tests/crossbrowser/screens.js [--out=_screens] [--browsers=chromium] [--sizes=390x844,834x1194,1440x900] [--only=main|onboarding|annex|kragten|histogram|bounds|saved|p27a|p27b|admin|csp-selftest] [--root=<boshqa nusxa>] */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -58,6 +60,7 @@ import { runHistogram } from './histogram-cases.js';
 import { runBounds } from './bounds-cases.js';
 import { runSaved } from './saved-cases.js';
 import { runP27a } from './p27a-cases.js';
+import { runP27b } from './p27b-cases.js';
 import { runAdmin } from './admin-cases.js';
 import { watchCsp, knownLines } from './csp.js';
 import { runCspSelftest } from './csp-selftest.js';
@@ -72,7 +75,7 @@ const browsers = (a.browsers || 'chromium').split(',').map(s => s.trim()).filter
 const SIZES = (a.sizes || '390x844,834x1194,1440x900').split(',').map(s => s.split('x').map(Number));
 const THEMES = ['dark', 'light'];
 const ONLY = a.only || '';                 // '' — hammasi; 'main' — avvalgi ekranlar; 'onboarding' — P22-6b qismi; 'annex' — P22-9 qismi; 'admin' — XAV-01 qismi
-if (!['', 'main', 'onboarding', 'annex', 'kragten', 'histogram', 'bounds', 'saved', 'p27a', 'admin', 'csp-selftest'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex, kragten, histogram, bounds, saved, admin yoki csp-selftest bo'lishi kerak`); process.exit(2); }
+if (!['', 'main', 'onboarding', 'annex', 'kragten', 'histogram', 'bounds', 'saved', 'p27a', 'p27b', 'admin', 'csp-selftest'].includes(ONLY)) { console.error(`--only=${ONLY}: main, onboarding, annex, kragten, histogram, bounds, saved, admin yoki csp-selftest bo'lishi kerak`); process.exit(2); }
 // Jadval qatori hover fonida o'lchanadigan matn / urg'u tokenlari (tests/ui/contrast.test.js dagi ro'yxat bilan bir xil)
 const HOVER_TOKENS = ['--c-text', '--c-text-2', '--c-text-3', '--c-blue', '--c-amber', '--c-green', '--c-green-text', '--c-red', '--c-red-text', '--c-violet'];
 const MIN_TAP = 44, MIN_CONTRAST = 4.5, MIN_CONTRAST_LARGE = 3;
@@ -308,6 +311,7 @@ async function run(name, playwright, server) {
     if (ONLY === '' || ONLY === 'bounds') await runBounds({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'saved') await runSaved({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'p27a') await runP27a({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
+    if (ONLY === '' || ONLY === 'p27b') await runP27b({ browser, server, name, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     if (ONLY === '' || ONLY === 'onboarding') await runOnboarding({ browser, server, name, sizes: SIZES, themes: THEMES, out: OUT, problems, rows, auditInPage, limits: { minTap: MIN_TAP, minContrast: MIN_CONTRAST, minLarge: MIN_CONTRAST_LARGE } });
     for (const [w, h] of (ONLY === '' || ONLY === 'main' ? SIZES : [])) for (const theme of THEMES) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });

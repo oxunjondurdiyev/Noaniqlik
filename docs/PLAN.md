@@ -240,7 +240,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | **bajarildi (2026-12-07, ENGINE 2.16.0)** — LPU bilan solishtirish ko'rinishi; Table A1.3, A2.3, A3.3 bilan verified |
 | **P24** | Fizik chegara (`physicalBounds`) kiritish maydoni; ko'p chiqishli va oshkormas modelda MCM qarori (KL-187) | **bajarildi (2026-12-07, ENGINE 2.18.0)** — natija ekranidagi maydonlar, vektor hisobda avtomatik MCM va QORALAMA sharti, oshkormas modelda `mcm_unsupported`; shablonda ixtiyoriy chegara; `docs/RISKS.md` R-30 |
 | **P27a** | Ko'p chiqishli hisobda chiqishga xos sozlamalar interfeysi (MPE, qaror qoidasi, CMC jadvali); regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish (A oqimi) | **bajarildi (2026-12-08, ENGINE 2.19.0)** — pastda |
-| **P27b** | Oshkormas model uchun Monte-Karlo (KL-187 qoldig'i); oshkormas modelda bir nechta noma'lum uchun chiqishga xos sozlamalar | rejalashtirilgan |
+| **P27b** | Oshkormas model uchun Monte-Karlo (KL-187 qoldig'i); oshkormas modelda bir nechta noma'lum uchun chiqishga xos sozlamalar; P27a qoldiqlari (`x0Covariance` tekshiruvlari, A5) | **bajarildi (2026-12-09, ENGINE 2.20.0)** — pastda |
 | **P27c** | ISO 11352:2025 Annex A | rejalashtirilgan |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
 | **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
@@ -256,6 +256,16 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 - **B qism:** `src/engine/regression/link.js` (`x0Link`, `x0Covariance`), `src/ui/reglink/` ("Ko'proq" → "Regressiyadan olish…"), `typeB[].regression` nusxa yozuvi, linter RG1 / RG2, hisobot satri (`report/lab.js`), `uc-calc/1` da saqlanadi.
 - **Testlar:** `tests/engine/p27a.test.js`, `tests/ui/{outputs-settings,reglink}.test.js`, `tests/report/p27a.test.js`, `tests/io/reglink.test.js`, `test:screens --only=p27a` (`tests/crossbrowser/p27a-cases.js`; CI da Firefox va WebKit ham). Talablar REQ-MVR-034, 035; REQ-REG-022, 023; REQ-LNT-018.
 - **Qoldiq (`docs/RISKS.md` R-30, R-34):** oshkormas modelda bir nechta noma'lum uchun chiqishga xos sozlamalar interfeysi (P27b); x₀ kovariatsiyasi formulasi — manba misolisiz (unverified); RG1 da takrorlanuvchanlik manbasini aniqlash — nom bo'yicha (egasi tasdig'ini kutadi); polinom uchun x₀ kartasi; regressiyaga jonli bog'lanish — qilinmaydi (Q-27c).
+
+## P27b — Oshkormas model uchun MCM va noma'lumga xos sozlamalar (A oqimi)
+
+**Bajarildi (2026-12-09, ENGINE 2.20.0; y, u_c, ν_eff, k, U o'zgarmagan — `cases-snapshot --compare`: farq faqat `findings` da, 6 ta misolda yangi A5 info topilmasi).** Tavsiya etilgan variantlar qo'llandi (egasi tasdig'ini kutadi): **Q-27d (a)** — yaqinlashmagan sinov bo'lsa natija berilmaydi; **Q-27e** — har sinov LPU bahosidan boshlanadi.
+
+- **A qism:** `implicit.js` — `compileImplicit` / `solveImplicit` / `implicitTrial` (LPU va MCM uchun bitta yechuvchi); `montecarlo.js` (bitta noma'lum) va `multivariate/montecarlo.js` (bir nechta) — har sinovda tenglama yechiladi; xato `implicit_mc_nonconvergence` { failed, M }; avtomatik MCM oshkormas modelda ham; `mcm_unsupported` / `implicit_mc_unsupported` — eskirgan.
+- **B qism:** `src/ui/flow/model.js::outputTargets` — `settingsPatch` / `settingsView` bir nechta noma'lumli oshkormas modelda `implicit.unknowns[j].settings` bilan ishlaydi (yagona mexanizm); sozlamalar formasidagi chiqish tanlovi, natija ekranidagi model turi / qaror qoidasi tasdig'i, fizik chegara — shu orqali; MV3 oshkormas modelda ham (test).
+- **C qism:** `x0Covariance` — `x0_link_zero_u`, `invalid_covariance` (`X0_R_EPS`); linter A5 `welch_correlated_inputs` (info; JCGM 100:2008 G.4.1).
+- **Testlar:** `tests/engine/implicit-mcm.test.js`, `tests/engine/{p27a,linter,mcm-decision,implicit}.test.js`, `tests/ui/{outputs-settings,bounds,reglink}.test.js`, `tests/report/draft.test.js`, `test:screens --only=p27b` (`tests/crossbrowser/p27b-cases.js`; CI da Firefox va WebKit ham). Talablar REQ-MVR-036…038; REQ-REG-024; REQ-LNT-019; REQ-AUD-013 (yangilangan).
+- **Qoldiq (`docs/RISKS.md` R-30 — P27b bandi; KL-198, KL-199):** manbada oshkormas MCM son qiymati yo'q (unverified); 10 noma'lumli holatda M = 10⁶ ≈ 41 s (zaxira kichik), adaptiv rejimda undan uzoq; shablon sxemasida `implicit.unknowns[].settings` yo'q; ISO 11352 Annex A — P27c; "§" yozuvini bir xillashtirish — P29b.
 
 ## P28 — Ichki shablonlarni tasdiqlash paketi (B oqimi)
 

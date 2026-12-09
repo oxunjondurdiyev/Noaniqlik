@@ -134,8 +134,12 @@ test('noto\'g\'ri kirish: tenglamalar soni, nom to\'qnashuvi, boshlang\'ich qiym
   assert.equal(E.isImplicit({ implicit: { equations: [] } }), false);
 });
 
-test('Monte-Karlo: oshkor bo\'lmagan model uchun natija berilmaydi (implicit_mc_unsupported) — jimgina chiziqlashtirilmaydi', () => {
-  assert.equal(E.monteCarlo(single.modelSpec, { mode: 'fixed', M: 1000 }).error, 'implicit_mc_unsupported');
+test('Monte-Karlo (P27b): oshkor bo\'lmagan model uchun MCM bajariladi — jimgina chiziqlashtirilmaydi (har sinovda tenglama yechiladi; batafsil — implicit-mcm.test.js)', () => {
+  const mc = E.monteCarlo(single.modelSpec, { mode: 'fixed', M: 10000 });
+  assert.ok(!mc.error, mc.error);
+  assert.deepEqual([mc.M, mc.implicit.failed, mc.implicit.start], [10000, 0, 'lpu-estimate']);
+  assert.ok(E.IMPLICIT_ERRORS.includes('implicit_mc_unsupported'), 'eskirgan kod ro\'yxatda qoladi (eski yozuvlar o\'qilishi uchun)');
+  assert.ok(E.IMPLICIT_ERRORS.includes('implicit_mc_nonconvergence'));
 });
 
 test('uc-model/1: implicit maydoni uzatiladi; toModel → normalize qaytadi; A tur kuzatuvlari va ν_eff', () => {

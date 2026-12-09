@@ -22,6 +22,7 @@ import a01 from './rules/a01-dominant-source.js';
 import a02 from './rules/a02-few-observations.js';
 import a03 from './rules/a03-invalid-nu.js';
 import a04 from './rules/a04-grubbs-outlier.js';
+import a05 from './rules/a05-welch-correlated.js';
 import m01 from './rules/m01-model-kind.js';
 import m02 from './rules/m02-mc-correlation.js';
 import m03 from './rules/m03-mc-validation.js';
@@ -42,7 +43,7 @@ import w01 from './rules/w01-gum-warnings.js';
 import w02 from './rules/w02-module-warnings.js';
 
 /** Barcha qoidalar (tartib — hisobotdagi tartibga ta'sir qilmaydi: topilmalar darajasi bo'yicha saralanadi). */
-export const RULES = Object.freeze([x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, a01, a02, a03, a04, m01, m02, m03, m04, m05, pb01, mv01, mv02, mv03, d01, l01, l02, l03, rg01, rg02, w01, w02]);
+export const RULES = Object.freeze([x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, a01, a02, a03, a04, a05, m01, m02, m03, m04, m05, pb01, mv01, mv02, mv03, d01, l01, l02, l03, rg01, rg02, w01, w02]);
 
 /** Kod → { rule, severity, ref, modes, unverified } — hujjat (docs/LINTER_RULES.md), i18n testi va UI uchun. */
 export const FINDING_CODES = Object.freeze(Object.fromEntries(RULES.flatMap(r =>
@@ -83,7 +84,7 @@ export function lintReported(reported, mode) {
 
 /** Hisobot / UI qatlami uchun M5: MCM talab qilingan (result.mcm.required), lekin natijasi yo'q (mc — monteCarlo() natijasi yoki null). */
 export function lintMcm(result, mc) {
-  // P24: vektor natija (results[j].mcm) va oshkormas model (mcm_unsupported — dasturda MCM yo'q) ham
+  // P24: vektor natija (results[j].mcm) ham; P27b: oshkormas modelda ham MCM bajariladi (mcm_unsupported — eskirgan, chiqmaydi)
   const mode = result && result.mode === 'MULTIVARIATE' ? 'MULTIVARIATE' : 'GUM';
   return m05.check({}, result || {}, { mcm: { missing: mcmMissing(result, mc || null), unsupported: mcmUnsupported(result) } }).map(f => ({ ...f, mode }));
 }

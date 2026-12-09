@@ -19,6 +19,7 @@ export function reglinkHTML(m, ctx) {
       <span class="badge badge-orange" data-rl-unverified="1">${esc(t('rl_unverified'))}</span>
       ${p.applied ? `<span data-rl-state="applied">${esc(t('rl_cov_applied'))}</span>`
         : `<button type="button" class="btn btn-outline btn-sm" data-rl="cov" data-n="${i}"${p.cov === null ? ' disabled' : ''}>${esc(t('rl_cov_apply'))}</button>`}
+      ${p.error ? `<span class="pb-error text-xs" role="alert" data-rl-pair-error="${esc(p.error)}">${esc(t('rl_pair_err_' + p.error) === 'rl_pair_err_' + p.error ? t('rl_pair_err_other') : t('rl_pair_err_' + p.error))}</span>` : ''}
     </li>`).join('');
   const shared = pairs ? `<div data-rl-shared="1"><div class="section-title">${esc(t('rl_shared_title'))}</div>
       <p class="text-xs text-muted">${esc(t('rl_shared_note'))}</p><ul class="rl-pairs">${pairs}</ul></div>` : '';
