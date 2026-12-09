@@ -1,7 +1,9 @@
 /* P23 / P23b: M7 — ISO 28037:2026 (ISO/TS 28037:2010 bekor qilingan) misollari.
    Kutilgan qiymatlar: tests/fixtures/iso28037-2026/*.json (egasi ko'chirgan, 2026-11-26; standart matni repoda yo'q).
    E.2.2 (6-band, WLS; 10.2) — to'liq mos. E.3.2 (7-band) — P23b dan `uncertaintyMethod: 'gum-consistent'` bilan to'liq mos
-   (D-24 yopildi); 7-bandga xos testlar — regression-iso28037-clause7.test.js, x₀ / y₀ baholash — regression-x0.test.js. */
+   (D-24 yopildi); 7-bandga xos testlar — regression-iso28037-clause7.test.js, x₀ / y₀ baholash — regression-x0.test.js.
+   E.5.2 (9-band, to'liq kovariatsiya — P31) — a, b, u(a), u(b), u(a, b), χ² mos; u(y₀) — D-29 (todo); 9-bandga xos testlar —
+   regression-iso28037-clause9.test.js. */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,8 +16,12 @@ const byId = Object.fromEntries(fixtures.map(f => [f.id, f]));
 const ev = spec => E.evaluate(spec);
 for (const fx of fixtures) F.register(test, fx, ev);
 
-test('fixture\'larda ochiq farq (discrepancy) qolmagan — D-24 yopilgan', () => {
-  for (const fx of fixtures) assert.deepEqual(fx.expected.filter(x => x.discrepancy), [], fx.id);
+test('fixture\'larda ochiq farq: D-24 yopilgan (E.2.2, E.3.2 da yo\'q); E.5.2 da faqat D-29 (u(y₀), manbadagi yaxlitlangan u(x₀))', () => {
+  for (const fx of fixtures) {
+    const open = fx.expected.filter(x => x.discrepancy);
+    if (fx.id === 'ISO28037-E.5.2') assert.deepEqual(open.map(x => `${x.path}:${x.discrepancy}`), ['evaluation.u:D-29']);
+    else assert.deepEqual(open, [], fx.id);
+  }
 });
 
 test('E.2.2: χ² testi o\'tadi (2,581 ≤ 12,592, ν = 6); WLS — "unverified" belgisisiz', () => {
