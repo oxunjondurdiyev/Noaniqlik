@@ -411,6 +411,7 @@ const Results = (() => {
           <div class="hero-block" data-results-block="hero">
             ${sec().heroCard(r, { mc })}
             ${statusLine(r)}
+            ${unitNote(r)}
           </div>
           ${pointsSection()}
           <div class="results-block" data-results-block="conformity">${renderConformity(r)}</div>
@@ -457,6 +458,23 @@ const Results = (() => {
     bindBudgetView(el);
     bindBounds(el);
     bindMcmRun(el);
+    bindUnitNote(el);
+  }
+  /* P25 U-05: natija birligi bo'sh — kartadan keyin kichik izoh va Model qadamidagi maydonga o'tish (fokus bilan).
+     Birlik TAXMIN QILINMAYDI (manbalar birligidan ham); natija, xesh, eksport o'zgarmaydi. Shablonda birlik qulflangan
+     bo'lsa ham izoh chiqadi, lekin maydonga o'tish o'sha qulflangan maydonni ko'rsatadi. */
+  function unitNote(r) {
+    if (!r || r.error || String(r.unit || '').trim()) return '';
+    return `<p class="unit-missing text-xs text-muted" data-unit-missing="1">${escHtml(i18n.t('p25_unit_missing'))}
+      <button type="button" class="btn btn-ghost btn-sm" data-unit-goto="1">${escHtml(i18n.t('p25_unit_goto'))}</button></p>`;
+  }
+  function bindUnitNote(el) {
+    const b = el.querySelector('[data-unit-goto]');
+    if (!b) return;
+    b.addEventListener('click', () => {
+      if (window.UCShell && window.UCShell.goStep) window.UCShell.goStep('model'); else if (typeof window.switchTab === 'function') window.switchTab('model');
+      setTimeout(() => { const f = document.getElementById('model-unit'); if (f) f.focus(); }, 0);
+    });
   }
   function bindMcmRun(el) {
     const mr = el.querySelector('[data-mcm-run]');

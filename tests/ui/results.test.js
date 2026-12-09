@@ -385,3 +385,25 @@ test('ko\'p chiqishli natija (JCGM 102:2011 §9.2.2): alohida "Hisobot" tugmasi 
   assert.ok(root().querySelector('[data-vector-points]'));
   assert.equal(doc.getElementById('btn-print-mv'), null);
 });
+
+test('P25 U-05: natija birligi bo\'sh — kartadan keyin izoh va Model qadamiga o\'tish; birlik taxmin qilinmaydi, natija o\'zgarmaydi', async () => {
+  const st = densityState();
+  st.model = { ...st.model, unit: '' };
+  const r = setCalc(st);
+  assert.equal(r.unit || '', '', 'dvigatel birlikni taxmin qilmaydi');
+  w.switchTab('results');
+  const note = root().querySelector('[data-unit-missing]');
+  assert.ok(note, 'izoh bor');
+  assert.equal(note.textContent.includes(w.i18n.t('p25_unit_missing')), true);
+  assert.ok(after(root().querySelector('.hero-card, [data-results-block="hero"] > *'), note), 'kartadan keyin');
+  assert.equal(note.querySelector('.btn-primary'), null, 'yangi asosiy tugma emas');
+  if (!doc.getElementById('model-unit')) doc.body.insertAdjacentHTML('beforeend', '<input id="model-unit">');   // table.js bu muhitda yuklanmagan
+  note.querySelector('[data-unit-goto]').click();
+  await tick();
+  assert.equal(tabs[tabs.length - 1], 'model', 'Model qadamiga o\'tdi');
+  assert.equal(doc.activeElement && doc.activeElement.id, 'model-unit', 'birlik maydoniga fokus');
+  // birlik bor — izoh yo'q
+  setCalc(densityState());
+  w.switchTab('results');
+  assert.equal(root().querySelector('[data-unit-missing]'), null);
+});
