@@ -23,7 +23,7 @@
 
 ### 3. Откуда взяты формулы?
 
-Над каждой формулой и правилом в коде есть комментарий с источником (например, `src/engine/evaluate.js`: "Welch–Satterthwaite … Ref: JCGM 100:2008 G.4.1 Eq. (G.2b), G.4.2"). Источники — в `docs/references/`: JCGM 100:2008, JCGM 101:2008, JCGM 102:2011, JCGM 106:2012, EA-4/02 M:2022, ILAC P14:09/2020, ILAC G8:09/2019, ILAC P10:07/2020, ILAC G24 / OIML D 10:2022, EURACHEM/CITAC QUAM:2012, UfS:2019, AQA:2021, Nordtest TR 537 ed. 4, разделы NIST/SEMATECH e-Handbook. Код, опирающийся на документ, которого нет в репозитории, помечен «(unverified)» — перечень: KL-001…KL-006.
+Над каждой формулой и правилом в коде есть комментарий с источником (например, `src/engine/evaluate.js`: "Welch–Satterthwaite … Ref: JCGM 100:2008 G.4.1 Eq. (G.2b), G.4.2"). Источники — в `docs/references/`: JCGM 100:2008, JCGM 101:2008, JCGM 102:2011, JCGM 106:2012 (по условиям BIPM — только заметки `*-NOTES.md`, официальный PDF — на сайте BIPM), EA-4/02 M:2022, ILAC P14:09/2020, ILAC G8:09/2019, ILAC P10:07/2020, ILAC G24 / OIML D 10:2022, EURACHEM/CITAC QUAM:2012, UfS:2019, AQA:2021, Nordtest TR 537 ed. 4, разделы NIST/SEMATECH e-Handbook. Код, опирающийся на документ, которого нет в репозитории, помечен «(unverified)» — перечень: KL-001…KL-006.
 
 ### 4. Откуда взяты ожидаемые значения тестовых примеров?
 

@@ -446,8 +446,9 @@ Bajarilgan: `src/engine/pt/` (z, z′, ζ, E_n, PT tarixi → top-down), `src/en
 
 **P30 (2026-12-09, ENGINE 2.20.1) — bepul manbalar bilan solishtiruv** (PDF lar repoda yo'q — mualliflik huquqi; qaydnomalar `docs/references/Eurachem_PT_Guide_2021-NOTES.md`, `Eurachem_FfP_2025-NOTES.md`):
 - **PT:** z, z′, ζ, E_n formulalari va talqin chegaralari (2 / 3; E_n 1; chegaradagi qiymat qoniqarli) — Eurachem PT Guide (3rd ed. 2021) §7.2.4 bilan **mos**; u(x_pt) < 0,3·σ_pt — §7.2.6 bilan mos. Guide da sonli misol yo'q — ballar testi mustaqil qo'lda hisob bo'lib qoladi. `pt_limits_unverified` endi chiqmaydi (kod eski yozuvlar uchun saqlanadi); `pt_unsatisfactory`, `pt_questionable`, `pt_uxpt_large` — "unverified" belgisiz. ISO 13528 — hamon unverified (refda belgi bilan).
-- **LOD / LOQ (5-qaror):** blank usuli — Eurachem FfP (3rd ed. 2025) §5.3.2 (Figure 4), Quick Reference 3, 4 bilan mos; **Misol 4** (s₀ = 1 mg/kg: s′₀ = 1,4 va 1 mg/kg) majburiy test. 5-qarordagi "(unverified)" belgisi **blank usulidan olib tashlandi** (manba qo'shilgach tekshirish — CLAUDE.md P12 bandi); kalibrlash usuli (3,3 / 10 — ICH Q2) FfP da yo'q — belgi qoladi (REQ-PTV-025). **Egasi tasdig'ini kutadi.**
+- **LOD / LOQ (5-qaror):** blank usuli — Eurachem FfP (3rd ed. 2025) §5.3.2 (Figure 4), Quick Reference 3, 4 bilan mos; **Misol 4** (s₀ = 1 mg/kg: s′₀ = 1,4 va 1 mg/kg) majburiy test. 5-qarordagi "(unverified)" belgisi **blank usulidan olib tashlandi** (manba qo'shilgach tekshirish — CLAUDE.md P12 bandi); kalibrlash usuli (3,3 / 10 — ICH Q2) FfP da yo'q — belgi qoladi (REQ-PTV-025). **Egasi tasdiqladi (2026-12-09).**
 - **Avvalgi havola:** FfP 2-nashr (2014) §6.2 → 3-nashr (2025) §5.3.
+- **JCGM PDF lari (egasi qarori 2026-12-09):** JCGM 100 / 101 / 102 / 106 PDF lari repodan olib tashlandi (BIPM: ommaga onlayn qayta tarqatish yozma ruxsatsiz taqiqlangan) — `docs/references/JCGM_10x_20xx-NOTES.md` qaydnomalari. **Qoldiq:** PDF lar git tarixida qoladi; tarixni tozalash (force-push) — faqat egasi buyrug'i bilan.
 
 ### R-25. Laboratoriya reestri: tekshirilmagan qism va ochiq qarorlar (O) — P11 (2026-11-18, ENGINE 2.8.0)
 

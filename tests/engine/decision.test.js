@@ -1,5 +1,5 @@
 /* P05b: qaror qoidasi va muvofiqlik (src/engine/decision.js).
-   Kutilgan qiymatlar FAQAT manbadan: JCGM 106:2012 (docs/references/JCGM_106_2012_conformity.pdf) va
+   Kutilgan qiymatlar FAQAT manbadan: JCGM 106:2012 (qaydnoma docs/references/JCGM_106_2012-NOTES.md; PDF — BIPM sayti) va
    ILAC G8:09/2019 (docs/references/ILAC_G8_09_2019.pdf) — bet raqami bilan. */
 'use strict';
 const { test } = require('node:test');

@@ -22,7 +22,7 @@ Talablar `docs/validation/REQUIREMENTS.md` da (ID: `REQ-<SOHA>-NNN`), talab → 
 
 ### 3. Formulalar qayerdan olingan?
 
-Har bir formula va qoida ustida kodda manba izohi bor (masalan `src/engine/evaluate.js`: "Welch–Satterthwaite … Ref: JCGM 100:2008 G.4.1 Eq. (G.2b), G.4.2"). Manbalar `docs/references/` da: JCGM 100:2008, JCGM 101:2008, JCGM 102:2011, JCGM 106:2012, EA-4/02 M:2022, ILAC P14:09/2020, ILAC G8:09/2019, ILAC P10:07/2020, ILAC G24 / OIML D 10:2022, EURACHEM/CITAC QUAM:2012, UfS:2019, AQA:2021, Nordtest TR 537 ed. 4, NIST/SEMATECH e-Handbook bo'limlari. Repoda yo'q hujjatga tayangan kod "(unverified)" deb belgilangan — ro'yxati KL-001…KL-006.
+Har bir formula va qoida ustida kodda manba izohi bor (masalan `src/engine/evaluate.js`: "Welch–Satterthwaite … Ref: JCGM 100:2008 G.4.1 Eq. (G.2b), G.4.2"). Manbalar `docs/references/` da: JCGM 100:2008, JCGM 101:2008, JCGM 102:2011, JCGM 106:2012 (BIPM shartlari sababli faqat qaydnoma `*-NOTES.md` — rasmiy PDF BIPM saytida), EA-4/02 M:2022, ILAC P14:09/2020, ILAC G8:09/2019, ILAC P10:07/2020, ILAC G24 / OIML D 10:2022, EURACHEM/CITAC QUAM:2012, UfS:2019, AQA:2021, Nordtest TR 537 ed. 4, NIST/SEMATECH e-Handbook bo'limlari. Repoda yo'q hujjatga tayangan kod "(unverified)" deb belgilangan — ro'yxati KL-001…KL-006.
 
 ### 4. Test misollarining kutilgan qiymatlari qayerdan?
 
