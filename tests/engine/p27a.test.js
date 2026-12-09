@@ -149,6 +149,27 @@ test('x0Covariance: mustaqil qo\'lda hisob bilan mos (cov = 0,021; r = 0,81236);
   assert.equal(E.x0Covariance(link(5, 0.0165, { ...HAND.fit, b: 0 }), link(9, 0.0405, { ...HAND.fit, b: 0 })).error, 'x0_link_bad_fit');
 });
 
+test('x0Covariance (P27b): u(x₀) = 0 → x0_link_zero_u ("r = 0" berilmaydi); |r| > 1 + ε → invalid_covariance (kesilmaydi); ε ichidagi yaxlitlash xatosi — o\'tadi', () => {
+  // u = 0: r = cov / (u₁·u₂) aniqlanmagan (JCGM 100:2008 §5.2.2 Eq. (14)) — xato, qaysi nusxa ekani `detail` da
+  const z = E.x0Covariance({ ...link(5, 0.0165), u: 0 }, link(9, 0.0405));
+  assert.deepEqual([z.error, z.detail, z.r, z.cov], ['x0_link_zero_u', '1', undefined, undefined]);
+  assert.deepEqual([E.x0Covariance(link(5, 0.0165), { ...link(9, 0.0405), u: 0 }).error, E.x0Covariance(link(5, 0.0165), { ...link(9, 0.0405), u: 0 }).detail], ['x0_link_zero_u', '2']);
+  // nomuvofiq nusxa: u(x₀) egri chiziq hissasidan KICHIK qilib o'zgartirilgan (to'g'ri qiymatlar 0,0165 / 0,0405) → |r| > 1
+  const bad = E.x0Covariance(link(5, 0.0165 / 4), link(9, 0.0405 / 4));
+  assert.equal(bad.error, 'invalid_covariance');
+  assert.equal(bad.detail, 'r');
+  assert.ok(Math.abs(bad.value - 4 * 0.021 / Math.sqrt(0.0165 * 0.0405)) < 1e-12 && bad.value > 1, String(bad.value));
+  assert.equal(bad.cov, undefined, 'taklif yo\'q');
+  // chegarada: u(y₀) = 0 va bir xil y₀ → nazariy r = 1; suzuvchi nuqtada 1 dan ≈ 10⁻¹⁶ ga oshishi mumkin — ε = X0_R_EPS ichida, xato emas
+  assert.equal(E.X0_R_EPS, 1e-12);
+  const u2 = 0.0165 - 0.01 / 4;                                   // u²(y₀)/b² hadisiz: faqat egri chiziq hissasi
+  const one = E.x0Covariance(link(5, u2), link(5, u2));
+  assert.ok(!one.error && Math.abs(one.r - 1) <= E.X0_R_EPS, JSON.stringify(one));
+  // ε dan tashqari (nisbiy 10⁻⁹ kichraytirilgan u) — xato
+  assert.equal(E.x0Covariance(link(5, u2 * (1 - 1e-9)), link(5, u2 * (1 - 1e-9))).error, 'invalid_covariance');
+  for (const c of ['x0_link_zero_u', 'invalid_covariance']) assert.ok(E.X0_LINK_ERRORS.includes(c), c);
+});
+
 test('x0Covariance: Monte-Karlo tekshiruvi — (a, b) birgalikda normal, y₀₁ va y₀₂ mustaqil; tanlanma kovariatsiya formulaga mos', () => {
   /* Model nochiziqli (b ga bo'lish) — chiziqlashtirish xatosi sezilmasligi uchun noaniqliklar 10 marta kichik
      (dispersiyalar 100 marta): u(b)/b = 0,5 %. Kutilgan: cov = 0,021/100 = 2,1·10⁻⁴.
