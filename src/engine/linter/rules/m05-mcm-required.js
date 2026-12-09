@@ -13,8 +13,8 @@ const rule = {
   severity: 'warning',
   ref: 'JCGM 101:2008 §5.7, §5.8, §8.1.1; JCGM 100:2008 §5.1.2 NOTE; loyiha qarori (2026-11-21)',
   modes: ['GUM', 'MULTIVARIATE'],
-  // P24: mcm_unsupported — MCM talab qilinadi, lekin oshkormas model (JCGM 102:2011 §6.3) uchun dasturda MCM yo'q
-  // (monteCarlo() → implicit_mc_unsupported). Hisobot "QORALAMA", sabab `mcm_unsupported` (egasi qarori 2026-12-07).
+  // mcm_unsupported — ESKIRGAN kod (P24, 2.18.0–2.19.0: oshkormas model uchun MCM yo'q edi). P27b (2.20.0) dan oshkormas
+  // modelda ham MCM bajariladi — bu kod endi CHIQMAYDI (ctx.mcm.unsupported har doim false); matnlari eski yozuvlar uchun.
   codes: { mcm_required: {}, mcm_unsupported: { ref: 'JCGM 101:2008 §5.7, §5.8; JCGM 102:2011 §6.3; loyiha qarori (2026-12-07)' } },
   check(spec, result, ctx) {
     const c = ctx && ctx.mcm;

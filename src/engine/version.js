@@ -83,5 +83,18 @@
            B tur manbadagi `regression` nusxa yozuvi byudjet qatoriga o'tadi (faqat hisobot / linter);
            linter RG1 `regression_double_count`, RG2 `regression_shared_curve` / `regression_corr_unverified`.
            SONLAR O'ZGARMAGAN: 91 ta misol 2.18.0 bilan bit darajasida teng (cases-snapshot --compare, ignore'siz).
+   2.20.0 — P27b: (1) oshkor bo'lmagan model h(Y, X) = 0 uchun Monte-Karlo (KL-187 qoldig'i yopildi): har sinovda kirishlar
+           mavjud generatorlar bilan olinadi, tenglama LPU dagi yechuvchi (solveImplicit — o'sha tol / maxIter / qoldiq
+           tekshiruvi) bilan yechiladi, boshlang'ich nuqta — LPU bahosi y (Q-27e); bitta noma'lum — skalyar MCM, bir nechta —
+           vektor MCM tuzilmasi; natijada `implicit` { unknowns, start, failed, iterationsMean, iterationsMax }. Birorta
+           sinov yaqinlashmasa natija berilmaydi — xato `implicit_mc_nonconvergence` { failed, M } (Q-27d (a)).
+           Ref: JCGM 101:2008 §5.1, §7; JCGM 102:2011 §7.4 (oshkormas model uchun alohida band — tekshirilmagan).
+           `implicit_mc_unsupported`, `mcmUnsupported`, holat 'unsupported', linter `mcm_unsupported` — ESKIRGAN (endi
+           chiqmaydi; nomlari va matnlari eski yozuvlar uchun saqlangan). Yangi: compileImplicit, solveImplicit, implicitTrial.
+           (2) x0Covariance: u(x₀) = 0 → xato `x0_link_zero_u`; |r| > 1 + X0_R_EPS (10⁻¹²) → xato `invalid_covariance`
+           (avval tekshirilmagan edi). (3) linter A5 `welch_correlated_inputs` (info): ν_eff chekli va kirishlar
+           korrelyatsiyalangan — Welch–Satterthwaite (JCGM 100:2008 G.4.1) mustaqil hissalar uchun; ν_eff, k O'ZGARMAGAN.
+           SONLAR O'ZGARMAGAN: 91 ta misolda y, u_c, ν_eff, k, U 2.19.0 bilan bit darajasida teng; farq faqat `findings`
+           (A5 — 6 ta misol: excel-density, jcgm100-h2-R / -X / -Z / -vector, jcgm102-9-4-guf) — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.19.0';
+export const ENGINE_VERSION = '2.20.0';
