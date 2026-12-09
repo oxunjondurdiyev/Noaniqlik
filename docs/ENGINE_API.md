@@ -30,7 +30,7 @@ Brauzer UI uchun moslik qatlami: `src/js/calc.js` (`<script type="module">`) P00
 | `coverage.js` | `coverage(P, ν, rule)` — k = t_P(ν_eff) | G.3, G.4.1 Note 1 |
 | `special.js` | ln Γ, ln B, I_x(a,b), Φ, Φ⁻¹ (Wichura AS241), t-taqsimot CDF/kvantil | A&S 26.5, 26.7 |
 | `units.js` | birliklarni tahlil qilish, o'lchamlik vektori, affin °C ↔ K, AST bo'yicha o'lchamlik | GUM-6 §5.5 (tamoyil; algoritmga manba misoli yo'q) |
-| `conformity.js` | MPE bilan muvofiqlik, ko'p nuqtali bir xil k | ISO/IEC 17025 §7.8.6; COOMET §5.7.3 (tekshirilmagan) |
+| `conformity.js` | MPE bilan muvofiqlik, ko'p nuqtali bir xil k | ISO/IEC 17025 §7.8.6; COOMET R/GM/32:2017 §5.7.3 (bir xil k; "eng katta" — loyiha talqini) |
 | `montecarlo.js` | `monteCarlo`, `createMonteCarlo` — adaptiv / qat'iy M, intervallar, GUM tekshiruvi, korrelyatsiya (P06), §12 | JCGM 101:2008 §7.7, §7.9, §8 |
 | `mc/rng.js` | R(0, 1): kengaytirilgan Wichmann–Hill; `xorshift32` (faqat eski natijani takrorlash) | JCGM 101:2008 C.3.3, Table C.2 |
 | `mc/distributions.js` | tanlash: to'g'ri burchakli, egri trapetsiya, trapetsiya, uchburchak, arksinus, Gauss, t, eksponensial, log-normal (unverified), ko'p o'lchovli Gauss (Cholesky) | JCGM 101:2008 §6.4, C.4–C.6 |

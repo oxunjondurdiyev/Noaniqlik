@@ -21,6 +21,7 @@ Test misollarining kutilgan qiymatlari faqat shu papkadagi asl manbalardan olina
 | `nist-ehandbook-p12/` | NIST/SEMATECH e-Handbook — Grubbs (1.3.5.17.1), t-test (1.3.5.3), F-test (1.3.5.9), bir omilli ANOVA (7.4.3.1–7.4.3.4), takrorlanuvchanlik / qayta tiklanuvchanlik (2.4.4) — P12 | onlayn nashr, fayllar 2024-04-16 (AQSh davlat ishi) |
 | `JCGM_GUM-6_2020-NOTES.md` | JCGM GUM-6:2020 — Developing and using measurement models. **Faqat qaydnoma** (© JCGM/BIPM: ommaga onlayn tarqatish yozma ruxsatsiz taqiqlangan) | 2020 |
 | `Eurachem_FfP_2025-NOTES.md` | Eurachem — The Fitness for Purpose of Analytical Methods (LOD / LOQ, §5.3). **Faqat qaydnoma** (© mualliflar; qayta nashr — Eurachem kotibiyati ruxsati bilan) | 3rd ed., 2025 |
+| `COOMET_R_GM_32_2017-NOTES.md` | COOMET R/GM/32:2017 — Calibration of measuring instruments. Algorithms of processing measurement results and uncertainty evaluation (§5.3.3 formula (4), §5.7.3, §8.3.1). **Faqat qaydnoma** (egasi bergan, 2026-12-09; qayta tarqatish shartlari aniqlanmagan) | 2017 |
 | `Eurachem_PT_Guide_2021-NOTES.md` | Eurachem — Selection, Use and Interpretation of PT Schemes (z, z′, ζ, E_n, §7.2.4, §7.2.6). **Faqat qaydnoma** (shartlar — yuqoridagidek) | 3rd ed., 2021 |
 | `NIST_TN1900-NOTES.md` | NIST TN 1900 — Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results (Example E2). Qaydnoma (egasi matn nusxasini bergan; AQSh davlat ishi) | 2015 |
 
@@ -32,6 +33,6 @@ Kerak bo'ladigan qo'shimcha manbalar (hali yo'q):
 - ~~JCGM GUM-6:2020~~ — egasi nusxani taqdim etdi (2026-12-09); BIPM shartlari sababli repoga joylanmaydi — qaydnoma: [`JCGM_GUM-6_2020-NOTES.md`](JCGM_GUM-6_2020-NOTES.md);
 - ~~Eurachem FfP (LOD / LOQ) va Eurachem PT Guide 2021~~ — egasi taqdim etdi (2026-12-09; FfP — 3-nashr, 2025); qaydnomalar: [`Eurachem_FfP_2025-NOTES.md`](Eurachem_FfP_2025-NOTES.md), [`Eurachem_PT_Guide_2021-NOTES.md`](Eurachem_PT_Guide_2021-NOTES.md);
 - NIST Uncertainty Machine User's Manual (NIST TN 1900 — bu qo'llanma emas: [`NIST_TN1900-NOTES.md`](NIST_TN1900-NOTES.md));
-- COOMET R/GM/32:2017.
+- ~~COOMET R/GM/32:2017~~ — egasi taqdim etdi (2026-12-09; ru va en); qaydnoma: [`COOMET_R_GM_32_2017-NOTES.md`](COOMET_R_GM_32_2017-NOTES.md).
 
 Bu hujjatlar nashr etuvchi tashkilotlar saytlarida bepul tarqatiladi. Mualliflik huquqi o'sha tashkilotlarga tegishli. Pullik ISO va GOST standartlarini bu repoga joylamang.

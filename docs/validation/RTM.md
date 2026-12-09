@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 450 |
-| Kamida bitta testga bog'langan | 436 |
-| ✅ verified | 379 |
+| Talablar | 452 |
+| Kamida bitta testga bog'langan | 438 |
+| ✅ verified | 381 |
 | ⚠️ verified (farq bilan) | 7 |
 | ❔ unverified | 26 |
 | ⏳ pending | 32 |
@@ -65,6 +65,8 @@
 | REQ-GUM-023 | Regressiya / kalibrlash egri chizig'i (H.3) | `src/engine/regression/index.js::evaluateRegression` | misollar: `jcgm100-h3` | ✅ verified | (P08, §7) |
 | REQ-GUM-024 | Kragten usuli (P21): `kragten(spec, result)` — har bir kirish kattaligi o'z u(xᵢ) ga oshiriladi (faqat musbat tomonga), u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x), u(y)² = Σ u(y, xᵢ)² + korrelyatsiya hadlari (E.2.7); LPU o'rnini bosmaydi — `evaluate()` natijasi o'zgarmaydi; qo'llanmasa — `kragten_unsupported` (+ sabab), `kragten_undefined_at_shift`, `negative_variance`; xulosa va yangi chegara yo'q | `src/engine/kragten.js::kragten` | `tests/engine/kragten.test.js`; `tests/fixture-refs.test.js` | ✅ verified | — |
 | REQ-GUM-025 | Kragten — solishtirish ko'rinishi (P21): Natija → Byudjet → "Kragten" segmenti (jadval, u(y) Kragten, u_c LPU, nisbiy farq, izoh); natija kartasi, KPI, muvofiqlik, MCM qarori o'zgarmaydi; hisobotda: byudjet asosnomasi — to'liq jadval, sertifikat ilovasi — bitta qator; Kragten natijasi `uc-calc/1`, xesh va QR ga kirmaydi; sonlar o'nlik ajratgich sozlamasi bo'yicha | `src/report/sections.js`; `src/report/forms.js`; `src/js/report.js` | `tests/report/kragten.test.js`; `tests/ui/kragten.test.js`; `tests/report/number-format.test.js` | ✅ verified | — |
+| REQ-GUM-026 | A tur usul 3 (kichik tanlama): u_A = √((n − 1)/(n − 3))·s/√n, n ≥ 4 (n ≤ 3 — `coomet_small`, 1-usul); ν = ∞ (loyiha talqini — §5.6.5) | `src/engine/typeA.js::typeAx` | `tests/engine/coomet.test.js`; `tests/engine/montecarlo.test.js` | ✅ verified | ν = ∞ — loyiha talqini (COOMET ν bermaydi; §5.6.5: (4) bilan k = 2). §5.3.3 usulni m < 10 uchun tavsiya qiladi — m ≥ 10 da ogohlantirish yo'q (egasi qarori kutiladi) |
+| REQ-GUM-027 | Ko'p nuqtali kalibrlash: yagona k tanlansa barcha nuqtalarda bir xil k (eng kattasi — loyiha talqini), U = k·u_c | `src/engine/conformity.js::multiPointCoverage` | `tests/engine/coomet.test.js`; `tests/engine/api.test.js`; misollar: `excel-gas-p3` | ✅ verified | qaysi k (eng kattasi) — manbada yo'q, loyiha talqini |
 
 ## RND — Yaxlitlash va hisobot (ILAC P14, GUM §7.2)
 
@@ -451,7 +453,7 @@
 | REQ-SRC-013 | ISO 19036 (mikrobiologiya), ISO/TS 20914 (tibbiy laboratoriya) — pullik | — | `tests/engine/special-modes.test.js` | ❔ unverified | BETA / unverified — manba kerak (egasi qo'shadi) |
 | REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | — | misollar: `nist-um-ratio` | ❔ unverified | PDF yo'q (P30: NIST TN 1900 — bu qo'llanma emas, REQ-SRC-017) |
 | REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | — | `tests/engine/regression-iso28037.test.js`; `tests/engine/regression-iso28037-clause7.test.js`; `tests/engine/regression-x0.test.js` | ✅ verified | ISO/TS 28038 (polinom) — manba yo'q; 9-band — dasturda yo'q |
-| REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | — | — | ❔ unverified | JCGM GUM-6:2020 — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30; BIPM shartlari — PDF repoga qo'yilmaydi); COOMET R/GM/32 — hamon yo'q (unverified). |
+| REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | — | — | ❔ unverified | JCGM GUM-6:2020 — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30; BIPM shartlari — PDF repoga qo'yilmaydi); COOMET R/GM/32:2017 — qaydnoma `docs/references/COOMET_R_GM_32_2017-NOTES.md` (2026-12-09; REQ-GUM-026, REQ-GUM-027). |
 | REQ-SRC-017 | NIST TN 1900 (2015) E2 — A tur, m = 22, ν = 21, k = 2,08 (P = 95 %) | — | misollar: `nist-tn1900-e2` | ✅ verified | qaydnoma `docs/references/NIST_TN1900-NOTES.md` (P30) |
 
 ## INF — Test infratuzilmasi

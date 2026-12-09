@@ -26,9 +26,11 @@ export function typeA(values) {
  * opts: { method: 1|2|3, sp, nup, directional, dirs: ['↑'|'↓'|'' …] }
  *  1 — s/√n, ν = n−1                       Ref: JCGM 100:2008 §4.2.3
  *  2 — oldindan aniqlangan s_p: u = s_p/√n, ν = ν_p   Ref: JCGM 100:2008 §4.2.4
- *  3 — kichik tanlama: u = s/√n·√((n−1)/(n−3)), n ≥ 4  Ref: COOMET R/GM/32:2017 (docs/references da yo'q — tekshirilmagan)
+ *  3 — kichik tanlama: u = s/√n·√((n−1)/(n−3)), n ≥ 4  Ref: COOMET R/GM/32:2017 §5.3.3, formula (4) (m < 10 uchun tavsiya;
+ *      n ≥ 4 — ifoda aniqlanish sharti); ν = ∞ — loyiha talqini (§5.6.5: (4) bilan k = 2). Qaydnoma: docs/references/COOMET_R_GM_32_2017-NOTES.md
  *  directional — ↑/↓ o'qishlar: x̄ = (x̄↑ + x̄↓)/2, yo'nalish ichidagi birlashtirilgan s, ν = n−2,
  *                histerezis h = |x̄↓ − x̄↑| alohida.  Ref: JCGM 100:2008 §4.2.8 (birlashtirilgan s_p), H.3 kabi
+ *                (COOMET R/GM/32:2017 da bu algoritm yo'q — qaydnoma §2)
  */
 export function typeAx(values, opts) {
   const base = typeA(values);

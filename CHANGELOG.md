@@ -4,6 +4,18 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [2.21.1] — COOMET R/GM/32:2017 bilan solishtiruv: A tur usul 3, yagona k, X1 (2026-12-09)
+
+**y, u_c, ν_eff, k, U O'ZGARMAGAN.** `ENGINE_VERSION` 2.21.0 → **2.21.1** (patch: faqat topilma havola matnlari va "tekshirilmagan" belgilari). `node scripts/cases-snapshot.js --compare` (2.21.0 ↔ yangi holat), **`--ignore` siz**: 92 / 92 bit darajasida bir xil. 9 ta etalon nuqta va 10-test o'zgarmagan.
+
+- **Manba.** Egasi COOMET R/GM/32:2017 ning ruscha va inglizcha nusxasini taqdim etdi (2026-12-09). Qayta tarqatish shartlari aniqlanmagan — **PDF repoga qo'yilmadi**; qaydnoma `docs/references/COOMET_R_GM_32_2017-NOTES.md` (band raqami va qayta aytilgan mazmun).
+- **A tur usul 3:** u_A = √((n − 1)/(n − 3))·s/√n — §5.3.3, formula (4) bilan **aynan mos** (manba m < 10 uchun tavsiya qiladi). n ≥ 4 sharti — ifodaning aniqlanish sharti. ν = ∞ — **loyiha talqini** (COOMET erkinlik darajasini bermaydi; §5.6.5: (4) bilan k = 2 yuqoridan baho). Manbada sonli misol yo'q — yangi `tests/engine/coomet.test.js` (mustaqil qo'lda hisob). `coomet_small` ref: `COOMET R/GM/32:2017 §5.3.3, formula (4)`, `unverified: false`.
+- **Yagona k (§5.7.3):** barcha nuqtalarda bir xil k — mos; **"eng katta k" — loyiha talqini** (manba qaysi k ekanini aytmaydi). DISCREPANCIES T4 yangilandi.
+- **X1** (`x1_mpe_in_budget`): §8.3.1 — odatiy manbalar ro'yxatida kalibrlanayotgan vositaning MPE si yo'q; ref "(unverified)" siz.
+- **Manbada yo'q:** ↑/↓ o'qishlar, yo'nalish ichidagi s_p (ν = n − 2) va histerezis — kod havolasi JCGM 100 §4.2.8 (o'zgarmagan). Usul 3 ni m ≥ 10 da cheklash / ogohlantirish — qo'shilmadi (egasi qarori kerak).
+- **Hisobot izlari:** `tests/report/point-mode.sha256.json` — 66 ko'rinish faqat versiya satri (isbot: `ENGINE_VERSION` vaqtincha 2.21.0 qilinganda fayl HEAD bilan bir xil). `templates/validation/builtin.json` — faqat `ENGINE_VERSION`.
+- **Hujjatlar:** REQ-GUM-026, REQ-GUM-027 (yangi), REQ-SRC-016 izohi, KL-003 (yopildi; uz + ru), `docs/LINTER_RULES.md`, `docs/ENGINE_API.md`, `docs/references/README.md`.
+
 ## [2.21.0] — P27c: ISO 11352:2025 — nazorat kartasi turlari (§8.2.1), recovery (§8.3.4), o'tish nuqtasi (Annex A) (2026-12-09)
 
 **Yangi maydonsiz hisoblarda y, u_c, ν_eff, k, U O'ZGARMAGAN.** `ENGINE_VERSION` 2.20.1 → **2.21.0** (minor: yangi ixtiyoriy maydonlar `rw.components[].chart` va `spec.transition`, natijada `transition`, yangi info topilma, yangi ommaviy funksiyalar). `node scripts/cases-snapshot.js --compare` (2.20.1 asosi `049c7ab` ↔ yangi holat), **`--ignore` siz**: 92 / 92 bit darajasida bir xil. 9 ta etalon nuqta va 10-test o'zgarmagan.
