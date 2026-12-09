@@ -9,7 +9,7 @@
 
 ## Kuzatuvlar
 
-1. **O'zbekiston qabul qilgan davlatlar ro'yxatida YO'Q.** Ikkala GOST ning "Предисловие" sidagi ovoz bergan davlatlar: BY, KZ, KG, RU. O'zbekistonda O'z DSt sifatida yoki qo'shilish orqali qabul qilinganligi bu hujjatlardan ko'rinmaydi — **egasiga savol** (hisobotda GOST ekvivalentini ko'rsatish shu javobga bog'liq; `docs/RISKS.md` R-22).
+1. **O'zbekiston qabul qilgan davlatlar ro'yxatida YO'Q.** Ikkala GOST ning "Предисловие" sidagi ovoz bergan davlatlar: BY, KZ, KG, RU. O'zbekistonda qabul qilinganligi bu hujjatlardan ko'rinmaydi — **egasi tasdiqladi (2026-12-09): O'zbekistonda qabul qilingan** (qabul hujjati rekvizitlari repoda yo'q). Shu asosda rus tilidagi hisobotda ekvivalent ko'rsatiladi (`docs/RISKS.md` R-22).
 2. **ГОСТ 34100.3-2017 (ISO/IEC Guide 98-3:2008 ≡ JCGM 100:2008, GUM) — hali repoda tasdiqlanmagan.** GUM rejimidagi deyarli barcha hisobotlarda ishlatiladigan asosiy ekvivalent shu; ГОСТ 34100.3.1 uni almashtirmaydi. Nusxa kelgach `EQUIVALENTS.ru.jcgm100` ga qo'shiladi (KL-008).
 3. ГОСТ 34100.3.1 matnida GUM ga havolalar "ISO/IEC Guide 98-3:2008 (band)" ko'rinishida — bu Guide 98-3 = JCGM 100:2008 ekvivalentligini bilvosita ko'rsatadi, lekin ГОСТ 34100.3-2017 ning IDT ekanini tasdiqlamaydi.
 4. ГОСТ 34100.3.2-2017 (≡ JCGM 102:2011) — ko'p chiqishli (MULTIVARIATE) hisobotlar uchun; nusxa yo'q.
