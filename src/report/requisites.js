@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════
    REQUISITES.JS — hisobot rekvizitlari va majburiy maydonlar tekshiruvi (P05b). Sof modul.
    Ref: ISO/IEC 17025:2017 §7.8.2.1 (hisobotlarning umumiy talablari), §7.8.4.1 (kalibrlash sertifikati), §7.8.3.1
-        (sinov hisoboti). ISO/IEC 17025 pullik — matni docs/references/ da YO'Q: quyidagi ro'yxat loyiha tomonidan
-        tuzilgan va standart bilan solishtirilmagan → UNVERIFIED (hisobotda ham shunday belgilanadi). Laboratoriya
-        o'z sifat tizimi shakliga ko'ra tekshirishi kerak.
+        (sinov hisoboti). ISO/IEC 17025 pullik — matni repoda YO'Q; ro'yxat egasi bergan nusxa bilan solishtirilgan
+        (2026-12-09, qaydnoma docs/references/ISO_IEC_17025_2017-NOTES.md). Laboratoriya o'z sifat tizimi shakliga ko'ra
+        tekshirishi kerak.
    Maxfiylik: rekvizitlar FAQAT brauzerda saqlanadi (UI qatlami), Firebase'ga yozilmaydi; hisobning kanonik xeshiga va
    JSON eksportiga kirmaydi. Shaxsga tegishli maydonlar (mijoz, tasdiqlovchi) — faqat joriy sessiyada.
 ═══════════════════════════════════════════════════════════════ */
@@ -21,9 +21,15 @@ export const REPORT_FIELDS = [
   { key: 'receiptDate' }, { key: 'activityDate' },
   { key: 'conditions' }, { key: 'traceability' },
   { key: 'authorizedBy', personal: true }, { key: 'authorizedRole' },
+  // Egasi qarori (2026-12-09, tavsiya): ISO/IEC 17025:2017 §7.8.2.1 k), n), p), §7.8.4.1 d) — ixtiyoriy maydonlar
+  // (standartda "tegishli bo'lsa" sharti bor — REQUIRED ga qo'shilmaydi, QORALAMA sabablari o'zgarmaydi)
+  { key: 'samplingRef' }, { key: 'deviations' }, { key: 'externalResults' }, { key: 'adjustment' },
 ];
+/** §7.8.2.1 l) — "natijalar faqat sinalgan / kalibrlangan ob'ektga tegishli" bayonoti (doimiy matn; budget shaklida yo'q). */
+export const SCOPE_STATEMENT_FORMS = Object.freeze(['calibration_certificate', 'test_report', 'conformity']);
 
-/** Shakl bo'yicha majburiy maydonlar (ISO/IEC 17025:2017 §7.8.2.1 a)–p) asosida tuzilgan ro'yxat — unverified). */
+/** Shakl bo'yicha majburiy maydonlar (ISO/IEC 17025:2017 §7.8.2.1 a)–p), §7.8.3.1, §7.8.4.1 — egasi nusxasi bilan solishtirilgan,
+    docs/references/ISO_IEC_17025_2017-NOTES.md). Shartli bandlar (k, n, p, §7.8.4.1 d) — ixtiyoriy maydon, l) — doimiy bayonot. */
 const COMMON = ['labName', 'labAddress', 'reportNo', 'issueDate', 'customer', 'item', 'method', 'activityDate', 'authorizedBy'];
 export const REQUIRED = Object.freeze({
   calibration_certificate: [...COMMON, 'itemId', 'place', 'conditions', 'traceability'],
@@ -31,7 +37,7 @@ export const REQUIRED = Object.freeze({
   budget: ['labName', 'method', 'issueDate'],
   conformity: [...COMMON, 'itemId'],
 });
-export const REQUISITES_REF = 'ISO/IEC 17025:2017 §7.8.2.1, §7.8.3.1, §7.8.4.1 (unverified)';
+export const REQUISITES_REF = 'ISO/IEC 17025:2017 §7.8.2.1, §7.8.3.1, §7.8.4.1';
 
 const MAX_LEN = 500;
 export const MAX_LOGO_BYTES = 200 * 1024;

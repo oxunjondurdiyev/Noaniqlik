@@ -115,5 +115,9 @@
            E.5.2 bilan verified (u(y₀) — D-29). Matritsasiz hisoblar 2.22.1 bilan bit darajasida bir xil — CHANGELOG.
    2.23.1 — P29b: band yozuvi "§" bilan bir xillashtirildi (linter / dvigatel topilmalari `ref` matnlari, masalan
            "JCGM 100:2008 §4.3.3"); ilova raqamlari (F.2.2.1, G.4.1) — avvalgidek. SONLAR O'ZGARMAGAN — CHANGELOG.
+   2.24.0 — D-28 (egasi qarori 2026-12-09, (b)): `uc-pt/1` da ixtiyoriy `enRule: 'ISO 13528:2022'` — |E_n| ≥ 1 qoniqarsiz
+           (§9.7.2; ISO/IEC 17043:2023 B.4.1.3 e)); yangi PT seriyalari shu qoida bilan. Maydon yo'q — avvalgi qoida
+           (R-26 #1), natija bit darajasida o'zgarmagan (P23 "legacy" qoidasi). Hisobotda ISO/IEC 17025 §7.8.2.1 l) bayonoti
+           va ixtiyoriy rekvizitlar (k, n, p; §7.8.4.1 d) — hisobot markup'i — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.23.1';
+export const ENGINE_VERSION = '2.24.0';

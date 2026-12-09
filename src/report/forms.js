@@ -12,7 +12,7 @@
    jadval, KEYIN har bir nuqta) → normativ havolalar → pastki qism (dastur, versiya, build, shablon, sana, xesh, QR).
    Linter topilmalari HAR BIR shaklda chiqadi (yashiradigan parametr yo'q — RISKS R-05).
 ═══════════════════════════════════════════════════════════════ */
-import { REPORT_FORMS, REPORT_FIELDS, missingRequisites, cleanRequisites, REQUISITES_REF } from './requisites.js';
+import { REPORT_FORMS, REPORT_FIELDS, missingRequisites, cleanRequisites, REQUISITES_REF, SCOPE_STATEMENT_FORMS } from './requisites.js';
 import { normativeRefs } from './normative.js';
 import { footerHTML } from './footer.js';
 import { mcmMissing, mcmUnsupported, kragten } from '../engine/index.js';
@@ -42,7 +42,7 @@ export function resolveForm(stored, labType) {
   return { form: chosen ? s.form : formForLabType(labType), chosen };
 }
 
-const HEAD_ROWS = ['reportNo', 'issueDate', 'customer', 'customerAddress', 'item', 'itemId', 'itemCondition', 'method', 'place', 'receiptDate', 'activityDate', 'conditions', 'traceability'];
+const HEAD_ROWS = ['reportNo', 'issueDate', 'customer', 'customerAddress', 'item', 'itemId', 'itemCondition', 'method', 'place', 'receiptDate', 'activityDate', 'conditions', 'traceability', 'samplingRef', 'deviations', 'externalResults', 'adjustment'];
 
 function headerHTML(o, form) {
   const { t, esc } = o.env;
@@ -71,6 +71,12 @@ export function missingHTML(o, form) {
   const miss = missingRequisites(o.requisites, form);
   if (!miss.length) return '';
   return `<div class="report-missing" data-report-missing="${esc(miss.join(','))}">⚠ ${esc(t('rf_missing'))}: ${miss.map(k => esc(t('rq_' + k))).join('; ')}. <span class="report-missing-ref">[${esc(REQUISITES_REF)}]</span></div>`;
+}
+
+/** ISO/IEC 17025:2017 §7.8.2.1 l) — natijalar faqat sinalgan / kalibrlangan ob'ektga tegishli (egasi qarori 2026-12-09). */
+function scopeHTML(o, form) {
+  const { t, esc } = o.env;
+  return SCOPE_STATEMENT_FORMS.includes(form) ? `<p class="report-line report-scope" data-report-scope="1">${esc(t('rf_scope_statement'))}</p>` : '';
 }
 
 function signatureHTML(o) {
@@ -279,7 +285,7 @@ export function buildReport(o) {
     <div class="report-body" data-report-body="${esc(mode)}">${body}</div>
     ${o.extraHTML || ''}
     <div class="report-refs" data-report-refs="${esc(o.lang || '')}"><span class="report-refs-label">${esc(t('rf_refs'))}:</span> ${refs.map(esc).join('; ')}</div>
-    ${form === 'budget' ? '' : signatureHTML(o)}${annexHTML(o)}`;
+    ${scopeHTML(o, form)}${form === 'budget' ? '' : signatureHTML(o)}${annexHTML(o)}`;
   // Ramka — HAQIQIY <table>: brauzerlar sahifa bo'linishida faqat haqiqiy jadvalning <tfoot> ini takrorlaydi
   // (CSS display: table-footer-group li <div> takrorlanmaydi — Chromium 157 da tekshirildi, P16).
   // Oqibat: hujjat ichida "tbody tr" kabi avlod selektorlari ramka <tbody> siga ham ilashadi — aniq selektor ishlating

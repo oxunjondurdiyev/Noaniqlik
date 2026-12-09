@@ -255,21 +255,23 @@ Manba: ISO 19036:2019, §9.2 misoli (ΣC = 0, x_LOQ = 10 / 1,1). Fixture: `tests
 - **Qaror (CLAUDE.md — qiymat / tolerans "o'tsin" deb o'zgartirilmaydi; oraliq hisoblar yaxlitlanmaydi):** ikki qator fixture'da `discrepancy: "D-27"` — **todo-test**; qolgan 5 qator majburiy. Dvigatel o'zgartirilmaydi.
 - **Egasiga savol:** (a) ikki qator todo bo'lib qoladi (tavsiya — D-23, D-26 bilan bir xil yondashuv) yoki (b) bu ikki qator uchun manbaning yaxlitlashi bilan asoslangan kengroq tolerans.
 
-### D-28 — ISO 13528:2022 §9.7.2: |E_n| = 1,0 chegarasi — loyiha qoidasi R-26 #1 bilan farq (2026-12-09) — **egasiga savol**
+### D-28 — ISO 13528:2022 §9.7.2: |E_n| = 1,0 chegarasi — loyiha qoidasi R-26 #1 bilan farq (2026-12-09) — **yopildi: egasi qarori (b), 2026-12-09**
 
 Manba: ISO 13528:2022 §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e) (egasi bergan litsenziyalangan nusxalar; matn repoda yo'q). Ikkala standart: |E_n| < 1,0 — qabul, **|E_n| ≥ 1,0 — harakat signali**. Loyiha (R-26 #1, egasi 2026-11-19; Eurachem PT Guide 2021 §7.2.4 bilan mos): |E_n| ≤ 1 — qoniqarli, ya'ni aynan 1,0 — qoniqarli.
 
 - **Formulalar** (§9.4.1 (14), §9.5.1 (15), §9.6.1 (19), §9.7.1 (20)) — Annex E.4 (Table E.6 / E.7, 21 ishtirokchi × 4 ball) bilan **to'liq mos** (`tests/fixtures/iso13528-2022/E.4.json`). z, z′, ζ talqini (§9.4.2, §9.6.2: ≤ 2,0 / 2,0 < · < 3,0 / ≥ 3,0) — `PT_LIMITS` bilan mos.
-- **Farq faqat E_n = 1,0 nuqtasida** (E.4 da bunday qiymat yo'q — misol natijalari o'zgarmaydi). Dvigatel o'zgartirilmagan; todo-test `tests/engine/pt-iso13528.test.js`.
+- **Farq faqat E_n = 1,0 nuqtasida** (E.4 da bunday qiymat yo'q — misol natijalari o'zgarmaydi).
 - **Egasiga savol:** (a) R-26 #1 qoladi (Eurachem), hisobotda manba "Eurachem PT Guide" deb ko'rsatiladi; (b) ISO 13528 / ISO/IEC 17043 ga o'tish — yangi hisoblar uchun |E_n| ≥ 1 qoniqarsiz, eski saqlangan raundlar avvalgi bahoda (P23 "legacy" qoidasi bo'yicha) — **tavsiya (b)**: akkreditatsiya baholovchisi ISO/IEC 17043 ga tayanadi.
+- **Egasi qarori (2026-12-09): (b).** ENGINE 2.24.0: `uc-pt/1` da `enRule: 'ISO 13528:2022'` — |E_n| ≥ 1 qoniqarsiz; yangi seriyalar shu qoida bilan yaratiladi; `enRule` yo'q (eski seriyalar) — R-26 #1, natija bit darajasida o'zgarmagan. Todo-test majburiy testga aylantirildi (`tests/engine/pt-iso13528.test.js`, legacy holati ham).
 
-### D-29 — ISO 28037:2026 E.5.2: V_x / V_y tuzilmasi talqini va u(y₀) = 0,059 (2026-12-09) — **egasiga savol**
+### D-29 — ISO 28037:2026 E.5.2: V_x / V_y tuzilmasi talqini va u(y₀) = 0,059 (2026-12-09) — **egasi qarori 2026-12-09: (1) tasdiqlandi, (2) todo**
 
 Manba: ISO 28037:2026 E.5.2 (Table E.4; E.5.2.2–E.5.2.5) — egasi bergan litsenziyalangan nusxa, matn repoda yo'q. Fixture `tests/fixtures/iso28037-2026/E.5.2.json`.
 
 - **(1) Kovariatsiya tuzilmasi.** Misol matnini so'zma-so'z o'qilsa V_y ning diagonali ham, diagonaldan tashqari elementlari ham 0,006² kPa² — matritsa **singular** (§9.2.1 musbat aniqlanganlikni talab qiladi). Fixture'da manba havola qilgan maqola (Palenčár va b., Meas. Sci. Rev. 22 (2022) 293, eq. (22)) tuzilmasi ishlatilgan: V_x = 0,0038²·I + 0,0014²·11ᵀ, V_y = 0,006²·I + 0,006²·11ᵀ (keyin E.5.2.2 dagidek × 1,44). Shu talqinda a, b, u(a), u(b), u(a, b), χ² (oshirilgan va asl 25,785) manba bilan oxirgi xonagacha mos. **Bu talqin — loyiha tanlovi; dvigatel har qanday musbat aniqlangan V ni qabul qiladi, talqin faqat testga tegishli.**
 - **(2) u(y₀).** E.5.2.4 da u(x₀) = 0,016 mA bilan u(y₀) = 0,059 kPa berilgan; dvigatel 0,016 bilan 0,0611 beradi. 0,059 ga yaxlitlanmagan u(x₀) = 0,0155 mA (0,0592) mos keladi — manba oraliq qiymatni yaxlitlab yozgan. y₀ = 13,083 mos. **Todo-test** (`evaluation.u`); qiymat / tolerans o'zgartirilmadi.
 - **Egasiga savol:** (a) (1) talqinini tasdiqlash; (b) (2) — D-23 / D-26 / D-27 kabi todo qoladi (tavsiya) yoki fixture'ga u(x₀) = 0,0155 bilan qo'shimcha qator.
+- **Egasi qarori (2026-12-09, tavsiya bo'yicha):** (1) Palenčár (2022) eq. (22) talqini tasdiqlandi; (2) u(y₀) — todo-test qoladi, qiymat / tolerans o'zgartirilmaydi, qo'shimcha qator qo'shilmaydi.
 
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 

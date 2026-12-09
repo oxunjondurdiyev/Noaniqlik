@@ -300,6 +300,7 @@
 | REQ-RIO-016 | Vendor: aniq versiya, LICENSE, SHA-256; npm `xlsx` yo'q; faqat dinamik import; CSP o'zgarmagan; `src/io/` da tarmoq chaqiruvi yo'q | Matritsa §11 |
 | REQ-RIO-017 | Shaxsiy rekvizitlar Firebase'ga yozilmaydi (faqat `sessionStorage`) | Matritsa §11 |
 | REQ-RIO-018 | Mavjud natijalar o'zgarmagan | Matritsa §11 |
+| REQ-RIO-019 | ISO/IEC 17025:2017 §7.8.2.1 l) — sertifikat ilovasi, sinov protokoli va muvofiqlik bayonotida "natijalar faqat sinalgan / kalibrlangan obyektga tegishli" bayonoti; §7.8.2.1 k), n), p), §7.8.4.1 d) — ixtiyoriy rekvizit maydonlari (majburiy ro'yxat va QORALAMA sabablari o'zgarmagan) | Egasi qarori 2026-12-09 |
 
 ## TPL — Metodika shablonlari (P04)
 
@@ -404,6 +405,7 @@
 | REQ-PTV-023 | ν(s_I) — Welch–Satterthwaite (JCGM 100 G.4.1): NIST §7.4.3 misolida ν = 3,903; s_b² < 0 → N − k | R-26 #7 |
 | REQ-PTV-024 | Linter L3: oxirgi PT raundi qoniqarsiz → info (GUM, TOP_DOWN); ijobiy va salbiy holatlar | R-26 #6 |
 | REQ-PTV-025 | LOD / LOQ kalibrlash grafigidan: 3,3·s_y/x / b, 10·s_y/x / b (ICH Q2 — repoda yo'q; FfP 2025 bu usulni bermaydi) | Matritsa §15, P30 |
+| REQ-PTV-026 | E_n bahosi (D-28): `enRule: 'ISO 13528:2022'` — \|E_n\| ≥ 1 qoniqarsiz (ISO 13528:2022 §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e)); yangi PT seriyalari shu qoida bilan; `enRule` yo'q — avvalgi qoida (R-26 #1), natija o'zgarmagan | Egasi qarori (b), 2026-12-09 |
 
 ## UIX — Interfeys 2.0 (P16)
 

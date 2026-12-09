@@ -2935,6 +2935,19 @@
   "note": "(rekvizitlar ro'yxati unverified)",
   "codeNote": "`forms.js`, `requisites.js::missingRequisites`"
  },
+ "REQ-RIO-019": {
+  "code": [
+   "src/report/requisites.js::REPORT_FIELDS",
+   "src/report/forms.js::scopeHTML"
+  ],
+  "tests": [
+   "tests/report/forms.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`forms.test.js`",
+  "note": "egasi qarori 2026-12-09; ISO/IEC 17025 matni repoda yo'q — qaydnoma docs/references/ISO_IEC_17025_2017-NOTES.md",
+  "codeNote": "`SCOPE_STATEMENT_FORMS`, `samplingRef`, `deviations`, `externalResults`, `adjustment`"
+ },
  "REQ-RIO-010": {
   "code": [
    "src/report/normative.js"
@@ -4127,6 +4140,21 @@
   "evidence": "`validation.test.js` (formula)",
   "note": "ICH Q2(R1) — repoda yo'q (P30: FfP 2025 bu usulni bermaydi)",
   "codeNote": "`lodFromCalibration`"
+ },
+ "REQ-PTV-026": {
+  "code": [
+   "src/engine/pt/index.js::verdictOf",
+   "src/ui/lab/quality-model.js::newPtSeries",
+   "src/storage/quality.js::cleanPtSeries"
+  ],
+  "tests": [
+   "tests/engine/pt-iso13528.test.js",
+   "tests/ui/quality.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`pt-iso13528.test.js` (ISO 13528:2022 §9.7.2; legacy holati), `quality.test.js`",
+  "note": "D-28 — egasi qarori (b), 2026-12-09",
+  "codeNote": "`enRule`, `PT_LIMITS_REF_ISO`"
  },
  "REQ-SRC-001": {
   "code": [],

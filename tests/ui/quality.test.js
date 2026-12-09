@@ -201,3 +201,21 @@ test('kontroller validatsiya: Grubbs belgilaydi; xodim chiqara olmaydi; admin iz
   assert.equal(d.validationBasis.precision.test, 'T2');
   assert.equal(doc.querySelectorAll('#lab-root [onclick], #lab-root [oninput]').length, 0);
 });
+
+test('D-28 (egasi qarori 2026-12-09): yangi PT seriyasi — enRule ISO 13528:2022; eski seriya (enRule yo\'q) — avvalgi qoida', () => {
+  const S = require('../../src/storage/quality.js');
+  const fresh = QM.newPtSeries('pt-1', 'A');
+  assert.equal(fresh.enRule, 'ISO 13528:2022');
+  assert.equal(S.cleanPtSeries(fresh).enRule, 'ISO 13528:2022');
+  assert.equal('enRule' in S.cleanPtSeries({ id: 'old', rounds: [] }), false);
+  assert.equal('enRule' in S.cleanPtSeries({ id: 'x', enRule: 'boshqa', rounds: [] }), false);
+  const rounds = [{ x: 10.5, xpt: 10, Ux: 0.3, Uxpt: 0.4, primary: 'En' }];   // E_n = 1
+  assert.equal(QM.ptSpecOf({ ...fresh, rounds }).enRule, 'ISO 13528:2022');
+  assert.equal(QM.analysePT({ ...fresh, rounds }).rounds[0].verdict, 'unsatisfactory');
+  assert.equal(QM.analysePT({ id: 'old', rounds }).rounds[0].verdict, 'satisfactory');
+  const t = k => k, esc = escHtml;
+  const htmlNew = ptSectionHTML({ t, esc }, QM.analysePT({ ...fresh, rounds }));
+  const htmlOld = ptSectionHTML({ t, esc }, QM.analysePT({ id: 'old', rounds }));
+  assert.match(htmlNew, /pt_limits_line_iso/); assert.match(htmlNew, /pt_limits_source_iso/);
+  assert.match(htmlOld, /pt_limits_line/); assert.doesNotMatch(htmlOld, /_iso/);
+});

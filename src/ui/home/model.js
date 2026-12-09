@@ -9,7 +9,7 @@ import { METHODS, methodForSuggestion } from '../method/model.js';
 import { suggestMethod, DATA_KINDS } from '../../engine/method-advisor.js';
 import { STD_ISO_11352, STD_NORDTEST, STD_ISO_21748 } from '../../engine/topdown/standards.js';
 import { STD_ISO_19036 } from '../../engine/micro/iso19036.js';
-import { PT_LIMITS_REF } from '../../engine/pt/index.js';
+import { ptLimitsRefOf, PT_EN_RULE_DEFAULT } from '../../engine/pt/index.js';
 
 /** Ro'yxatda ko'rsatiladigan eng ko'p yozuv */
 export const RECENT_LIMIT = 8;
@@ -149,7 +149,7 @@ export function methodCatalog(methods = METHODS, suggest = suggestMethod) {
    `std` — LANDING_STD kalitlari; `stat` — landingStats maydoni; `form` — hisobot shakli nomi kaliti (i18n-report.js).
    Usul bo'lmagan imkoniyatlarda `verified`: true — manba bilan solishtirilgan (CMC — ILAC P14 §4.1–4.3, §5.5; qaror
    qoidasi — JCGM 106 §7–8, ILAC G8: P11, P05b); false — solishtirilmagan; null — me'yoriy da'vo yo'q (loyiha
-   imkoniyati). Malaka sinovlari: holat dvigateldagi PT_LIMITS_REF dan olinadi (|E_n| = 1 chegarasi D-28 hal bo'lguncha "unverified").
+   imkoniyati). Malaka sinovlari: holat yangi seriyalar qoidasining havolasidan (ptLimitsRefOf(PT_EN_RULE_DEFAULT); D-28 — 2026-12-09 da hal qilindi).
    "Usul validatsiyasi" bandida faqat manbali testi bor qismlar sanaladi (Grubbs, ANOVA, t / F — NIST e-Handbook, P12). */
 /* P21: "Kragten jadvali bilan solishtirish" bandining holati — maslahatchining GUM sababidan (`kragten_check`; manba —
    QUAM:2012 Table A1.3, A2.3, A3.3 fixture'lari). Sabab topilmasa — false (holat o'ylab topilmaydi). */
@@ -176,7 +176,7 @@ const AUDIENCE = Object.freeze([
     { key: 'kragten', std: ['QUAM'], verified: kragtenVerified() },   // P21: solishtirish ko'rinishi (natija — LPU)
     { key: 'sampling', method: 'SAMPLING', std: ['UFS'] },          // egasi qarori 2026-12-03: medical → testing
     { key: 'qc', verified: null },
-    { key: 'pt', verified: !/unverified/i.test(PT_LIMITS_REF) },
+    { key: 'pt', verified: !/unverified/i.test(ptLimitsRefOf(PT_EN_RULE_DEFAULT)) },   // D-28: yangi seriyalar qoidasi
     { key: 'validation', verified: null },
     { key: 'form_test', text: 'form', form: 'rp_form_test_report', verified: null },
   ] },

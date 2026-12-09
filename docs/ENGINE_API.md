@@ -833,17 +833,17 @@ Ikkala format `evaluate()` orqali (GUM linteri qo'llanmaydi — modullar o'z top
 ### 15.1. `uc-pt/1` — PT ballari (`src/engine/pt/index.js`)
 
 ```js
-evaluate({ format: 'uc-pt/1', quantity, method, matrix, savedBy,
+evaluate({ format: 'uc-pt/1', quantity, method, matrix, savedBy, enRule?,   // enRule: 'ISO 13528:2022' (2.24.0) | yo'q — avvalgi qoida
   rounds: [{ id, date, scheme, x, xpt, sigmaPt, ux, uxpt, Ux, Uxpt, unit, primary }] })
 // qiymat — son yoki { value, unit } (raund birligiga o'tkaziladi; σ va u — farq birligi, offsetsiz)
 → { mode: 'PT', format, rounds: [{ id, x, xpt, d, unit, sigmaPt, ux, uxpt, Ux, Uxpt,
       scores: { z, zPrime, zeta, En },          // mavjud bo'lmagani — null
       reasons: { z: 'pt_need_sigma', … },       // null sababi: pt_need_sigma | pt_need_ux | pt_need_uxpt | pt_need_U | pt_need_Uxpt
       verdicts: { … }, primary, score, verdict, uxptRatio }],
-    n, counts: { satisfactory, questionable, unsatisfactory }, limits, limitsRef, mixedUnits, findings }
+    n, counts: { satisfactory, questionable, unsatisfactory }, limits, limitsRef, enRule?, mixedUnits, findings }
 ```
 
-- z = d/σ_pt; z′ = d/√(σ_pt² + u²(x_pt)); ζ = d/√(u²(x) + u²(x_pt)); E_n = d/√(U²(x) + U²(x_pt)), d = x − x_pt (ISO 13528:2022 §9.4.1, §9.5.1, §9.6.1, §9.7.1, Formula (14), (15), (19), (20) — Annex E.4 bilan **verified**, `tests/fixtures/iso13528-2022/E.4.json`; |E_n| = 1 chegarasi — D-28, unverified).
+- z = d/σ_pt; z′ = d/√(σ_pt² + u²(x_pt)); ζ = d/√(u²(x) + u²(x_pt)); E_n = d/√(U²(x) + U²(x_pt)), d = x − x_pt (ISO 13528:2022 §9.4.1, §9.5.1, §9.6.1, §9.7.1, Formula (14), (15), (19), (20) — Annex E.4 bilan **verified**, `tests/fixtures/iso13528-2022/E.4.json`; |E_n| = 1 chegarasi — D-28: `enRule: 'ISO 13528:2022'` da |E_n| ≥ 1 qoniqarsiz (§9.7.2; ISO/IEC 17043:2023 B.4.1.3 e); `limitsRef` = `PT_LIMITS_REF_ISO`), `enRule` yo'q — avvalgi qoida R-26 #1 (|E_n| = 1 qoniqarli; eski seriyalar, bit darajasida o'zgarmagan). Noma'lum `enRule` — `pt_bad_spec`).
 - `PT_LIMITS = { warn: 2, action: 3, en: 1 }` — yagona joy; chegaradagi qiymat qoniqarli; solishtirish `PT_BOUNDARY_TOL` = 10⁻¹² nisbiy tolerans bilan (egasi tasdiqladi, R-26 #1). Hisobotda ball 2 o'nlik xonada (`src/report/pt.js::scoreText`), baho yaxlitlanmagan qiymatdan.
 - `primary` — `'z' | 'zPrime' | 'zeta' | 'En'`; bo'sh bo'lsa mavjudlaridan birinchisi (E_n, z, z′, ζ). Ball **avtomatik almashtirilmaydi**.
 - Xatolar: `pt_bad_spec`, `pt_bad_data`, `pt_sigma_nonpositive` (σ_pt ≤ 0), `pt_u_nonpositive` (u(x), U ≤ 0; u(x_pt) < 0), `pt_unit_mismatch`, `pt_unit_unknown`, `pt_no_score`.

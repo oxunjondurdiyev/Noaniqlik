@@ -603,7 +603,7 @@ class I18n {
   }
 
   /* P25 U-02 (sof): saqlangan til (TRANSLATIONS da bo'lsa) → brauzer tillaridan birinchi mos (uz* / ru* / en*) →
-     DEFAULT_LANG. Noma'lum til uchun standart — egasi qarori Q-U1 (tavsiya bo'yicha 'uz'; tasdiq kutilmoqda). */
+     DEFAULT_LANG. Noma'lum til uchun standart — egasi qarori Q-U1 ('uz'; tasdiqlandi 2026-12-09). */
   static detect(stored, langs) {
     if (stored && TRANSLATIONS[stored]) return stored;
     for (const l of (langs || [])) {
@@ -669,6 +669,6 @@ class I18n {
     document.dispatchEvent(new CustomEvent('langchange', { detail: this.lang }));
   }
 }
-I18n.DEFAULT_LANG = 'uz';   /* Q-U1 (tavsiya; egasi tasdiqlaydi) */
+I18n.DEFAULT_LANG = 'uz';   /* Q-U1 (egasi tasdiqladi, 2026-12-09) */
 
 window.i18n = new I18n();

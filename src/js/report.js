@@ -459,7 +459,7 @@ const Results = (() => {
     bindBounds(el);
     bindMcmRun(el);
     bindUnitNote(el);
-    // P25 Q-U4 (tavsiya): ν_eff = ∞ — "ν qoidasi" belgisi faqat EKRANDA yashiriladi (k ga ta'sir qilmaydi);
+    // P25 Q-U4 (egasi tasdiqladi, 2026-12-09): ν_eff = ∞ — "ν qoidasi" belgisi faqat EKRANDA yashiriladi (k ga ta'sir qilmaydi);
     // hisobot quruvchisi (src/report/) va bosma hisobotdagi bayonot o'zgarmagan
     if (!Number.isFinite(r.nuEff)) el.querySelectorAll('[data-hero] .hero-rule').forEach(n => { n.hidden = true; });
   }

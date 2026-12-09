@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    PT.JS (report) — P12: malaka sinovi (PT) natijalari bo'limi. Sof modul (DOM yo'q): HTML satrlari.
    Har bir raund: x, x_pt, σ_pt yoki U, ball(lar), baho, chegara manbasi; tarix grafigi (SVG, skriptsiz).
-   Chegaralar va formulalar — Eurachem PT Guide (2021) §7.2.4 (qaydnoma docs/references/); ISO 13528:2022 §9 — Annex E.4 bilan verified; E_n chegarasi — D-28 (R-26).
+   Chegaralar va formulalar — Eurachem PT Guide (2021) §7.2.4 (qaydnoma docs/references/); ISO 13528:2022 §9 — Annex E.4 bilan verified; E_n chegarasi — natijaning `enRule` i bo'yicha (D-28: ISO 13528 §9.7.2; yo'q — R-26 #1).
    Matnlar env.t (src/js/i18n-pt.js), qiymatlar env.esc orqali. Natija yaxlitlanmaydi — faqat ko'rsatish (6 qiymatli raqam,
    ball — 3 qiymatli raqam; ISO 13528 §9.4.2).
 ═══════════════════════════════════════════════════════════════ */
@@ -50,14 +50,14 @@ export function ptSectionHTML(env, r, opt = {}) {
   const label = v => t('pt_verdict_' + v);
   const charts = (fam.z.length ? ptChartSVG(fam.z, { esc, family: 'z', title: t('pt_chart_z'), label }) : '')
     + (fam.En.length ? ptChartSVG(fam.En, { esc, family: 'En', title: t('pt_chart_en'), label }) : '');
-  const limits = fill(t('pt_limits_line'), { w: num(r.limits.warn), a: num(r.limits.action), e: num(r.limits.en) });
+  const limits = fill(t(r.enRule === 'ISO 13528:2022' ? 'pt_limits_line_iso' : 'pt_limits_line'), { w: num(r.limits.warn), a: num(r.limits.action), e: num(r.limits.en) });
   const counts = fill(t('pt_counts_line'), { n: r.n, s: r.counts.satisfactory, q: r.counts.questionable, u: r.counts.unsatisfactory });
   return `<div class="pt-report" data-report-pt="1">${head('pt_report_title')}
     ${meta ? `<p class="report-line">${meta}</p>` : ''}
     <p class="report-line" data-pt-formulas="1">${esc(t('pt_formulas'))}</p>
     ${table}
     <p class="report-line" data-pt-counts="1">${esc(counts)}</p>
-    <p class="report-line" data-pt-limits="1"><strong>${esc(t('pt_limits_title'))}:</strong> ${esc(limits)} — ${esc(t('pt_limits_source'))} <em>(${esc(r.limitsRef)})</em></p>
+    <p class="report-line" data-pt-limits="1"><strong>${esc(t('pt_limits_title'))}:</strong> ${esc(limits)} — ${esc(t(r.enRule === 'ISO 13528:2022' ? 'pt_limits_source_iso' : 'pt_limits_source'))} <em>(${esc(r.limitsRef)})</em></p>
     <p class="report-line" data-pt-score-rule="1">${esc(fill(t('pt_score_rule'), { tol: '10⁻¹²' }))}</p>
     ${r.mixedUnits ? `<p class="report-line" data-pt-mixed="1">⚠ ${esc(t('pt_mixed_units'))}</p>` : ''}
     ${charts ? `${head('pt_chart_title')}<div class="pt-charts">${charts}</div><p class="report-line text-xs">${esc(t('pt_chart_note'))}</p>` : ''}

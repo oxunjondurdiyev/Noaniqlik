@@ -3,8 +3,11 @@
    Shakl matni ↔ seriya / test spetsifikatsiyasi; hisob — src/engine/pt, src/engine/validation (bu yerda faqat tayyorlash).
    Bo'sh maydon 0 deb olinmaydi: bo'sh qiymat spetsifikatsiyaga kirmaydi (dvigatel aniq xato yoki null + sabab beradi).
 ═══════════════════════════════════════════════════════════════ */
-import { evaluatePT, evaluateValidation, PT_FORMAT, VALIDATION_FORMAT, VALIDATION_TESTS } from '../../engine/index.js';
+import { evaluatePT, evaluateValidation, PT_EN_RULE_DEFAULT, PT_FORMAT, VALIDATION_FORMAT, VALIDATION_TESTS } from '../../engine/index.js';
 import { parseGrid, parseNumber } from '../../io/table-text.js';
+
+/** Yangi PT seriyasi (D-28, egasi qarori 2026-12-09): E_n qoidasi — ISO 13528:2022 §9.7.2. */
+export function newPtSeries(id, name) { return { id, name, enRule: PT_EN_RULE_DEFAULT, rounds: [] }; }
 
 export const ROUND_NUM_KEYS = ['x', 'xpt', 'sigmaPt', 'ux', 'uxpt', 'Ux', 'Uxpt'];
 export const TEST_FORM_KEYS = ['type', 'id', 'label', 'alpha', 'side', 'tail', 'equalVariance', 'values', 'groups', 'a', 'b', 'points', 'method', 'replicates', 'blankCorrection', 'blankReplicates', 'kQ', 'correction'];
@@ -37,6 +40,7 @@ export function ptSpecOf(series) {
   const s = series || {};
   return {
     format: PT_FORMAT, quantity: s.quantity || '', method: s.method || '', matrix: s.matrix || '', savedBy: s.savedBy,
+    ...(s.enRule ? { enRule: s.enRule } : {}),   // D-28: yo'q — avvalgi qoida (eski seriya)
     rounds: (s.rounds || []).map((r, i) => ({ ...r, id: r.id || `R${i + 1}`, unit: s.unit || '', primary: r.primary || undefined })),
   };
 }

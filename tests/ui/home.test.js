@@ -266,16 +266,16 @@ test('P22-6b: auditoriya bloklari ma\'lumotdan quriladi — usullar METHODS dan,
   // shablonlar soni — statistikadan; noma'lum bo'lsa son o'ylab topilmaydi
   assert.equal(item('templates').n, '35');
   assert.equal(M.audienceBlocks(M.landingStats({}), cat)[1].items.find(i => i.key === 'templates').n, '—');
-  // P19: mikrobiologiya — ISO 19036:2019 bilan tekshirilgan, BETA emas; malaka sinovlari — havola "unverified" ekan, "(tekshirilmagan)"
+  // P19: mikrobiologiya — ISO 19036:2019 bilan tekshirilgan, BETA emas; malaka sinovlari — D-28 dan (2026-12-09) yangi seriyalar qoidasi verified
   assert.deepEqual([item('micro').beta, item('micro').verified, item('micro').noteKey, item('micro').std], [false, true, null, M.LANDING_STD.ISO_19036]);
-  assert.equal(item('pt').verified, !/unverified/i.test(E.PT_LIMITS_REF));
-  assert.equal(item('pt').verified, false, 'ISO 13528 hali solishtirilmagan (P12) — holat o\'zgarsa bu qator ham o\'zgaradi');
+  assert.equal(item('pt').verified, !/unverified/i.test(E.ptLimitsRefOf(E.PT_EN_RULE_DEFAULT)));
+  assert.equal(item('pt').verified, true);   // D-28 (2026-12-09): yangi seriyalar qoidasi ISO 13528 §9.7.2 bilan verified
   assert.equal(blocks.flatMap(b => b.items).filter(i => i.beta).length, 0);
   // ro'yxatda yo'q usul bandi chiqmaydi (faqat haqiqatda mavjud imkoniyatlar); usul bo'lmagan bandlar qoladi
   const noReg = M.audienceBlocks({}, cat.filter(m => m.key !== 'REGRESSION' && m.key !== 'MICRO'));
   assert.ok(!noReg.flatMap(b => b.items).some(i => i.key === 'regression' || i.key === 'micro'));
   assert.ok(noReg[0].items.some(i => i.key === 'cmc'));
-  assert.deepEqual(M.audienceBlocks(undefined, undefined).map(b => b.items.every(i => i.verified !== true || ['cmc', 'decision', 'kragten'].includes(i.key))), [true, true, true]);
+  assert.deepEqual(M.audienceBlocks(undefined, undefined).map(b => b.items.every(i => i.verified !== true || ['cmc', 'decision', 'kragten', 'pt'].includes(i.key))), [true, true, true]);
   // P21: "Kragten jadvali bilan solishtirish" — sinov blokida; holat maslahatchining `kragten_check` sababidan
   // (QUAM:2012 Table A1.3, A2.3, A3.3 fixture'lari); sabab yo'q / verified: false — "tekshirilgan" deyilmaydi
   assert.ok(inBlock('testing').includes('kragten') && !inBlock('calibration').includes('kragten') && !inBlock('medical').includes('kragten'));
