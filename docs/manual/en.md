@@ -280,7 +280,8 @@ A model of the form h(Y, X) = 0 (JCGM 102:2011 §6.3) is supported, but for now 
 
 ### 5.3. Limitations
 
-- There is no Monte Carlo method for an implicit model: the program does not silently linearise, it reports an error. If the MCM decision (section 4.6) requires Monte Carlo for such a model, the result screen shows the state "MCM required — not available for implicit models" and the report is marked "DRAFT" (it is not blocked); the non-linearity condition is not evaluated for this model — the report says so.
+- **Monte Carlo for an implicit model.** The Monte Carlo method is also available for such a model: in each trial the input quantities are sampled and the equation is solved by the same method as in the LPU (Newton's method), starting from the LPU estimate; the program does not silently linearise the model. If the MCM decision (section 4.6) requires Monte Carlo, it starts automatically, as for an explicit model; the report shows a method line (number of iterations, number of non-converged trials). If the equation cannot be solved in even one trial, **no result is given** (trials are not discarded) — the message states the number of unsolved and performed trials, and the report is marked "DRAFT" (it is not blocked). The non-linearity condition (section 4.6, (a)) is not evaluated for this model — the report says so. Because the equation is solved in every trial, the calculation is slower than for an explicit model (tens of seconds with many unknowns); it can be cancelled. The source (JCGM 102:2011 §9.5) gives no Monte Carlo values for such a model — the program result was checked against the explicit form of the same model.
+- **Several unknowns — settings.** In an implicit calculation with several unknowns the **Output quantity** selector in the settings of the **Type B** step lists the unknowns: the model type, MPE, span, CMC, decision rule and limits are entered for the selected unknown; in the result and the report each one has its own conformity block.
 - The smallest coverage region is available for two outputs only.
 - With several outputs and several calibration points there is no single k; joint coverage is given separately for each point.
 - The linter threshold for output correlation (|r| > 0.5) is awaiting the owner's confirmation.
@@ -583,7 +584,7 @@ The most important limitations (the full list is in the [known limitations](../v
 - **ISO/IEC 17025:2017** — the text is not in the repository; references to it and the list of report details are unverified.
 - **BETA mode:** microbiology (ISO 19036) — not confirmed against a source example. In the medical laboratory mode the parts without a source example (proportional bias correction, weighted pooling, counting) are flagged in the result.
 - **Unverified methods:** GLS, the previous WTLS approximation and polynomial in regression (full covariance of x and y — ISO 28037:2026 Clause 9 — is not available); the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; PT score formulas and limits (ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
-- **Implicit model:** no Monte Carlo method; no entry form on the main screen.
+- **Implicit model:** no entry form on the main screen; Monte Carlo is slower (the equation is solved in every trial) and the source gives no values to compare with.
 - **Smallest coverage region** — for two outputs only.
 - **Monte Carlo:** bit-level reproducibility only within the same JS engine version; with n_dig = 2 and δ/5 a calculation often reaches the M limit (with a warning).
 - **Units of input quantities:** there is no separate field in the interface.
