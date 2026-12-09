@@ -496,7 +496,9 @@ const TypeB = (() => {
     // `outputs[j].settings` idan o'qiladi va unga yoziladi; bitta chiqishli hisobda — umumiy `settings` (avvalgidek).
     // Ko'rish / yozish qoidasi — yagona joyda: src/ui/flow/model.js::settingsView / settingsPatch.
     const F = window.UCFlow;
-    const outs = !state.implicit && Array.isArray(state.outputs) && state.outputs.length > 1 && F && F.settingsView ? state.outputs : null;
+    // P27b: bir nechta noma'lumli oshkormas modelda ro'yxat — implicit.unknowns (UCFlow.outputTargets — yagona ta'rif).
+    const tg = F && F.settingsView && F.outputTargets ? F.outputTargets(state) : null;
+    const outs = tg ? tg.list : null;
     if (!outs) settingsOut = 0; else if (settingsOut >= outs.length) settingsOut = 0;
     const settings = outs ? F.settingsView(state, settingsOut) : (state.settings || {});
     const outName = (o, j) => String(o.name || (Calc.splitFormula ? Calc.splitFormula(o.formula || '').symbol : '') || 'Y' + (j + 1));

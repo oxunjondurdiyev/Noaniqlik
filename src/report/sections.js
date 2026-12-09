@@ -111,7 +111,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (!r || r.error) return [];
     let list = Array.isArray(r.findings) ? r.findings : (spec ? Calc.lint(spec, r) : Calc.lint({}, r));
     // M5 (P20) — MCM talab qilingan (result.mcm.required), lekin natijasi yo'q: hisobot qatlamidan (dvigatel MCM holatini bilmaydi)
-    // P24: vektor natijada ham (biror chiqishda talab qilinsa); oshkormas modelda — mcm_unsupported (dasturda MCM yo'q)
+    // P24: vektor natijada ham (biror chiqishda talab qilinsa); P27b: oshkormas modelda ham oddiy mcm_required (MCM bajariladi)
     if ((!r.mode || r.mode === 'MULTIVARIATE') && Calc.mcmRequired(r)) {
       const order = { error: 0, warning: 1, info: 2 };
       list = list.concat(Calc.lintMcm(r, mcOf(r, mc))).sort((a, b) => order[a.severity] - order[b.severity]);
@@ -264,6 +264,15 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   function mcNotPerformed(mc) {
     return mcNotConverged(mc) && (mc.validated === true || mcHeavyTailed(mc));
   }
+  /* P27b: oshkor bo'lmagan model MCM si — usul satri (har sinovda tenglama yechilgan; boshlang'ich nuqta LPU bahosi — Q-27e;
+     iteratsiyalar va yaqinlashmagan sinovlar soni — natijadan, `mc.implicit`). Oshkor modelda bu satr yo'q.
+     Ref: JCGM 101:2008 §5.1, §7; JCGM 102:2011 §6.3, §7.4 (oshkormas model uchun alohida band — tekshirilmagan) */
+  function mcImplicitLine(mc) {
+    const im = mc.implicit;
+    const text = lt(i18n.t('mc_implicit_line')).replace('{mean}', nf(roundHalfAway(im.iterationsMean, 2).toFixed(2))).replace('{max}', String(im.iterationsMax)).replace('{failed}', String(im.failed));
+    return `<span data-mc-implicit="1">${escHtml(text)}</span>`;
+  }
+
   function mcVerdict(mc) {
     if (mcNotPerformed(mc)) {
       const a = mc.nDigAchieved !== null && mc.nDigAchieved !== undefined ? String(mc.nDigAchieved) : '—';
@@ -307,6 +316,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         `${i18n.t(ad.enabled ? 'mc_mode_adaptive' : 'mc_mode_fixed')}` +
         (ad.enabled ? ` (JCGM 101 §7.9.4): ${i18n.t('mc_blocks')} ${mc.blocks} × ${cnt(mc.blockSize)} — ${i18n.t(ad.converged ? 'mc_converged' : 'mc_not_converged')}` : '') +
         (mc.nDigAchieved !== null && mc.nDigAchieved !== undefined ? `;  ${i18n.t('mc_ndig_achieved')} = ${mc.nDigAchieved}` : '') + '</span>');
+    if (mc.implicit) lines.push(mcImplicitLine(mc));
     if (mc.validated === false && !mcNotPerformed(mc)) {
       lines.push(`<strong data-mc-result="1">${i18n.t('mc_result_instead')}: ${escHtml(r.symbol)} = ${nf(mc.mean.toFixed(d))}${unitOf(r)};  ` +
         `${i18n.t(mainKey)} (${pct(mc.P)} %): [${nf(main[0].toFixed(d))}; ${nf(main[1].toFixed(d))}]${unitOf(r)}</strong>`);
@@ -361,7 +371,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   }
   /**
    * "MCM tekshiruvi talab qilinadi: (b) V — … 0,92 > 0,50 — bajarilmoqda / tasdiqlandi / rad etildi / yaqinlashmadi".
-   * P24: vektor natija (mode: 'MULTIVARIATE' — ko'p o'lchovli MCM, JCGM 102:2011 §7–8) va oshkormas model ('unsupported')
+   * P24: vektor natija (mode: 'MULTIVARIATE' — ko'p o'lchovli MCM, JCGM 102:2011 §7–8); P27b: oshkormas model ham shu yo'lda
    * ham; MCM talab qilinmasa ham fizik chegara yoki baholanmagan shart bo'lsa — qisqa ma'lumot bloki.
    * @param {{mc?:object|null, running?:boolean, print?:boolean, progress?:string}} [o]
    */
@@ -1385,6 +1395,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     const ad = mc.adaptive || {};
     lines.push(`<span data-mc-run="1">${i18n.t('mc_generator')}: ${escHtml(mc.rng.name)};  ${i18n.t('mc_seed')} = ${escHtml(nfs(mc.seed))};  ${i18n.t(ad.enabled ? 'mc_mode_adaptive' : 'mc_mode_fixed')}` +
       (ad.enabled ? ` (JCGM 102 §7.8.3): ${i18n.t('mc_blocks')} ${mc.blocks} × ${cnt(mc.blockSize)} — ${i18n.t(ad.converged ? 'mc_converged' : 'mc_not_converged')}` : '') + '</span>');
+    if (mc.implicit) lines.push(mcImplicitLine(mc));
     return lines;
   }
   /**
