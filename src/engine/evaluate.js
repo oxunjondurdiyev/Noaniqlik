@@ -318,7 +318,7 @@ function evaluateCore(spec) {
   // keltirilgan xato γ = |og'ish| / diapazon · 100 — og'ish (E yoki Y − Y_nom) ma'lum bo'lsagina (R-07)
   const gamma = isFinite(range) && range > 0 && deviation !== null ? Math.abs(deviation) / range * 100 : null;
 
-  // O'lchamlik tahlili (ixtiyoriy; birliksiz eski hisoblar — faqat eslatma). Ref: JCGM GUM-6:2020 §11 (tekshirilmagan)
+  // O'lchamlik tahlili (ixtiyoriy; birliksiz eski hisoblar — faqat eslatma). Ref: JCGM GUM-6:2020 §5.5 (kattaliklar hisobi; algoritm — loyiha, manba misoli yo'q)
   const notes = [];
   const unitsIn = state.units || {};
   const parsedUnits = {};
