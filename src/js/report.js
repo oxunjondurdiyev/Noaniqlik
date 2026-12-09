@@ -136,10 +136,10 @@ const Results = (() => {
     return lab.autoMcm !== false && (appState.get('settings') || {}).autoMcm !== false;
   }
   function maybeAutoMcm() {
-    // P24: bitta mexanizm — bitta chiqishli va vektor (ko'p o'lchovli MCM, JCGM 102:2011 §7–8) natija uchun. Oshkormas modelda
-    // MCM yo'q (implicit_mc_unsupported) — boshlanmaydi: holat "talab qilinadi — oshkormas modelda yo'q", hisobot QORALAMA.
+    // P24: bitta mexanizm — bitta chiqishli va vektor (ko'p o'lchovli MCM, JCGM 102:2011 §7–8) natija uchun.
+    // P27b: oshkormas modelda ham (har sinovda tenglama yechiladi) — shu mexanizm, alohida yo'l yo'q.
     const r = current() || currentMulti();
-    if (!r || !Calc.mcmRequired(r) || Calc.mcmUnsupported(r) || mcJob || lastMC) return;
+    if (!r || !Calc.mcmRequired(r) || mcJob || lastMC) return;
     const key = resultKey(r);
     if (key === autoMcmKey || !autoMcmEnabled() || !window.UCMonteCarlo) return;
     autoMcmKey = key;
@@ -518,17 +518,10 @@ const Results = (() => {
       }
       err.hidden = true;
       const st = appState.get();
-      const put = settings => { const next = { ...(settings || {}) }; if (pb) next.physicalBounds = pb; else delete next.physicalBounds; return next; };
       const j = Number(row.dataset.pbRow), kind = row.dataset.pbKind;
-      let upd;
-      if (kind === 'output') upd = window.UCFlow && window.UCFlow.settingsPatch ? window.UCFlow.settingsPatch(st, j, { physicalBounds: pb || undefined })   // P27a: yagona yozish yo'li
-        : { outputs: st.outputs.map((o, i) => (i === j ? { ...o, settings: put(o.settings) } : o)) };
-      else if (kind === 'implicit') upd = { implicit: { ...st.implicit, unknowns: st.implicit.unknowns.map((u, i) => (i === j ? { ...u, settings: put(u.settings) } : u)) } };
-      else upd = { settings: put(st.settings) };
-      for (const k of ['outputs', 'implicit']) {                           // bo'sh settings obyekti qoldirilmaydi (eksport o'zgarmasligi uchun)
-        const list = k === 'outputs' ? upd.outputs : upd.implicit && upd.implicit.unknowns;
-        (list || []).forEach(o => { if (o.settings && !Object.keys(o.settings).length) delete o.settings; });
-      }
+      // P27a / P27b: yagona yozish yo'li (UCFlow.settingsPatch): chiqish — outputs[j].settings, noma'lum — implicit.unknowns[j].settings,
+      // bitta chiqish — umumiy settings; bo'sh settings obyekti qoldirilmaydi (eksport o'zgarmasligi uchun)
+      const upd = window.UCFlow.settingsPatch(st, kind === 'output' || kind === 'implicit' ? j : 0, { physicalBounds: pb || undefined });
       appState.set({ ...upd, combined: null });
       if (window.TypeB && window.TypeB.calculate) window.TypeB.calculate();
     })));
@@ -814,7 +807,6 @@ const Results = (() => {
   /* P27a: ko'p chiqishli natija — muvofiqlik satrlari hisobot bo'limida (sections.js::mvConformity, har chiqish o'z `decision` i
      bilan); bu yerda faqat KUTILAYOTGAN tanlovlar: model turi va qaror qoidasi — har chiqish uchun alohida tasdiqlanadi. */
   function vectorChoosers(mv) {
-    if (appState.get('implicit')) return '';   // oshkormas model: chiqishga xos sozlamalar interfeysi yo'q (P27 qoldig'i)
     const parts = mv.results.map((x, j) => {
       if (!confLines(x).length) return '';
       const pendKind = confPending(x), pendRule = !pendKind && x.decision && x.decision.pending === 'rule';

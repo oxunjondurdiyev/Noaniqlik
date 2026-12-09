@@ -244,3 +244,121 @@ test('sozlamasiz ko\'p chiqishli natija: muvofiqlik bloki ham, tanlov ham YO\'Q 
   assert.deepEqual(blocks.map(b => b.dataset.mvConformity), ['Y2']);
   assert.ok(w.document.querySelector('[data-finding="below_cmc"]'), 'U < CMC topilmasi ekranda');
 });
+
+/* ───────────── (4) P27b: bir nechta noma'lumli oshkormas model — xuddi shu mexanizm, joyi implicit.unknowns[j].settings ───────────── */
+
+const IMPL = () => { const s = SINGLE(); s.model = { formula: '', unit: '' };
+  s.implicit = { unknowns: [{ name: 'Y1', start: 0.5, unit: 'g' }, { name: 'Y2', start: 0.5, unit: 'mL' }], equations: ['Y1 - X1 - X3', 'Y2 - X2 - X3'] }; return s; };
+const IMPL1 = () => { const s = SINGLE(); s.model = { formula: '', unit: '' };
+  s.implicit = { unknowns: [{ name: 'Y1', start: 0.5, unit: 'g' }], equations: ['Y1 - X1 - X3'] }; return s; };
+
+test('P27b sof model: outputTargets — oshkormas (m > 1) → implicit.unknowns; settingsPatch / settingsView shu ro\'yxat bilan; bitta noma\'lum — umumiy `settings` (avvalgidek)', () => {
+  assert.equal(FLOW.outputTargets(SINGLE()), null);
+  assert.equal(FLOW.outputTargets(IMPL1()), null);
+  assert.deepEqual([FLOW.outputTargets(MULTI()).kind, FLOW.outputTargets(IMPL()).kind], ['outputs', 'implicit']);
+  // oshkormas model ustun: holatda (eski) `outputs` qolgan bo'lsa ham dvigatel implicit ni baholaydi — sozlama ham o'sha yerga
+  assert.equal(FLOW.outputTargets({ ...IMPL(), outputs: MULTI().outputs }).kind, 'implicit');
+  const m = IMPL();
+  const p = FLOW.settingsPatch(m, 1, { mpe: '5', modelKind: 'error', P: 0.99 });
+  assert.deepEqual(Object.keys(p).sort(), ['implicit', 'settings']);
+  assert.deepEqual(p.settings, { paired: false, P: 0.99 });
+  assert.deepEqual(p.implicit.unknowns, [m.implicit.unknowns[0], { ...m.implicit.unknowns[1], settings: { mpe: '5', modelKind: 'error' } }]);
+  assert.deepEqual(p.implicit.equations, m.implicit.equations);
+  assert.equal('outputs' in p, false, '`outputs` yaratilmaydi');
+  // ko'rish; umumiy sozlamada qolgan chiqishga xos qiymat ko'rsatilmaydi (MV3 ogohlantiradi)
+  const withS = { ...m, implicit: p.implicit, settings: { ...p.settings, mpe: 'qoldiq' } };
+  assert.deepEqual(FLOW.settingsView(withS, 0), { paired: false, P: 0.99 });
+  assert.deepEqual(FLOW.settingsView(withS, 1), { paired: false, P: 0.99, mpe: '5', modelKind: 'error' });
+  // o'chirish: bo'sh `settings` obyekti qolmaydi → holat aynan boshlang'ich (eksport / xesh o'zgarmaydi)
+  assert.deepEqual(FLOW.settingsPatch({ ...m, implicit: p.implicit }, 1, { mpe: undefined, modelKind: undefined }).implicit, m.implicit);
+  // bitta noma'lum: hamma kalit umumiy sozlamaga; `implicit` ga tegilmaydi
+  assert.deepEqual(FLOW.settingsPatch(IMPL1(), 0, { mpe: '5' }), { settings: { paired: false, P: 0.95, mpe: '5' } });
+  const one = IMPL1();
+  assert.equal(FLOW.settingsView(one, 0), one.settings, 'bitta noma\'lum — umumiy sozlamaning o\'zi');
+  assert.deepEqual(m, IMPL(), 'sof funksiya');
+});
+
+test('P27b sozlamalar formasi: oshkormas, ikki noma\'lum — tanlov bor (nom va birlik bilan); MPE / CMC / diapazon TANLANGAN noma\'lumga (implicit.unknowns[j].settings); umumiy sozlamaga yozilmaydi → MV3 yo\'q; dvigatel natijasi oshkor yozuv bilan bir xil', () => {
+  const { w, doc, state } = form(IMPL());
+  const pick = doc.querySelector('#sel-settings-output');
+  assert.ok(pick && doc.querySelector('[data-out-pick]'));
+  assert.deepEqual([...pick.options].map(o => [o.value, o.textContent, o.selected]), [['0', 'Y1, g', true], ['1', 'Y2, mL', false]]);
+  assert.equal(doc.querySelector('#typeb-settings .btn-primary'), null);
+  change(w, field(doc, 'mpe'), '5');
+  change(w, doc.querySelector('#sel-settings-output'), '1');
+  assert.equal(field(doc, 'mpe').value, '');
+  change(w, field(doc, 'mpe'), '7');
+  change(w, field(doc, 'cmc'), '0.2');
+  change(w, field(doc, 'modelKind'), 'error');
+  change(w, field(doc, 'kMethod'), 'k2');
+  w.TypeB.applySettings({ cmcRows: [ROW(5)], cmcKey: 'Q' });   // reestrdan CMC tanlash yo'li (src/ui/lab/app.js) — tanlangan noma'lumga
+  const st = state();
+  assert.deepEqual(st.implicit.unknowns.map(u => u.settings || null), [{ mpe: '5' }, { mpe: '7', cmc: '0.2', modelKind: 'error', cmcRows: [ROW(5)], cmcKey: 'Q' }]);
+  assert.equal(st.settings.kMethod, 'k2');
+  assert.deepEqual(Object.keys(st.settings).filter(k => FLOW.isOutputSetting(k)), []);
+  assert.equal('outputs' in st, false);
+  const r = E.evaluate(st);
+  assert.ok(!r.error, r.error);
+  assert.ok(!r.findings.some(f => f.rule === 'MV3'));
+  assert.deepEqual(r.results.map(x => x.conf.mpe), [5, 7]);
+  // oshkor yozuvdagi xuddi shu hisob (outputs[j].settings) — muvofiqlik va CMC natijalari bir xil
+  const ex = MULTI(); ex.settings = st.settings;
+  ex.outputs[0].settings = st.implicit.unknowns[0].settings; ex.outputs[1].settings = st.implicit.unknowns[1].settings;
+  const re = E.evaluate(ex);
+  assert.deepEqual(r.results.map(x => [x.conf && x.conf.mpe, x.conf && x.conf.pending, x.cmc, x.decision && x.decision.pending, x.cmcCheck || null, x.U]), re.results.map(x => [x.conf && x.conf.mpe, x.conf && x.conf.pending, x.cmc, x.decision && x.decision.pending, x.cmcCheck || null, x.U]));
+});
+
+test('P27b bitta noma\'lumli oshkormas hisob: tanlov YO\'Q; maydon umumiy `settings` ga; `implicit` obyekti o\'zgarmaydi (avvalgidek)', () => {
+  const { w, doc, state } = form(IMPL1());
+  assert.equal(doc.querySelector('[data-out-pick]'), null);
+  const before = state();
+  change(w, field(doc, 'mpe'), '5');
+  const after = state();
+  assert.deepEqual(after.settings, { ...before.settings, mpe: '5' });
+  assert.deepEqual(after.implicit, before.implicit);
+  assert.equal(E.evaluate(after).conf.mpe, 5);
+});
+
+test('P27b natija ekrani (oshkormas, ikki noma\'lum): model turi savoli va qaror qoidasi tasdig\'i HAR NOMA\'LUM uchun alohida → implicit.unknowns[j].settings; muvofiqlik va CMC bloklari o\'z chiqishida; umumiy sozlamada qolgan qiymat — MV3', async () => {
+  const s = IMPL();
+  s.implicit.unknowns[0].settings = { mpe: '5', modelKind: 'error' };
+  s.implicit.unknowns[1].settings = { mpe: '1' };
+  const w = results(s);
+  const doc = w.document;
+  const boxes = () => [...doc.querySelectorAll('[data-vector-chooser]')];
+  assert.deepEqual(boxes().map(b => b.dataset.vectorChooser), ['0', '1']);
+  assert.ok(boxes()[0].querySelector('[data-decision-chooser][data-out="0"]'), '1-noma\'lum: qoida kutilmoqda');
+  const kind = boxes()[1].querySelector('[data-model-kind-chooser][data-out="1"]');
+  assert.ok(kind, '2-noma\'lum: model turi savoli');
+  kind.querySelector('[data-model-kind]').value = 'error';
+  kind.querySelector('[data-model-kind-apply]').click();
+  assert.deepEqual(w.appState.get().implicit.unknowns.map(u => u.settings), [{ mpe: '5', modelKind: 'error' }, { mpe: '1', modelKind: 'error' }]);
+  const b0 = boxes()[0];
+  b0.querySelector('[data-decision-rule-select]').value = 'simple';
+  b0.querySelector('[data-decision-apply]').click();
+  const st = w.appState.get();
+  assert.equal(st.implicit.unknowns[0].settings.decisionRule, 'simple');
+  assert.equal('decisionRule' in st.implicit.unknowns[1].settings, false, '2-noma\'lumga o\'tmagan');
+  assert.equal('decisionRule' in st.settings, false);
+  assert.equal('outputs' in st, false);
+  assert.deepEqual(st.combined.results.map(x => (x.decision && x.decision.pending) || null), [null, 'rule']);
+  assert.ok(st.combined.results[0].decision.verdict);
+  assert.deepEqual(boxes().map(b => b.dataset.vectorChooser), ['1']);
+  assert.deepEqual([...doc.querySelectorAll('[data-mv-conformity]')].map(b => b.dataset.mvConformity), ['Y1', 'Y2']);
+  await w.Results.printReport();
+  assert.deepEqual([...doc.querySelectorAll('#print-report [data-mv-conformity]')].map(b => b.dataset.mvConformity), ['Y1', 'Y2']);
+  // chiqishga xos CMC (reestr jadvali nusxasi) — o'sha noma'lum blokida; U < CMC topilmasi
+  const c = IMPL(); c.implicit.unknowns[1].settings = { cmcRows: [ROW(5)], cmcX: '0' };
+  const wc = results(c);
+  assert.deepEqual([...wc.document.querySelectorAll('[data-mv-conformity]')].map(b => b.dataset.mvConformity), ['Y2']);
+  assert.ok(wc.document.querySelector('[data-finding="below_cmc"]'));
+  // sozlamasiz — blok ham, tanlov ham yo'q (avvalgi ko'rinish)
+  const plain = results(IMPL());
+  assert.equal(plain.document.querySelector('[data-mv-conformity]'), null);
+  assert.equal(plain.document.querySelector('[data-vector-chooser]'), null);
+  // MV3: umumiy sozlamada qolgan chiqishga xos qiymat (fayl / import) — jimgina o'tmaydi; `cmc` — error
+  const g = IMPL(); g.settings = { ...g.settings, mpe: '5', cmc: '0.1' };
+  const f = E.evaluate(g).findings.find(x => x.rule === 'MV3');
+  assert.deepEqual([f.code, f.severity, f.settings], ['output_settings_ignored', 'error', ['mpe', 'cmc']]);
+  assert.ok(results(g).document.querySelector('[data-finding="output_settings_ignored"]'));
+});

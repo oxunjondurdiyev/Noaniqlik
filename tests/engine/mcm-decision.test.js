@@ -251,7 +251,7 @@ test('P24 ko\'p chiqishli model (JCGM 102:2011 §9.2.2): chegarasiz — talab qi
   assert.equal(E.evaluate(s3).error, 'bad_physical_bounds');
 });
 
-test('P24 oshkormas model (JCGM 102:2011 §9.5): mcm maydoni bor, (a) baholanmagan (unevaluated) va o\'zi "talab" emas; (c) → required → unsupported; lintMcm — mcm_unsupported', () => {
+test('P24 oshkormas model (JCGM 102:2011 §9.5): mcm maydoni bor, (a) baholanmagan (unevaluated) va o\'zi "talab" emas; (c) → required → MCM bajariladi (P27b: "unsupported" holati eskirgan — endi chiqmaydi); lintMcm — mcm_required', () => {
   for (const id of ['jcgm102-9-5-2-single', 'jcgm102-9-5-3-several']) {
     const r = E.evaluate(case102(id));
     const list = E.mcmList(r);
@@ -265,7 +265,7 @@ test('P24 oshkormas model (JCGM 102:2011 §9.5): mcm maydoni bor, (a) baholanmag
   const one = case102('jcgm102-9-5-2-single'); one.state.settings = { ...(one.state.settings || {}), physicalBounds: { upper: '20,03' } };   // θ ≈ 20,023 °C; U ≈ 0,0088
   const r1 = E.evaluate(one);
   assert.deepEqual([r1.mcm.required, r1.mcm.reasons.map(x => x.code), r1.mcm.unevaluated], [true, ['c'], ['a']]);
-  assert.equal(E.mcmState(r1, null), 'unsupported');
+  assert.equal(E.mcmState(r1, null), 'pending');
   const spec = case102('jcgm102-9-5-3-several');
   const r0 = E.evaluate(spec);
   spec.state.implicit.unknowns[0].settings = { physicalBounds: { lower: 0.009 } };       // θ1 ≈ 0,00998 °C; U ≈ 0,0036
@@ -273,16 +273,20 @@ test('P24 oshkormas model (JCGM 102:2011 §9.5): mcm maydoni bor, (a) baholanmag
   assert.deepEqual(r.results[0].mcm.reasons.map(x => x.code), ['c']);
   assert.deepEqual(r.results[0].mcm.unevaluated, ['a']);
   assert.equal(E.mcmRequired(r), true);
-  assert.equal(E.mcmUnsupported(r), true);
-  assert.equal(E.mcmState(r, null), 'unsupported');
-  assert.equal(E.mcmState(r, { error: 'implicit_mc_unsupported' }), 'unsupported');
-  assert.equal(E.mcmMissing(r, null), false, 'alohida sabab: mcm_unsupported ("mcm" emas)');
+  // P27b (2.20.0): oshkormas modelda MCM bajariladi — mcmUnsupported har doim false, holat oddiy "pending" / "done" / "failed"
+  assert.equal(E.mcmUnsupported(r), false);
+  assert.equal(E.mcmState(r, null), 'pending');
+  assert.equal(E.mcmMissing(r, null), true);
+  assert.equal(E.mcmState(r, { error: 'implicit_mc_nonconvergence', failed: 1, M: 1000 }), 'failed');
+  assert.equal(E.mcmMissing(r, { error: 'implicit_mc_nonconvergence', failed: 1, M: 1000 }), true, 'yaqinlashmagan sinov — QORALAMA sababi "mcm" (Q-27d (a))');
   const f = E.lintMcm(r, null);
-  assert.deepEqual(f.map(x => [x.rule, x.code, x.severity]), [['M5', 'mcm_unsupported', 'warning']]);
-  assert.match(f[0].ref, /JCGM 101:2008 §5\.7/);
+  assert.deepEqual(f.map(x => [x.rule, x.code, x.severity]), [['M5', 'mcm_required', 'warning']]);
   assert.deepEqual(r.y, r0.y);
   assert.deepEqual(r.covariance, r0.covariance);
-  assert.equal(E.monteCarlo(spec, { M: 1000 }).error, 'implicit_mc_unsupported', 'o\'zgarmagan: oshkormas modelda MCM yo\'q');
-  assert.ok(E.MCM_STATES.includes('unsupported'));
+  const mc = E.monteCarlo(spec, { mode: 'fixed', M: 1000 });
+  assert.ok(!mc.error, mc.error);
+  assert.equal(E.mcmMissing(r, mc), false);
+  assert.deepEqual(E.lintMcm(r, mc), []);
+  assert.ok(E.MCM_STATES.includes('unsupported'), 'eskirgan holat nomi ro\'yxatda qoladi (eski yozuvlar o\'qilishi uchun)');
   assert.deepEqual(E.MCM_THRESHOLDS, { ratio: 0.5, nuEff: 6 });
 });

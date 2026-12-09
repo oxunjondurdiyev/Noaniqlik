@@ -21,7 +21,7 @@ import {
 } from './mc/distributions.js';
 import { monteCarloLegacy } from './mc/legacy.js';
 import { isMultiOutput } from './multivariate/lpu.js';
-import { isImplicit } from './multivariate/implicit.js';
+import { isImplicit, implicitTrial } from './multivariate/implicit.js';
 import { createMultivariateMonteCarlo } from './multivariate/montecarlo.js';
 
 export { MC_SEED, RNG_DEFAULT, RNG_LEGACY, RNG_NAMES };
@@ -428,14 +428,17 @@ export function createMonteCarlo(spec, opts) {
   if (norm.error) return { error: norm.error, detail: norm.detail };
   const state = norm.state;
   // P07: vektor chiqish — ko'p o'lchovli Monte-Karlo (JCGM 102:2011 §7); bitta chiqishda quyidagi yo'l o'zgarmagan
-  // P07b: oshkor bo'lmagan model — har bir sinovda Nyuton yechimi kerak; qo'llab-quvvatlanmaydi (docs/RISKS.md R-24)
-  if (isImplicit(state)) return { error: 'implicit_mc_unsupported' };
-  if (isMultiOutput(state)) return createMultivariateMonteCarlo(spec, state, opts, evaluate);
+  // P27b: oshkor bo'lmagan model h(Y, X) = 0 — har bir sinovda tenglama LPU dagi O'SHA yechuvchi bilan yechiladi
+  // (multivariate/implicit.js::implicitTrial). Bitta noma'lum — pastdagi (skalyar) yo'l, bir nechta — vektor bajaruvchi.
+  const implicit = isImplicit(state);
+  if (implicit && state.implicit.unknowns && state.implicit.unknowns.length > 1) return createMultivariateMonteCarlo(spec, state, opts, evaluate, implicitTrial);
+  if (!implicit && isMultiOutput(state)) return createMultivariateMonteCarlo(spec, state, opts, evaluate);
   const o = mcOptions(state.settings, opts);
   if (o.error) return o;
 
   // Eski generator: faqat eski natijani takrorlash uchun (qat'iy M, korrelyatsiyasiz) — mc/legacy.js o'zgarishsiz
   if (o.rng === RNG_LEGACY) {
+    if (implicit) return { error: 'mc_bad_option', detail: 'rng' };   // eski generator faqat oshkor bitta chiqishli eski hisoblar uchun
     let done = null;
     const run = () => {
       if (!done) {
@@ -455,7 +458,10 @@ export function createMonteCarlo(spec, opts) {
   if (smp.error) return smp;
   const { inputs, env, grouped, corr, heavy } = smp;
   const draw = smp.draw;
-  const { f } = prepareModel(state);
+  // Oshkormas model: y_r — h(Y, x_r) = 0 ning yechimi, boshlang'ich nuqta LPU bahosi (Q-27e); yaqinlashmasa NaN + sanoq
+  const imp = implicit ? implicitTrial(state, res.implicit.y) : null;
+  if (imp && imp.error) return imp;
+  const f = imp ? (e => { const y = imp.solve(e); return y ? y[0] : NaN; }) : prepareModel(state).f;
   const criteria = o.criteria === 'auto' ? (heavy.length ? 'interval' : 'all') : o.criteria;
 
   const P = res.P;
@@ -566,6 +572,8 @@ export function createMonteCarlo(spec, opts) {
   function result() {
     while (!finished) step(1);                          // har blokdan keyin: progress va bekor qilish tekshiruvi
     if (cancelled) return { error: 'mc_cancelled', mode: 'MC', M: n };
+    // P27b (egasi qarori Q-27d (a)): birorta sinovda tenglama yechilmasa natija berilmaydi — sinovlar tashlab yuborilmaydi
+    if (imp && imp.stats().failed) return implicitFailure(imp);
     // Model qiymati aniqlanmagan (masalan, manfiy sondan ildiz) — natija berilmaydi
     if (nonFinite) return { error: 'mc_nonfinite', mode: 'MC', detail: String(nonFinite), M: n + Math.min(blockSize, target - n) };
     const all = pooled();
@@ -618,6 +626,7 @@ export function createMonteCarlo(spec, opts) {
         parts: (smp.tIdx.has(i) ? [{ kind: 'A', dist: 'multivariate-t', nu: smp.groupsInfo.find(g => g.method === 'multivariate-t' && g.inputs.includes(inp.name)).nu }].concat(inp.parts.filter(p => p.kind !== 'A')) : inp.parts).map(p => ({ kind: p.kind, name: p.name || '', dist: p.dist, ...(p.nu !== undefined && isFinite(p.nu) ? { nu: p.nu } : {}) })),
       })),
       unit: res.unit, symbol: res.symbol,
+      ...(imp ? { implicit: implicitInfo(imp) } : {}),
     };
     out.findings = lint(spec, out);
     // P16b: gistogramma (opt-in) — o'sha tartiblangan massivdan bir marta o'tib; boshqa maydonlarga ta'sir qilmaydi
@@ -626,6 +635,17 @@ export function createMonteCarlo(spec, opts) {
   }
 
   return { options: o, blockSize, step, result };
+}
+
+/** Oshkormas MCM: natijaga yoziladigan yechuvchi statistikasi (har sinovda LPU bahosidan boshlangan Nyuton). */
+export function implicitInfo(imp) {
+  const s = imp.stats();
+  return { unknowns: imp.names.slice(), start: 'lpu-estimate', failed: s.failed, iterationsMean: s.iterationsMean, iterationsMax: s.iterationsMax };
+}
+/** Oshkormas MCM: yaqinlashmagan sinov(lar) — natija o'rniga xato; M — bajarilgan sinovlar soni (blok oxirigacha). */
+export function implicitFailure(imp) {
+  const s = imp.stats();
+  return { error: 'implicit_mc_nonconvergence', mode: 'MC', detail: `${s.failed} / ${s.trials}`, failed: s.failed, M: s.trials, cause: s.firstError };
 }
 
 function finishLegacy(spec, r) {

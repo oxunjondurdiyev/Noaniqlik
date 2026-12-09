@@ -13,12 +13,24 @@
       interfeysda "(unverified — loyiha hosilasi)" belgisi bilan. Testda: mustaqil qo'lda hisob va Monte-Karlo tekshiruvi.
       u(y₀) qoldiq s_{y/x} dan olingan holatda (OLS) ikkala y₀ bitta s bahosidan foydalanadi — bu ularning XATOLARINI
       korrelyatsiyalamaydi (o'qishlar mustaqil), shuning uchun formulaga qo'shimcha had kirmaydi.
+      P27b: natija JIMGINA TUZATILMAYDI (loyiha qoidasi — kovariatsiya matritsasi "ta'mirlanmaydi"):
+        • u(x₀₁) = 0 yoki u(x₀₂) = 0 → xato `x0_link_zero_u` (r aniqlanmagan — Eq. (14) da nolga bo'lish; avval r = 0 qaytarilar edi);
+        • |r| > 1 + X0_R_EPS → xato `invalid_covariance` (−1 ≤ r ≤ +1 — JCGM 100:2008 §5.2.2 Eq. (14), C.3.6). Matematik jihatdan
+          |u(x₀₁, x₀₂)| ≤ u(x₀₁)·u(x₀₂) (umumiy hissa har bir u²(x₀ᵢ) ning bir qismi — Koshi–Bunyakovskiy), shuning uchun
+          |r| > 1 faqat saqlangan nusxadagi u(x₀) egri chiziq parametrlariga mos kelmasa chiqadi (nusxa buzilgan / qo'lda o'zgartirilgan).
+          1 < |r| ≤ 1 + X0_R_EPS — Float64 yaxlitlash xatosi deb qabul qilinadi; r QIRQILMAYDI, aynan qaytariladi.
    Hech narsa yaxlitlanmaydi.
 ═══════════════════════════════════════════════════════════════ */
 
 export const X0_LINK_REF = 'ISO 28037:2026 §10.2, Formula (9)–(10)';
 export const X0_COVARIANCE_REF = 'JCGM 100:2008 §5.2.2 Eq. (13)–(14), F.1.2.3; ISO 28037:2026 §10.2 Formula (10) — loyiha hosilasi (unverified)';
-export const X0_LINK_ERRORS = Object.freeze(['x0_link_not_regression', 'x0_link_no_evaluation', 'x0_link_not_inverse', 'x0_link_error', 'x0_link_degree', 'x0_link_bad_fit', 'x0_different_curve']);
+export const X0_LINK_ERRORS = Object.freeze(['x0_link_not_regression', 'x0_link_no_evaluation', 'x0_link_not_inverse', 'x0_link_error', 'x0_link_degree', 'x0_link_bad_fit', 'x0_different_curve', 'x0_link_zero_u', 'invalid_covariance']);
+/**
+ * |r| ≤ 1 tekshiruvidagi yaxlitlash zaxirasi (P27b). r = cov/(u₁·u₂): bir necha ko'paytirish, bo'lish va ildiz — nisbiy xato
+ * bir necha ulp (≈ 10⁻¹⁵). 10⁻¹² — undan ~10³ marta katta (yolg'on rad etish bo'lmaydi), lekin evaluate.js dagi umumiy
+ * `bad_correlation` zaxirasidan (10⁻⁹) qat'iyroq: bu yerda r o'lchangan emas, bitta formuladan hisoblangan. Loyiha tanlovi.
+ */
+export const X0_R_EPS = 1e-12;
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 
@@ -54,7 +66,7 @@ const sameFit = (f, g) => ['a', 'b', 'va', 'vb', 'cab', 'xRef'].every(k => f[k] 
  * Bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (loyiha hosilasi — unverified).
  * @param {{y0:number, u:number, fit:object}} l1  x0Link() natijasi (yoki uning hisobda saqlangan nusxasi)
  * @param {{y0:number, u:number, fit:object}} l2
- * @returns {{cov:number, r:number, ref:string, unverified:true} | {error:string}}
+ * @returns {{cov:number, r:number, ref:string, unverified:true} | {error:string, detail?:string, value?:number}}
  */
 export function x0Covariance(l1, l2) {
   const f = l1 && l1.fit, g = l2 && l2.fit;
@@ -63,7 +75,10 @@ export function x0Covariance(l1, l2) {
   const t1 = (l1.y0 - f.a) / f.b, t2 = (l2.y0 - f.a) / f.b;
   // Ref: JCGM 100:2008 §5.2.2 Eq. (13), F.1.2.3 Eq. (F.2) — umumiy kirishlar (a, b) orqali kovariatsiya; y₀ lar mustaqil
   const cov = (f.va + t1 * t2 * f.vb + (t1 + t2) * f.cab) / (f.b * f.b);
-  // Ref: JCGM 100:2008 §5.2.2 Eq. (14)
-  const r = l1.u > 0 && l2.u > 0 ? cov / (l1.u * l2.u) : 0;
+  // Ref: JCGM 100:2008 §5.2.2 Eq. (14) — r = u(x_i, x_j)/(u(x_i)·u(x_j)); u = 0 da aniqlanmagan (r = 0 deb OLINMAYDI)
+  if (!(l1.u > 0 && l2.u > 0)) return { error: 'x0_link_zero_u', detail: !(l1.u > 0) ? '1' : '2' };
+  const r = cov / (l1.u * l2.u);
+  // Ref: JCGM 100:2008 §5.2.2 Eq. (14), C.3.6 — −1 ≤ r ≤ +1; buzilgan qiymat jimgina kesilmaydi
+  if (!(Math.abs(r) <= 1 + X0_R_EPS)) return { error: 'invalid_covariance', detail: 'r', value: r };
   return { cov, r, ref: X0_COVARIANCE_REF, unverified: true };
 }

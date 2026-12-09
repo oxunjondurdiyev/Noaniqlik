@@ -78,7 +78,7 @@ test('har rejim: xatosiz; kamida bitta band; matnda "null" / "undefined" / "NaN"
 test('GUM (zichlik, Excel etaloni): ustun manba va ulushi, A / B ulushi, k sababi, MCM sabablari — faqat natijadan', () => {
   const r = RESULTS.gum();
   const m = explain(r, null, { lang: 'uz', t: T('uz'), mcmState: 'pending' });
-  assert.deepEqual(codes(m), ['budget_dominant', 'budget_ab', 'k_reason', 'mcm_required']);
+  assert.deepEqual(codes(m), ['budget_dominant', 'budget_ab', 'k_reason', 'mcm_required', 'welch_correlated_inputs']   /* P27b: A5 (info) — zichlik misolida korrelyatsiyali kirishlar va chekli ν_eff */);
   // ustun manba — byudjetdagi |ulush| eng katta qator; ulush 1 o'nlik xonada (hisobot qatlamidagi yaxlitlash)
   const top = r.budget.reduce((a, b) => (Math.abs(b.share) > Math.abs(a.share) ? b : a));
   assert.equal(top.name, 'Idish toleransi');
@@ -277,7 +277,7 @@ test('natija ekrani: "Tushuntirish" — topilmalardan keyin, KPI dan oldin, asos
   assert.equal(el.querySelector('.results-side [data-explain]'), null);
   const d = ex.querySelector('details[data-explain="gum"]');
   assert.equal(d.open, false);
-  assert.deepEqual([...d.querySelectorAll('[data-explain-code]')].map(x => x.dataset.explainCode), ['budget_dominant', 'budget_ab', 'k_reason', 'mcm_required']);
+  assert.deepEqual([...d.querySelectorAll('[data-explain-code]')].map(x => x.dataset.explainCode), ['budget_dominant', 'budget_ab', 'k_reason', 'mcm_required', 'welch_correlated_inputs']   /* P27b: A5 (info) — zichlik misolida korrelyatsiyali kirishlar va chekli ν_eff */);
   assert.ok(d.textContent.includes('Idish toleransi') && d.textContent.includes(TR.uz.mcm_state_pending));
   assert.doesNotMatch(d.textContent, /\b(null|undefined|NaN)\b/);
   assert.equal(ex.querySelector('button, .btn-primary'), null);                                // yangi tugma qo'shilmagan ("Hisobot" bitta joyda)

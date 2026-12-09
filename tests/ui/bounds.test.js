@@ -15,6 +15,7 @@ const CS = require('../../src/io/calc-state.js');
 const { roundResult, roundHalfAway, roundUpAway } = require('../../src/report/rounding.js');
 const { fmt, fmtSci } = require('../../src/report/format.js');
 const { reportBridge } = require('./lib.js');
+const FLOW = require('../../src/ui/flow/model.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -42,6 +43,7 @@ function page(state, extra, lang) {
   w.switchTab = () => {};
   w.calcCalls = 0;
   // "Hisoblash" (src/js/typeB.js::calculate) o'rniga: holatdan qayta hisob
+  w.UCFlow = { ...FLOW, tokenize: E.tokenize };   // sozlamani yozish — yagona mexanizm (settingsPatch; P27a / P27b)
   w.TypeB = { calculate: () => { w.calcCalls++; const r = E.evaluate(w.appState.get()); if (!r.error) w.appState.set({ combined: r }); else w.lastError = r.error; } };
   Object.assign(w, extra || {});
   w.eval(read('src/js/report.js'));
@@ -192,30 +194,46 @@ test('ko\'p chiqishli hisob: MCM xato bilan tugasa (mc_nonnormal_correlation) �
   assert.equal(w2.document.querySelector('[data-status-chip="mcm"]').textContent, 'MCM: ' + w2.i18n.t('mcm_state_pending'));
 });
 
-test('oshkormas model (JCGM 102 §9.5): (c) → talab qilinadi, lekin MCM YO\'Q — avtomatik boshlanmaydi; nishon "oshkormas modelda yo\'q"; "(a) baholanmagan" izohi; hisobot QORALAMA sababi mcm_unsupported — uch tilda', async () => {
+test('oshkormas model (JCGM 102 §9.5; P27b): (c) → MCM AVTOMATIK va bir marta; "(a) baholanmagan" izohi qoladi; bajarilgach QORALAMA sababi "mcm" / "mcm_unsupported" yo\'q; yaqinlashmagan sinov (implicit_mc_nonconvergence) — "bajarib bo\'lmadi" + QORALAMA "mcm" — uch tilda', async () => {
   for (const lang of LANGS) {
     const spec = load('jcgm102-9-5-3-several');
     spec.state.implicit.unknowns[0].settings = { physicalBounds: { lower: 0.009 } };
     const mc = fakeMc();
     const w = page({ ...spec.state, combined: null }, { UCMonteCarlo: mc.api }, lang);
     w.appState.set({ combined: E.evaluate(w.appState.get()) });
-    const doc = w.document;
-    assert.equal(mc.calls.length, 0, 'oshkormas modelda MCM chaqirilmaydi');
-    assert.equal(doc.querySelector('[data-status-chip="mcm"]').textContent, 'MCM: ' + w.i18n.t('mcm_state_unsupported'));
+    const doc = w.document, r = w.appState.get('combined');
+    assert.equal(mc.calls.length, 1, 'oshkormas modelda ham MCM avtomatik boshlanadi (P27b)');
+    assert.equal(doc.querySelector('[data-status-chip="mcm"]').textContent, 'MCM: ' + w.i18n.t('mcm_state_running'));
     const panel = doc.querySelector('[data-status-panel="mcm"]');
-    assert.equal(panel.hidden, false);
-    assert.ok(panel.textContent.includes(w.i18n.t('mcm_warn_unsupported')), lang);
     assert.ok(panel.textContent.includes(w.i18n.t('mcm_unevaluated_a')), lang);
-    assert.match(w.i18n.t('mcm_warn_unsupported'), /JCGM 101:2008 §5\.7/);
-    for (const k of ['pb_hint', 'rf_draft_reason_mcm_unsupported']) assert.match(w.i18n.t(k), /JCGM 101:2008 §5\.7/, lang + '.' + k);   // egasi qarori 2026-12-08: P24 matnlari "§" bilan
-    assert.ok(doc.querySelector('[data-finding="mcm_unsupported"]'), lang);
-    assert.equal(doc.querySelector('[data-mcm-run]'), null, 'ishga tushirish tugmasi yo\'q');
+    assert.equal(doc.querySelector('[data-finding="mcm_unsupported"]'), null, lang);
     assert.equal(doc.querySelectorAll('.vector-settings [data-pb-row][data-pb-kind="implicit"]').length, 10);
+    w.Results.render();
+    assert.equal(mc.calls.length, 1, 'qayta chizish ikkinchi ishni boshlamaydi');
+    const res = E.monteCarlo(mc.calls[0].spec, { ...mc.calls[0].opts, mode: 'fixed', M: 2000 });
+    assert.ok(!res.error, res.error);
+    assert.equal(res.implicit.failed, 0);
+    mc.calls[0].resolve(res);
+    await tick();
+    assert.equal(doc.querySelector('[data-status-chip="mcm"]').textContent, 'MCM: ' + w.i18n.t('mcm_state_' + E.mcmState(r, res)));
+    assert.equal(E.mcmMissing(r, res), false);
     await w.Results.printReport();
     const p = doc.querySelector('#print-report');
-    assert.deepEqual(p.querySelector('[data-report-draft-reasons]').dataset.reportDraftReasons.split(',').sort(), ['mcm_unsupported', 'requisites'], lang);
-    assert.ok(p.textContent.includes(w.i18n.t('rf_draft_reason_mcm_unsupported')), lang);
+    assert.equal((p.querySelector('[data-report-draft-reasons]') || { dataset: {} }).dataset.reportDraftReasons, 'requisites', lang);
     assert.equal(w.printed, 1, 'bloklanmaydi');
+    // yaqinlashmagan sinov: natija berilmaydi (Q-27d (a)) — "bajarib bo'lmadi", M5 topilmasi, QORALAMA sababi "mcm"
+    const mc2 = fakeMc();
+    const w2 = page({ ...spec.state, combined: null }, { UCMonteCarlo: mc2.api }, lang);
+    w2.appState.set({ combined: E.evaluate(w2.appState.get()) });
+    mc2.calls[0].resolve({ error: 'implicit_mc_nonconvergence', mode: 'MC', detail: '3 / 10000', failed: 3, M: 10000 });
+    await tick();
+    assert.equal(w2.document.querySelector('[data-status-chip="mcm"]').textContent, 'MCM: ' + w2.i18n.t('mcm_state_failed'));
+    assert.ok(w2.document.querySelector('[data-finding="mcm_required"]'), lang);
+    assert.ok(w2.document.querySelector('#results-content').textContent.includes(w2.i18n.t('mc_err_implicit_mc_nonconvergence')), lang);
+    assert.ok(w2.document.querySelector('#results-content').textContent.includes('3 / 10000'), lang);
+    await w2.Results.printReport();
+    assert.deepEqual(w2.document.querySelector('#print-report [data-report-draft-reasons]').dataset.reportDraftReasons.split(',').sort(), ['mcm', 'requisites'], lang);
+    for (const k of ['pb_hint']) assert.match(w.i18n.t(k), /JCGM 101:2008 §5\.7/, lang + '.' + k);   // egasi qarori 2026-12-08: P24 matnlari "§" bilan
   }
   // chegarasiz: talab qilinmaydi; "(a) baholanmagan" ma'lumot sifatida ko'rinadi, nishon / QORALAMA sababi yo'q
   const s0 = load('jcgm102-9-5-3-several');
