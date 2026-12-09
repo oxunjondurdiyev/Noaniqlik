@@ -49,15 +49,18 @@ function render() {
   const head = r.mode === 'template' ? `${esc(t('mt_by_template'))}: <strong data-method-name="${esc(r.method.key)}">${name}</strong>${tplId}`
     : r.mode === 'auto' ? `${esc(t('mt_label'))}: <strong data-method-name="AUTO">${esc(t('mt_auto'))}</strong> <span aria-hidden="true">→</span> <span data-method-suggested="${esc(r.method.key)}">${name}</span>`
       : `${esc(t('mt_label'))}: <strong data-method-name="${esc(r.method.key)}">${name}</strong>`;
-  const reason = r.mode === 'manual' ? (r.method.hintKey ? `<span class="method-reason">${esc(t(r.method.hintKey))}</span>` : '') : reasonHTML(r.reasons);
+  // P25 U-08: birinchi qator — oddiy jumla; standart shifrlari va sabablar — "Manba" ichida
+  const plain = `<span class="method-reason" data-method-plain="${esc(r.method.key)}">${esc(t('mt_p_' + r.method.key.toLowerCase()))}</span>`;
+  const srcBody = r.mode === 'manual' ? (r.method.hintKey ? `<span class="method-reason">${esc(t(r.method.hintKey))}</span>` : '') : reasonHTML(r.reasons);
+  const src = srcBody ? `<details class="method-src text-sm" data-method-src="1"><summary>${esc(t('mt_src'))}</summary><p class="method-src-body">${srcBody}</p></details>` : '';
   const opts = METHODS.map(m => `<option value="${esc(m.key)}"${(r.auto ? 'AUTO' : r.method.key) === m.key ? ' selected' : ''}>${esc(t(m.labelKey))}${m.beta ? ' — ' + esc(t('mt_beta')) : ''}</option>`).join('');
   const kinds = r.showDataKind ? `<div class="method-kinds" role="group" aria-labelledby="method-kinds-label" data-method-kinds="1">
       <span class="method-kinds-label text-sm" id="method-kinds-label">${esc(t('mt_kind_q'))}</span>
-      ${DATA_KIND_OPTIONS.map(o => `<button type="button" class="sp-mode${r.dataKind === o.key ? ' active' : ''}" data-method-kind="${esc(o.key)}" aria-pressed="${r.dataKind === o.key}">${esc(t(o.labelKey))}</button>`).join('')}
+      ${DATA_KIND_OPTIONS.map(o => `<button type="button" class="sp-mode${r.dataKind === o.key ? ' active' : ''}" data-method-kind="${esc(o.key)}" aria-pressed="${r.dataKind === o.key}" title="${esc(t(o.labelKey))}">${esc(t(o.labelKey.replace('mt_k_', 'mt_ks_')))}</button>`).join('')}
     </div>` : '';
   box.dataset.methodMode = r.mode;
   const html = `<div class="method-line">
-      <p class="method-text">${head}${beta}${reason ? ` <span aria-hidden="true">—</span> ${reason}` : ''}</p>
+      <p class="method-text">${head}${beta} <span aria-hidden="true">—</span> ${plain}</p>
       <div class="method-actions">
         ${r.canGo && !r.locked ? `<button type="button" class="btn btn-outline btn-sm" data-method-go="${esc(r.method.key)}">${esc(t('mt_go'))}</button>` : ''}
         ${r.locked ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-method-change="1" aria-expanded="${picking}" aria-controls="method-pick">${esc(t('mt_change'))}</button>`}
@@ -67,6 +70,7 @@ function render() {
       <label class="method-pick-label" for="method-select">${esc(t('mt_pick'))}</label>
       <select id="method-select" data-method-select="1">${opts}</select>
     </div>`}
+    ${src}
     ${betaNote}
     ${kinds}`;
   if (html === lastHtml && box.firstChild) return;
