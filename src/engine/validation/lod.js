@@ -5,21 +5,25 @@
          s′₀ = s₀/√n                    (blank tuzatmasi qo'llanmaydi; n — natija berishda o'rtachalanadigan takrorlar soni)
          s′₀ = s₀·√(1/n + 1/n_b)        (blank tuzatmasi qo'llanadi; n_b — blank o'rtachasidagi kuzatuvlar soni)
          LOD = 3·s′₀;  LOQ = k_Q·s′₀,  k_Q = 10 (standart; 5 yoki 6 ham ishlatiladi)
-       MANBA REPODA YO'Q: Eurachem "The Fitness for Purpose of Analytical Methods", 2nd ed. (2014) §6.2 — egasi
-       docs/references/Eurachem_Fitness_for_Purpose_2014.pdf ni qo'shadi → hozircha (unverified), test `todo`.
+       Ref: Eurachem "The Fitness for Purpose of Analytical Methods", 3rd ed. (2025) §5.3.2 (Figure 4 — s′₀ tuzatmasi),
+       §5.3.3–5.3.4, Quick Reference 3 (LOD = 3·s′₀), Quick Reference 4 (LOQ = k_Q·s′₀; k_Q odatda 10, 5 yoki 6 ham);
+       Annex B (1,65 + 1,65 = 3,30 → "3s"). Misol 4 (s₀ = 1 mg/kg; n = n_b = 1 → s′₀ = 1,4; n = n_b = 2 → s′₀ = 1) — test.
+       PDF repoda yo'q (mualliflik huquqi — Eurachem kotibiyati ruxsati kerak): qaydnoma
+       docs/references/Eurachem_FfP_2025-NOTES.md. Avvalgi havola — 2-nashr (2014) §6.2.
    (2) Kalibrlash grafigi asosida:  LOD = 3,3·s_y/x / b;  LOQ = 10·s_y/x / b   (s_y/x — qoldiq standart og'ishi, b — qiyalik;
-       P08 regressiyasi hisoblaydi). MANBA REPODA YO'Q (ICH Q2(R1) §6.3, §7.3) → (unverified).
-   Ikkala usulda natijada `lod_unverified` / `lod_calibration_unverified` topilmasi chiqadi.
+       P08 regressiyasi hisoblaydi). MANBA REPODA YO'Q (ICH Q2(R1) §6.3, §7.3; Eurachem FfP 2025 bu usulni bermaydi —
+       §5.3.5.1 faqat ISO 11843-2 ga havola qiladi) → (unverified), natijada `lod_calibration_unverified` topilmasi.
+   Blank usuli 2.20.1 dan `lod_unverified` topilmasini chiqarmaydi (kod eski yozuvlar uchun saqlanadi).
 ═══════════════════════════════════════════════════════════════ */
 import { sampleOf, num, has, fail } from './util.js';
 import { evaluateRegression } from '../regression/index.js';
 
 export const LOD_FACTOR = 3;
-export const LOQ_FACTOR_DEFAULT = 10;      // k_Q — LOYIHA STANDARTI (R-26 #5), Eurachem FfP 2014 (unverified)
+export const LOQ_FACTOR_DEFAULT = 10;      // k_Q — R-26 #5; Eurachem FfP 2025 §5.3.4, Quick Reference 4 (IUPAC standarti 10)
 export const LOD_CAL_FACTOR = 3.3;
 export const LOQ_CAL_FACTOR = 10;
 export const LOD_METHODS = Object.freeze(['blank', 'calibration']);
-export const LOD_REF = 'Eurachem Fitness for Purpose (2014) §6.2 (unverified)';
+export const LOD_REF = 'Eurachem Fitness for Purpose, 3rd ed. (2025) §5.3.2–5.3.4, Quick Reference 3, 4';
 export const LOD_CAL_REF = 'ICH Q2(R1) §6.3, §7.3 (unverified)';
 
 /**
@@ -41,7 +45,7 @@ export function lodFromBlank(spec) {
   }
   if (!(s.sd > 0)) fail('validation_zero_sd', 's0 = 0');
   const s0p = s.sd * Math.sqrt(factor);
-  return { method: 'blank', s0: s.sd, nObs: s.n, nu: s.n - 1, replicates: n, blankCorrection: spec.blankCorrection === true, blankReplicates: nb, s0Prime: s0p, kQ, lod: LOD_FACTOR * s0p, loq: kQ * s0p, ref: LOD_REF, unverified: true };
+  return { method: 'blank', s0: s.sd, nObs: s.n, nu: s.n - 1, replicates: n, blankCorrection: spec.blankCorrection === true, blankReplicates: nb, s0Prime: s0p, kQ, lod: LOD_FACTOR * s0p, loq: kQ * s0p, ref: LOD_REF, unverified: false };
 }
 
 /**

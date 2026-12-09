@@ -4,7 +4,8 @@
    Tolerans — manbadagi oxirgi xonaning yarmi; agar manbada kirish ma'lumotining o'zi yaxlitlangan (yig'ma statistika) bo'lsa,
    shu yaxlitlashning ta'siri ham qo'shiladi (sabab har bir assert yonida).
    UNVERIFIED (majburiy emas): Cochran kritik qiymati (ISO 5725-2 repoda yo'q) — Monte-Karlo bilan mustaqil tekshiruv (todo);
-   LOD/LOQ (Eurachem FfP 2014 — egasi qo'shadi) — todo. */
+   LOD/LOQ blank usuli — Eurachem FfP, 3rd ed. (2025) §5.3, Misol 4 (P30; qaydnoma docs/references/Eurachem_FfP_2025-NOTES.md);
+   kalibrlash usuli (3,3 / 10 — ICH Q2) — unverified. */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -214,8 +215,8 @@ test('recovery va linearity — mavjud dvigatel chaqiriladi (natija P09 / P08 bi
   assert.deepEqual(v.tests[1].residuals, rg.residuals);
 });
 
-/* ── LOD / LOQ (UNVERIFIED) ── */
-test('LOD/LOQ (blank): LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10), blank tuzatmasi — formulalar (manba bilan solishtirilmagan)', () => {
+/* ── LOD / LOQ: blank — Eurachem FfP 2025 §5.3 (verified); kalibrlash — ICH Q2 (UNVERIFIED) ── */
+test('LOD/LOQ (blank): LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10), blank tuzatmasi — formulalar (Quick Reference 3, 4; Figure 4)', () => {
   const vals = [0.10, 0.12, 0.09, 0.11, 0.10, 0.13, 0.08];
   const m = vals.reduce((a, b) => a + b) / vals.length, s = Math.sqrt(vals.reduce((a, v) => a + (v - m) ** 2, 0) / (vals.length - 1));
   const r = E.lodFromBlank({ values: vals });
@@ -227,11 +228,29 @@ test('LOD/LOQ (blank): LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10), blank tu
   const cal = E.lodFromCalibration({ points: [{ x: 0, y: 0.01 }, { x: 1, y: 1.02 }, { x: 2, y: 1.97 }, { x: 3, y: 3.05 }] });
   near(cal.lod, 3.3 * cal.syx / cal.slope, 1e-15, 'LOD (kalibrlash)');
   const v = E.evaluate({ format: 'uc-validation/1', tests: [{ type: 'lod', values: vals }, { type: 'lod', method: 'calibration', points: [{ x: 0, y: 0 }, { x: 1, y: 1.1 }, { x: 2, y: 1.9 }] }] });
-  assert.ok(v.findings.some(f => f.code === 'lod_unverified') && v.findings.some(f => f.code === 'lod_calibration_unverified'));
+  // P30 (2.20.1): blank usuli — tekshirilgan, lod_unverified chiqmaydi; kalibrlash usuli — hamon unverified
+  assert.ok(!v.findings.some(f => f.code === 'lod_unverified') && v.findings.some(f => f.code === 'lod_calibration_unverified'));
+  assert.equal(r.unverified, false);
+  assert.equal(cal.unverified, true);
+  assert.equal(E.LOQ_FACTOR_DEFAULT, 10);   // Ref: FfP 2025 §5.3.4 — IUPAC standarti k_Q = 10
 });
 
-test('[unverified] LOD/LOQ — Eurachem Fitness for Purpose (2014) misoli', { todo: 'docs/references/Eurachem_Fitness_for_Purpose_2014.pdf — egasi qo\'shadi' }, () => {
-  assert.fail('manba repoda yo\'q');
+/* Eurachem FfP, 3rd ed. (2025) §5.3.2, Example 4 (MV 2025, p. 32): m = 10 kuzatuv, s₀ = 1 mg/kg (repeatability).
+   Case 1: n = 1, n_b = 1 → s′₀ = 1·√(1/1 + 1/1) = 1√2 = 1.4 mg/kg; Case 2: n = 2, n_b = 2 → s′₀ = 1·√(1/2 + 1/2) = 1 mg/kg.
+   Kutilgan qiymatlar — manbadan; tolerans — manbadagi oxirgi xonaning yarmi. LOD = 3·s′₀ (Quick Reference 3) — manba
+   Misol 4 da LOD sonini bermaydi, shuning uchun LOD faqat formula orqali tekshiriladi. */
+test('[verified] LOD/LOQ — Eurachem FfP 2025, Example 4 (s′₀: blank tuzatmasi va o\'rtachalash)', () => {
+  const c1 = E.lodFromBlank({ sd: 1, n: 10, replicates: 1, blankCorrection: true, blankReplicates: 1 });
+  near(c1.s0Prime, 1.4, 0.05, 'Case 1: s′₀ = 1.4 mg/kg');
+  near(c1.s0Prime, Math.SQRT2, 1e-15, 'Case 1: s′₀ = 1·√2');
+  near(c1.lod, 3 * c1.s0Prime, 1e-15, 'LOD = 3·s′₀');
+  near(c1.loq, 10 * c1.s0Prime, 1e-15, 'LOQ = 10·s′₀');
+  assert.equal(c1.nu, 9);
+  const c2 = E.lodFromBlank({ sd: 1, n: 10, replicates: 2, blankCorrection: true, blankReplicates: 2 });
+  near(c2.s0Prime, 1, 0.5, 'Case 2: s′₀ = 1 mg/kg');
+  near(c2.s0Prime, 1, 1e-15, 'Case 2: s′₀ = 1·√(1/2 + 1/2)');
+  assert.equal(c1.unverified, false);
+  assert.match(c1.ref, /Fitness for Purpose, 3rd ed\. \(2025\) §5\.3/);
 });
 
 test('uc-validation/1: bitta test xatosi qolganlarini to\'xtatmaydi; noma\'lum test turi; mehmon yozuvi — info', () => {

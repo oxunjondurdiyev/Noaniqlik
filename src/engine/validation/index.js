@@ -28,6 +28,7 @@ export const VALIDATION_FINDINGS = Object.freeze({
   cochran_flagged: { severity: 'warning', ref: 'ISO 5725-2:2025 §8.3.4, Table 5 (unverified)', unverified: true },
   anova_negative_component: { severity: 'info', ref: 'NIST/SEMATECH e-Handbook §2.4.4.2; loyiha qarori R-26 #2 (s_b = 0)' },
   anova_unbalanced_n0: { severity: 'info', ref: 'n₀ = (N − Σn_i²/N)/(k − 1) — manba repoda yo\'q (unverified)', unverified: true },
+  // Eski yozuvlar uchun saqlanadi; 2.20.1 dan chiqmaydi (blank usuli — Eurachem FfP 2025 §5.3 bilan tekshirilgan)
   lod_unverified: { severity: 'info', ref: 'Eurachem Fitness for Purpose (2014) §6.2 (unverified)', unverified: true },
   lod_calibration_unverified: { severity: 'info', ref: 'ICH Q2(R1) §6.3, §7.3 (unverified)', unverified: true },
   value_excluded: { severity: 'info', ref: 'NIST/SEMATECH e-Handbook §1.3.5.17 — chiqarish foydalanuvchi qarori, izoh bilan' },
@@ -95,7 +96,7 @@ function runTest(t, i, add) {
       const method = t.method === undefined ? 'blank' : t.method;
       if (!LOD_METHODS.includes(method)) fail('validation_bad_test', `${key}.method`);
       const r = method === 'blank' ? lodFromBlank(t) : lodFromCalibration(t);
-      add(method === 'blank' ? 'lod_unverified' : 'lod_calibration_unverified', { key });
+      if (method !== 'blank') add('lod_calibration_unverified', { key });
       return { ...base, ...r };
     }
     default: fail('validation_bad_test', `${key}.type: ${t.type}`);
