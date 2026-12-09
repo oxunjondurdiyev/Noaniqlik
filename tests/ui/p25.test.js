@@ -145,3 +145,9 @@ test('U-10: Top-down va Regressiya tanlovlari — avval oddiy gap, formula ikkin
   const src = read('src/ui/regression/app.js');
   for (const id of ['rg-method', 'rg-degree', 'rg-sigma']) assert.match(src, new RegExp(`id="${id}"[^>]*\\$\\{selTitle\\(`), id + ': title');
 });
+
+test('U-11: B tur — ≥ 720 px da u_B(…) chiplari yashirin (jadvalda u(xᵢ) bor), telefonda qoladi', () => {
+  const css = read('src/css/sheet.css');
+  assert.match(css, /@media \(min-width: 720px\) \{ \.typeb-summary \{ display: none; \} \}/);
+  assert.match(read('src/js/typeB.js'), /720 px/, 'jadval / ro\'yxat chegarasi bilan bir xil');
+});

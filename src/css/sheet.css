@@ -131,3 +131,5 @@ span.tb-unit-missing { color: var(--c-text); border-bottom: 1px dashed var(--c-a
 
 /* P27a: "Regressiyadan olish…" oynasi — x₀ ko'rinishi tor ekranda qatorga bo'linadi (gorizontal surilmaydi) */
 [data-rl-preview] { white-space: normal; overflow-wrap: anywhere; }
+/* P25 U-11: ≥ 720 px da jadvalda u(xᵢ) ustuni bor — u_B(…) chiplari takrorlanmaydi; telefonda (ro'yxat) qoladi */
+@media (min-width: 720px) { .typeb-summary { display: none; } }
