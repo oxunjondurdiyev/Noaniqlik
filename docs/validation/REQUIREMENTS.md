@@ -56,6 +56,8 @@
 | REQ-GUM-023 | Regressiya / kalibrlash egri chizig'i (H.3) | Matritsa §1 |
 | REQ-GUM-024 | Kragten usuli (P21): `kragten(spec, result)` — har bir kirish kattaligi o'z u(xᵢ) ga oshiriladi (faqat musbat tomonga), u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x), u(y)² = Σ u(y, xᵢ)² + korrelyatsiya hadlari (E.2.7); LPU o'rnini bosmaydi — `evaluate()` natijasi o'zgarmaydi; qo'llanmasa — `kragten_unsupported` (+ sabab), `kragten_undefined_at_shift`, `negative_variance`; xulosa va yangi chegara yo'q | EURACHEM/CITAC QUAM:2012 Appendix E.2 (E.2.2, E.2.4, E.2.7), E.3.3; egasi qarori R-29 (#2) |
 | REQ-GUM-025 | Kragten — solishtirish ko'rinishi (P21): Natija → Byudjet → "Kragten" segmenti (jadval, u(y) Kragten, u_c LPU, nisbiy farq, izoh); natija kartasi, KPI, muvofiqlik, MCM qarori o'zgarmaydi; hisobotda: byudjet asosnomasi — to'liq jadval, sertifikat ilovasi — bitta qator; Kragten natijasi `uc-calc/1`, xesh va QR ga kirmaydi; sonlar o'nlik ajratgich sozlamasi bo'yicha | Egasi topshirig'i P21 (2026-12-07); QUAM:2012 Appendix E.2 |
+| REQ-GUM-026 | A tur usul 3 (kichik tanlama): u_A = √((n − 1)/(n − 3))·s/√n, n ≥ 4 (n ≤ 3 — `coomet_small`, 1-usul; n ≥ 10 — info `coomet_n_ge_10`); ν = ∞ (loyiha talqini — §5.6.5; egasi tasdiqladi 2026-12-09) | COOMET R/GM/32:2017 §5.3.3, formula (4); qaydnoma `docs/references/COOMET_R_GM_32_2017-NOTES.md` |
+| REQ-GUM-027 | Ko'p nuqtali kalibrlash: yagona k tanlansa barcha nuqtalarda bir xil k (eng kattasi — loyiha talqini; egasi tasdiqladi 2026-12-09), U = k·u_c | COOMET R/GM/32:2017 §5.7.3 |
 
 ## RND — Yaxlitlash va hisobot (ILAC P14, GUM §7.2)
 

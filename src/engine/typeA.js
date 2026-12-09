@@ -5,6 +5,9 @@ import { toNum } from './util.js';
 
 /** Kuzatuvlar qatoridan x̄, s, u = s/√n, ν = n − 1.
     Ref: JCGM 100:2008 §4.2.1 (Eq. 3), §4.2.2 (Eq. 4), §4.2.3 (Eq. 5), G.3.3 (ν = n − 1). */
+/** Ref: COOMET R/GM/32:2017 §5.3.3: formula (4) kichik tanlama (m < 10) uchun tavsiya etiladi (egasi qarori 2026-12-09). */
+export const COOMET_MAX_N = 10;
+
 export function typeA(values) {
   // Qatorlar tartibi saqlanadi: bo'sh katak undefined (jadvalda og'ishni ko'rsatish uchun)
   const rowVals = (values || []).map(toNum);
@@ -26,9 +29,11 @@ export function typeA(values) {
  * opts: { method: 1|2|3, sp, nup, directional, dirs: ['↑'|'↓'|'' …] }
  *  1 — s/√n, ν = n−1                       Ref: JCGM 100:2008 §4.2.3
  *  2 — oldindan aniqlangan s_p: u = s_p/√n, ν = ν_p   Ref: JCGM 100:2008 §4.2.4
- *  3 — kichik tanlama: u = s/√n·√((n−1)/(n−3)), n ≥ 4  Ref: COOMET R/GM/32:2017 (docs/references da yo'q — tekshirilmagan)
+ *  3 — kichik tanlama: u = s/√n·√((n−1)/(n−3)), n ≥ 4  Ref: COOMET R/GM/32:2017 §5.3.3, formula (4) (m < 10 uchun tavsiya;
+ *      n ≥ 4 — ifoda aniqlanish sharti); ν = ∞ — loyiha talqini (§5.6.5: (4) bilan k = 2). Qaydnoma: docs/references/COOMET_R_GM_32_2017-NOTES.md
  *  directional — ↑/↓ o'qishlar: x̄ = (x̄↑ + x̄↓)/2, yo'nalish ichidagi birlashtirilgan s, ν = n−2,
  *                histerezis h = |x̄↓ − x̄↑| alohida.  Ref: JCGM 100:2008 §4.2.8 (birlashtirilgan s_p), H.3 kabi
+ *                (COOMET R/GM/32:2017 da bu algoritm yo'q — qaydnoma §2)
  */
 export function typeAx(values, opts) {
   const base = typeA(values);
@@ -69,7 +74,12 @@ export function typeAx(values, opts) {
     nu = isFinite(nup) && nup > 0 ? nup : nu;
     if (!(isFinite(sp) && sp >= 0)) out.warnings.push('sp_missing');
   } else if (out.method === 3) {
-    if (n >= 4) { uA = s / Math.sqrt(n) * Math.sqrt((n - 1) / (n - 3)); nu = Infinity; }
+    if (n >= 4) {
+      uA = s / Math.sqrt(n) * Math.sqrt((n - 1) / (n - 3)); nu = Infinity;
+      // Ref: COOMET R/GM/32:2017 §5.3.3 — formula (4) m < 10 uchun tavsiya etiladi; m ≥ 10 — faqat ma'lumot
+      // (hisob o'zgarmaydi; egasi qarori 2026-12-09)
+      if (n >= COOMET_MAX_N) out.warnings.push('coomet_n_ge_10');
+    }
     else { uA = n > 1 ? s / Math.sqrt(n) : 0; out.warnings.push('coomet_small'); }
   } else {
     uA = n > 1 ? s / Math.sqrt(n) : 0;

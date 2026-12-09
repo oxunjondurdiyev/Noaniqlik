@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    SUMMARY.JS — ko'p nuqtali kalibrlash: umumiy jadval qatorlari (P05b; avval src/js/points.js::summary da edi).
-   Yagona k tanlansa barcha nuqtalarga eng katta k qo'llanadi (COOMET R/GM/32:2017 §5.7.3 — repoda yo'q, unverified);
+   Yagona k tanlansa barcha nuqtalarga eng katta k qo'llanadi (COOMET R/GM/32:2017 §5.7.3 — bir xil k; "eng katta" — loyiha talqini);
    muvofiqlik va qaror qoidasi yangi U bilan qayta hisoblanadi (dvigatel: multiPointCoverage).
    Yaxlitlash faqat shu yerda (hisobot qatlami): U ≤ 2 qiymatli raqam, y — U ning oxirgi xonasigacha.
 ═══════════════════════════════════════════════════════════════ */

@@ -75,7 +75,7 @@ const Points = (() => {
 
   /**
    * Certificate rows. With uniformK the largest k of all points is applied
-   * to every point (COOMET R/GM/32 §5.7.3) — dvigatel: Calc.multiPointCoverage.
+   * to every point (COOMET R/GM/32 §5.7.3 — same k; "largest" is the project's reading) — dvigatel: Calc.multiPointCoverage.
    * Rounding is done here, in the report layer (src/report/rounding.js, P03);
    * Uround/resultText stored by older versions are ignored.
    */

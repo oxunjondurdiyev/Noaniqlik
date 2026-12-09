@@ -1,6 +1,6 @@
 # UncertaintyCalc — texnik xavflar reyestri (P00 audit)
 
-> Holat: `d60d2c3` (2026-11-11). Har bir xavf kod joyi bilan ko'rsatilgan. "Tekshirildi" — P00 sessiyasida Node'da ishga tushirib tasdiqlangan.
+> Holat: `4296f9c` (2026-11-11). Har bir xavf kod joyi bilan ko'rsatilgan. "Tekshirildi" — P00 sessiyasida Node'da ishga tushirib tasdiqlangan.
 > Jiddiylik: **K** — kritik (akkreditatsiyada himoya qilib bo'lmaydi yoki ma'lumot sizib chiqadi), **Y** — yuqori, **O** — o'rta, **P** — past.
 > "Gemini" belgisi — `docs/audit/gemini-audit-2026-11.md` da ham aytilgan, lekin bu yerda kod bo'yicha mustaqil tasdiqlangan.
 
@@ -255,7 +255,7 @@ Qoldiq xavf:
 - **ν(bias) = N − 1 — egasi tasdiqladi (2026-11-18), konservativ variant sifatida.** N — PT raundlari / CRM lar / recovery tajribalari soni (kamida 1); bitta CRM uchun — o'lchashlar soni n − 1. Bu faqat ko'rsatiladigan ν_eff va taklif qilinadigan t ga ta'sir qiladi, u_c va U ga emas. s_R, u(C_ref) va qo'shimcha hissalar uchun ν = ∞ (ν berilmagan B tur — GUM G.4.2). Taklif uchun P = 95,45 % (loyihaning standart P si; ν → ∞ da t = 2,00).
 - **Manba nuanslari:** TR 537 Appendix 5 da 46 juftlik bosilgan, matnda n = 47 (D-12); QUAM A4 t_crit ≅ 2,021 (ν = 40 jadval qiymati; aniq 2,0195 — D-13); TR 537 §6.1 u(C_ref) = 2,16 % (0,25/11,5 = 2,17 % — D-14). Manba U ni yuqoriga yaxlitlaydi (6,40 → 7 %); dastur egasi qoidasi bo'yicha 2 qiymatli raqam beradi (6,4 %).
 - **Qamrab olinmagan:** diapazonni avtomatik bo'lish (TR 537 §4.3: past — mutlaq, yuqori — nisbiy); PT natijalaridan to'g'ridan-to'g'ri s_R; bir nechta bias manbasini birga ishlatish (TR 537 PCB misoli: maksimal u(bias)); ISO 11352 (pullik); QC kartalaridan avtomatik s_Rw (P11).
-- **Usta jonli saytda brauzerda ko'rib chiqildi — egasi (2026-11-18, commit `41a041a`):** konsolda xato yo'q; 1-qadam to'g'ri chiqadi; Nordtest NH₄-N misoli saytda u_c = 3,198 %, U = 6,40 % (k = 2, ν_eff ≈ 9,5 → `topdown_nu_low`) — test misoli (`nordtest-tr537-nh4n`) bilan mos.
+- **Usta jonli saytda brauzerda ko'rib chiqildi — egasi (2026-11-18, commit `ca1ae0d`):** konsolda xato yo'q; 1-qadam to'g'ri chiqadi; Nordtest NH₄-N misoli saytda u_c = 3,198 %, U = 6,40 % (k = 2, ν_eff ≈ 9,5 → `topdown_nu_low`) — test misoli (`nordtest-tr537-nh4n`) bilan mos.
 - **Ochiq qolgan yagona masala:** ISO 21748 manbasi (yuqoridagi "Unverified" band) — ochiq manba misoli yoki laboratoriya Excel'i qo'shilguncha laboratoriya s_r tekshiruvi, s_R ni moslash va u(δ̂) `unverified`. **P23 (2026-11-29):** egasi ISO 21748:2017 nusxasini oldi — u = s_R (C.1) verified, formula (14)–(15) va n_r yangi yo'lda (`standard: 'ISO 21748:2017'`); u(δ̂), n_r > 1 va §7.3 uchun standartda raqamli misol yo'q — R-33.
 - Top-down holati `localStorage` (`uc_topdown_v1`) da — audit izisiz; IndexedDB saqlash qatlamiga (`src/storage/`) ko'chirish — P05. Shaxsiy ma'lumot yozilmaydi.
 
@@ -273,6 +273,7 @@ Qoldiq xavf:
 
 ### R-22. Hisobot shakllari, qaror qoidasi, import/eksport (O) — P05b; egasi qarorlari 2026-11-18
 - **GOST 34100.3-2017** — hozircha faqat JCGM 100:2008 havolasi (rus tilidagi hisobotda ham). Egasi IDT (aynan ekvivalentlik) tasdig'ini bergach `src/report/normative.js::EQUIVALENTS` ga qo'shiladi. **Ochiq (egasi).**
+- **ГОСТ 34100.3.1-2017 / 34100.1-2017 (2026-12-09):** egasi nusxalarni berdi; 34100.3.1 = ISO/IEC Guide 98-3/Suppl 1:2008 (≡ JCGM 101:2008) IDT — `EQUIVALENTS.ru.jcgm101` ga qo'shildi (faqat rus tili); 34100.1 (≡ JCGM 104) — hisobotda ishlatilmaydi. Qaydnoma `docs/references/GOST_34100-NOTES.md`. **Ochiq:** ГОСТ 34100.3-2017 (JCGM 100) nusxasi; ikkala GOST ning qabul qilgan davlatlari (BY, KZ, KG, RU) orasida O'zbekiston yo'q, lekin **egasi tasdiqladi (2026-12-09): O'zbekistonda qabul qilingan** — ekvivalent rus tilidagi hisobotda qoladi.
 - **P29a (2026-12-08):** deploy'dan keyin jonli saytda `build.json` commit'i avtomatik tekshiriladi (`deploy.yml` → `smoke`); qaytarish va reliz tartibi — `docs/DEPLOY.md` §7, §9; qoldiq — R-27 dagi P29a bandi.
 - **Build identifikatori — yopildi (P13, egasi qarori A, 2026-11-19 — variant (b)).** GitHub Actions orqali deploy (`.github/workflows/deploy.yml`), `scripts/build-site.js`: har bir mahalliy modul / skript / uslub havolasiga `?v=<commit SHA, 12 belgi>`, `build.json` (`no-store`), oq ro'yxat, yakuniy tekshiruv; brauzerda "yangi versiya" banneri (avtomatik qayta yuklash yo'q); hisobot pasti va `uc-calc/1` da build = `shortSha` (build.json bo'lmasa — dvigatel xeshi, "dev"). Manba kodi build qadamisiz ishlaydi. **Egasi bajaradi:** Pages manbasi → "GitHub Actions" va `PAGES_DEPLOY = actions` (`docs/DEPLOY.md` §4); ungacha sayt branch'dan chiqadi va kesh muammosi (Ctrl+F5) saqlanadi. Avvalgi holat: (a) dvigatel xeshi (`tests/security/engine.sha256.json`, birinchi 12 belgi); sabab — deploydan keyin ~10 daqiqa eski va yangi ES modullar aralashib, konsolda `export` xatosi chiqqan.
 - **Rekvizitlar ro'yxati** (ISO/IEC 17025:2017 §7.8.2.1 / §7.8.3.1 / §7.8.4.1; `src/report/requisites.js::REQUIRED`) — egasi standart matni bilan solishtiradi; **ungacha unverified** (hisobotda ham shunday yoziladi). Ogohlantirish chop etishni bloklamaydi.
@@ -349,7 +350,7 @@ Bajarilgan: vektor LPU (JCGM 102:2011 §6.2), qamrov sohasi (§6.5, §7.7.2, §7
 
 ### R-28. AI yordamchi (P14): xavflar, egasi qarorlari va tasdiq kutadigan bandlar (O) — 2026-11-20
 
-**Holat: amalga oshirildi** (`feat/p14-ai-assistant`); loyiha hujjati — [AI_DESIGN.md](AI_DESIGN.md), egasi tasdiqlagan (2026-11-20). `src/engine/` va `src/report/` o'zgarmagan (dvigatel xeshi va `ENGINE_VERSION` 2.10.0 — o'sha); 91 ta misol asos (`f09e418`) bilan bit darajasida bir xil.
+**Holat: amalga oshirildi** (`feat/p14-ai-assistant`); loyiha hujjati — [AI_DESIGN.md](AI_DESIGN.md), egasi tasdiqlagan (2026-11-20). `src/engine/` va `src/report/` o'zgarmagan (dvigatel xeshi va `ENGINE_VERSION` 2.10.0 — o'sha); 91 ta misol asos (`a4bc06c`) bilan bit darajasida bir xil.
 
 **Egasi qarorlari (2026-11-20):** S-1 (a) manba nomi yuborilmaydi; S-2 (a) standart model `claude-opus-5-5`, sozlamada `claude-sonnet-5-5`; S-3 ogohlantirish matni tasdiqlandi; S-4 (a) `origin: 'ai'` faqat saqlash qatlamida; S-5 (b) nuqtalarda "qatorni tasdiqlash", "hammasini" yo'q; S-6 (a) lokal `guest` yoqa oladi; S-7 (b) "o'z kaliti" — alohida `ai.html`, asosiy CSP o'zgarmagan; S-8 (a) `AI_DRAFT → DRAFT` izohi ≥ 10 belgi; S-9 PR asosiy branchga qaratildi.
 
@@ -530,7 +531,7 @@ Bajarilgan: etalonlar reestri, drift taklifi, CMC jadvali, Shewhart kartalari, W
 
 ### R-30. Audit (21.11.2026) bo'yicha P0 tuzatishlar: qarorlar va qoldiq (O) — P20 (2026-11-21, ENGINE 2.11.0)
 
-Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)" (egasining hujjati; repoda yo'q). Tekshirilgan versiya — `e460e89` (PR #35), ENGINE 2.10.0.
+Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)" (egasining hujjati; repoda yo'q). Tekshirilgan versiya — `8155257` (PR #35), ENGINE 2.10.0.
 
 **Egasi qarorlari (2026-11-21):** (1) MCM majburiyligi — loyiha yo'riqnomasi §3.3 (a)–(d); (b) uchun **nisbat** \|c_i\|u(x_i)/u_c > 0,50 (dispersiya ulushi emas); linter A1 (ulush > 90 %) o'zgarmaydi. (2) Litsenziya yopiq — "bepul va ochiq kodli" nishoni olib tashlanadi. (3) Rozilik — Firebase'da faqat `consentVersion` va `consentAt`. (4) Rekvizitlar to'liq bo'lmasa — "QORALAMA" (bloklanmaydi). (5) Raqamlash: P18 = M9, P19 = M8 (ISO 19036), P20 = shu ish, Kragten → P21.
 
@@ -573,7 +574,7 @@ Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)
 - **Hisobotdagi yangi satr** (`mc_implicit_line`): oshkormas MCM da usul, iteratsiyalar (o'rtacha / eng ko'pi) va yaqinlashmagan sinovlar soni — topshiriqda so'ralmagan qo'shimcha (natijaning kuzatiluvchanligi uchun); keraksiz bo'lsa olib tashlanadi.
 - **Qilinmagan:** Firefox / WebKit da lokal ishga tushirish (konteynerda faqat Chromium — CI qadamida); ko'p nuqtali oshkormas hisobda har nuqta uchun MCM (P24 qoidasi: joriy nuqta); oshkormas MCM gistogrammasi vektor holatda (mavjud cheklov — ko'p o'lchovli MCM da gistogramma yo'q).
 
-**P18 (M9) bilan birlashtirish:** P20 P18 dan oldin, `e460e89` ustida bajarildi. P18 `ENGINE_VERSION` ni oshirsa — ikkalasidan keyingi versiya qayta kelishiladi (hozir 2.11.0 — P20); `evaluate.js` da `mcm` qo'shilgan joy (natija obyekti oxiri) va `CHANGELOG.md` boshi — ehtimoliy ziddiyat nuqtalari.
+**P18 (M9) bilan birlashtirish:** P20 P18 dan oldin, `8155257` ustida bajarildi. P18 `ENGINE_VERSION` ni oshirsa — ikkalasidan keyingi versiya qayta kelishiladi (hozir 2.11.0 — P20); `evaluate.js` da `mcm` qo'shilgan joy (natija obyekti oxiri) va `CHANGELOG.md` boshi — ehtimoliy ziddiyat nuqtalari.
 
 ### R-32. Yagona "Yangi hisob" oqimi: qarorlar va qoldiq (O) — P22-1 (2026-11-21, hisob o'zgarmagan)
 
@@ -601,7 +602,7 @@ Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)
 
 **P22-9 (2026-12-03, ENGINE 2.15.0 — hisob o'zgarmagan): "Tushuntirish" bosma hisobotga ixtiyoriy ilova — talqinlar va qoldiq**
 
-- **Asos:** P22-6a (#51) va P22-6b (#52) birlashtirilgan `claude/create-uncertainty-platform-y5EVM` (49c93da) ustida.
+- **Asos:** P22-6a (#51) va P22-6b (#52) birlashtirilgan `claude/create-uncertainty-platform-y5EVM` (b083b7c) ustida.
 - **Egasi qarori (2026-12-01) bajarildi:** standart o'chiq; belgi `sessionStorage` `uc_report_doc_v1.explainAnnex`; "avtomatik izoh — natijaga ta'sir qilmaydi" belgisi; `uc-calc/1`, `jcsHash`, QR, `draftReasons` o'zgarmaydi; ko'p nuqtada faqat joriy nuqta; AI matni yo'q.
 - **Talqin 1 — rejimlar (egasi qabul qildi 2026-12-03; qo'shimcha: ko'p chiqishli natijada korrelyatsiya yoritilmasligi haqida info band `outputs_correlation_scope`):** topshiriqda "ko'p chiqishli / oshkormas modelda tushuntirish bo'lmasa — belgi disabled" deyilgan. Ekranda "Tushuntirish" ko'p chiqishli (`MULTIVARIATE`) va oshkormas model natijasida HAM bor (`src/ui/explain/model.js::BY_MODE`), shuning uchun ilova u yerda ham qo'shiladi; belgi faqat tushuntirish yo'q holatda `disabled` (ko'p nuqtali vektor natijada joriy nuqta tanlanmagan; natija yo'q). Boshqacha qaror bo'lsa — `src/js/report.js::explainAnnexSupported` bitta joy.
 - **Talqin 2 — joylashuv:** ilova imzo blokidan KEYIN (budget shaklida imzo yo'q — asosiy mazmundan keyin), ramka jadvali `<tbody>` ichida, shuning uchun pastki qism ilova sahifalarida ham takrorlanadi.
@@ -631,11 +632,11 @@ Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)
 
 **Chetlanishlar (topshiriqdan) — 2026-12-03 qarorlari bilan yopilgan (yuqorida); tarix uchun:**
 
-1. **Branch.** Topshiriqda `feat/p22-6a-terms`; ish sessiya branch'ida (`claude/funny-hypatia-krv3p5`, asos — `claude/create-uncertainty-platform-y5EVM` ning P22-5 dan keyingi holati `9bddb64`) bajarildi — sessiya faqat shu branch'ga yoza oladi.
+1. **Branch.** Topshiriqda `feat/p22-6a-terms`; ish sessiya branch'ida (`claude/funny-hypatia-krv3p5`, asos — `claude/create-uncertainty-platform-y5EVM` ning P22-5 dan keyingi holati `b16c194`) bajarildi — sessiya faqat shu branch'ga yoza oladi.
 2. **CSV eksporti allaqachon til bo'yicha.** Topshiriqda "eksport fayllarida doim nuqta" deyilgan, lekin mavjud `src/io/csv.js::csvDialect` uz / ru da `;` ajratuvchi va **o'nlik vergul** beradi (P05b dan). Bu bosqichda eksportga tegilmadi (talab — "o'zgarmaydi"); `decimalSep` sozlamasi CSV ga ta'sir qilmaydi. **Qaror (2026-12-03):** hozirgidek — til bo'yicha, sozlamaga bog'lanmaydi.
 3. **Mingliklar.** "Mingliklar ajratgichi qilinmaydi" — lekin Monte-Karlo sinovlari soni M avval `toLocaleString()` bilan (`1,000,000`) chiqar edi; vergul rejimida bu o'nlik vergul bilan aralashadi, shuning uchun **faqat vergul rejimida** M tor bo'sh joy bilan yoziladi (`1 000 000`; `localizeCount`). Nuqta rejimida — avvalgidek. Boshqa sonlarga mingliklar ajratgichi qo'shilmagan.
 4. **"O'zgartirilgan" sana.** Hisob holatida bunday maydon yo'q (faqat `calcMeta.createdAt`). Saqlash formatiga yangi maydon qo'shilmadi: dastlab "O'zgartirilgan (shu seansda)" qatori bor edi — **qaror (2026-12-03): olib tashlandi**; doimiy sana — alohida vazifa.
-5. **Tayanch barmoq izi.** "Nuqta rejimida bayt darajasida bir xil" testi lug'at matniga bog'liq bo'lmasligi uchun "kalit-aks" muhitida hisoblanadi (`t(kalit) = kalit + o'rinbosarlar`): atama tahriri tayanchni buzmaydi, lekin qolipga qo'yiladigan har bir son HTML da qoladi. Tayanch asos commit `9bddb64` da yaratilgan. `src/report/` markup'i ataylab o'zgarsa — `node tests/tools/report-snapshot.js --write` (o'nlik ajratgich kodi o'zgargan commit'da emas).
+5. **Tayanch barmoq izi.** "Nuqta rejimida bayt darajasida bir xil" testi lug'at matniga bog'liq bo'lmasligi uchun "kalit-aks" muhitida hisoblanadi (`t(kalit) = kalit + o'rinbosarlar`): atama tahriri tayanchni buzmaydi, lekin qolipga qo'yiladigan har bir son HTML da qoladi. Tayanch asos commit `b16c194` da yaratilgan. `src/report/` markup'i ataylab o'zgarsa — `node tests/tools/report-snapshot.js --write` (o'nlik ajratgich kodi o'zgargan commit'da emas).
 6. **`tpl_local_copy`** ("brauzerdagi nusxa") o'zgartirilmadi — matnda "lokal" so'zi allaqachon yo'q edi.
 
 **Loyiha qarorlari (tasdiq so'raladi):**
@@ -712,7 +713,7 @@ Qoldiq: "Qo'llanma" bandi sayt build qadamisiz chiqqanda yashirin (Pages manbasi
 
 **Egasi qarorlari (2026-11-20):**
 
-- **(0) P14 birlashtirildi (`88e271e`)** — `feat/p16-ui2` shu commit ustiga rebase qilindi; `ai.html` va AI oynasi yangi tokenlar / qobiqqa o'tkazildi (`ai.html` CSP si o'zgarmagan — faqat Google Fonts manbalari olib tashlandi); AI sahifasi skrinshot testida.
+- **(0) P14 birlashtirildi (`796bfed`)** — `feat/p16-ui2` shu commit ustiga rebase qilindi; `ai.html` va AI oynasi yangi tokenlar / qobiqqa o'tkazildi (`ai.html` CSP si o'zgarmagan — faqat Google Fonts manbalari olib tashlandi); AI sahifasi skrinshot testida.
 - **(#1) MCM gistogrammasi — RUXSAT, lekin P16 da emas:** alohida PR **P16b** (P16 dan keyin): `opts.histogram` (opt-in), sonli natija bit darajasida o'zgarmaydi (snapshot 91 / 91), `ENGINE_VERSION` 2.11.0 (minor), `// Ref: JCGM 101:2008 §7.5`.
   - **YOPILDI (P16b, 2026-12-07, ENGINE 2.17.0):** `opts.histogram` → `result.histogram` (`src/engine/montecarlo.js::histogramOf`, `HISTOGRAM` — 100 katak, 0,05 %–99,95 % kvantillar; ko'rsatish parametri — egasi qarori 2026-12-01, egasi qarorisiz o'zgartirilmaydi); namunalar qaytarilmaydi; `cases-snapshot --compare` 91 / 91 (`--ignore` siz); tasmada (`ribbon.js::ribbonHistogram`) va Vizual laboratoriyada chiziladi; `uc-calc/1` ga kirmaydi. **Qoldiq:** ko'p o'lchovli MCM gistogrammasi (rejada); tasma bosma hisobotda yo'q — gistogramma ham faqat ekranda; Firefox / WebKit — faqat CI da tekshirilgan (mahalliy muhitda Chromium).
 - **(#2) Kragten — HA, alohida bosqich P21 (avval P17; egasi qarori 2026-11-21):** QUAM:2012 Appendix E.2; kutilgan qiymatlar FAQAT QUAM ishlangan misolidan (sahifa havolasi bilan); LPU o'rnini bosmaydi — solishtirish ko'rinishi, farq hisobotda yoziladi; minor versiya. **Bajarildi — P21 (2026-12-07, ENGINE 2.16.0):** `src/engine/kragten.js` (kirish darajasida, musbat tomonga, E.2.7 korrelyatsiya hadi); Natija → Byudjet → "Kragten" ko'rinishi; hisobotda byudjet asosnomasi (jadval) va sertifikat ilovasi (bitta qator); fixture'lar `tests/fixtures/quam2012/` (Table A1.3, A2.3, A3.3 — verified; D-25); `evaluate()` natijalari bit darajasida o'zgarmagan (91 / 91); Kragten natijasi hisob hujjati / xesh / QR ga kirmaydi. **Qoldiq:** simmetrik va manba darajasidagi variant, ko'p chiqishli / oshkormas model — qilinmaydi (egasi qarorisiz); Safari va real telefonda qo'lda ko'rilmagan.

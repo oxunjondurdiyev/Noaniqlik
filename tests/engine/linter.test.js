@@ -57,7 +57,8 @@ test('manbasi repoda yo\'q qoidada ref ichida "(unverified)" bor; repodagi hujja
   // P05b: ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoga qo'shildi — ularga havolalar endi belgisiz
   // P07: JCGM 102:2011 repoga qo'shildi (PR #18) — unga havolalar endi belgisiz
   // P30: JCGM GUM-6:2020 — qaydnoma docs/references/JCGM_GUM-6_2020-NOTES.md (BIPM shartlari — PDF repoga qo'yilmaydi)
-  const missing = /COOMET|ISO 5725|ISO 14253/;
+  // 2026-12-09: COOMET R/GM/32:2017 — qaydnoma docs/references/COOMET_R_GM_32_2017-NOTES.md (PDF repoga qo'yilmaydi)
+  const missing = /ISO 5725|ISO 14253/;
   for (const [code, c] of Object.entries(E.FINDING_CODES)) {
     if (c.rule === 'W2') continue;   // P08–P10 modullarining o'z ref matnlari (o'zgarmagan)
     for (const part of c.ref.split(';')) {
@@ -65,8 +66,8 @@ test('manbasi repoda yo\'q qoidada ref ichida "(unverified)" bor; repodagi hujja
     }
   }
   // unverified bayrog'i: manbaning hech biri repoda bo'lmagan qoidalar
-  for (const code of ['grubbs_outlier', 'coomet_small']) assert.equal(E.FINDING_CODES[code].unverified, true, code);
-  for (const code of ['below_cmc', 'model_kind_unknown']) assert.equal(E.FINDING_CODES[code].unverified, false, code);   // P05b: manba qo'shildi
+  for (const code of ['grubbs_outlier']) assert.equal(E.FINDING_CODES[code].unverified, true, code);
+  for (const code of ['below_cmc', 'model_kind_unknown', 'coomet_small']) assert.equal(E.FINDING_CODES[code].unverified, false, code);   // P05b: manba qo'shildi
   // ISO/IEC 17025 (pullik, repoda yo'q) faqat ILAC G8 dagi iqtibos orqali keltiriladi
   for (const [code, c] of Object.entries(E.FINDING_CODES)) if (c.rule !== 'W2' && /ISO\/IEC 17025/.test(c.ref)) assert.match(c.ref, /ILAC G8:09\/2019 §2\.\d/, code);
   assert.equal(E.FINDING_CODES.x1_mpe_in_budget.unverified, false);

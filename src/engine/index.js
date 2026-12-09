@@ -23,7 +23,7 @@ export { matMul, transpose, sandwich, choleskyLower, solveLower, symEigen, corre
 export { wichmannHill, xorshift32, createRng, whState } from './mc/rng.js';
 export { MC_DISTRIBUTIONS, cholesky } from './mc/distributions.js';
 export { normalize, toModel, FORMATS } from './spec.js';
-export { typeA, typeAx, correlation } from './typeA.js';
+export { typeA, typeAx, correlation, COOMET_MAX_N } from './typeA.js';
 export { typeB, getDivisor, getDivisorLabel, DIVISORS, DIST_PARAMS, distParamError, valueOrExpr } from './typeB.js';
 export { coverage, coverageFactor, NU_RULES, DEFAULT_NU_RULE } from './coverage.js';
 export { conformity, pendingConformity, multiPointCoverage, MODEL_KINDS } from './conformity.js';

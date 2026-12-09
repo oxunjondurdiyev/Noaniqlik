@@ -1,5 +1,5 @@
 /* P06 — eski generator (xorshift32, ENGINE ≤ 2.5.0) bilan natijani bit darajasida takrorlash (audit izi).
-   Kutilgan qiymatlar — ENGINE 2.5.0 (commit c1cccce) monteCarlo() chiqishi, P06 dan OLDIN yozib olingan:
+   Kutilgan qiymatlar — ENGINE 2.5.0 (commit 32c4262) monteCarlo() chiqishi, P06 dan OLDIN yozib olingan:
    tests/engine/fixtures/mc-legacy-2.5.0.json. Bu manba qiymati emas — regressiya (o'z-o'ziga moslik). */
 'use strict';
 const { test } = require('node:test');

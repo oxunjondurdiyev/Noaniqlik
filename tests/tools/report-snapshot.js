@@ -2,7 +2,7 @@
 /* TESTS/TOOLS/REPORT-SNAPSHOT.JS — hisobot HTML'ining barmoq izi (P22-6a, o'nlik ajratgich).
    Maqsad: `decimalSep: 'point'` (env.decimalSep = '.') da hisobot bo'limlari HTML'i P22-6a dan OLDINGI holat bilan
    BAYT darajasida bir xil ekanini isbotlash. Tayanch fayl — tests/report/point-mode.sha256.json — o'nlik ajratgich kodi
-   yozilishidan OLDIN (asos commit 9bddb64) shu skript bilan yaratilgan.
+   yozilishidan OLDIN (asos commit b16c194) shu skript bilan yaratilgan.
      node tests/tools/report-snapshot.js --write     # tayanchni qayta yozish
      node tests/tools/report-snapshot.js --check     # solishtirish (npm test ham tekshiradi: tests/report/number-format.test.js)
    Qayta yozish FAQAT src/report/ markup'i ATAYLAB o'zgarganda (engine-hash --write bilan birga; CHANGELOG da "faqat

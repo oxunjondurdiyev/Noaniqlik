@@ -35,7 +35,7 @@ export function pendingConformity(U, mpe, pending) {
 
 /**
  * Ko'p nuqtali sertifikat: bir xil k (eng kattasi) barcha nuqtalarga.
- * Ref: COOMET R/GM/32:2017 §5.7.3 (docs/references da yo'q — tekshirilmagan).
+ * Ref: COOMET R/GM/32:2017 §5.7.3 (barcha nuqtalarda bir xil k; "eng katta k" — loyiha talqini).
  * @param {{k:number, uc:number, y:number, deviation?:number, conf?:{mpe:number, pending?:string}}[]} results
  * @param {boolean} uniformK
  * @returns {{k:number, U:number, conf:object|null, decision:object|null|undefined}[]}

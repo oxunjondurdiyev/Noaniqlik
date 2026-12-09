@@ -250,6 +250,11 @@ test('normativ havolalar hisobot tiliga qarab: tekshirilmagan ekvivalent (GOST) 
   const d = NR.normativeRefs('ru', { form: 'conformity', mode: 'GUM' });
   assert.ok(d.includes('JCGM 106:2012 (ISO/IEC Guide 98-4:2012)') && d.includes('ILAC G8:09/2019'));
   assert.ok(NR.normativeRefs('uz', { mode: 'GUM', monteCarlo: true }).includes('JCGM 101:2008'));
+  // JCGM 101:2008 = ГОСТ 34100.3.1-2017 (IDT; Предисловие, 5-band — docs/references/GOST_34100-NOTES.md) — faqat rus tilida
+  assert.ok(NR.normativeRefs('ru', { mode: 'GUM', monteCarlo: true }).includes('JCGM 101:2008 (ГОСТ 34100.3.1-2017)'));
+  for (const l of ['uz', 'en']) assert.ok(!NR.normativeRefs(l, { mode: 'GUM', monteCarlo: true }).join(' ').includes('ГОСТ'), l);
+  // GUM (JCGM 100) uchun GOST ekvivalenti hali YO'Q (ГОСТ 34100.3-2017 nusxasi kutilmoqda — R-22, KL-008)
+  assert.ok(NR.normativeRefs('ru', { mode: 'GUM', monteCarlo: true }).includes('JCGM 100:2008 (GUM)'));
   assert.deepEqual(NR.normativeRefs('en', { mode: 'TOP_DOWN', form: 'test_report' }), ['ISO/IEC 17025:2017', 'Nordtest TR 537 ed. 4', 'EURACHEM/CITAC QUAM:2012']);
   assert.ok(NR.normativeRefs('en', { mode: 'SAMPLING' }).includes('EURACHEM/CITAC UfS:2019'));
   assert.ok(NR.normativeRefs('en', { mode: 'QUALITATIVE' }).includes('EURACHEM/CITAC AQA:2021'));

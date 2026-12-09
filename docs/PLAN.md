@@ -222,7 +222,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 
 ## P16 — Interfeys 2.0
 
-> **Holat: bajarildi (2026-11-20, `feat/p16-ui2`, ENGINE_VERSION 2.10.0 — o'zgarmagan).** P14 dan keyin (P14 birlashtirilgan `88e271e` ustiga). Dizayn tizimi (`src/css/tokens.css`), o'z-o'zidan joylangan shriftlar (Google Fonts yo'q), moslashuvchan qobiq (chap menyu / tor ustun / pastki navigatsiya, stepper, Ctrl+K), Natijalar ekrani va noaniqlik tasmasi, B tur varag'i, Laboratoriya ko'rinishi, "Hisobot" yorlig'i va bosma CSS, Vizual laboratoriya, kirish imkoniyati va skrinshot testlari. **Hisob o'zgarmagan** (91 misol bit darajasida bir xil). Chetga chiqishlar va ochiq qarorlar — `docs/RISKS.md` R-29.
+> **Holat: bajarildi (2026-11-20, `feat/p16-ui2`, ENGINE_VERSION 2.10.0 — o'zgarmagan).** P14 dan keyin (P14 birlashtirilgan `796bfed` ustiga). Dizayn tizimi (`src/css/tokens.css`), o'z-o'zidan joylangan shriftlar (Google Fonts yo'q), moslashuvchan qobiq (chap menyu / tor ustun / pastki navigatsiya, stepper, Ctrl+K), Natijalar ekrani va noaniqlik tasmasi, B tur varag'i, Laboratoriya ko'rinishi, "Hisobot" yorlig'i va bosma CSS, Vizual laboratoriya, kirish imkoniyati va skrinshot testlari. **Hisob o'zgarmagan** (91 misol bit darajasida bir xil). Chetga chiqishlar va ochiq qarorlar — `docs/RISKS.md` R-29.
 
 ### P16 dan keyingi ishlar (egasi qarorlari 2026-11-20, `docs/RISKS.md` R-29)
 
@@ -294,7 +294,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 
 ## P20 — Audit (21.11.2026) bo'yicha P0 tuzatishlar
 
-> **Holat: bajarildi (2026-11-21, ENGINE_VERSION 2.11.0 — sonli natijalar o'zgarmagan; 91 snapshot bit darajasida bir xil, yangi `mcm` maydonidan tashqari).** Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)" (egasining hujjati) va egasi qarorlari (2026-11-21). Topshiriqda "P18 (M9) tugagandan keyin" deyilgan — P18 repoda yo'qligi sababli P20 P16 (`e460e89`) ustida bajarildi; P18 birlashtirilganda `src/engine/evaluate.js`, `CHANGELOG.md` va `ENGINE_VERSION` da ziddiyat bo'lishi mumkin (R-30).
+> **Holat: bajarildi (2026-11-21, ENGINE_VERSION 2.11.0 — sonli natijalar o'zgarmagan; 91 snapshot bit darajasida bir xil, yangi `mcm` maydonidan tashqari).** Manba: "UncertaintyCalc — to'liq audit va yakuniy ishlar ro'yxati (21.11.2026)" (egasining hujjati) va egasi qarorlari (2026-11-21). Topshiriqda "P18 (M9) tugagandan keyin" deyilgan — P18 repoda yo'qligi sababli P20 P16 (`8155257`) ustida bajarildi; P18 birlashtirilganda `src/engine/evaluate.js`, `CHANGELOG.md` va `ENGINE_VERSION` da ziddiyat bo'lishi mumkin (R-30).
 
 - **MET-01 — LPU → MCM avtomatik qaror qoidasi:** `src/engine/mcm-decision.js` → `result.mcm = { required, reasons }` ((a) nochiziqlilik / c_i = 0; (b) normal bo'lmagan manba \|c_i\|u(x_i)/u_c > 0,50; (c) asimmetrik taqsimot / fizik chegara; (d) ν_eff < 6 — chegaralar loyiha qarori); avtomatik MCM (Web Worker, adaptiv, n_dig = 2), holat satri, hisobotda sabablar va §8 natijasi; linter M5 `mcm_required`; `autoMcm` sozlamasi.
 - **VAL-02 — "QORALAMA" suv belgisi:** majburiy rekvizit bo'sh yoki talab qilingan MCM bajarilmagan → har sahifada suv belgisi va sababi; aks holda "Yakuniy".
@@ -396,7 +396,7 @@ P02 ── P01 ── P03 ─┬─ P04 ─┬─ P08 ── P09 ── P10 ─�
 
 ## P18 — M9 (ISO/TS 20914:2019): validatsiya va kengaytirish
 
-> **Holat: bajarildi (2026-11-23, ENGINE_VERSION 2.12.0).** Asos — `24ae1c9` (P20). `uc-medical/1` dan boshqa rejimlar natijalari bit darajasida o'zgarmagan (91 / 91 snapshot). PR ochilgan, egasi ko'rib chiqadi (merge qilinmagan).
+> **Holat: bajarildi (2026-11-23, ENGINE_VERSION 2.12.0).** Asos — `4a4416f` (P20). `uc-medical/1` dan boshqa rejimlar natijalari bit darajasida o'zgarmagan (91 / 91 snapshot). PR ochilgan, egasi ko'rib chiqadi (merge qilinmagan).
 
 - **Dvigatel** (`src/engine/medical/index.js`): daraja qo'llanish oralig'i (A.2.3), aniqlik turi (§6.3), lotlar bo'yicha pooled u_Rw (A.8), bir xil tizimlar (A.4), davrlar (A.7), u_bias CRM dan va ahamiyatlilik testi (C.5), log₁₀ shkala (A.10), ruxsat etilgan noaniqlik (§5.2), sanoq (§6.10); `medical_unverified` / `unverified: true` olib tashlandi.
 - **Etalon testlar:** `tests/fixtures/iso20914/G1…G11.json` (egasi bergan qiymatlar; band havolasi bilan) → `tests/engine/medical.iso20914.test.js`; analitik — `tests/engine/medical.test.js`; shakl va hisobot — `tests/ui/special.test.js`.

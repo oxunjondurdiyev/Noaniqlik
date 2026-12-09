@@ -561,6 +561,31 @@
   "evidence": "jsdom: uchinchi segment, o'chiq holat (sabab title da va matnda), joriy nuqta, vergul rejimi; `uc-calc/1` matni va xeshi ko'rinish ochiq / yopiq — bir xil; hisobot: byudjet asosnomasi — jadval, sertifikat ilovasi — bitta qator, qolgan shakllar bayt darajasida avvalgidek (`point-mode.sha256.json`); `test:screens --only=kragten` (CSP kuzatuvchisi bilan)",
   "codeNote": "`report/sections.js::kragtenView / kragtenPrint`, `report/forms.js::gumBody`, `js/report.js::kragtenOf`"
  },
+ "REQ-GUM-026": {
+  "code": [
+   "src/engine/typeA.js::typeAx"
+  ],
+  "tests": [
+   "tests/engine/coomet.test.js",
+   "tests/engine/montecarlo.test.js"
+  ],
+  "status": "verified",
+  "evidence": "formula §5.3.3 (4) bilan aynan mos (qaydnoma); manbada sonli misol yo'q — `tests/engine/coomet.test.js` mustaqil qo'lda hisob (n = 5 → u_A = 0,1; n = 4; n = 3 → `coomet_small`)",
+  "note": "ν = ∞ — loyiha talqini (COOMET ν bermaydi; §5.6.5: (4) bilan k = 2). §5.3.3 usulni m < 10 uchun tavsiya qiladi — m ≥ 10 da ogohlantirish yo'q (egasi qarori kutiladi)"
+ },
+ "REQ-GUM-027": {
+  "code": [
+   "src/engine/conformity.js::multiPointCoverage"
+  ],
+  "tests": [
+   "tests/engine/coomet.test.js",
+   "tests/engine/api.test.js",
+   "case:excel-gas-p3"
+  ],
+  "status": "verified",
+  "evidence": "§5.7.3 — barcha nuqtalarda bir xil k (qaydnoma); `excel-gas-p3` (yagona k = 2,52, DISCREPANCIES T4)",
+  "note": "qaysi k (eng kattasi) — manbada yo'q, loyiha talqini"
+ },
  "REQ-RND-001": {
   "code": [
    "src/report/rounding.js::roundResult"
@@ -1001,7 +1026,7 @@
    "tests/run-cases.test.js"
   ],
   "status": "verified",
-  "evidence": "61 misolning natija JSON'i 2.5.0 (`c1cccce`) bilan bayt darajasida bir xil; 9 Excel nuqtasi",
+  "evidence": "61 misolning natija JSON'i 2.5.0 (`32c4262`) bilan bayt darajasida bir xil; 9 Excel nuqtasi",
   "note": "Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001).",
   "codeNote": "`evaluate`"
  },
@@ -1453,7 +1478,7 @@
    "tests/run-cases.test.js"
   ],
   "status": "verified",
-  "evidence": "83 + 26 natija asosiy branch (`97e7586`, 2.8.0) bilan bit darajasida bir xil (nazorat skripti)",
+  "evidence": "83 + 26 natija asosiy branch (`2efc2c1`, 2.8.0) bilan bit darajasida bir xil (nazorat skripti)",
   "note": "Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001).",
   "codeNote": "`evaluate`, `monteCarlo`"
  },
@@ -2906,7 +2931,7 @@
   ],
   "status": "verified",
   "evidence": "`forms.test.js`",
-  "note": "(GOST 34100.3 — qo'shilmagan, R-22)",
+  "note": "(GOST 34100.3 — qo'shilmagan, R-22; ГОСТ 34100.3.1-2017 ≡ JCGM 101 — IDT, faqat ru)",
   "codeNote": "`normative.js`"
  },
  "REQ-RIO-011": {
@@ -4250,7 +4275,7 @@
   "code": [],
   "tests": [],
   "status": "unverified",
-  "note": "JCGM GUM-6:2020 — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30; BIPM shartlari — PDF repoga qo'yilmaydi); COOMET R/GM/32 — hamon yo'q (unverified)."
+  "note": "JCGM GUM-6:2020 — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30; BIPM shartlari — PDF repoga qo'yilmaydi); COOMET R/GM/32:2017 — qaydnoma `docs/references/COOMET_R_GM_32_2017-NOTES.md` (2026-12-09; REQ-GUM-026, REQ-GUM-027)."
  },
  "REQ-SRC-017": {
   "code": [],
@@ -5404,7 +5429,7 @@
    "tests/storage/storage.test.js"
   ],
   "status": "verified",
-  "note": "nuqta rejimi: 95 ko'rinish barmoq izi asos commit (9bddb64) bilan aynan; vergul rejimi: son kataklarida nuqta yo'q, vergulli ro'yxat yo'q (uz, ru, en); 9 etalon nuqta va 10-test ajratgichni nuqtaga keltirib solishtiriladi; test:screens — uz (vergul) va en (nuqta) natija kartasi va hisobot"
+  "note": "nuqta rejimi: 95 ko'rinish barmoq izi asos commit (b16c194) bilan aynan; vergul rejimi: son kataklarida nuqta yo'q, vergulli ro'yxat yo'q (uz, ru, en); 9 etalon nuqta va 10-test ajratgichni nuqtaga keltirib solishtiriladi; test:screens — uz (vergul) va en (nuqta) natija kartasi va hisobot"
  },
  "REQ-UXF-021": {
   "code": [

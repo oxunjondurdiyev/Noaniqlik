@@ -136,7 +136,7 @@ const { ribbonHistogram } = require('../../src/report/ribbon.js');
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const presetOf = id => require(`../cases/excel/${id}.json`).modelSpec;
 
-test('P16b: gistogrammasiz natijada tasma SVG si bayt darajasida avvalgidek (asos: 7ae54dd — P16b dan oldingi ribbon.js)', () => {
+test('P16b: gistogrammasiz natijada tasma SVG si bayt darajasida avvalgidek (asos: 1df0d26 — P16b dan oldingi ribbon.js)', () => {
   // Barmoq izlari P16b o'zgarishidan OLDINGI ribbon.js dan olingan (o'sha kirishlar) — "o'tsin" deb yangilanmaydi
   const BASE = [
     [{ y: 1, uc: 0.05, U: 0.0999 }, 'f11f9928596b44871f0ead9a24633f228f6e4b6f27bd493deff420be53d3290e'],

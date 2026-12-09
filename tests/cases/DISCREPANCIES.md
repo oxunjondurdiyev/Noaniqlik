@@ -101,7 +101,7 @@ Eng qisqa interval (ma'lumot uchun): M = 2·10⁷ da [−0,011 21; 0,046 70]; M 
 | T1 | Zichlik Excel | Raqamlar Excel bilan mos (0,998 209 8; 0,000 628 65; 996,01; 2,0025; 0,001 258 9). | `excel-density` (Excel kataklaridan) |
 | T2 | KEDR-07, 1-nuqta | Mos (u_c = 0,003 089 8; U = 0,006 179 6 → 0,0062). | `excel-gas-p1` |
 | T3 | KEDR-07, 2-nuqta + MC | Mos (ν 6,9307; k 2,5165; U 0,020 781; MC [−0,0111; 0,0469]). | `excel-gas-p2`, `excel-gas-p2-mc` |
-| T4 | KEDR-07, 3-nuqta | Mos. "COOMET §5.7.3 yagona k = 2,52 (U = 0,031)" — COOMET R/GM/32 `docs/references/` da yo'q → **tekshirilmagan**. | `excel-gas-p3` |
+| T4 | KEDR-07, 3-nuqta | Mos. "COOMET §5.7.3 yagona k = 2,52 (U = 0,031)" — COOMET R/GM/32:2017 §5.7.3 bilan solishtirildi (2026-12-09, qaydnoma `docs/references/COOMET_R_GM_32_2017-NOTES.md`): barcha nuqtalarda bir xil k — **mos**; qaysi k (eng kattasi) — manbada yo'q, loyiha talqini (Excel bilan mos). | `excel-gas-p3` |
 | T5 | MS-MK-3, 5 nuqta | Mos (ν_eff 2,01·10⁹ / 1438,58 / 5279,34 / 1,52·10⁹ / 3416,37; muvofiqlik `Nuqta_4!D50`, `Nuqta_5!D50` = "NOANIQ ZONA"). | `excel-term-p1…p5` |
 | T6 | GUM H.1 + JCGM 101 §9.5 + "NPL MS1" | Gemini y, ν, k, U ni "manbada yo'q" deydi — **noto'g'ri**: GUM H.1.5–H.1.6 (l = 50,000 838 mm, ν_eff = 16,7, k₉₉ = 2,92, U₉₉ = 93 nm) va JCGM 101 Table 11 (GUF 838/32/[745, 931]; MCM 838/36/[745, 932]) bularni beradi. "NPL MS1" hisoboti repoda yo'q. | `jcgm100-h1`, `jcgm101-9-5-guf`, `jcgm101-9-5-mcm` (**verified**, P06) |
 | T7 | JCGM 101 §9.3 + "NPL MS1" | Kirishlar mos; natijalarni "manbada yo'q" deydi — **noto'g'ri**: Table 6 (GUF1 1,2340/0,0539/[1,1285; 1,3395]; MCM 1,2341/0,0754/[1,0834; 1,3825]). | `jcgm101-9-3-guf1`, `jcgm101-9-3-mcm` |
@@ -157,7 +157,7 @@ Eng qisqa interval (ma'lumot uchun): M = 2·10⁷ da [−0,011 21; 0,046 70]; M 
 
 Manba: egasi 2026-11-26 da Standartlar institutidan olgan rasmiy nusxalar. **Standart matni, PDF yoki skan repoda yo'q va joylanmaydi** (litsenziya — xizmat doirasida foydalanish); bu yerda faqat shifr, band / formula / jadval raqami va test uchun son qiymatlar. Band raqamlari va qiymatlarni egasi ko'chirgan (`transcribed: owner, 2026-11-26`).
 
-"Kodda (P23 gacha)" ustuni — audit paytidagi holat (`f1671a5`, ENGINE 2.12.0); fayl:qator o'sha holat bo'yicha.
+"Kodda (P23 gacha)" ustuni — audit paytidagi holat (`5dc1fb7`, ENGINE 2.12.0); fayl:qator o'sha holat bo'yicha.
 
 | # | Tekshirilgan joy | Kodda (P23 gacha) | Standartda | Farq | Nima qilindi |
 |---|---|---|---|---|---|

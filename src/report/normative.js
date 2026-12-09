@@ -6,12 +6,14 @@
    • "ГОСТ 34100.3-2017 (ISO/IEC Guide 98-3:2008)" — JCGM 100:2008 bilan ekvivalentligi docs/references/ dagi
      hujjatlarning hech birida tasdiqlanmagan (GOST matni pullik, repoda yo'q) → rus tilida ham FAQAT JCGM havolasi.
      Egasi tasdiqlasa, EQUIVALENTS.ru ga qo'shiladi (docs/RISKS.md R-22).
+   • JCGM 101:2008 = ГОСТ 34100.3.1-2017 (ISO/IEC Guide 98-3/Suppl 1:2008, IDT) — GOST "Предисловие" 5-band bilan
+     tekshirilgan (egasi nusxasi 2026-12-09; qaydnoma docs/references/GOST_34100-NOTES.md) → faqat rus tilida.
 ═══════════════════════════════════════════════════════════════ */
 
 /** Tilga xos qo'shimcha belgilanishlar: { hujjat kaliti: "qavs ichidagi matn" }. Hozir — faqat tekshirilganlari. */
 export const EQUIVALENTS = Object.freeze({
   uz: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012' }),
-  ru: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012' }),
+  ru: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012', jcgm101: 'ГОСТ 34100.3.1-2017' }),
   en: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012' }),
 });
 

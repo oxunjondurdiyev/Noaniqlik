@@ -1,6 +1,6 @@
 # UncertaintyCalc — joriy arxitektura (P00 audit)
 
-> Holat: `d60d2c3` commit (2026-11-11). Bu hujjat **mavjud** kodni tasvirlaydi, maqsadli arxitektura emas.
+> Holat: `4296f9c` commit (2026-11-11). Bu hujjat **mavjud** kodni tasvirlaydi, maqsadli arxitektura emas.
 > Maqsadli arxitektura va bosqichlar: [PLAN.md](PLAN.md). Xavflar: [RISKS.md](RISKS.md).
 > Qator raqamlari shu commit bo'yicha; kod o'zgarsa yangilansin.
 
@@ -15,7 +15,7 @@
 > | `src/report/forms.js` | `formForLabType`, `resolveForm` — laboratoriya turi → standart hisobot shakli (`formChosen` migratsiyasi) |
 > | `src/ui/shell/model.js::calcInfoRows`, `src/ui/shell/app.js` | "Hisob haqida" oynasi (`#btn-calc-info` → `#calc-info`); `#crumb-calc` olib tashlangan |
 > | `src/ui/tpl/app.js::applyLab`, `src/ui/tpl/filter.js::filtersForLabType` | laboratoriya sozlamalari: `labType`, `decimalSep` (faqat interfeys) |
-> | `tests/tools/report-snapshot.js`, `tests/report/point-mode.sha256.json` | nuqta rejimida hisobot HTML'i barmoq izi (asos commit `9bddb64`) |
+> | `tests/tools/report-snapshot.js`, `tests/report/point-mode.sha256.json` | nuqta rejimida hisobot HTML'i barmoq izi (asos commit `b16c194`) |
 
 > **Yangilanish — P16 (2026-11-20, `feat/p16-ui2`).** Interfeys 2.0 — UI qatlami (hisoblash dvigateli o'zgarmagan):
 >

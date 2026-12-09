@@ -5,7 +5,7 @@
 > Rejimlar: `GUM`, `REGRESSION`, `TOP_DOWN`, `SAMPLING`, `QUALITATIVE`, `MICRO`, `MEDICAL`; **`MC`** (P06, 2.6.0) — `monteCarlo()` natijasi uchun (§2.2a).
 > Matnlar (nima topildi / nima uchun / qanday tuzatish) — `src/js/i18n-linter.js`, uch tilda: `w_<kod>`, `why_<kod>`, `fix_<kod>`.
 
-**Manba belgisi.** `ref` da hujjat nomi va bandi yoziladi. `docs/references/` da **yo'q** hujjatga havola `(unverified)` bilan belgilanadi (COOMET R/GM/32, ISO/IEC 17025, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, jadval bilan solishtiruv kutilmoqda). ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoda bor; JCGM GUM-6:2020 — qaydnoma (`docs/references/JCGM_GUM-6_2020-NOTES.md`, P30) — ularga havolalar P05b da PDF bilan solishtirilgan. Hech bir manbasi repoda bo'lmagan qoida/kod — `unverified: true` (jadvalda ❔).
+**Manba belgisi.** `ref` da hujjat nomi va bandi yoziladi. `docs/references/` da **yo'q** hujjatga havola `(unverified)` bilan belgilanadi (ISO/IEC 17025, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, jadval bilan solishtiruv kutilmoqda). ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoda bor; JCGM GUM-6:2020 — qaydnoma (`docs/references/JCGM_GUM-6_2020-NOTES.md`, P30); COOMET R/GM/32:2017 — qaydnoma (`docs/references/COOMET_R_GM_32_2017-NOTES.md`, 2026-12-09) — ularga havolalar P05b da PDF bilan solishtirilgan. Hech bir manbasi repoda bo'lmagan qoida/kod — `unverified: true` (jadvalda ❔).
 
 **Gemini hisoboti** (`docs/audit/gemini-audit-2026-11.md` §9) faqat g'oyalar manbai bo'ldi; har bir qoida quyidagi manba bandlari bilan mustaqil tekshirildi (matn `docs/references/` dagi PDF lardan).
 
@@ -25,7 +25,7 @@
 
 | Qoida | Kod | Daraja | Rejim | Ref | Nima tekshiriladi | Tuzatish |
 |---|---|---|---|---|---|---|
-| **X1** | `x1_mpe_in_budget` | error | GUM | JCGM 100:2008 3.4.5, F.2.4.2; ILAC P14:09/2020 §5.4; JCGM 106:2012 §7.6.5; COOMET R/GM/32:2017 §8.3.1 (unverified) | Kalibrlanayotgan asbobning ruxsat etilgan xatosi (MPE) byudjetda: (a) B tur manbaning yarim kengligi muvofiqlik uchun kiritilgan MPE bilan bir xil (son yoki ifoda); (b) kalibrlash konteksti (model turi "xato" yoki MPE kiritilgan) va manba nomi "MPE / ruxsat etilgan xato / допускаемая погрешность / permissible" ga o'xshaydi. Etalon / kalibrator nomli manba — istisno (F.2.4.2: o'lchash vositasining MPE si qonuniy manba) | Manbani byudjetdan chiqarish; MPE — faqat muvofiqlik maydonida |
+| **X1** | `x1_mpe_in_budget` | error | GUM | JCGM 100:2008 3.4.5, F.2.4.2; ILAC P14:09/2020 §5.4; JCGM 106:2012 §7.6.5; COOMET R/GM/32:2017 §8.3.1 | Kalibrlanayotgan asbobning ruxsat etilgan xatosi (MPE) byudjetda: (a) B tur manbaning yarim kengligi muvofiqlik uchun kiritilgan MPE bilan bir xil (son yoki ifoda); (b) kalibrlash konteksti (model turi "xato" yoki MPE kiritilgan) va manba nomi "MPE / ruxsat etilgan xato / допускаемая погрешность / permissible" ga o'xshaydi. Etalon / kalibrator nomli manba — istisno (F.2.4.2: o'lchash vositasining MPE si qonuniy manba) | Manbani byudjetdan chiqarish; MPE — faqat muvofiqlik maydonida |
 | **X2** | `x2_certificate_divisor` | warning | GUM | JCGM 100:2008 4.3.3, 4.3.4; EA-4/02 M:2022 §3.3.2 (a) | Sertifikat manbasi (nom yoki `kind: 'certificate'`) normal taqsimotda k = 1 yoki k ≈ √3 bilan | Sertifikatdagi U va k ni kiritish |
 | | `x2_certificate_rect` | info | GUM | JCGM 100:2008 4.3.3, 4.3.7 | Sertifikat manbasi to'g'ri burchakli taqsimotda (√3) | U (k) berilgan bo'lsa — normal + k |
 | **X3** | `x3_hysteresis_double` | warning | GUM | JCGM 100:2008 4.3.10, F.2.2.2 | Histerezis ikki marta: (i) ↑/↓ o'qishlar bor, A tur barcha o'qishlardan, histerezis qo'lda ham qo'shilgan; (ii) ↑/↓ rejimi (avtomatik h/2) + qo'lda histerezis | Qo'lda manbani olib tashlash yoki ↑/↓ rejimi |
@@ -145,7 +145,7 @@ Faqat "Regressiyadan olish…" orqali qo'shilgan manbalar uchun (`typeB[].regres
 
 | Qoida | Kodlar | Daraja | Rejim | Ref |
 |---|---|---|---|---|
-| **W1** | `c_nan` (**error**), `c_zero`, `c_mismatch`, `nonlinear`, `nu_lt1`, `dir_missing`, `sp_missing`, `coomet_small` ❔ (warning), `c_numeric` (info) | — | GUM | JCGM 100:2008 5.1.2 Note, 5.1.3, G.4.1, 4.2.4, 4.2.8, F.2.2.2; COOMET R/GM/32:2017 (unverified) |
+| **W1** | `c_nan` (**error**), `c_zero`, `c_mismatch`, `nonlinear`, `nu_lt1`, `dir_missing`, `sp_missing`, `coomet_small` (warning), `c_numeric`, `coomet_n_ge_10` (info) | — | GUM | JCGM 100:2008 5.1.2 Note, 5.1.3, G.4.1, 4.2.4, 4.2.8, F.2.2.2; COOMET R/GM/32:2017 §5.3.3, formula (4) |
 | **W2** | `regression_*`, `urange_*` (11); `topdown_*` (7); `sampling_*` (6); `qualitative_*` (4); `micro_*` (4); `medical_*` (10 — P18) | modul jadvalidagidek | REGRESSION, TOP_DOWN, SAMPLING, QUALITATIVE, MICRO, MEDICAL | modul jadvalidagi `ref` (o'zgarmagan): `REGRESSION_WARNINGS`, `TOPDOWN_WARNINGS`, … |
 
 `c_nan` — error: sezgirlik koeffitsiyenti hisoblanmasa, hissa byudjetdan tushib qoladi. To'liq ro'yxat — `FINDING_CODES` (`src/engine/linter/index.js`).
