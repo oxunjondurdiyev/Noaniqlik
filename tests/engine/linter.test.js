@@ -56,7 +56,8 @@ test('manbasi repoda yo\'q qoidada ref ichida "(unverified)" bor; repodagi hujja
   // docs/references/ da YO'Q hujjatlar (CLAUDE.md "Joriy holat"): ularga havola faqat "(unverified)" bilan
   // P05b: ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoga qo'shildi — ularga havolalar endi belgisiz
   // P07: JCGM 102:2011 repoga qo'shildi (PR #18) — unga havolalar endi belgisiz
-  const missing = /GUM-6|COOMET|ISO 5725|ISO 14253/;
+  // P30: JCGM GUM-6:2020 — qaydnoma docs/references/JCGM_GUM-6_2020-NOTES.md (BIPM shartlari — PDF repoga qo'yilmaydi)
+  const missing = /COOMET|ISO 5725|ISO 14253/;
   for (const [code, c] of Object.entries(E.FINDING_CODES)) {
     if (c.rule === 'W2') continue;   // P08–P10 modullarining o'z ref matnlari (o'zgarmagan)
     for (const part of c.ref.split(';')) {

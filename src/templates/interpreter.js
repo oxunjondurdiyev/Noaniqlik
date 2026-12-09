@@ -222,7 +222,7 @@ export function checkTemplate(tpl, schema, opts) {
       continue;
     }
     for (const s of modelInputs) if (!used.has(s)) errors.push(`variant ${vid || '-'}: input ${s} is not used in the formula`);
-    // O'lchamlik (birliklar berilgan bo'lsa). Ref: JCGM GUM-6:2020 §11 (tekshirilmagan)
+    // O'lchamlik (birliklar berilgan bo'lsa). Ref: JCGM GUM-6:2020 §5.5 (kattaliklar hisobi; algoritm — loyiha, manba misoli yo'q)
     const unitsBy = {};
     for (const s of used) {
       const def = inputs.find(i => i.symbol === s) || consts.find(c => c.symbol === s);
