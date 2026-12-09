@@ -218,7 +218,7 @@ Manba: EURACHEM/CITAC QUAM:2012, Example A2, Table A2.3 (bosma 49-bet, PDF 55). 
 - **Table A3.3 sahifasi:** topshiriqda "56 / 62-bet" deyilgan; jadvalning o'zi bosma **57**-betda (PDF **63**) — fixture'da manbadagi sahifa yozilgan (56-betda A3.5 matni boshlanadi). Qiymatlarga ta'siri yo'q.
 - **Egasiga savol yo'q** — ma'lumot uchun; agar C13…G13 ni ham majburiy qilish kerak bo'lsa (tolerans sababi bilan), egasi aytadi.
 
-### D-26 — ISO 11352:2025 Annex C.5 (Table C.8, kumush): u(R_w), u_c, U — manba oraliq qiymatlarni yaxlitlagan (P27c, 2026-12-09) — **egasiga savol**
+### D-26 — ISO 11352:2025 Annex C.5 (Table C.8, kumush): u(R_w), u_c, U — manba oraliq qiymatlarni yaxlitlagan (P27c, 2026-12-09) — **egasi qarori (2026-12-09): todo qoladi**
 
 Manba: ISO 11352:2025, C.5 (Table C.8). Fixture: `tests/fixtures/iso11352-2025/C.5.json` (sonlar egasi bergan litsenziyalangan nusxadan; matn repoda yo'q).
 
@@ -237,7 +237,7 @@ Manba: ISO 11352:2025, C.5 (Table C.8). Fixture: `tests/fixtures/iso11352-2025/C
 - **Egasi qarori (2026-12-09):** (a) — todo-test bo'lib qoladi (tavsiya qilingan variant).
 - **Avvalgi savol:** (a) D-26 qatorlari todo bo'lib qoladi (tavsiya — D-23 bilan bir xil yondashuv) yoki (b) bu qatorlar uchun tolerans manbaning oraliq yaxlitlashi bilan asoslanib kengaytiriladi (masalan u_c uchun ±0,05).
 
-### D-27 — ISO 19036:2019 §9.2 (aniqlash chegarasidagi natija): y_LOQ − U va 10^(y_LOQ + U) — manbadagi yaxlitlash va arifmetik siljish (P19, 2026-12-09) — **egasiga savol**
+### D-27 — ISO 19036:2019 §9.2 (aniqlash chegarasidagi natija): y_LOQ − U va 10^(y_LOQ + U) — manbadagi yaxlitlash va arifmetik siljish (P19, 2026-12-09) — **egasi qarori (2026-12-09): todo qoladi**
 
 Manba: ISO 19036:2019, §9.2 misoli (ΣC = 0, x_LOQ = 10 / 1,1). Fixture: `tests/fixtures/iso19036-2019/9.2.json` (sonlar egasi bergan litsenziyalangan nusxadan; matn repoda yo'q).
 

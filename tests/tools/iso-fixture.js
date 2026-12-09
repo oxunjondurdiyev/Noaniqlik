@@ -50,7 +50,7 @@ function register(test, fx, evaluate) {
     }
   });
   for (const x of fx.expected.filter(x => x.discrepancy)) {
-    test(`${fx.id} ${x.path} — ${x.discrepancy} (ma'lum farq, tests/cases/DISCREPANCIES.md)`, { todo: `${x.discrepancy} — egasi javobini kutadi` }, t => {
+    test(`${fx.id} ${x.path} — ${x.discrepancy} (ma'lum farq, tests/cases/DISCREPANCIES.md)`, { todo: `${x.discrepancy} — todo (egasi qarori 2026-12-09, DISCREPANCIES.md)` }, t => {
       const c = check(run(x.run || first), x);
       if (c.ok) t.diagnostic(`${x.discrepancy} endi mos keladi — fixture'dagi discrepancy belgisini olib tashlang`);
       assert.ok(c.ok, c.text);
