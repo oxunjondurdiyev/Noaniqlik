@@ -841,7 +841,7 @@ evaluate({ format: 'uc-pt/1', quantity, method, matrix, savedBy,
     n, counts: { satisfactory, questionable, unsatisfactory }, limits, limitsRef, mixedUnits, findings }
 ```
 
-- z = d/σ_pt; z′ = d/√(σ_pt² + u²(x_pt)); ζ = d/√(u²(x) + u²(x_pt)); E_n = d/√(U²(x) + U²(x_pt)), d = x − x_pt (ISO 13528:2022 — **unverified**).
+- z = d/σ_pt; z′ = d/√(σ_pt² + u²(x_pt)); ζ = d/√(u²(x) + u²(x_pt)); E_n = d/√(U²(x) + U²(x_pt)), d = x − x_pt (ISO 13528:2022 §9.4.1, §9.5.1, §9.6.1, §9.7.1, Formula (14), (15), (19), (20) — Annex E.4 bilan **verified**, `tests/fixtures/iso13528-2022/E.4.json`; |E_n| = 1 chegarasi — D-28, unverified).
 - `PT_LIMITS = { warn: 2, action: 3, en: 1 }` — yagona joy; chegaradagi qiymat qoniqarli; solishtirish `PT_BOUNDARY_TOL` = 10⁻¹² nisbiy tolerans bilan (egasi tasdiqladi, R-26 #1). Hisobotda ball 2 o'nlik xonada (`src/report/pt.js::scoreText`), baho yaxlitlanmagan qiymatdan.
 - `primary` — `'z' | 'zPrime' | 'zeta' | 'En'`; bo'sh bo'lsa mavjudlaridan birinchisi (E_n, z, z′, ζ). Ball **avtomatik almashtirilmaydi**.
 - Xatolar: `pt_bad_spec`, `pt_bad_data`, `pt_sigma_nonpositive` (σ_pt ≤ 0), `pt_u_nonpositive` (u(x), U ≤ 0; u(x_pt) < 0), `pt_unit_mismatch`, `pt_unit_unknown`, `pt_no_score`.

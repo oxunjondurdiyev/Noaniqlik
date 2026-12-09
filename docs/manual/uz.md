@@ -461,7 +461,7 @@ Ikki xil Shewhart kartasi bor: **Individual qiymatlar (I–MR)** va **Kichik gur
 
 PT seriyasiga raundlar qo'shiladi (**Raund qo'shish** yoki **Fayldan import**): natija x, tayinlangan qiymat x_pt, σ_pt, noaniqliklar. Dastur z, z′, ζ va E_n ballarini hisoblaydi. Hisoblab bo'lmaydigan ball bo'sh qoladi va sababi ko'rsatiladi; ball avtomatik boshqasiga almashtirilmaydi. PT raundlarini top-down ustasiga bias manbasi sifatida uzatish mumkin.
 
-Ball formulalari va baholash chegaralari (|z| ≤ 2, |z| ≥ 3, |E_n| ≤ 1) ISO 13528 ga tayanadi — standart repozitoriyda yo'q, shuning uchun **unverified**; natijada bu haqda har doim ma'lumot chiqadi. PT uchun tekshirilgan manba misoli hozircha yo'q, shu sababli bu yerda raqamli misol berilmaydi.
+Ball formulalari ISO 13528:2022 (§9.4–§9.7) bo'yicha, Annex E.4 misoli bilan tekshirilgan; z, z′ va ζ ni baholash chegaralari (|z| ≤ 2 — qoniqarli, |z| ≥ 3 — qoniqarsiz) §9.4.2, §9.6.2 bilan mos. |E_n| ≤ 1 — qoniqarli: bu loyiha qoidasi (Eurachem PT Guide 2021); ISO 13528 §9.7.2 aynan |E_n| = 1 ni harakat signali deb hisoblaydi — farq egasi qarorini kutmoqda. Misol sonlari litsenziyalangan standartdan olingani uchun bu yerda keltirilmaydi.
 
 ### 9.5. Usul validatsiyasi
 
@@ -583,7 +583,7 @@ Eng muhim cheklovlar (to'liq ro'yxat — [ma'lum cheklovlar](../validation/KNOWN
 
 - **ISO/IEC 17025:2017** matni repozitoriyda yo'q — unga havolalar va hisobot rekvizitlari ro'yxati tekshirilmagan.
 - **BETA rejim:** mikrobiologiya (ISO 19036) — manba misoli bilan tasdiqlanmagan. Tibbiy laboratoriyada manba misoli yo'q qismlar (proporsional bias tuzatishi, vaznli birlashtirish, sanoq) natijada belgilanadi.
-- **Unverified usullar:** regressiyada GLS, WTLS ning avvalgi yaqinlashuvi va polinom (x va y ning to'liq kovariatsiyasi — ISO 28037:2026 9-band — yo'q); top-down da ISO 21748:2017 ning misolsiz qismlari (u(δ̂), n_r > 1) va laboratoriya s_r tekshiruvi; log-normal taqsimot; PT ball formulalari va chegaralari (ISO 13528); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
+- **Unverified usullar:** regressiyada GLS, WTLS ning avvalgi yaqinlashuvi va polinom (x va y ning to'liq kovariatsiyasi — ISO 28037:2026 9-band — yo'q); top-down da ISO 21748:2017 ning misolsiz qismlari (u(δ̂), n_r > 1) va laboratoriya s_r tekshiruvi; log-normal taqsimot; PT da |E_n| = 1 chegarasi (ISO 13528 bilan farq); Cochran testi; LOD / LOQ; kalibrlash intervali formulasi.
 - **Oshkor bo'lmagan model:** asosiy ekranda kiritish shakli yo'q; Monte-Karlo sekinroq (har sinovda tenglama yechiladi) va manbada solishtirish uchun son qiymat yo'q.
 - **Eng kichik qamrov sohasi** — faqat ikki chiqish uchun.
 - **Monte-Karlo:** bit darajasidagi takrorlanuvchanlik faqat bir xil JS dvigateli versiyasi ichida; n_dig = 2 va δ/5 bilan hisob ko'pincha M chegarasiga yetadi (ogohlantirish bilan).

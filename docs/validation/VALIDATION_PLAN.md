@@ -80,7 +80,7 @@ Xavflar reyestri — `docs/RISKS.md` (kod joyi va holati bilan). Quyida validats
 | R-23 | Monte-Karlo 2.0: qoldiq xavf | brauzerlararo takrorlanuvchanlik — P13; log-normal unverified |
 | R-24 | Ko'p o'zgaruvchili modellar | qoldiq: oshkormas model MCM, m > 2, nuqtalararo soha; sonli tafsilotlar tasdiq kutadi |
 | R-25 | Laboratoriya reestri | ochiq — faqat ISO/IEC 17025 §6.4–6.5, §7.7.1 (pullik) |
-| R-26 | PT va usul validatsiyasi | egasi qarorini kutadi; ISO 13528 — yo'q; ISO 5725-2:2025 Table 5–6 bilan solishtiruv egasida (R-33) |
+| R-26 | PT va usul validatsiyasi | egasi qarorini kutadi; ISO 13528:2022 — formulalar E.4 bilan verified, |E_n| = 1 chegarasi — D-28; ISO 5725-2:2025 Table 5–6 bilan solishtiruv egasida (R-33) |
 | R-S1 | Firestore qoidalari | kodda yopildi; konsolga joylash — egasi qadami (joylanmaguncha ochiq deb hisoblanadi) |
 | R-S2…R-S5 | Super-admin paroli, ochiq parollar, sessiya, XSS | yopildi / kodda yopildi (P02); eski parollar oshkor deb hisoblanadi |
 | R-15 | Biznes mantiq mijoz tomonda | qisman: trial hisoblagichi va xodimlar limiti hali mijozda |

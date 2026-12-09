@@ -255,6 +255,14 @@ Manba: ISO 19036:2019, §9.2 misoli (ΣC = 0, x_LOQ = 10 / 1,1). Fixture: `tests
 - **Qaror (CLAUDE.md — qiymat / tolerans "o'tsin" deb o'zgartirilmaydi; oraliq hisoblar yaxlitlanmaydi):** ikki qator fixture'da `discrepancy: "D-27"` — **todo-test**; qolgan 5 qator majburiy. Dvigatel o'zgartirilmaydi.
 - **Egasiga savol:** (a) ikki qator todo bo'lib qoladi (tavsiya — D-23, D-26 bilan bir xil yondashuv) yoki (b) bu ikki qator uchun manbaning yaxlitlashi bilan asoslangan kengroq tolerans.
 
+### D-28 — ISO 13528:2022 §9.7.2: |E_n| = 1,0 chegarasi — loyiha qoidasi R-26 #1 bilan farq (2026-12-09) — **egasiga savol**
+
+Manba: ISO 13528:2022 §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e) (egasi bergan litsenziyalangan nusxalar; matn repoda yo'q). Ikkala standart: |E_n| < 1,0 — qabul, **|E_n| ≥ 1,0 — harakat signali**. Loyiha (R-26 #1, egasi 2026-11-19; Eurachem PT Guide 2021 §7.2.4 bilan mos): |E_n| ≤ 1 — qoniqarli, ya'ni aynan 1,0 — qoniqarli.
+
+- **Formulalar** (§9.4.1 (14), §9.5.1 (15), §9.6.1 (19), §9.7.1 (20)) — Annex E.4 (Table E.6 / E.7, 21 ishtirokchi × 4 ball) bilan **to'liq mos** (`tests/fixtures/iso13528-2022/E.4.json`). z, z′, ζ talqini (§9.4.2, §9.6.2: ≤ 2,0 / 2,0 < · < 3,0 / ≥ 3,0) — `PT_LIMITS` bilan mos.
+- **Farq faqat E_n = 1,0 nuqtasida** (E.4 da bunday qiymat yo'q — misol natijalari o'zgarmaydi). Dvigatel o'zgartirilmagan; todo-test `tests/engine/pt-iso13528.test.js`.
+- **Egasiga savol:** (a) R-26 #1 qoladi (Eurachem), hisobotda manba "Eurachem PT Guide" deb ko'rsatiladi; (b) ISO 13528 / ISO/IEC 17043 ga o'tish — yangi hisoblar uchun |E_n| ≥ 1 qoniqarsiz, eski saqlangan raundlar avvalgi bahoda (P23 "legacy" qoidasi bo'yicha) — **tavsiya (b)**: akkreditatsiya baholovchisi ISO/IEC 17043 ga tayanadi.
+
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 
 Manba belgisi: **bu qiymatlar standart jadvalidan ko'chirilmagan** — `src/engine/validation/cochran.js::cochranCritical` va `grubbs.js::grubbsCriticalValue` formulalaridan hisoblangan (ENGINE 2.13.0, `node tests/tools/critical-values.js`), 3 o'nlik xonagacha yaxlitlab ko'rsatilgan (kodda yaxlitlanmaydi). p — laboratoriyalar soni, n — har bir laboratoriyadagi natijalar soni. Farq topilsa — qiymat o'zgartirilmaydi, shu faylga yoziladi.

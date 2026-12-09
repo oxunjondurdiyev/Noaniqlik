@@ -1,5 +1,5 @@
 /* P12: PT ballari (src/engine/pt/) — mustaqil qo'lda hisob. Formulalar va chegaralar — Eurachem PT Guide, 3rd ed. (2021)
-   §7.2.4, §7.2.6 (qaydnoma docs/references/Eurachem_PT_Guide_2021-NOTES.md); Guide da sonli misol yo'q. ISO 13528 — unverified.
+   §7.2.4, §7.2.6 (qaydnoma docs/references/Eurachem_PT_Guide_2021-NOTES.md); Guide da sonli misol yo'q. ISO 13528:2022 Annex E.4 — pt-iso13528.test.js.
    Chegaralar — R-26 #1 (egasi tasdiqlagan), Guide bilan mos.
    PT tarixi → top-down: mavjud P09 dvigateli (Nordtest TR 537 §6.2) chaqiriladi, formula qayta yozilmagan. */
 'use strict';

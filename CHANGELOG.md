@@ -4,6 +4,16 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [2.22.1] — ISO 13528:2022 bilan solishtiruv: PT ballari (Annex E.4), ISO/IEC 17025 band raqamlari (2026-12-09)
+
+**y, u_c, ν_eff, k, U va PT ballari / baholari O'ZGARMAGAN.** `ENGINE_VERSION` 2.22.0 → **2.22.1** (patch: faqat havola matnlari va "tekshirilmagan" belgilari). `node scripts/cases-snapshot.js --compare` (2.22.0 ↔ yangi holat), **`--ignore` siz**: 92 / 92.
+
+- **Manba.** Egasi ISO 13528:2022, ISO/IEC 17043:2023 va ISO/IEC 17025:2017 ning litsenziyalangan nusxalarini berdi (2026-12-09; xizmat doirasida, suv belgili) — **matn / PDF repoga qo'yilmadi**; faqat band / formula raqami va Annex E.4 sonlari.
+- **PT ballari:** z, z′, ζ, E_n — ISO 13528:2022 §9.4.1, §9.5.1, §9.6.1, §9.7.1, Formula (14), (15), (19), (20) bilan aynan mos. Annex E.4 (21 laboratoriya × 4 ball = 84 qiymat) — `tests/fixtures/iso13528-2022/E.4.json`, `tests/engine/pt-iso13528.test.js` (tol = oxirgi xonaning ½ birligi); hammasi o'tadi. z va ζ chegaralari (2 / 3) — §9.4.2, §9.6.2 bilan mos; `pt_uxpt_large` (0,3·σ_pt) — §9.2.1 Formula (10).
+- **Farq — D-28:** ISO 13528 §9.7.2 va ISO/IEC 17043:2023 B.4.1.3 e) bo'yicha |E_n| ≥ 1,0 — harakat signali; loyihada (R-26 #1) |E_n| ≤ 1 — qoniqarli. **Mantiq o'zgartirilmadi** — todo-test, egasi qarori kutilmoqda; shuning uchun `PT_LIMITS_REF` da "unverified" belgisi qoladi (kirish sahifasidagi PT holati o'zgarmagan).
+- **ISO/IEC 17025:2017:** koddagi band havolalari (§7.1.3, §7.2.1.5, §7.5.2, §7.6, §7.8.2.1, §7.8.4.1, §7.8.6, §7.11.2 …) mazmuni bilan solishtirildi — hammasi mos (qaydnoma `docs/references/ISO_IEC_17025_2017-NOTES.md`). Rekvizitlar ro'yxatida (`requisites.js::REQUIRED`) §7.8.2.1 k), l), n), p) va §7.8.4.1 d) yo'q — egasi savoli (RISKS R-26); kod o'zgartirilmadi.
+- **Hisobot izlari:** `tests/report/point-mode.sha256.json` — faqat versiya satri (isbot: `ENGINE_VERSION` vaqtincha 2.22.0 qilinganda fayl HEAD bilan bir xil). `templates/validation/builtin.json` — faqat `ENGINE_VERSION`.
+
 ## [2.22.0] — P19: mikrobiologiya (M8) — ISO 19036:2019 bo'yicha hisob, BETA olib tashlandi (2026-12-09)
 
 **Mavjud natijalar O'ZGARMAGAN.** `ENGINE_VERSION` 2.21.1 → **2.22.0** (minor: yangi hisob yo'li `standard: 'ISO 19036:2019'`). `standard` maydonisiz hisob — avvalgi (BETA) yo'l, bit darajasida o'zgarmagan (egasi qarori 2026-11-29, "legacy"). `node scripts/cases-snapshot.js --compare` (2.21.1 ↔ yangi holat), **`--ignore` siz**: 92 / 92 bit darajasida bir xil. 9 ta etalon nuqta va 10-test o'zgarmagan.
