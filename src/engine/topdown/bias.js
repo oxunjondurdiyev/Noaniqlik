@@ -155,9 +155,11 @@ export function evaluateBias(bias, ctx, opts = {}) {
   const iso = opts.standard === STD_ISO_11352;
   const r = bias.type === 'crm' ? crm(bias, ctx, conv) : bias.type === 'pt' ? pt(bias, ctx, conv, iso) : recovery(bias, ctx, conv);
   if (iso) {
-    // Hisobotda yoziladigan formula raqamlari (recovery uchun band raqami berilmagan — yozilmaydi)
+    // Hisobotda yoziladigan formula raqamlari
     r.refs = bias.type === 'crm' ? [r.formula === 'single_crm' ? 'ISO 11352:2025 §8.3.2, Formula (6)' : 'ISO 11352:2025 §8.3.2, Formula (4)–(5)']
-      : bias.type === 'pt' ? ['ISO 11352:2025 §8.3.3, Formula (8)–(10)'] : [];
+      : bias.type === 'pt' ? ['ISO 11352:2025 §8.3.3, Formula (8)–(10)']
+      // P27c: recovery — §8.3.4, Formula (11)–(12) (misollar C.4.3, C.5.3 bilan tekshirildi; hisob o'zgarmagan)
+      : ['ISO 11352:2025 §8.3.4, Formula (11)–(12)'];
   }
   // ν(bias): CRM / PT / recovery soni bo'yicha N − 1; bitta CRM — o'lchashlar soni n − 1 (kamida 1).
   // Ref: JCGM 100:2008 G.4.1; egasi qarori 2026-11-17 (R-20) — faqat ν_eff ni ko'rsatish uchun, k ga ta'sir qilmaydi

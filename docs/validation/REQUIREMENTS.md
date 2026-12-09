@@ -213,6 +213,9 @@
 | REQ-TDN-033 | ISO 11352:2025 minimal ma'lumot: `rw_n_lt_20` (§8.2; "dastlabki baho" — info), `crm_runs_lt_6` (§8.3.2), `pt_samples_lt_6` (§8.3.3) | P23 topshirig'i §2.4 (A5) |
 | REQ-TDN-034 | ISO 21748:2017: u²(y) = s_L² + s_r²/n_r + u²(δ̂)·[biasCorrected] + Σc_i²u²(x_i) (§10, Formula (14); 11-band, Table 1); misol C.1: u = s_R = 0,28 g/km, U = 0,56 g/km; s_R < s_r → `invalid_precision` | P23 topshirig'i §3 (A7) |
 | REQ-TDN-035 | ISO 21748:2017: u(δ̂) = √[(s_R² − (1 − 1/n)·s_r²)/p + u²(μ̂)] (§10, Formula (15)); p — laboratoriyalar, n — tadqiqotdagi takrorlar | P23 topshirig'i §3 (A6) |
+| REQ-TDN-036 | ISO 11352:2025 §8.2.1 — nazorat kartasi turi bo'yicha u(R_w) hissasi: o'rtacha karta s = chegara / 3, oraliq karta / 3,69, qabul kartasi / √3 (`chart`; faqat ISO 11352 rejimida; `chart` + `sigmas` — xato) | P27c |
+| REQ-TDN-037 | ISO 11352:2025 §8.3.4, Formula (11)–(12) — recovery: u_b = √(b_RMS² + u_add²); misollar C.4 (U = 24,90 %) va C.5 (D-26 — manba oraliq qiymatlarni yaxlitlagan); 6 tadan kam recovery — `recovery_n_lt_6` (warning, egasi qarori 2026-12-09) | P27c |
+| REQ-TDN-038 | ISO 11352:2025 Annex A — o'tish nuqtasi c_T = abs / rel (A.1–A.3, A.7), faqat ma'lumot (u_c / U o'zgarmaydi), dastlabki / yakuniy belgisi; (A.4), (A.5) — konsentratsiyadagi s; misollar A.3.1–A.3.3 | P27c |
 
 ## SPM — Maxsus rejimlar (P10)
 

@@ -22,8 +22,9 @@ import { evaluateBias, MIN_PT_ROUNDS } from './bias.js';
 import { evaluateRecovery } from './recovery.js';
 import { evaluateReproducibility } from './reproducibility.js';
 import { evaluateIso21748, ISO21748_REFS } from './iso21748.js';
-import { TOPDOWN_STANDARDS, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES } from './standards.js';
+import { TOPDOWN_STANDARDS, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES, ISO11352_MIN_RECOVERY } from './standards.js';
 import { levelUncertainty, fitLevelModel } from './level.js';
+import { transitionPoint } from './transition.js';
 import { coverage } from '../coverage.js';
 
 export const TOPDOWN_FORMAT = 'uc-topdown/1';
@@ -89,8 +90,11 @@ export const TOPDOWN_WARNINGS = {
   rw_n_lt_20_preliminary: { severity: 'info', ref: 'ISO 11352:2025 §8.2 (va Foreword): 20 tadan kam o\'lchash — faqat dastlabki baho' },
   crm_runs_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.2: CRM — kamida 6 ta seriya' },
   pt_samples_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.3: PT — kamida 6 ta namuna' },
+  recovery_n_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.4: recovery — kamida 6 ta tajriba' },
   // P23 — ISO 21748:2017: formula standartdan, lekin manbada raqamli misoli yo'q qismlar (u(δ̂), n_r > 1, qo'shimcha hadlar)
   topdown_no_source_example: { severity: 'info', ref: 'ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1 — manba misolisiz (tests/fixtures/iso21748-2017: faqat C.1)' },
+  // P27c — ISO 11352:2025 Annex A (informative)
+  transition_scale_mismatch: { severity: 'info', ref: 'ISO 11352:2025 A.1 (Figure A.2): o\'tish nuqtasidan past — mutlaq, yuqori — nisbiy noaniqlik (loyiha talqini)' },
   topdown_level_few: { severity: 'info', ref: 'EURACHEM/CITAC QUAM:2012 E.5.5.2, 1-qadam (p. 119): kamida 10 ta daraja' },
 };
 export const TOPDOWN_ERRORS = [
@@ -166,6 +170,8 @@ function evaluateCore(spec) {
     row('rw', 'rw', out.rw.u, { nu: out.rw.nu });
     if (iso11352) {
       standardRefs.push('ISO 11352:2025 §8.2');
+      // P27c: maqsadli / qabul nazorat kartasidan (control_limits + chart)
+      if (out.rw.components.some(c => c.chart)) standardRefs.push('ISO 11352:2025 §8.2.1');
       // Ref: ISO 11352:2025 §8.2 (va Foreword) — kamida 20 ta o'lchash; n ma'lum manbalar: nazorat qatori va tayyor s (n bilan).
       // "Dastlabki baho" belgisi (rw.preliminary) — yumshoq matn (info).
       const few = out.rw.components.filter(c => (c.type === 'control_series' || c.type === 'stated') && c.n !== null && c.n < ISO11352_MIN_RW_N);
@@ -188,8 +194,25 @@ function evaluateCore(spec) {
         if (spec.bias.type === 'pt' && out.bias.n < ISO11352_MIN_PT_SAMPLES) warn('pt_samples_lt_6', { value: String(out.bias.n) });
         const runs = spec.bias.type === 'crm' ? out.bias.items.filter(it => it.n !== null).map(it => it.n) : [];
         if (runs.length && Math.min(...runs) < ISO11352_MIN_CRM_RUNS) warn('crm_runs_lt_6', { value: String(Math.min(...runs)) });
+        // P27c — Ref: ISO 11352:2025 §8.3.4: recovery — kamida 6 ta tajriba (egasi qarori 2026-12-09)
+        if (spec.bias.type === 'recovery' && out.bias.n < ISO11352_MIN_RECOVERY) warn('recovery_n_lt_6', { value: String(out.bias.n) });
       } else if (spec.bias.type === 'pt' && out.bias.n < MIN_PT_ROUNDS) warn('topdown_few_pt_rounds', { value: String(out.bias.n) });
     } else if (!empirical) warn('topdown_no_bias');
+  }
+
+  // ── P27c: o'tish nuqtasi (ISO 11352:2025 Annex A) — faqat ma'lumot, hisobga ta'sir qilmaydi ──
+  let transition = null;
+  if (spec.transition !== undefined && spec.transition !== null) {
+    if (!iso11352) fail('topdown_bad_spec', 'transition: ISO 11352:2025');
+    transition = transitionPoint(spec.transition);
+    standardRefs.push(transition.ref);
+    if (y !== null) {
+      if (transition.unit !== yUnit) fail('topdown_unit_mismatch', `transition.unit ${transition.unit} ≠ ${yUnit}`);
+      transition.yRange = Math.abs(y) < transition.cT ? 'low' : 'high';
+      // Ref: ISO 11352:2025 A.1 — past diapazonda mutlaq, yuqorida nisbiy noaniqlik (loyiha talqini: qarama-qarshi
+      // shkalada faqat info; hisob o'zgarmaydi, son chegara qo'shilmaydi)
+      if ((transition.yRange === 'low') === ctx.relative) warn('transition_scale_mismatch', { value: `${transition.yRange}: ${ctx.relative ? 'relative' : 'absolute'}` });
+    }
   }
 
   let yUsed = yCtx;
@@ -331,6 +354,7 @@ function evaluateCore(spec) {
     relUc, relU,                             // har doim foizda (y kerak bo'lsa va berilmagan bo'lsa — null)
     absUc, absU,                             // mutlaq (nisbiy baholashda y berilgan bo'lsa); birlik: absUnit
     absUnit: ctx.relative ? yUnit : ctx.unit,
+    ...(transition ? { transition } : {}),
     rw: out.rw, bias: out.bias, recovery: out.recovery, reproducibility: out.reproducibility, level: out.level,
     additional, covers: [...covered],
     budget,
@@ -356,7 +380,9 @@ export { evaluateBias, BIAS_TYPES, ROBUST_SD_FACTOR, MIN_PT_ROUNDS } from './bia
 export { evaluateRecovery, RECOVERY_CORRECTIONS } from './recovery.js';
 export { evaluateReproducibility, LIMIT_FACTOR } from './reproducibility.js';
 export { levelUncertainty, fitLevelModel } from './level.js';
+export { transitionPoint, concentrationSd, TRANSITION_METHODS } from './transition.js';
 export { evaluateIso21748, ISO21748_REFS } from './iso21748.js';
 export { TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748,
-  ISO11352_PT_FACTOR, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES } from './standards.js';
+  ISO11352_PT_FACTOR, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES, ISO11352_MIN_RECOVERY,
+  ISO11352_CHART_DIVISORS, ISO11352_CHART_TYPES } from './standards.js';
 export { makeContext, TopDownError } from './scale.js';

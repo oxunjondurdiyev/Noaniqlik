@@ -218,6 +218,25 @@ Manba: EURACHEM/CITAC QUAM:2012, Example A2, Table A2.3 (bosma 49-bet, PDF 55). 
 - **Table A3.3 sahifasi:** topshiriqda "56 / 62-bet" deyilgan; jadvalning o'zi bosma **57**-betda (PDF **63**) — fixture'da manbadagi sahifa yozilgan (56-betda A3.5 matni boshlanadi). Qiymatlarga ta'siri yo'q.
 - **Egasiga savol yo'q** — ma'lumot uchun; agar C13…G13 ni ham majburiy qilish kerak bo'lsa (tolerans sababi bilan), egasi aytadi.
 
+### D-26 — ISO 11352:2025 Annex C.5 (Table C.8, kumush): u(R_w), u_c, U — manba oraliq qiymatlarni yaxlitlagan (P27c, 2026-12-09) — **egasiga savol**
+
+Manba: ISO 11352:2025, C.5 (Table C.8). Fixture: `tests/fixtures/iso11352-2025/C.5.json` (sonlar egasi bergan litsenziyalangan nusxadan; matn repoda yo'q).
+
+| Kattalik | Manba | Dvigatel (yaxlitlanmagan) | Oxirgi xonaning ½ birligida mosmi |
+|---|---|---|---|
+| s (o'rtacha karta) = 15 / 3 | 5 | 5 | ha |
+| s (oraliq karta) = 15 / 3,69 | 4,1 | 4,0650 | ha |
+| u(R_w) | 6,5 | 6,4440 | **yo'q** |
+| b_RMS | 3,96 | 3,9621 | ha |
+| u_b | 4,97 | 4,9697 | ha |
+| u_c | 8,18 | 8,1377 | **yo'q** |
+| U (k = 2) | 16,36 | 16,2754 | **yo'q** |
+
+- **Sabab (manbadan ko'rinadi):** manba 15 / 3,69 ni 4,1 ga yaxlitlab, u(R_w) = √(5² + 4,1²) = 6,466 → **6,5** ni oladi, so'ng u_c = √(6,5² + 4,97²) = 8,182 → 8,18; U = 2 · 8,18 = 16,36. Yaxlitlangan oraliq qiymatlar bilan bu sonlar aynan chiqadi — `tests/engine/topdown-iso11352.test.js` ("D-26 …" testi) shuni isbotlaydi.
+- **Qaror (CLAUDE.md — qiymat / tolerans "o'tsin" deb o'zgartirilmaydi; oraliq hisoblar yaxlitlanmaydi):** u(R_w), u_c, U qatorlari fixture'da `discrepancy: "D-26"` — **todo-test**; qolgan qatorlar (5; 4,1; b_RMS; u_b) — majburiy. Dvigatel o'zgartirilmaydi. C.4 (karbamazepin, Table C.7) — barcha qatorlar mos, majburiy.
+- **Egasi qarori (2026-12-09):** (a) — todo-test bo'lib qoladi (tavsiya qilingan variant).
+- **Avvalgi savol:** (a) D-26 qatorlari todo bo'lib qoladi (tavsiya — D-23 bilan bir xil yondashuv) yoki (b) bu qatorlar uchun tolerans manbaning oraliq yaxlitlashi bilan asoslanib kengaytiriladi (masalan u_c uchun ±0,05).
+
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 
 Manba belgisi: **bu qiymatlar standart jadvalidan ko'chirilmagan** — `src/engine/validation/cochran.js::cochranCritical` va `grubbs.js::grubbsCriticalValue` formulalaridan hisoblangan (ENGINE 2.13.0, `node tests/tools/critical-values.js`), 3 o'nlik xonagacha yaxlitlab ko'rsatilgan (kodda yaxlitlanmaydi). p — laboratoriyalar soni, n — har bir laboratoriyadagi natijalar soni. Farq topilsa — qiymat o'zgartirilmaydi, shu faylga yoziladi.

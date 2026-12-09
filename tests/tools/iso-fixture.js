@@ -1,4 +1,5 @@
 /* P23: litsenziyalangan ISO standartlaridan ko'chirilgan misollar uchun umumiy yordamchi.
+   P27c: `transcribed` — "owner, sana" yoki "claude (egasi nusxasidan), sana" (egasi bergan litsenziyalangan nusxadan).
    Standart matni / PDF repoda YO'Q (litsenziya) — fixture'da faqat shifr, band / formula raqami va test uchun son qiymatlar.
    Tolerans — manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (boshqa bo'lsa sababi `reason` da); qiymat yoki tolerans
    "o'tsin" deb o'zgartirilmaydi — farq `discrepancy` belgisi + tests/cases/DISCREPANCIES.md + todo-test. */
@@ -15,7 +16,7 @@ function loadDir(dir, source) {
     const fx = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     // Majburiy maydonlar (P23 §0): source, clause, table yoki formula, status, transcribed
     assert.equal(fx.source, source, f);
-    assert.ok(fx.clause && (fx.formula || fx.table) && fx.status === 'verified' && /^owner, \d{4}-\d{2}-\d{2}$/.test(fx.transcribed), f);
+    assert.ok(fx.clause && (fx.formula || fx.table) && fx.status === 'verified' && /^(owner|claude \(egasi nusxasidan\)), \d{4}-\d{2}-\d{2}$/.test(fx.transcribed), f);
     assert.ok((fx.input || fx.runs) && Array.isArray(fx.expected) && fx.expected.length, f);
     for (const x of fx.expected) assert.ok(typeof x.path === 'string' && Number.isFinite(x.value) && x.tol >= 0, `${f}: ${x.path}`);
     return fx;

@@ -241,7 +241,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | **P24** | Fizik chegara (`physicalBounds`) kiritish maydoni; ko'p chiqishli va oshkormas modelda MCM qarori (KL-187) | **bajarildi (2026-12-07, ENGINE 2.18.0)** — natija ekranidagi maydonlar, vektor hisobda avtomatik MCM va QORALAMA sharti, oshkormas modelda `mcm_unsupported`; shablonda ixtiyoriy chegara; `docs/RISKS.md` R-30 |
 | **P27a** | Ko'p chiqishli hisobda chiqishga xos sozlamalar interfeysi (MPE, qaror qoidasi, CMC jadvali); regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish (A oqimi) | **bajarildi (2026-12-08, ENGINE 2.19.0)** — pastda |
 | **P27b** | Oshkormas model uchun Monte-Karlo (KL-187 qoldig'i); oshkormas modelda bir nechta noma'lum uchun chiqishga xos sozlamalar; P27a qoldiqlari (`x0Covariance` tekshiruvlari, A5) | **bajarildi (2026-12-09, ENGINE 2.20.0)** — pastda |
-| **P27c** | ISO 11352:2025 Annex A | rejalashtirilgan |
+| **P27c** | ISO 11352:2025 §8.2.1 (karta turlari), §8.3.4 (recovery), Annex A (o'tish nuqtasi) | **bajarildi (2026-12-09, ENGINE 2.21.0)** — pastda |
 | **P23** | Standartlar yangilanishi: M5 (ISO 11352:2025), M6 (ISO 21748:2017), M7 (ISO 28037:2026), ISO 5725-2:2025 | **bajarildi (2026-11-29, 2.13.0)** — pastda |
 | **P23b** | Regressiya: x₀ ± U ekrani va hisoboti, ISO 28037:2026 7-band (GUM ga mos), TD-02 matni, 9-band da'vosi tekshiruvi | **bajarildi (2026-11-29, 2.14.0)** — pastda |
 | **P22** | Interfeys qulayligi (audit P1) — 7 bosqich, pastda | P22-1 (2026-11-21), P22-2 (2026-11-27; 2.15.0), P22-3 (2026-11-30), P22-7 (2026-11-30), P22-4 (2026-12-01), P22-5 (2026-12-01), P22-6a (2026-12-02), P22-6b (2026-12-03) bajarildi |
@@ -266,6 +266,15 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 - **C qism:** `x0Covariance` — `x0_link_zero_u`, `invalid_covariance` (`X0_R_EPS`); linter A5 `welch_correlated_inputs` (info; JCGM 100:2008 G.4.1).
 - **Testlar:** `tests/engine/implicit-mcm.test.js`, `tests/engine/{p27a,linter,mcm-decision,implicit}.test.js`, `tests/ui/{outputs-settings,bounds,reglink}.test.js`, `tests/report/draft.test.js`, `test:screens --only=p27b` (`tests/crossbrowser/p27b-cases.js`; CI da Firefox va WebKit ham). Talablar REQ-MVR-036…038; REQ-REG-024; REQ-LNT-019; REQ-AUD-013 (yangilangan).
 - **Qoldiq (`docs/RISKS.md` R-30 — P27b bandi; KL-198, KL-199):** manbada oshkormas MCM son qiymati yo'q (unverified); 10 noma'lumli holatda M = 10⁶ ≈ 41 s (zaxira kichik), adaptiv rejimda undan uzoq; shablon sxemasida `implicit.unknowns[].settings` yo'q; ISO 11352 Annex A — P27c; "§" yozuvini bir xillashtirish — P29b.
+
+## P27c — ISO 11352:2025: nazorat kartasi turlari, recovery, o'tish nuqtasi (A oqimi)
+
+**Bajarildi (2026-12-09, ENGINE 2.21.0; yangi maydonsiz hisoblar bit darajasida o'zgarmagan — `cases-snapshot --compare` 92 / 92).**
+
+- `control_limits.chart` (`mean` ÷ 3, `range` ÷ 3,69, `acceptance` ÷ √3 — §8.2.1; `standards.js::ISO11352_CHART_DIVISORS`); recovery havolasi §8.3.4 Formula (11)–(12); `spec.transition` — o'tish nuqtasi c_T (Annex A, faqat ma'lumot; `transition.js`), info `transition_scale_mismatch`.
+- UI: ustada karta turi tanlovi va "O'tish nuqtasi" kartasi (faqat ISO 11352 rejimida); hisobot — karta turi va c_T satri.
+- Testlar: fixture'lar `tests/fixtures/iso11352-2025/{C.4,C.5,A.3}.json`, `tests/engine/topdown-iso11352.test.js`, `tests/ui/topdown.test.js`. Talablar REQ-TDN-036…038.
+- **Qoldiq / savollar:** D-26 (C.5 — manba oraliq yaxlitlashi) — todo qoladi (egasi qarori 2026-12-09); "≥ 6 recovery" — `recovery_n_lt_6` qo'shildi (egasi qarori 2026-12-09); absolyut / nisbiy qismlarga ajratilgan U (Annex A ning to'liq qo'llanishi) — qilinmagan.
 
 ## P28 — Ichki shablonlarni tasdiqlash paketi (B oqimi)
 

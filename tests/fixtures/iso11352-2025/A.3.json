@@ -1,0 +1,55 @@
+{
+ "id": "ISO11352-A.3",
+ "source": "ISO 11352:2025",
+ "clause": "A.3",
+ "formula": "Formula (A.1)–(A.3), (A.6)",
+ "title": "Dastlabki o'tish nuqtasi c_T,p: s, PT s_R va oraliqlardan",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "A.3.2 va A.3.3 — grafikdan o'qilgan taxminiy qiymatlar (\"about\"); natija manbada 1 qiymatli raqam bilan — tolerans 0,05. A.3.2 da manba birlikni \"mg/l\" deb yozgan, misol esa µg/l da (Hg) — ma'lumot uchun, hisobga ta'sir qilmaydi.",
+ "runs": {
+  "sd": {
+   "method": "sd",
+   "abs": 0.0135,
+   "rel": 0.027,
+   "unit": "µg/l"
+  },
+  "pt": {
+   "method": "pt",
+   "abs": 0.1,
+   "rel": 15,
+   "relUnit": "%",
+   "unit": "µg/l"
+  },
+  "range": {
+   "method": "range",
+   "abs": 0.02,
+   "rel": 4,
+   "relUnit": "%",
+   "unit": "mg/l"
+  }
+ },
+ "expected": [
+  {
+   "run": "sd",
+   "path": "cT",
+   "value": 0.5,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "pt",
+   "path": "cT",
+   "value": 0.7,
+   "tol": 0.05,
+   "reason": "manbada \"about 0,7\" — 1/2 birlik"
+  },
+  {
+   "run": "range",
+   "path": "cT",
+   "value": 0.5,
+   "tol": 0.05,
+   "reason": "manbada \"0,5\" — 1/2 birlik"
+  }
+ ]
+}

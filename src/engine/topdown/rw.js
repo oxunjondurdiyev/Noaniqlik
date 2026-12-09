@@ -4,11 +4,14 @@
    Manbalar (components[].type):
      control_series — nazorat namunasi qatori: u(R_w) = s_Rw (§5.2);
      control_limits — nazorat kartasi chegaralari: u(R_w) = chegara / 2 (§3.2 2–4-qadam, §5.1 izoh 3);
+                      P27c: `chart` berilsa — ISO 11352:2025 §8.2.1 (maqsadli o'rtacha karta: harakat chegarasi / 3;
+                      oraliq karta: / 3,69; qabul kartasi: / √3). `chart` yo'q — avvalgi yo'l bit darajasida;
      duplicates     — dublikatlar farqi: s = √(Σd²/(2n)) (§5.3; Appendix 5, 6 — "pooled s");
      stated         — tayyor s yoki CV % (validatsiya hisobotidan).
    Bir nechta manba kvadratlar yig'indisi bilan birlashtiriladi: u(R_w) = √(s_Rw² + s_r²) (§5, p. 15; §5.3, p. 17).
 ═══════════════════════════════════════════════════════════════ */
 import { fail, num, has, declaredScale, stated, toContextUnit, mean, stdev, rss } from './scale.js';
+import { ISO11352_CHART_DIVISORS } from './standards.js';
 
 export const RW_TYPES = ['control_series', 'control_limits', 'duplicates', 'stated'];
 export const DUPLICATE_RELATIVE_METHODS = ['per_pair', 'pooled_over_mean'];
@@ -51,6 +54,18 @@ function component(c, i, ctx) {
       u = ctx.F * s / Math.abs(m);        // CV: s / x̄ (Nordtest §5.2 jadvali: 0,5 / 20,01 → 2,5 %)
     } else u = toContextUnit(s, c.unit, ctx, where);
     return { ...base, u, n: v.length, nu: v.length - 1, mean: m, s, ref: 'Nordtest TR 537 ed. 4 §5.2 (p. 16)' };
+  }
+
+  if (c.type === 'control_limits' && has(c.chart)) {
+    // Ref: ISO 11352:2025 §8.2.1 — maqsadli / qabul nazorat kartalari; misollar C.4.2 (20 %/√3 = 11,55 %),
+    // C.5.2 (15 %/3 = 5 %; 15 %/3,69 = 4,1 %). `sigmas` bilan birga berilmaydi (ikki xil qoida aralashmaydi).
+    if (!Object.hasOwn(ISO11352_CHART_DIVISORS, c.chart)) fail('topdown_bad_spec', `${where}.chart`);
+    if (has(c.sigmas)) fail('topdown_bad_spec', `${where}: chart + sigmas`);
+    const lim = stated(c, c.limit, ctx, `${where}.limit`);
+    if (!(lim >= 0)) fail('topdown_bad_data', `${where}.limit`);
+    const divisor = ISO11352_CHART_DIVISORS[c.chart];
+    return { ...base, u: lim / divisor, n: null, nu: Infinity, limit: lim, chart: c.chart, divisor,
+      ref: 'ISO 11352:2025 §8.2.1' + (c.chart === 'range' ? ' (Nordtest TR 569)' : c.chart === 'acceptance' ? ' (ISO 7870-3)' : '') };
   }
 
   if (c.type === 'control_limits') {
