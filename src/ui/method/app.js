@@ -129,6 +129,12 @@ function bind() {
   document.addEventListener('click', e => {
     const q = sel => e.target.closest(sel);
     let b;
+    // P25 U-09: Regressiya / Top-down / Maxsus ekranidagi "Usul: … · O'zgartirish" — Model qadamidagi usul tanloviga qaytadi
+    if (q('[data-method-mini-change]')) {
+      picking = true;
+      if (window.UCShell && window.UCShell.goStep) window.UCShell.goStep('model'); else if (window.switchTab) window.switchTab('model');
+      render(); const el = $('method-select'); if (el) el.focus(); return;
+    }
     if (q('[data-method-change]')) { picking = !picking; render(); const el = picking ? $('method-select') : document.querySelector('[data-method-change]'); if (el) el.focus(); return; }
     if ((b = q('[data-method-go]'))) { open(methodOf(b.dataset.methodGo)); return; }
     if ((b = q('[data-method-kind]'))) setKind(b.dataset.methodKind);

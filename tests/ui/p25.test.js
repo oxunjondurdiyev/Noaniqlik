@@ -103,3 +103,25 @@ test('U-06: birlik maydonlari placeholder\'i "masalan: …" ko\'rinishida (Model
   const card = (() => { const d = typeB(); d.w.i18n.lang = 'uz'; d.doc.querySelector('tr[data-tb-row="b1"]').dispatchEvent(new d.w.MouseEvent('click', { bubbles: true })); return d.doc; })();
   assert.equal(card.querySelector('.typeb-card.is-open input[data-field="unit"]').placeholder, 'masalan: g');
 });
+
+test('U-09: Regressiya / Top-down / Maxsus — "Usul: … · O\'zgartirish" qatori; eksport, import va saqlash "Ko\'proq" menyusida (amallar o\'zgarmagan)', () => {
+  const doc = new JSDOM(read('index.html')).window.document;
+  for (const sc of ['regression', 'topdown', 'special']) {
+    const panel = doc.getElementById('tab-' + sc);
+    const mini = panel.querySelector(`[data-method-mini="${sc}"]`);
+    assert.ok(mini && mini.querySelector('[data-method-mini-change]').tagName === 'BUTTON', sc + ': usul qatori');
+    assert.ok(mini.compareDocumentPosition(doc.getElementById(sc + '-root')) & 4, sc + ': usul qatori mazmundan oldin');
+    const menu = panel.querySelector(`[data-more-menu="${sc}"]`);
+    const list = menu.querySelector('.more-list[role="menu"]');
+    assert.ok(list.hidden, sc + ': menyu yopiq');
+    assert.equal(list.dataset.ioBar, sc);
+    // panelda menyudan tashqarida eksport / saqlash tugmasi yo'q
+    const loose = [...panel.querySelectorAll('[data-io-act],[data-saved-act]')].filter(b => !list.contains(b));
+    assert.equal(loose.length, 0, sc + ': menyudan tashqarida tugma yo\'q');
+    const acts = [...list.querySelectorAll('[role="menuitem"]')].map(b => [b.dataset.ioAct || b.dataset.savedAct, b.dataset.ioFormat || b.dataset.ioScope || b.dataset.savedScope || b.dataset.ioTarget || '']);
+    for (const f of ['json', 'xlsx', 'csv']) assert.ok(acts.some(([a, x]) => a === 'export' && x === f), `${sc}: export ${f}`);
+    assert.ok(acts.some(([a, x]) => a === 'save' && x === sc), sc + ': saqlash');
+    assert.ok(acts.some(([a]) => a === 'import-calc'), sc + ': hisob faylini ochish');
+    assert.equal(panel.querySelectorAll('.btn-primary, [data-primary]').length, 0, sc + ': asosiy tugma qo\'shilmagan');
+  }
+});
