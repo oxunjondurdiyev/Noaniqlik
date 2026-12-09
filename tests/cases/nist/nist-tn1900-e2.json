@@ -1,0 +1,40 @@
+{
+  "id": "nist-tn1900-e2",
+  "title": "NIST TN 1900 E2: sirt harorati (A tur, 22 kuzatuv, Student t)",
+  "status": "verified",
+  "domain": "harorat",
+  "source": {
+    "doc": "NIST Technical Note 1900 (2015) — docs/references/NIST_TN1900-NOTES.md",
+    "section": "Example E2 Surface Temperature, Exhibit 2",
+    "page": "29–31"
+  },
+  "modelSpec": {
+    "format": "calc-state/v2",
+    "state": {
+      "params": ["t"],
+      "measurements": {
+        "t": [18.75, 28.25, 25.75, 28.00, 28.50, 20.75, 21.00, 22.75, 18.50, 27.25, 20.75,
+              26.50, 28.00, 23.25, 28.00, 21.75, 26.00, 26.50, 28.00, 33.25, 32.00, 29.50]
+      },
+      "directions": [],
+      "model": { "formula": "r = t", "unit": "°C" },
+      "settings": { "modelKind": "value", "P": 0.95 },
+      "covB": {},
+      "typeB": []
+    }
+  },
+  "expected": {
+    "y": { "value": 25.59, "ref": "E2 (p. 29): average t̄ = 25.59 °C" },
+    "uc": { "value": 0.872, "ref": "E2 (p. 31): u(r) = s/√m = 0.872 °C" },
+    "nu_eff": { "value": 21, "ref": "E2 (p. 31): Student's t distribution with 21 degrees of freedom" },
+    "k": { "value": 2.08, "ref": "E2 (p. 31): k = 2.08 (97.5th percentile of t₂₁)" }
+  },
+  "tolerance": {
+    "y": { "abs": 0.005, "reason": "manbadagi oxirgi xonaning yarmi" },
+    "uc": { "abs": 0.0005, "reason": "manbadagi oxirgi xonaning yarmi" },
+    "nu_eff": { "abs": 1e-9, "reason": "butun son, m − 1" },
+    "k": { "abs": 0.005, "reason": "manbadagi oxirgi xonaning yarmi" }
+  },
+  "knownDiscrepancies": {},
+  "notes": "Kalibrlash noaniqligi manbada e'tiborsiz deb olingan — B tur manbasi yo'q. P = 0,95 (manba). Qamrov intervali (23,8; 27,4) °C manbada keltirilgan, U alohida berilmagan — kutilgan qiymat sifatida olinmadi."
+}
