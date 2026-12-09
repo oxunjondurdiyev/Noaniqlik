@@ -19,6 +19,7 @@ const rule = {
     dir_missing: { ref: 'JCGM 100:2008 F.2.2.2, 4.2.8' },
     sp_missing: { ref: 'JCGM 100:2008 4.2.4' },
     coomet_small: { ref: 'COOMET R/GM/32:2017 §5.3.3, formula (4)', unverified: false },
+    coomet_n_ge_10: { severity: 'info', ref: 'COOMET R/GM/32:2017 §5.3.3: formula (4) m < 10 uchun tavsiya etiladi', unverified: false },
   },
   check(spec, result) {
     const out = [];

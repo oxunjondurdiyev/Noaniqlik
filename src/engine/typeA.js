@@ -5,6 +5,9 @@ import { toNum } from './util.js';
 
 /** Kuzatuvlar qatoridan x̄, s, u = s/√n, ν = n − 1.
     Ref: JCGM 100:2008 §4.2.1 (Eq. 3), §4.2.2 (Eq. 4), §4.2.3 (Eq. 5), G.3.3 (ν = n − 1). */
+/** Ref: COOMET R/GM/32:2017 §5.3.3: formula (4) kichik tanlama (m < 10) uchun tavsiya etiladi (egasi qarori 2026-12-09). */
+export const COOMET_MAX_N = 10;
+
 export function typeA(values) {
   // Qatorlar tartibi saqlanadi: bo'sh katak undefined (jadvalda og'ishni ko'rsatish uchun)
   const rowVals = (values || []).map(toNum);
@@ -71,7 +74,12 @@ export function typeAx(values, opts) {
     nu = isFinite(nup) && nup > 0 ? nup : nu;
     if (!(isFinite(sp) && sp >= 0)) out.warnings.push('sp_missing');
   } else if (out.method === 3) {
-    if (n >= 4) { uA = s / Math.sqrt(n) * Math.sqrt((n - 1) / (n - 3)); nu = Infinity; }
+    if (n >= 4) {
+      uA = s / Math.sqrt(n) * Math.sqrt((n - 1) / (n - 3)); nu = Infinity;
+      // Ref: COOMET R/GM/32:2017 §5.3.3 — formula (4) m < 10 uchun tavsiya etiladi; m ≥ 10 — faqat ma'lumot
+      // (hisob o'zgarmaydi; egasi qarori 2026-12-09)
+      if (n >= COOMET_MAX_N) out.warnings.push('coomet_n_ge_10');
+    }
     else { uA = n > 1 ? s / Math.sqrt(n) : 0; out.warnings.push('coomet_small'); }
   } else {
     uA = n > 1 ? s / Math.sqrt(n) : 0;

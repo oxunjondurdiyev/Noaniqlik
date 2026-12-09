@@ -106,6 +106,7 @@
            `transition_scale_mismatch`), ISO rejimida recovery havolasi §8.3.4 Formula (11)–(12). Yangi maydonlarsiz
            hisoblar 2.20.1 bilan bit darajasida bir xil (92 / 92) — CHANGELOG.
    2.21.1 — COOMET R/GM/32:2017 (egasi bergan nusxa bilan solishtiruv): faqat havola matnlari — `coomet_small`
-           ref §5.3.3 formula (4) (`unverified: false`), X1 ref §8.3.1 belgisiz. SONLAR O'ZGARMAGAN — CHANGELOG.
+           ref §5.3.3 formula (4) (`unverified: false`), X1 ref §8.3.1 belgisiz; yangi info `coomet_n_ge_10` (usul 3, n ≥ 10; egasi qarori 2026-12-09).
+           SONLAR O'ZGARMAGAN — CHANGELOG.
 */
 export const ENGINE_VERSION = '2.21.1';

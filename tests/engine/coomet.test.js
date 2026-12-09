@@ -44,3 +44,19 @@ test('COOMET §5.7.3: yagona k tanlansa barcha nuqtalarda bir xil k (eng kattasi
   assert.deepEqual(u.map(x => x.k), [2.5, 2.5, 2.5]);
   assert.deepEqual(u.map(x => x.U), [2.5, 5, 7.5]);
 });
+
+test('COOMET §5.3.3: usul 3 da n ≥ 10 — info coomet_n_ge_10, hisob o\'zgarmaydi; n = 9 — yo\'q (egasi qarori 2026-12-09)', () => {
+  assert.equal(E.COOMET_MAX_N, 10);
+  const x9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], x10 = [...x9, 10];
+  assert.ok(!E.typeAx(x9, { method: 3 }).warnings.includes('coomet_n_ge_10'));
+  const r = E.typeAx(x10, { method: 3 });
+  assert.deepEqual(r.warnings, ['coomet_n_ge_10']);
+  // x̄ = 5,5; Σ(x − x̄)² = 82,5; s² = 82,5/9; u_A = s/√10 · √(9/7) — qo'lda hisob
+  assert.ok(Math.abs(r.uA - Math.sqrt(82.5 / 9 / 10 * 9 / 7)) < 1e-12, String(r.uA));
+  assert.equal(r.nu, Infinity);
+  assert.ok(!E.typeAx(x10, { method: 1 }).warnings.includes('coomet_n_ge_10'));
+  const c = E.FINDING_CODES.coomet_n_ge_10;
+  assert.equal(c.severity, 'info');
+  assert.match(c.ref, /^COOMET R\/GM\/32:2017 §5\.3\.3/);
+  assert.equal(c.unverified, false);
+});
