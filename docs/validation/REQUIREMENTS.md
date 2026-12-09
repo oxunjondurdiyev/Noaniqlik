@@ -139,6 +139,8 @@
 | REQ-MVR-031 | Ko'p chiqish + ko'p nuqta: yagona k yo'q; U_j — o'z k_j bilan; birgalikda — faqat k_p (§6.5) | Matritsa §13 |
 | REQ-MVR-032 | Mavjud natijalar o'zgarmagan (P07b) | Matritsa §13 |
 | REQ-MVR-033 | Oshkormas model uchun MCM; eng kichik soha m > 2; nuqtalar orasidagi birgalikdagi soha | Matritsa §13 |
+| REQ-MVR-034 | Ko'p chiqishli hisobda chiqishga xos sozlamalar interfeysi: sozlamalar formasida chiqish tanlovi; maydon tanlangan chiqishning `outputs[j].settings` iga yoziladi (yagona mexanizm — `settingsPatch`); bitta chiqishli hisobda forma va holat avvalgidek; qaror qoidasi tasdig'i va muvofiqlik bloki — har chiqish uchun alohida | P27a topshirig'i §1.1 |
+| REQ-MVR-035 | CMC jadvali chiqishga xos (`cmcRows`, `cmcX`, `cmcRow` — `OUTPUT_SETTINGS`; egasi qarori Q-27a, ILAC P14:09/2020 §5.5): `results[j].cmcCheck`; `below_cmc` chiqish nomi bilan; umumiy sozlamada qolsa — MV3 error; mavjud vektor misollarda MV3 / `below_cmc` yo'q | P27a topshirig'i §1.2 |
 
 ## REG — Regressiya va kalibrlash egri chiziqlari (P08)
 
@@ -165,6 +167,8 @@
 | REQ-REG-019 | `chi2_failed` (§10.2 NOTE 4), `x0_extrapolation` (loyiha qoidasi), `b_zero` (§10.2 NOTE 3 — aniq xato) | P23b topshirig'i §1.5 |
 | REQ-REG-020 | x–y regressiya, GUM ga mos kovariatsiya (`uncertaintyMethod: 'gum-consistent'`; ISO 28037:2026 §7.2.1, Annex F): E.3.2 — u(a) = 11,7272; u(b) = 12,1996; u(a, b) = −142,8465; r = −0,9985; maydon yo'q ≡ `'ts2010-approx'` (avvalgi natija o'zgarmagan); `ill_conditioned` | P23b topshirig'i §2 |
 | REQ-REG-021 | Regressiya ekrani va hisoboti: natija kartasi x₀ = (… ± U) (k, P, ν), rejim tanlovi, kovariatsiya usuli; eski saqlangan hisobda bo'lim bo'sh, xato yo'q; uch tilda | P23b topshirig'i §1.6–1.8 |
+| REQ-REG-022 | Regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish — NUSXA (egasi qarori Q-27c; faqat teskari baholash): qiymat = x₀, B tur manbasi normal, k = 1, yarim kenglik = u(x₀), ν = `evaluation.nu`; `typeB[].regression` nusxa yozuvi (shaxsiy ma'lumotsiz); x₀ va u(x₀) bit darajasida (QUAM:2012 A5 egri chizig'i); qo'lda o'zgartirilsa bog'lanish uziladi; `uc-calc/1` nusxani saqlaydi | P27a topshirig'i §2.1, §2.4 |
+| REQ-REG-023 | Bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (`x0Covariance`; egasi qarori Q-27b — taklif qilinadi, foydalanuvchi tasdiqlaydi; loyiha hosilasi — unverified): mustaqil qo'lda hisob va Monte-Karlo tekshiruvi | P27a topshirig'i §2.3 |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 
@@ -258,6 +262,7 @@
 | REQ-LNT-015 | Barcha topilmalar bosma hisobotda; "RASMIY EMAS"; U = 0 / U < CMC belgisi yoki bloklash; ν qoidasi, MC seed va M, BETA (RISKS R-05) | Matritsa §10 |
 | REQ-LNT-016 | Matnlar uch tilda; i18n'dan tashqari matn yo'q (RISKS R-13) | Matritsa §10 |
 | REQ-LNT-017 | Mavjud natijalar o'zgarmagan | Matritsa §10 |
+| REQ-LNT-018 | RG1 `regression_double_count` (warning; regressiyadan olingan kirishda A tur kuzatuvlari yoki takrorlanuvchanlik manbasi; hissa olib tashlanmaydi), RG2 `regression_shared_curve` (warning) / `regression_corr_unverified` (info) — ijobiy va salbiy holat; uch tilda | P27a topshirig'i §2.2, §2.3 |
 
 ## RIO — Import / eksport, hisobot shakllari, qaror qoidasi (P05b)
 

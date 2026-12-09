@@ -168,12 +168,26 @@ const Results = (() => {
     const lab = window.UCTemplates && window.UCTemplates.labSettings ? window.UCTemplates.labSettings() : null;
     return Calc.decisionPreset ? Calc.decisionPreset({ template: tpl && tpl.decisionRule, lab: lab && lab.decisionRule }) : null;
   }
-  function decisionChooser() {
-    const st = appState.get('settings') || {};
+  /* P27a: ko'p chiqishli hisobda tanlov HAR CHIQISH uchun alohida (j — chiqish tartib raqami; yozish — UCFlow.settingsPatch):
+     bir chiqishda tasdiqlangan qoida boshqasiga o'tmaydi. Bitta chiqishli hisobda j yo'q — umumiy sozlama (avvalgidek). */
+  const outAttr = j => (j === undefined ? '' : ` data-out="${j}"`);
+  const outOf = box => (box.dataset.out === undefined ? undefined : Number(box.dataset.out));
+  function settingsFor(j) {
+    const st = appState.get();
+    return j === undefined || !window.UCFlow || !window.UCFlow.settingsView ? (st.settings || {}) : window.UCFlow.settingsView(st, j);
+  }
+  function writeSettings(j, changes) {
+    const st = appState.get();
+    const patch = window.UCFlow && window.UCFlow.settingsPatch ? window.UCFlow.settingsPatch(st, j === undefined ? 0 : j, changes) : { settings: { ...(st.settings || {}), ...changes } };
+    appState.set({ ...patch, combined: null });
+    if (window.TypeB && window.TypeB.calculate) window.TypeB.calculate();
+  }
+  function decisionChooser(j) {
+    const st = settingsFor(j);
     const pre = decisionPresetNow();
     const rule = pre ? pre.rule : 'guard_band';
     const r = st.guardR !== undefined && st.guardR !== null && st.guardR !== '' ? st.guardR : (pre && pre.rule === 'guard_band' ? pre.r : '1');
-    return `<div class="model-kind-chooser" data-decision-chooser="1"${pre ? ` data-decision-preset="${escHtml(pre.source)}"` : ''}>
+    return `<div class="model-kind-chooser" data-decision-chooser="1"${outAttr(j)}${pre ? ` data-decision-preset="${escHtml(pre.source)}"` : ''}>
       ${pre ? `<div class="text-sm" data-decision-preset-note="1">⚖ ${escHtml(i18n.t(pre.source === 'template' ? 'dr_preset_template' : 'dr_preset_lab'))}</div>` : ''}
       <label>${escHtml(i18n.t('dr_choose'))}
         <select data-decision-rule-select="1">
@@ -188,23 +202,22 @@ const Results = (() => {
     </div>`;
   }
   function bindDecision(el) {
-    const box = el.querySelector('[data-decision-chooser]');
-    if (!box) return;
-    box.querySelector('[data-decision-apply]').addEventListener('click', () => {
-      const rule = box.querySelector('[data-decision-rule-select]').value;
-      const settings = { ...(appState.get('settings') || {}), decisionRule: rule,
-        guardR: box.querySelector('[data-decision-r]').value.trim().replace(',', '.'), agreement: box.querySelector('[data-decision-agreement]').value.trim() };
-      const pre = decisionPresetNow();   // shablondagi bir tomonlama chegara (son bo'lsa) — faqat chegara hali kiritilmagan bo'lsa
-      for (const k of ['tolLower', 'tolUpper']) if (pre && pre[k] !== undefined && (settings[k] === undefined || settings[k] === null || settings[k] === '')) settings[k] = pre[k];
-      appState.set({ settings, combined: null });
-      if (window.TypeB && window.TypeB.calculate) window.TypeB.calculate();
+    el.querySelectorAll('[data-decision-chooser]').forEach(box => {
+      box.querySelector('[data-decision-apply]').addEventListener('click', () => {
+        const j = outOf(box), cur = settingsFor(j);
+        const changes = { decisionRule: box.querySelector('[data-decision-rule-select]').value,
+          guardR: box.querySelector('[data-decision-r]').value.trim().replace(',', '.'), agreement: box.querySelector('[data-decision-agreement]').value.trim() };
+        const pre = decisionPresetNow();   // shablondagi bir tomonlama chegara (son bo'lsa) — faqat chegara hali kiritilmagan bo'lsa
+        for (const k of ['tolLower', 'tolUpper']) if (pre && pre[k] !== undefined && (cur[k] === undefined || cur[k] === null || cur[k] === '')) changes[k] = pre[k];
+        writeSettings(j, changes);
+      });
     });
   }
 
-  function modelKindChooser() {
-    const cur = (appState.get('settings') || {}).modelKind || 'unknown';
-    const nominal = (appState.get('settings') || {}).nominal;
-    return `<div class="model-kind-chooser" data-model-kind-chooser="1">
+  function modelKindChooser(j) {
+    const cur = settingsFor(j).modelKind || 'unknown';
+    const nominal = settingsFor(j).nominal;
+    return `<div class="model-kind-chooser" data-model-kind-chooser="1"${outAttr(j)}>
       <label>${escHtml(i18n.t('mk_choose'))}
         <select data-model-kind="1">
           ${['unknown', 'error', 'value'].map(k => `<option value="${k}" ${cur === k ? 'selected' : ''}>${escHtml(i18n.t('mk_' + k))}</option>`).join('')}
@@ -349,6 +362,7 @@ const Results = (() => {
         ${renderVectorPoints()}
         ${vectorStatusLine(mv)}
         ${sec().multivariateSection(mv, { mc: lastMC && !lastMC.error ? lastMC : null, noMcm: true })}
+        ${vectorChoosers(mv)}
         ${explainBlock(mv)}
         <div class="side-card vector-settings" data-side="settings">${boundsFields(mv)}</div>
         ${renderMC(mv)}`;
@@ -357,6 +371,8 @@ const Results = (() => {
       bindMC(el);
       bindBounds(el);
       bindMcmRun(el);
+      bindModelKind(el);
+      bindDecision(el);
       return;
     }
     const r = current();
@@ -505,7 +521,8 @@ const Results = (() => {
       const put = settings => { const next = { ...(settings || {}) }; if (pb) next.physicalBounds = pb; else delete next.physicalBounds; return next; };
       const j = Number(row.dataset.pbRow), kind = row.dataset.pbKind;
       let upd;
-      if (kind === 'output') upd = { outputs: st.outputs.map((o, i) => (i === j ? { ...o, settings: put(o.settings) } : o)) };
+      if (kind === 'output') upd = window.UCFlow && window.UCFlow.settingsPatch ? window.UCFlow.settingsPatch(st, j, { physicalBounds: pb || undefined })   // P27a: yagona yozish yo'li
+        : { outputs: st.outputs.map((o, i) => (i === j ? { ...o, settings: put(o.settings) } : o)) };
       else if (kind === 'implicit') upd = { implicit: { ...st.implicit, unknowns: st.implicit.unknowns.map((u, i) => (i === j ? { ...u, settings: put(u.settings) } : u)) } };
       else upd = { settings: put(st.settings) };
       for (const k of ['outputs', 'implicit']) {                           // bo'sh settings obyekti qoldirilmaydi (eksport o'zgarmasligi uchun)
@@ -794,18 +811,30 @@ const Results = (() => {
       ${confPending(r) ? modelKindChooser() : ''}
       ${!confPending(r) && r.decision && r.decision.pending === 'rule' ? decisionChooser() : ''}`;
   }
+  /* P27a: ko'p chiqishli natija — muvofiqlik satrlari hisobot bo'limida (sections.js::mvConformity, har chiqish o'z `decision` i
+     bilan); bu yerda faqat KUTILAYOTGAN tanlovlar: model turi va qaror qoidasi — har chiqish uchun alohida tasdiqlanadi. */
+  function vectorChoosers(mv) {
+    if (appState.get('implicit')) return '';   // oshkormas model: chiqishga xos sozlamalar interfeysi yo'q (P27 qoldig'i)
+    const parts = mv.results.map((x, j) => {
+      if (!confLines(x).length) return '';
+      const pendKind = confPending(x), pendRule = !pendKind && x.decision && x.decision.pending === 'rule';
+      if (!pendKind && !pendRule) return '';
+      return `<div class="results-block" data-vector-chooser="${j}"><div class="section-title">${escHtml(i18n.t('conf_title'))} — <span class="mono">${escHtml(mv.symbols[j])}</span></div>
+        ${pendKind ? modelKindChooser(j) : decisionChooser(j)}</div>`;
+    }).join('');
+    return parts;
+  }
 
   /* Model turini natijalar sahifasidan tanlash (eski saqlangan hisoblar uchun so'raladi) → sozlamaga yoziladi va qayta hisoblanadi */
   function bindModelKind(el) {
-    const box = el.querySelector('[data-model-kind-chooser]');
-    if (!box) return;
-    const sel = box.querySelector('[data-model-kind]'), nomBox = box.querySelector('[data-model-nominal-box]');
-    sel.addEventListener('change', () => { nomBox.hidden = sel.value !== 'value'; });
-    box.querySelector('[data-model-kind-apply]').addEventListener('click', () => {
-      const settings = { ...(appState.get('settings') || {}), modelKind: sel.value };
-      if (sel.value === 'value') settings.nominal = box.querySelector('[data-model-nominal]').value.trim().replace(',', '.');
-      appState.set({ settings, combined: null });
-      if (window.TypeB && window.TypeB.calculate) window.TypeB.calculate();
+    el.querySelectorAll('[data-model-kind-chooser]').forEach(box => {
+      const sel = box.querySelector('[data-model-kind]'), nomBox = box.querySelector('[data-model-nominal-box]');
+      sel.addEventListener('change', () => { nomBox.hidden = sel.value !== 'value'; });
+      box.querySelector('[data-model-kind-apply]').addEventListener('click', () => {
+        const changes = { modelKind: sel.value };
+        if (sel.value === 'value') changes.nominal = box.querySelector('[data-model-nominal]').value.trim().replace(',', '.');
+        writeSettings(outOf(box), changes);
+      });
     });
   }
 

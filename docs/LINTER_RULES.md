@@ -109,7 +109,7 @@ P24 (2.18.0; egasi qarorlari 2026-12-07): ko'p chiqishli natijada qoida har chiq
 | MV1 | `outputs_correlated` | info | chiqishlar juftida \|r(y_i, y_j)\| > 0,5 — natijalar birgalikda ishlatilsa kovariatsiya hisobga olinishi kerak | JCGM 102:2011 §6.5.2.3 a), EXAMPLE 2; §7.8.2.4 (chegara — loyiha qarori, §4 #24) |
 | MV1 | `outputs_singular` | info | U_y singular (λ_min / λ_max < 10⁻⁹) — chiqishlar chiziqli bog'liq; ellipsoid past o'lchamli | JCGM 102:2011 §9.4.2.3 Note 2, §7.8.1.2 Note 6 (chegara — loyiha qarori) |
 | MV2 | `implicit_lu_fallback` | info | oshkor bo'lmagan model: U_x ning Cholesky ko'paytuvchisi yo'q (U_x singular) — U_y Annex B o'rniga C = C_y⁻¹C_x, U_y = C·U_x·Cᵀ bilan hisoblangan; topilmada cond₁(C_y). Rejimlar: `GUM`, `MULTIVARIATE` | JCGM 102:2011 §6.3.1.5, Annex B (egasi qarori 2026-11-19) |
-| MV3 | `output_settings_ignored` | warning; **error** — e'tiborga olinmaganlar orasida `cmc` bo'lsa | ko'p chiqishli hisobda (m > 1; oshkormas modelda bir nechta noma'lum ham) **umumiy** `settings` da `OUTPUT_SETTINGS` dan qiymat qolgan (`mpe`, `modelKind`, `nominal`, `range`, `cmc`, `decisionRule`, `guardR`, `decisionStatement`, `tolLower`, `tolUpper`, `agreement`, `decisionPreset`, `physicalBounds`) — u hech bir chiqishga qo'llanmaydi. Topilmada ro'yxat (`value`, `settings`); "qiymat bor" ta'rifi — `outputSettingsIn` (bo'sh / `modelKind: 'unknown'` — qiymat emas). `cmc` bo'lsa U < CMC tekshiruvi bajarilmay qoladi → error → hisobot "RASMIY EMAS" (asoslangan qabul mumkin) | project-rule (loyiha qoidasi, P24; egasi qarori 2026-12-08); U < CMC — ILAC P14:09/2020 §5.5 |
+| MV3 | `output_settings_ignored` | warning; **error** — e'tiborga olinmaganlar orasida `cmc`, `cmcRows`, `cmcX` yoki `cmcRow` bo'lsa (`OUTPUT_CMC_SETTINGS`) | ko'p chiqishli hisobda (m > 1; oshkormas modelda bir nechta noma'lum ham) **umumiy** `settings` da `OUTPUT_SETTINGS` dan qiymat qolgan (`mpe`, `modelKind`, `nominal`, `range`, `cmc`, `decisionRule`, `guardR`, `decisionStatement`, `tolLower`, `tolUpper`, `agreement`, `decisionPreset`, `physicalBounds`; P27a dan — `cmcRows`, `cmcX`, `cmcRow`) — u hech bir chiqishga qo'llanmaydi. Topilmada ro'yxat (`value`, `settings`); "qiymat bor" ta'rifi — `outputSettingsIn` (bo'sh / `modelKind: 'unknown'` — qiymat emas). `cmc` bo'lsa U < CMC tekshiruvi bajarilmay qoladi → error → hisobot "RASMIY EMAS" (asoslangan qabul mumkin) | project-rule (loyiha qoidasi, P24; egasi qarori 2026-12-08); U < CMC — ILAC P14:09/2020 §5.5 |
 
 ### 2.2c. Laboratoriya reestri qoidalari (P11; rejim `GUM`)
 
@@ -129,6 +129,16 @@ L1 faqat reestrdan tanlangan manbalar uchun ishlaydi (`typeB[].registry` nusxasi
 | **L3** (P12) | `pt_last_unsatisfactory` | info | ISO 13528:2022 §9 (unverified); §4 #30 (loyiha qoidasi) | Hisob bog'langan PT seriyasining oxirgi raundi qoniqarsiz (baho nusxadan, qayta hisoblanmaydi) | Sabab va tuzatuvchi harakatni tekshirish, kerak bo'lsa hisobot izohida yozish |
 
 U < CMC(X) — mavjud **X8 `below_cmc`** (error): CMC endi jadvaldan avtomatik topilishi mumkin (`settings.cmcRows` + `cmcX`), xatti-harakat o'zgarmagan.
+
+### 2.2d. Regressiyadan olingan kirish qoidalari (P27a; rejim `GUM`)
+
+Faqat "Regressiyadan olish…" orqali qo'shilgan manbalar uchun (`typeB[].regression` nusxasi — P11 reestr nusxasi kabi); qo'lda kiritilgan manbalarda va 9 ta etalon nuqtada chiqmaydi. Hech bir qoida hissani o'zi olib tashlamaydi yoki korrelyatsiyani o'zi qo'shmaydi.
+
+| Qoida | Kod | Daraja | Ref | Nima tekshiriladi | Tuzatish |
+|---|---|---|---|---|---|
+| **RG1** | `regression_double_count` | warning | project-rule (ISO 28037:2026 §10.2, Formula (10): u(x₀) u(y₀) ni o'z ichiga oladi; JCGM 100:2008 §4.3.10) | Regressiyadan olingan kirishda (a) A tur kuzatuvlari (n > 1, u_A > 0) yoki (b) takrorlanuvchanlik deb belgilangan boshqa B tur manbasi (`kind: 'repeatability'` yoki nomi `RX.repeatability` ga mos) ham bor — o'qishlar tarqoqligi ikki marta hisoblanishi mumkin. **Hissa hisobda qoladi** (X11 uslubi) | Ortiqcha manbani / kuzatuvlarni olib tashlash yoki asoslab qabul qilish |
+| **RG2** | `regression_shared_curve` | warning | project-rule — JCGM 100:2008 §5.2.2, F.1.2.3; ISO 28037:2026 §10.2 Formula (10) — loyiha hosilasi (unverified) | Ikki kirish bitta egri chiziqdan (`seriesId` + `revision` bir xil) olingan, lekin ular orasida korrelyatsiya kiritilmagan. Topilmada taklif qilinadigan r (`x0Covariance`) | "Regressiyadan olish…" oynasida taklifni tasdiqlash yoki asoslab qabul qilish |
+| | `regression_corr_unverified` | info | shu | Shunday juftlik uchun korrelyatsiya kiritilgan — formulasi loyiha hosilasi, manba misoli bilan solishtirilmagan | — (ma'lumot; hisobotda "(unverified — loyiha hosilasi)") |
 
 ### 2.3. Modul ogohlantirishlari topilma sifatida (kodlar o'zgarmagan)
 
@@ -185,6 +195,9 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 | 24 | MV1 (P07) — **egasi tasdig'ini kutadi** | \|r\| > **0,5** → info (`outputs_correlated`); singular chegarasi λ_min / λ_max < 10⁻⁹ → info (`outputs_singular`) | JCGM 102 da son yo'q; 0,5 — X4 dagi chegara bilan bir xil olindi |
 | 24a | MV2 (P07b) — **egasi qarori (2026-11-19)** | U_x singular → LU yo'li + **info** `implicit_lu_fallback` | JCGM 102 §6.3.1.5: (10) + (9) yo'li "not recommended"; daraja haqida manbada hech narsa yo'q |
 | 24b | MV3 (P24) — **egasi qarori (2026-12-08)** | umumiy sozlamada chiqishga xos qiymat qolgan → **warning** `output_settings_ignored`; ro'yxatda `cmc` bor → **error** (hisobot "RASMIY EMAS"). Son chegara yo'q | Me'yoriy band emas — loyiha qoidasi: "hech qachon jimgina emas"; error darajasi — "U < CMC bo'lgan natija ogohlantirishsiz hisobotga chiqmaydi" qoidasidan (ILAC P14:09/2020 §5.5) |
+| 24c | MV3 (P27a) — **egasi qarori Q-27a (2026-12-08)** | CMC jadvali (`cmcRows`, `cmcX`, `cmcRow`) — chiqishga xos sozlama; umumiy sozlamada qolsa → **error** (`cmc` bilan bir xil sabab) | ILAC P14:09/2020 §5.5 — CMC har bir kattalik / diapazon uchun; daraja — loyiha qoidasi |
+| 24d | RG1 (P27a) — **egasi topshirig'i (2026-12-08): warning, X11 uslubida, `project-rule`** | regressiyadan olingan kirishda A tur kuzatuvlari yoki takrorlanuvchanlik manbasi ham bor → warning `regression_double_count`; hissa avtomatik olib tashlanmaydi. Son chegara yo'q. **Takrorlanuvchanlik manbasini aniqlash usuli (nom bo'yicha kalit so'zlar — `RX.repeatability` — yoki `kind`) — loyiha yaqinlashuvi, egasi tasdig'ini kutadi** | Me'yoriy band emas; ISO 28037:2026 Formula (10) da u(y₀) hadi bor |
+| 24e | RG2 (P27a) — **egasi qarori Q-27b (2026-12-08)** | bitta egri chiziqdan ikki x₀: korrelyatsiya **hisoblanadi va taklif qilinadi**, foydalanuvchi tasdiqlaydi; tasdiqlanmasa → warning `regression_shared_curve`; tasdiqlansa → info `regression_corr_unverified`; formula — loyiha hosilasi, "(unverified)" (manba misoli yo'q; testlar — mustaqil qo'lda hisob va Monte-Karlo). "Kiritilgan" = `covB` da shu juftlik uchun nolga teng bo'lmagan qiymat (taklif qilingan qiymat bilan solishtirilmaydi — foydalanuvchi boshqasini kiritishi mumkin) | ISO 28037:2026 ikki nuqta kovariatsiyasini bermaydi; GUM §5.2.2 — umumiy qoida |
 
 **P11 — egasi tasdiqladi (2026-11-18):**
 
@@ -211,3 +224,4 @@ Quyidagi chegara va tanlovlar **me'yoriy talab emas** — manbalarda aniq son yo
 - `tests/engine/mcm-decision.test.js` — M5 va qaror qoidasi (a)–(d): ijobiy va salbiy holat (P20); P24: fizik chegara, PB1, ko'p chiqishli va oshkormas model (`mcm_unsupported`).
 - `tests/engine/multivariate.test.js` — MV1: ijobiy va salbiy holat (P07); MV3: ijobiy (warning / `cmc` → error) va salbiy holat, mavjud vektor misollarda chiqmasligi (P24).
 - `tests/engine/lab.test.js` — L1, L2: har bir kod uchun ijobiy va salbiy holat (P11).
+- `tests/engine/p27a.test.js` — MV3 (CMC jadvali kalitlari → error), chiqishga xos `below_cmc`; RG1, RG2: har bir kod uchun ijobiy va salbiy holat; mavjud vektor misollarda MV3 / `below_cmc` chiqmasligi (P27a).

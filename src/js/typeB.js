@@ -252,6 +252,7 @@ const TypeB = (() => {
         </button>
       </div>
       ${comp.share === 'point' && window.UCTemplates && window.UCTemplates.pointRowIgnored(comp, state) ? `<div class="typeb-hint text-xs tb-warn">${escHtml(i18n.t('tpl_point_ignored'))}</div>` : ''}
+      ${comp.regression ? `<div class="typeb-hint text-xs text-muted" data-regression-link="${escHtml(String(comp.regression.id || ''))}">${escHtml(regLinkText(comp.regression))}</div>` : ''}
       ${comp.registry ? `<div class="typeb-hint text-xs text-muted" data-registry-link="${escHtml(comp.registry.id)}">${escHtml(i18n.t('lb_link').replace('{cert}', comp.registry.certificate || '—').replace('{date}', comp.registry.date || '—').replace('{valid}', comp.registry.validUntil || '—').replace('{v}', comp.registry.version))}${comp.registry.correction === null || comp.registry.correction === undefined ? '' : ' · ' + escHtml(i18n.t('lb_pick_correction').replace('{c}', comp.registry.correction))}</div>` : ''}
       ${comp.drift ? `<div class="typeb-hint text-xs text-muted" data-drift-link="1">${escHtml(i18n.t('lb_drift_link').replace('{dc}', comp.drift.deltaC).replace('{div}', comp.drift.divisorLabel || '√3'))}</div>` : ''}
       ${comp.hint || comp.note ? `<div class="typeb-hint text-xs text-muted">${comp.optional ? '⚠ ' + escHtml(i18n.t('tpl_optional')) + '. ' : ''}${escHtml(comp.hint || '')}${comp.note ? ' — ' + escHtml(comp.note) : ''}</div>` : ''}
@@ -341,12 +342,18 @@ const TypeB = (() => {
     if (isWithK(comp.distribution)) return comp.kRequired && !(Number(comp.k) > 0) ? 'k = ?' : 'k = ' + String(comp.k || 2);
     return Calc.getDivisorLabel(comp.distribution, comp.k);
   }
+  /* P27a: regressiyadan olingan manba — nusxa yozuvi matni (nom / versiya, y₀, usul); sonlar joriy o'nlik ajratgich bilan */
+  function regLinkText(g) {
+    return i18n.t('rl_link').replace('{title}', g.title || i18n.t('rl_untitled')).replace('{v}', g.revision).replace('{y0}', Calc.fmtSci(g.y0, 8))
+      .replace('{m}', [g.method, g.uncertaintyMethod].filter(Boolean).join(' / ') || '—');
+  }
   const icon = (id, label, cls) => `<span class="tb-tag${cls ? ' ' + cls : ''}" role="img" title="${escHtml(label)}" aria-label="${escHtml(label)}"><svg class="ic" aria-hidden="true"><use href="#${id}"/></svg></span>`;
   /** Manba ustunidagi kichik belgilar (to'liq matn — varaqda) */
   function tagsHTML(comp, state) {
     const t = [];
     if (comp.registry) t.push(icon('ic-registry', i18n.t('tb_tag_registry').replace('{cert}', comp.registry.certificate || '—')));
     if (comp.drift) t.push(icon('ic-regression', i18n.t('tb_tag_drift')));
+    if (comp.regression) t.push(`<span class="tb-tag tb-tag-text" data-tb-reglink="1" title="${escHtml(regLinkText(comp.regression))}">${escHtml(i18n.t('tb_tag_reglink'))}</span>`);
     if (comp.hint || comp.note) t.push(icon('ic-info', i18n.t('tb_tag_hint').replace('{text}', [comp.hint, comp.note].filter(Boolean).join(' — '))));
     if (comp.optional) t.push(`<span class="tb-tag tb-tag-text" title="${escHtml(i18n.t('tpl_optional'))}">${escHtml(i18n.t('tb_tag_optional'))}</span>`);
     if (comp.sourceId === 'ai_suggestion') t.push(icon('ic-special', i18n.t('tb_tag_ai')));
@@ -469,13 +476,36 @@ const TypeB = (() => {
     sumEl.innerHTML = `<div class="stats-row">${items}</div>`;
   }
 
+  /* P27a: sozlamalar formasida tanlangan chiqish (ko'p chiqishli hisob); bitta chiqishda har doim 0 */
+  let settingsOut = 0;
+  /** Sozlamani yozish — yagona yo'l (UCFlow.settingsPatch): ko'p chiqishda chiqishga xos kalit tanlangan chiqishga tushadi. */
+  function applySettings(changes) {
+    const st = appState.get();
+    const F = window.UCFlow;
+    const patch = F && F.settingsPatch ? F.settingsPatch(st, settingsOut, changes) : { settings: { ...(st.settings || {}), ...changes } };
+    appState.set({ ...patch, combined: null });
+  }
+
   /* ── Correlation between inputs + coverage probability ── */
   function renderSettings(state) {
     const el = document.getElementById('typeb-settings');
     if (!el) return;
     if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
 
-    const settings = state.settings || {};
+    // P27a: ko'p chiqishli hisobda chiqishga xos sozlamalar (MPE, CMC, qaror qoidasi … — OUTPUT_SETTINGS) TANLANGAN chiqishning
+    // `outputs[j].settings` idan o'qiladi va unga yoziladi; bitta chiqishli hisobda — umumiy `settings` (avvalgidek).
+    // Ko'rish / yozish qoidasi — yagona joyda: src/ui/flow/model.js::settingsView / settingsPatch.
+    const F = window.UCFlow;
+    const outs = !state.implicit && Array.isArray(state.outputs) && state.outputs.length > 1 && F && F.settingsView ? state.outputs : null;
+    if (!outs) settingsOut = 0; else if (settingsOut >= outs.length) settingsOut = 0;
+    const settings = outs ? F.settingsView(state, settingsOut) : (state.settings || {});
+    const outName = (o, j) => String(o.name || (Calc.splitFormula ? Calc.splitFormula(o.formula || '').symbol : '') || 'Y' + (j + 1));
+    const outPick = outs ? `
+        <div class="form-group tb-out-pick" data-out-pick="1">
+          <label for="sel-settings-output">${escHtml(i18n.t('os_pick_label'))}</label>
+          <select id="sel-settings-output">${outs.map((o, j) => `<option value="${j}" ${j === settingsOut ? 'selected' : ''}>${escHtml(outName(o, j))}${o.unit ? ', ' + escHtml(o.unit) : ''}</option>`).join('')}</select>
+          <p class="text-muted text-xs">${escHtml(i18n.t('os_pick_hint'))}</p>
+        </div>` : '';
     const paired   = settings.paired !== false;
     const P        = Number(settings.P) || 0.9545;
     const covB     = state.covB || {};
@@ -551,7 +581,7 @@ const TypeB = (() => {
           <input type="checkbox" id="chk-second-order" ${settings.secondOrder === true ? 'checked' : ''} />
           <span>${i18n.t('set_second_order')} ⓘ</span>
         </label>
-        <div class="model-card-title u-mt">${i18n.t('conf_title')} <span class="text-muted text-xs">ISO/IEC 17025 7.8.6 · JCGM 106 · ILAC G8</span></div>
+        <div class="model-card-title u-mt">${i18n.t('conf_title')} <span class="text-muted text-xs">ISO/IEC 17025 7.8.6 · JCGM 106 · ILAC G8</span></div>${outPick}
         <div class="settings-grid">
           <div class="form-group">
             <label title="${escHtml(i18n.t('mk_hint'))}">${i18n.t('mk_label')} ⓘ</label>
@@ -634,9 +664,11 @@ const TypeB = (() => {
     el.querySelectorAll('[data-set]').forEach(inp => {
       inp.addEventListener('change', () => {
         const v = inp.value.trim().replace(/^(-?\d+),(\d+)$/, '$1.$2');
-        appState.set({ settings: { ...(appState.get('settings') || {}), [inp.dataset.set]: v }, combined: null });
+        applySettings({ [inp.dataset.set]: v });
       });
     });
+    const pick = el.querySelector('#sel-settings-output');
+    if (pick) pick.addEventListener('change', () => { settingsOut = Number(pick.value) || 0; renderSettings(appState.get()); });
 
     el.querySelectorAll('[data-cov]').forEach(inp => {
       inp.addEventListener('change', () => {
@@ -685,6 +717,11 @@ const TypeB = (() => {
       if (window.showToast) window.showToast(i18n.t('lb_link_broken'), 'info', 6000);
     }
     if (comp.drift && ['halfWidth', 'k', 'distribution'].includes(field) && String(comp[field] ?? '') !== String(val)) upd.drift = undefined;
+    // P27a: regressiyadan olingan u(x₀) / k / ν / taqsimot qo'lda o'zgartirilsa — nusxa yozuvi bilan bog'lanish uziladi (P11 qoidasi)
+    if (comp.regression && ['halfWidth', 'k', 'nu', 'distribution'].includes(field) && String(comp[field] ?? '') !== String(val)) {
+      upd.regression = undefined;
+      if (window.showToast) window.showToast(i18n.t('rl_link_broken'), 'info', 6000);
+    }
     appState.updateTypeBComponent(id, upd);
   }
 
@@ -762,7 +799,7 @@ const TypeB = (() => {
     components.forEach(c => addComponent(c));
   }
 
-  return { init, render, addComponent, loadPresetComponents, calculate: calcCombined, openSettings };
+  return { init, render, addComponent, loadPresetComponents, calculate: calcCombined, openSettings, applySettings, settingsOutput: () => settingsOut };
 
 })();
 

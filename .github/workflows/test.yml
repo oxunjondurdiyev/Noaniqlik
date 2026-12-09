@@ -118,6 +118,10 @@ jobs:
         id: saved
         continue-on-error: true
         run: node tests/crossbrowser/screens.js --only=saved --browsers=firefox,webkit --out=_screens/saved
+      - name: 'Chiqishga xos sozlamalar (chiqish tanlovi, har chiqish uchun qaror qoidasi) va "Regressiyadan olish…" oqimi (uz — vergul, en — nuqta; 1440×900 va 390×844) — Firefox va WebKit (P27a; Chromium yuqoridagi qadamda)'
+        id: p27a
+        continue-on-error: true
+        run: node tests/crossbrowser/screens.js --only=p27a --browsers=firefox,webkit --out=_screens/p27a
       - name: Admin, superadmin va auth qismlari, CSP buzilishi nazorati — Firefox va WebKit (XAV-01; Chromium yuqoridagi qadamda)
         id: admin
         continue-on-error: true
@@ -159,5 +163,6 @@ jobs:
           test "${{ steps.histogram.outcome }}" = "success"
           test "${{ steps.bounds.outcome }}" = "success"
           test "${{ steps.saved.outcome }}" = "success"
+          test "${{ steps.p27a.outcome }}" = "success"
           test "${{ steps.admin.outcome }}" = "success"
           test "${{ steps.cspselftest.outcome }}" = "success"
