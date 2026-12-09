@@ -411,6 +411,7 @@ const Results = (() => {
           <div class="hero-block" data-results-block="hero">
             ${sec().heroCard(r, { mc })}
             ${statusLine(r)}
+            ${unitNote(r)}
           </div>
           ${pointsSection()}
           <div class="results-block" data-results-block="conformity">${renderConformity(r)}</div>
@@ -457,6 +458,26 @@ const Results = (() => {
     bindBudgetView(el);
     bindBounds(el);
     bindMcmRun(el);
+    bindUnitNote(el);
+    // P25 Q-U4 (tavsiya): ν_eff = ∞ — "ν qoidasi" belgisi faqat EKRANDA yashiriladi (k ga ta'sir qilmaydi);
+    // hisobot quruvchisi (src/report/) va bosma hisobotdagi bayonot o'zgarmagan
+    if (!Number.isFinite(r.nuEff)) el.querySelectorAll('[data-hero] .hero-rule').forEach(n => { n.hidden = true; });
+  }
+  /* P25 U-05: natija birligi bo'sh — kartadan keyin kichik izoh va Model qadamidagi maydonga o'tish (fokus bilan).
+     Birlik TAXMIN QILINMAYDI (manbalar birligidan ham); natija, xesh, eksport o'zgarmaydi. Shablonda birlik qulflangan
+     bo'lsa ham izoh chiqadi, lekin maydonga o'tish o'sha qulflangan maydonni ko'rsatadi. */
+  function unitNote(r) {
+    if (!r || r.error || String(r.unit || '').trim()) return '';
+    return `<p class="unit-missing text-xs text-muted" data-unit-missing="1">${escHtml(i18n.t('p25_unit_missing'))}
+      <button type="button" class="btn btn-ghost btn-sm" data-unit-goto="1">${escHtml(i18n.t('p25_unit_goto'))}</button></p>`;
+  }
+  function bindUnitNote(el) {
+    const b = el.querySelector('[data-unit-goto]');
+    if (!b) return;
+    b.addEventListener('click', () => {
+      if (window.UCShell && window.UCShell.goStep) window.UCShell.goStep('model'); else if (typeof window.switchTab === 'function') window.switchTab('model');
+      setTimeout(() => { const f = document.getElementById('model-unit'); if (f) f.focus(); }, 0);
+    });
   }
   function bindMcmRun(el) {
     const mr = el.querySelector('[data-mcm-run]');
@@ -951,6 +972,16 @@ const Results = (() => {
     previewTarget = el;
     try { return await printReport(); } finally { previewTarget = null; }
   }
+  /* P25 U-07: majburiy rekvizit bo'sh (hisobot QORALAMA) — UI qatlamida eslatma va oynani ochuvchi tugma (birinchi bo'sh
+     maydonga fokus). Hujjat (src/report/) o'zgarmaydi; yangi asosiy tugma emas. */
+  function requisitesNote() {
+    const R = window.UCReport;
+    const miss = R && typeof R.missingRequisites === 'function' ? R.missingRequisites() : [];
+    if (!miss.length) return '';
+    return `<div class="report-req-note" data-report-req-note="${miss.length}" role="note">
+      <span class="text-sm">${escHtml(i18n.tf('p25_req_missing', { n: miss.length }))}</span>
+      <button type="button" class="btn btn-outline btn-sm" data-report-requisites-open="1" data-req-focus-first="1">${escHtml(i18n.t('p25_req_fill'))}</button></div>`;
+  }
   function renderReportTab() {
     const root = document.getElementById('report-root');
     if (!root) return Promise.resolve(false);
@@ -964,7 +995,7 @@ const Results = (() => {
       </div>
       <div class="panel-actions">
         <button type="button" class="btn btn-outline" data-report-print="pdf" ${has ? '' : 'disabled'}>${escHtml(i18n.t('rp2_pdf'))}</button>
-        <button type="button" class="btn btn-primary" data-report-print="print" ${has ? '' : 'disabled'}>${escHtml(i18n.t('rp2_print'))}</button>
+        <button type="button" class="btn btn-outline" data-report-print="print" ${has ? '' : 'disabled'}>${escHtml(i18n.t('rp2_print'))}</button>
       </div></div>
       <div class="report-tools">
         <div class="seg report-form-seg" role="group" aria-label="${escHtml(i18n.t('rp_form_label'))}">
@@ -972,6 +1003,7 @@ const Results = (() => {
         </div>
         <button type="button" class="btn btn-outline btn-sm" data-report-requisites-open="1">${escHtml(i18n.t('rp_requisites_btn'))}</button>
       </div>
+      ${has ? requisitesNote() : ''}
       <p class="text-xs text-muted">${escHtml(i18n.t('rp2_pdf_hint'))}</p>
       <div class="paper-stage">${has
         ? '<article class="paper report-doc" id="report-preview" data-theme="light" tabindex="0"></article>'

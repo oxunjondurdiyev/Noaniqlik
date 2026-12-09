@@ -1004,3 +1004,7 @@ tr.row-bad td { background: color-mix(in srgb, var(--danger) 10%, transparent); 
 .ai-own-page { max-width: 900px; margin: 2rem auto; padding: 0 1rem; display: flex; flex-direction: column; gap: .8rem; }
 .ai-own-page img { max-width: 100%; border: 1px solid var(--border); }
 [data-ai-open][hidden], .ai-own-page [hidden] { display: none !important; }
+/* P25 U-10: variant tavsifi — avval oddiy gap; regressiya select yozuvi kesilmasin */
+.td-choice .td-plain { color: var(--c-text); }
+.rg-field select { width: 100%; max-width: 100%; }
+.rg-plain { color: var(--c-text-2); font-size: .78rem; line-height: 1.35; }

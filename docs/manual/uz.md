@@ -41,8 +41,8 @@ Bundan kelib chiqadi: brauzer ma'lumotlari tozalansa yoki boshqa kompyuterga o't
 
 ## 2. Tezkor boshlash
 
-1. **Tilni tanlang.** Bosh sahifaning yuqori qismida **UZ / RU / EN** tugmalari bor. Tanlov brauzerda saqlanadi.
-2. **Kalkulyatorni oching.** **Kalkulyatorni ochish** tugmasini bosing — **Bosh sahifa** ochiladi. Ro'yxatdan o'tmasdan 7 ta bepul hisoblash bajarish mumkin; qolgan soni Bosh sahifada ko'rsatiladi. Undan keyin **Ro'yxatdan o'tish** yoki **Kirish** kerak.
+1. **Tilni tanlang.** Bosh sahifaning yuqori qismida **UZ / RU / EN** tugmalari bor. Birinchi ochilishda til brauzer tilidan aniqlanadi; tanlovingiz brauzerda saqlanadi.
+2. **Kalkulyatorni oching.** **Kalkulyatorni ochish** tugmasini bosing — **Bosh sahifa** ochiladi. Hozir platforma sinov rejimida ishlaydi: hisob uchun ro'yxatdan o'tish yoki kirish talab qilinmaydi.
 3. **Yangi hisobni boshlang.** Bosh sahifada **Yangi hisob** ni bosing — to'g'ridan-to'g'ri 1-qadam (**Model**) ochiladi; kuzatuvlar va parametrlar sonini oldindan kiritish kerak emas. Tayyor namunadan boshlash uchun **Namunalar** ni, metodika shabloni uchun **Shablondan boshlash** ni bosing.
 4. **Model formulasini yozing.** **Formula y = f(x₁…xₙ)** maydoniga, masalan, `ρ = m / V` deb yozing — parametrlar (`m`, `V`) formuladan avtomatik olinadi. **Natija birligi** ni ko'rsating. To'g'ridan-to'g'ri o'lchashda formulani bo'sh qoldiring (y = x). Formuladan olib tashlangan, lekin ma'lumoti bor parametr o'chirilmaydi: dastur uni ko'rsatadi va ma'lumotni yangi nomga ko'chirish yoki olib tashlashni so'raydi. Keyin **Keyingi: Ma'lumotlar →**.
 5. **Kuzatuvlarni kiriting.** Jadvalga o'lchash qiymatlarini yozing: jadval doim bitta bo'sh qator bilan tugaydi, qiymat kiritilsa yangi qator o'zi qo'shiladi. Excel dan nusxalab qo'yish (Ctrl+V) yoki **Fayldan import (.xlsx, .csv)** ham mumkin. A tur noaniqligi alohida tugmasiz, ma'lumot o'zgarganda avtomatik hisoblanadi (jadval ostida). Keyin **Keyingi: B tur →**.
@@ -425,9 +425,9 @@ Misol. Manba: EURACHEM/CITAC UfS:2019, Example A1 (Table A1.1, Figure A1.2), 40�
 
 Misol. Manba: EURACHEM/CITAC AQA:2021, Example E3 (Table E3.1, Eq. E3.1), §4.3 Eq. (6); 17 va 28-betlar. Test misoli: `aqa-e3-emit-cocaine` (verified). Kirish: noto'g'ri musbat ulushi FP = 0,009, noto'g'ri manfiy ulushi FN = 0,056, tarqalganlik P(+) = 0,2. Manbadagi natija: musbat natijaning posterior ehtimoli PP = 0,963.
 
-### 8.3. Mikrobiologiya — BETA
+### 8.3. Mikrobiologiya (ISO 19036:2019)
 
-BETA, tekshirilmagan: ISO 19036 matni repozitoriyda yo'q, hisob manba misoli bilan tasdiqlanmagan. Natijada har doim ogohlantirish chiqadi; bu rejimdagi shablon `APPROVED` bo'la olmaydi. Misol raqamlari berilmaydi. Natijani rasmiy hisobotda ishlatishdan oldin standart bilan solishtiring.
+Yangi hisob ISO 19036:2019 bo'yicha bajariladi: texnik noaniqlik, matritsa hissasi, Puasson va tasdiqlash hissalari yig'iladi, k = 2. Natija aniqlash chegarasidan (LOQ) past bo'lsa, son emas, interval beriladi. U 2 ta qiymatli raqamgacha oddiy yaxlitlanadi (§9.1); ILAC P14 bo'yicha yuqoriga yaxlitlash — sozlama, qo'llangan usul hisobotda yoziladi. Hisob standartning ishlangan misollari bilan solishtirilgan. Standart ko'rsatilmagan eski saqlangan hisob avvalgi (tekshirilmagan) usulda ochiladi va ogohlantirish bilan chiqadi.
 
 ### 8.4. Tibbiy laboratoriya (ISO/TS 20914:2019)
 

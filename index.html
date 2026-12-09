@@ -594,7 +594,7 @@
           <button type="button" class="menu-item" id="btn-topbar-logout" hidden data-i18n="c_logout">Log out</button>
         </div>
       </div>
-      <button class="btn btn-primary btn-report" id="btn-print"><svg class="ic" aria-hidden="true"><use href="#ic-report"/></svg><span data-i18n="btn_report">Report</span></button>
+      <button class="btn btn-outline btn-report" id="btn-print"><svg class="ic" aria-hidden="true"><use href="#ic-report"/></svg><span data-i18n="btn_report">Report</span></button>
     </div>
   </header>
 
@@ -786,43 +786,67 @@
 
       <!-- TAB: REGRESSION (P08) — kalibrlash egri chizig'i; mazmunni src/ui/regression/app.js chizadi -->
       <div class="tab-panel" id="tab-regression">
+        <p class="method-mini text-sm" data-method-mini="regression"><span data-i18n="mt_label">Method</span>: <strong data-i18n="tab_regression">Regression</strong> <span aria-hidden="true">·</span> <button type="button" class="btn btn-ghost btn-sm" data-method-mini-change="1" data-i18n="mt_change">Change</button></p>
         <div id="regression-root"></div>
-        <div class="io-bar io-bar-bottom" data-io-bar="regression">
-          <span class="text-muted text-sm" data-i18n="io_bar_title">Export and import</span>
-          <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-table" data-io-target="regression" data-i18n="io_import_file">Import from file</button>
-          <button type="button" class="btn btn-sm btn-outline" data-saved-act="save" data-saved-scope="regression" data-i18n="sv_save">Save…</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="regression" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="regression" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="regression" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
-          <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+        <!-- P25 U-09: eksport / import / saqlash — "Ko'proq" menyusida (umumiy [data-more-menu] mexanizmi, src/ui/results/menu.js) -->
+        <div class="io-bar io-bar-bottom">
+          <div class="more-menu" data-more-menu="regression">
+            <button type="button" class="btn btn-outline more-btn" id="btn-regression-more" aria-haspopup="menu" aria-expanded="false" aria-controls="regression-more-menu">
+              <span data-i18n="rs_more">More</span><svg class="ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+            </button>
+            <div class="more-list io-menu" id="regression-more-menu" role="menu" aria-labelledby="btn-regression-more" data-io-bar="regression" hidden>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="import-table" data-io-target="regression" data-i18n="io_import_file">Import from file</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-more-own-focus="1" data-saved-act="save" data-saved-scope="regression" data-i18n="sv_save">Save…</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="regression" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="regression" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="regression" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+            </div>
+          </div>
           <p class="saved-note text-sm" data-saved-note="regression" role="status" hidden></p>
         </div>
       </div>
 
       <!-- TAB: TOP-DOWN (P09) — validatsiya / sifat nazorati ma'lumotlaridan noaniqlik; mazmunni src/ui/topdown/app.js chizadi -->
       <div class="tab-panel" id="tab-topdown">
+        <p class="method-mini text-sm" data-method-mini="topdown"><span data-i18n="mt_label">Method</span>: <strong data-i18n="tab_topdown">Top-down</strong> <span aria-hidden="true">·</span> <button type="button" class="btn btn-ghost btn-sm" data-method-mini-change="1" data-i18n="mt_change">Change</button></p>
         <div id="topdown-root"></div>
-        <div class="io-bar io-bar-bottom" data-io-bar="topdown">
-          <span class="text-muted text-sm" data-i18n="io_bar_title">Export and import</span>
-          <button type="button" class="btn btn-sm btn-outline" data-saved-act="save" data-saved-scope="topdown" data-i18n="sv_save">Save…</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="topdown" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="topdown" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="topdown" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
-          <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+        <!-- P25 U-09: eksport / import / saqlash — "Ko'proq" menyusida (umumiy [data-more-menu] mexanizmi, src/ui/results/menu.js) -->
+        <div class="io-bar io-bar-bottom">
+          <div class="more-menu" data-more-menu="topdown">
+            <button type="button" class="btn btn-outline more-btn" id="btn-topdown-more" aria-haspopup="menu" aria-expanded="false" aria-controls="topdown-more-menu">
+              <span data-i18n="rs_more">More</span><svg class="ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+            </button>
+            <div class="more-list io-menu" id="topdown-more-menu" role="menu" aria-labelledby="btn-topdown-more" data-io-bar="topdown" hidden>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-more-own-focus="1" data-saved-act="save" data-saved-scope="topdown" data-i18n="sv_save">Save…</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="topdown" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="topdown" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="topdown" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+            </div>
+          </div>
           <p class="saved-note text-sm" data-saved-note="topdown" role="status" hidden></p>
         </div>
       </div>
 
       <!-- TAB: MAXSUS REJIMLAR (P10) — namuna olish, sifatli test, mikrobiologiya (beta), tibbiy laboratoriya (beta); src/ui/special/app.js -->
       <div class="tab-panel" id="tab-special">
+        <p class="method-mini text-sm" data-method-mini="special"><span data-i18n="mt_label">Method</span>: <strong data-i18n="sh_n_special">Special modes</strong> <span aria-hidden="true">·</span> <button type="button" class="btn btn-ghost btn-sm" data-method-mini-change="1" data-i18n="mt_change">Change</button></p>
         <div id="special-root"></div>
-        <div class="io-bar io-bar-bottom" data-io-bar="special">
-          <span class="text-muted text-sm" data-i18n="io_bar_title">Export and import</span>
-          <button type="button" class="btn btn-sm btn-outline" data-saved-act="save" data-saved-scope="special" data-i18n="sv_save">Save…</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="special" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="special" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
-          <button type="button" class="btn btn-sm btn-outline" data-io-act="export" data-io-scope="special" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
-          <button type="button" class="btn btn-sm btn-ghost" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+        <!-- P25 U-09: eksport / import / saqlash — "Ko'proq" menyusida (umumiy [data-more-menu] mexanizmi, src/ui/results/menu.js) -->
+        <div class="io-bar io-bar-bottom">
+          <div class="more-menu" data-more-menu="special">
+            <button type="button" class="btn btn-outline more-btn" id="btn-special-more" aria-haspopup="menu" aria-expanded="false" aria-controls="special-more-menu">
+              <span data-i18n="rs_more">More</span><svg class="ic" aria-hidden="true"><use href="#ic-chevron"/></svg>
+            </button>
+            <div class="more-list io-menu" id="special-more-menu" role="menu" aria-labelledby="btn-special-more" data-io-bar="special" hidden>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-more-own-focus="1" data-saved-act="save" data-saved-scope="special" data-i18n="sv_save">Save…</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="special" data-io-format="json" data-i18n="io_export_json">Export JSON</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="special" data-io-format="xlsx" data-i18n="io_export_xlsx">Export Excel</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="export" data-io-scope="special" data-io-format="csv" data-i18n="io_export_csv">Export CSV</button>
+              <button type="button" role="menuitem" tabindex="-1" class="more-item" data-io-act="import-calc" data-i18n="io_import_json">Open calculation file</button>
+            </div>
+          </div>
           <p class="saved-note text-sm" data-saved-note="special" role="status" hidden></p>
         </div>
       </div>

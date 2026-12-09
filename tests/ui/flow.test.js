@@ -465,3 +465,23 @@ test('P24 Model qadami: ikkinchi chiqish qo\'shilganda sozlamalar birinchi chiqi
     for (const k of ['os_moved_to_output', 'os_moved_to_settings', ...E.OUTPUT_SETTINGS.map(x => 'os_' + x)]) assert.ok(w.i18n.t(k) && w.i18n.t(k) !== k, lang + '.' + k);
   }
 });
+
+test('P25 Q-U2 (tavsiya): "+ Chiqish formulasi qo\'shish" — "Qo\'shimcha imkoniyatlar" ichida, chiqish bo\'lsa ochiq; Q-U3: "O\'lchashlar juftlangan" — bir gaplik izoh, standart o\'zgarmagan', () => {
+  const w = mount(null);
+  w.showToast = () => {};
+  w.appState.set({ ...Flow.blankCalc(), params: ['X1', 'X2'], n: 1, measurements: { X1: ['10'], X2: ['5'] }, model: { formula: 'Y = X1 + X2', unit: 'g' } });
+  const doc = w.document;
+  const more = () => doc.querySelector('[data-model-more]');
+  assert.equal(more().tagName, 'DETAILS');
+  assert.ok(more().contains(doc.querySelector('[data-out-add]')));
+  assert.equal(more().open, false, 'bitta chiqish — yopiq');
+  doc.querySelector('[data-out-add]').click();
+  assert.equal(more().open, true, 'qo\'shimcha chiqish bor — ochiq');
+  const pEl = doc.getElementById('model-paired');
+  assert.ok(pEl, '"O\'lchashlar juftlangan" belgisi chizilgan');
+  {
+    assert.equal(pEl.checked, true, 'standart: juftlangan (o\'zgarmagan)');
+    assert.equal(pEl.getAttribute('aria-describedby'), 'model-paired-note');
+    assert.equal(doc.getElementById('model-paired-note').textContent, w.i18n.t('p25_paired_note'));
+  }
+});

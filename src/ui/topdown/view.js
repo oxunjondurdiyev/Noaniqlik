@@ -17,7 +17,13 @@ const area = (ctx, st, key, rows) =>
   `<textarea id="td-${key}" data-td-field="${key}" rows="${rows || 6}" spellcheck="false" class="td-area">${ctx.esc(st[key] ?? '')}</textarea>`;
 const radio = (ctx, name, value, cur, labelKey, descKey) =>
   `<label class="td-choice"><input type="radio" name="td-${name}" data-td-field="${name}" value="${ctx.esc(value)}"${cur === value ? ' checked' : ''} />
-    <span><strong>${ctx.esc(ctx.t(labelKey))}</strong>${descKey ? `<small class="text-muted">${ctx.esc(ctx.t(descKey))}</small>` : ''}</span></label>`;
+    <span><strong>${ctx.esc(ctx.t(labelKey))}</strong>${plainOf(ctx, descKey)}${descKey ? `<small class="text-muted">${ctx.esc(ctx.t(descKey))}</small>` : ''}</span></label>`;
+// P25 U-10: avval bitta oddiy gap (`…_p`), formula / manba — ikkinchi qatorda (mavjud `…_d` matni o'zgarmagan)
+function plainOf(ctx, descKey) {
+  const k = descKey ? descKey.replace(/_d$/, '_p') : '';
+  const v = k ? ctx.t(k) : '';
+  return v && v !== k ? `<small class="td-plain" data-td-plain="${ctx.esc(k)}">${ctx.esc(v)}</small>` : '';
+}
 const check = (ctx, attr, value, on, labelKey, descKey) =>
   `<label class="td-choice"><input type="checkbox" ${attr}="${ctx.esc(value)}"${on ? ' checked' : ''} />
     <span><strong>${ctx.esc(ctx.t(labelKey))}</strong>${descKey ? `<small class="text-muted">${ctx.esc(ctx.t(descKey))}</small>` : ''}</span></label>`;
@@ -50,7 +56,7 @@ export function step1HTML(st, ctx) {
     <h3 class="rg-card-title">${ctx.esc(ctx.t('td_scale_title'))}</h3>
     <p class="text-muted text-sm">${ctx.esc(ctx.t('td_scale_hint'))}</p>
     <div class="td-choices${st.basis === 'level' ? ' hidden' : ''}">${['relative', 'absolute'].map(s => radio(ctx, 'scale', s, st.scale, 'td_scale_' + s, 'td_scale_' + s + '_d')).join('')}</div>
-    <div class="settings-grid">${field(ctx, 'td-unit', unitLabel, `<input type="text" id="td-unit" data-td-field="unit" value="${ctx.esc(st.unit)}" placeholder="mg/L" autocomplete="off" />`)}</div>
+    <div class="settings-grid">${field(ctx, 'td-unit', unitLabel, `<input type="text" id="td-unit" data-td-field="unit" value="${ctx.esc(st.unit)}" placeholder="${ctx.esc(ctx.t('p25_ph_eg').replace('{v}', 'mg/L'))}" autocomplete="off" />`)}</div>
     <div class="td-choices">
       ${check(ctx, 'data-td-flag', 'empirical', st.empirical, 'td_empirical', 'td_empirical_d')}
     </div>

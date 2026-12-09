@@ -531,3 +531,23 @@ button.topbar-brand:focus-visible { outline: 2px solid var(--c-blue); outline-of
 @media (max-width: 479px) { .calc-info-list { grid-template-columns: 1fr; gap: var(--s-1); } .calc-info-list dd { margin-bottom: var(--s-2); } }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2); }
 .method-beta-note { margin: 0; color: var(--c-text-2); }
+/* P25 U-08: usul qatoridagi "Manba" bloki */
+.method-src { color: var(--c-text-2); }
+.method-src > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
+.method-src-body { margin: 0; }
+/* P25 U-09: Regressiya / Top-down / Maxsus ekranidagi usul qatori */
+.method-mini { margin: 0 0 var(--s-3); color: var(--c-text-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.method-mini strong { color: var(--c-text); }
+/* P25 U-12: ≥ 720 px da bildirishnoma o'ng pastki burchakda o'ng panel (results-side) tugmalarini to'sardi —
+   endi yuqori panel ostida, markazda (telefonda — avvalgidek pastki navigatsiya va .fab dan yuqorida). */
+@media (min-width: 720px) {
+  #toast-container, body:has(.tab-panel.active > .panel-footer) #toast-container {
+    top: calc(var(--topbar-h) + var(--s-3)); bottom: auto; right: auto; left: 50%; transform: translateX(-50%);
+  }
+}
+.method-src > summary::before { content: '▸'; margin-right: var(--s-2); }
+.method-src[open] > summary::before { content: '▾'; }
+/* P25 Q-U2: Model qadamidagi "Qo'shimcha imkoniyatlar" */
+.model-more > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--c-text-2); }
+.model-more[open] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.model-more[open] > summary { flex-basis: 100%; }

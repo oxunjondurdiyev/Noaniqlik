@@ -263,12 +263,17 @@ test('menyu bandlari: "Hisob sozlamalari" → B tur qadami; "Hisobot shakli va r
   assert.equal(dlg.hidden, true);
 });
 
-test('natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (boshqa qadamlarda ko\'rinadi)', () => {
+test('natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (boshqa qadamlarda ko\'rinadi)', async () => {
   const top = doc.getElementById('btn-print');
   w.switchTab('results');
   assert.equal(top.classList.contains('is-step-dup'), true);
   w.switchTab('data');
   assert.equal(top.classList.contains('is-step-dup'), false);
+  // P25 U-04: Hisobot qadamida ham yashirin; hech bir qadamda ko'k (btn-primary) emas
+  w.switchTab('report');
+  assert.equal(top.classList.contains('is-step-dup'), true);
+  assert.equal(top.classList.contains('btn-primary'), false);
+  await w.Results.renderReportTab();   // tabchange boshlagan ko'rinish tugashini kutish (keyingi testdagi chop etish band bo'lmasin)
   w.switchTab('results');
 });
 
@@ -379,4 +384,38 @@ test('ko\'p chiqishli natija (JCGM 102:2011 §9.2.2): alohida "Hisobot" tugmasi 
   w.appState.set({ combined: null, currentPoint: null });
   assert.ok(root().querySelector('[data-vector-points]'));
   assert.equal(doc.getElementById('btn-print-mv'), null);
+});
+
+test('P25 U-05: natija birligi bo\'sh — kartadan keyin izoh va Model qadamiga o\'tish; birlik taxmin qilinmaydi, natija o\'zgarmaydi', async () => {
+  const st = densityState();
+  st.model = { ...st.model, unit: '' };
+  const r = setCalc(st);
+  assert.equal(r.unit || '', '', 'dvigatel birlikni taxmin qilmaydi');
+  w.switchTab('results');
+  const note = root().querySelector('[data-unit-missing]');
+  assert.ok(note, 'izoh bor');
+  assert.equal(note.textContent.includes(w.i18n.t('p25_unit_missing')), true);
+  assert.ok(after(root().querySelector('.hero-card, [data-results-block="hero"] > *'), note), 'kartadan keyin');
+  assert.equal(note.querySelector('.btn-primary'), null, 'yangi asosiy tugma emas');
+  if (!doc.getElementById('model-unit')) doc.body.insertAdjacentHTML('beforeend', '<input id="model-unit">');   // table.js bu muhitda yuklanmagan
+  note.querySelector('[data-unit-goto]').click();
+  await tick();
+  assert.equal(tabs[tabs.length - 1], 'model', 'Model qadamiga o\'tdi');
+  assert.equal(doc.activeElement && doc.activeElement.id, 'model-unit', 'birlik maydoniga fokus');
+  // birlik bor — izoh yo'q
+  setCalc(densityState());
+  w.switchTab('results');
+  assert.equal(root().querySelector('[data-unit-missing]'), null);
+});
+
+test('P25 Q-U4 (tavsiya): ν_eff = ∞ — natija kartasida "ν qoidasi" belgisi ekranda yashirin; chekli ν_eff da ko\'rinadi', () => {
+  const inf = setCalc({ params: ['X'], n: 1, measurements: { X: [10.02] }, model: { formula: '' }, directions: [], covB: {}, settings: { modelKind: 'value', autoMcm: false }, typeB: [{ name: 'Harorat', param: 'X', halfWidth: 0.002, distribution: 'rect' }] });
+  assert.equal(inf.nuEff, Infinity);
+  w.switchTab('results');
+  const rule = root().querySelector('[data-hero] .hero-rule');
+  assert.ok(rule && rule.hidden, 'ν = ∞ — yashirin');
+  const fin = setCalc(densityState());
+  assert.ok(Number.isFinite(fin.nuEff));
+  w.switchTab('results');
+  assert.equal(root().querySelector('[data-hero] .hero-rule').hidden, false, 'chekli ν — ko\'rinadi');
 });

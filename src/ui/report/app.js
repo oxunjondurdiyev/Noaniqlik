@@ -125,7 +125,11 @@ function collect(el) {
   el.querySelectorAll('[data-req-field]').forEach(inp => { next[inp.dataset.reqField] = inp.value; });
   requisites = cleanRequisites(next);
 }
-function openDialog() { const el = overlay(); el.innerHTML = dialogHTML(); el.hidden = false; }
+/* P25 U-07: focusFirst — birinchi bo'sh majburiy maydonga fokus ("Rekvizitlarni to'ldirish" tugmasidan) */
+function openDialog(focusFirst) {
+  const el = overlay(); el.innerHTML = dialogHTML(); el.hidden = false;
+  if (focusFirst === true) { const f = el.querySelector('.report-req-missing input[data-req-field]'); if (f) f.focus(); }
+}
 function closeDialog() { const el = overlay(); el.hidden = true; el.innerHTML = ''; }
 
 function onLogo(input) {
@@ -143,7 +147,8 @@ function onLogo(input) {
 }
 
 function onClick(e) {
-  if (e.target.closest('[data-report-requisites-open]')) { openDialog(); return; }
+  const opener = e.target.closest('[data-report-requisites-open]');
+  if (opener) { openDialog(!!opener.dataset.reqFocusFirst); return; }
   const ov = e.target.closest('#report-req-overlay');
   if (!ov) return;
   if (e.target === ov || e.target.closest('[data-req-close]')) { closeDialog(); return; }
@@ -183,6 +188,7 @@ function bind() {
 
 window.UCReport = Object.freeze({
   options, buildInfo, openRequisites: openDialog,
+  missingRequisites: () => missingRequisites(requisites, form),   // P25 U-07: hisobot qadamidagi eslatma uchun
   setForm: f => { form = REPORT_FORMS.includes(f) ? f : DEFAULT_FORM; formChosen = true; save(); renderBar(); },
   setRequisites: r => { requisites = cleanRequisites(r); save(); renderBar(); },
   setExplainAnnex: on => { setExplainAnnex(on); renderBar(); },

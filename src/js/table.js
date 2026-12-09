@@ -122,7 +122,7 @@ const Table = (() => {
           </div>
           <div class="form-group model-unit-group">
             <label>${i18n.t('model_unit')}</label>
-            <input type="text" id="model-unit" value="${escHtml(model.unit || '')}" placeholder="g/cm³" autocomplete="off"${ro} />
+            <input type="text" id="model-unit" value="${escHtml(model.unit || '')}" placeholder="${escHtml(i18n.tf('p25_ph_eg', { v: 'g/cm³' }))}" autocomplete="off"${ro} />
           </div>
         </div>
         <div class="model-outputs" data-model-outputs="1">
@@ -139,8 +139,12 @@ const Table = (() => {
             </div>
             ${locked ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-out-remove="${j}" title="${escHtml(i18n.t('model_remove_output'))}">✕</button>`}
           </div>`).join('')}
-          ${locked ? '' : `<button type="button" class="btn btn-outline btn-sm" data-out-add="1">+ ${i18n.t('model_add_output')}</button>
-          <span class="text-muted text-xs">${i18n.t('model_outputs_hint')}</span>`}
+          ${/* P25 Q-U2 (tavsiya): ikkinchi chiqish kam ishlatiladi — "Qo'shimcha imkoniyatlar" ichida; chiqishlar bor bo'lsa (MV-01) ochiq */ ''}
+          ${locked ? '' : `<details class="model-more" data-model-more="1"${extraOutputs(state).length ? ' open' : ''}>
+            <summary>${i18n.t('p25_more_options')}</summary>
+            <button type="button" class="btn btn-outline btn-sm" data-out-add="1">+ ${i18n.t('model_add_output')}</button>
+            <span class="text-muted text-xs">${i18n.t('model_outputs_hint')}</span>
+          </details>`}
         </div>
         ${locked ? `<div class="model-locked" role="note" data-model-locked="1">
           <span>${escHtml(i18n.t('flow_tpl_locked'))}</span>
@@ -153,7 +157,7 @@ const Table = (() => {
         <div class="model-units">
           <span class="text-xs text-muted">${i18n.t('unit_row')}:</span>
           ${state.params.map(p => `<label class="unit-field"><span class="mono">${escHtml(p)}</span>
-            <input type="text" data-unit-param="${escHtml(p)}" value="${escHtml(((state.units || {})[p]) || '')}" placeholder="${escHtml(i18n.t('unit_ph'))}" autocomplete="off" /></label>`).join('')}
+            <input type="text" data-unit-param="${escHtml(p)}" value="${escHtml(((state.units || {})[p]) || '')}" placeholder="${escHtml(i18n.tf('p25_ph_eg', { v: 'g, mL, V' }))}" autocomplete="off" /></label>`).join('')}
         </div>
         <div id="model-units-status" class="model-status"></div>
         <div id="model-unused" class="model-unused"></div>
@@ -302,9 +306,10 @@ const Table = (() => {
     box.innerHTML = `
         ${state.params.length > 1 ? `
         <label class="model-check">
-          <input type="checkbox" id="model-paired" ${paired ? 'checked' : ''} />
+          <input type="checkbox" id="model-paired" ${paired ? 'checked' : ''} aria-describedby="model-paired-note" />
           <span>${i18n.t('model_paired')}</span>
-        </label>` : ''}
+        </label>
+        <p class="text-muted text-xs model-paired-note" id="model-paired-note" data-paired-note="1">${escHtml(i18n.t('p25_paired_note'))}</p>` : ''}
         ${renderMethodTable(state)}`;
     box.querySelectorAll('[data-am]').forEach(el => {
       el.addEventListener('change', () => {

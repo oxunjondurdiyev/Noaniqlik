@@ -166,6 +166,7 @@ export async function runBounds({ browser, server, name, out, problems, rows, au
       await page.fill('#model-formula', 'Y = a + b');
       await page.dispatchEvent('#model-formula', 'change');
       await page.evaluate(() => window.appState.set({ settings: { ...window.appState.get('settings'), modelKind: 'error', mpe: 5, cmc: 0.5, physicalBounds: { lower: 0, upper: 100 } } }));
+      await page.evaluate(() => { document.querySelector('[data-model-more]').open = true; });   // P25 Q-U2
       await page.click('[data-out-add]');
       const moved = await page.evaluate(() => { const st = window.appState.get(); const toast = document.querySelector('.toast');
         return { global: ['mpe', 'cmc', 'physicalBounds'].some(k => (st.settings || {})[k] !== undefined) || (st.settings || {}).modelKind !== 'unknown', first: ((st.outputs || [])[0] || {}).settings || null, n: (st.outputs || []).length, toast: toast ? toast.textContent : '', want: window.i18n.t('os_moved_to_output').replace('{o}', ['mpe', 'modelKind', 'cmc', 'physicalBounds'].map(k => window.i18n.t('os_' + k)).join(', ')), toasts: document.querySelectorAll('.toast').length }; });

@@ -44,7 +44,8 @@ test('METHODS: faqat mavjud usullar (Kragten yo\'q); har biri mavjud yorliq / ic
   const win = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' }).window;
   const TR = win.eval(I18N.map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
   const keys = [...M.METHODS.flatMap(m => [m.labelKey, m.hintKey]), ...M.DATA_KIND_OPTIONS.map(o => o.labelKey),
-    ...E.ADVISOR_REASONS.map(c => 'adv_r_' + c), 'adv_r_mcm', 'mt_label', 'mt_by_template', 'mt_change', 'mt_go', 'mt_pick', 'mt_beta', 'mt_locked', 'mt_kind_q'].filter(Boolean);
+    ...E.ADVISOR_REASONS.map(c => 'adv_r_' + c), 'adv_r_mcm', 'mt_label', 'mt_by_template', 'mt_change', 'mt_go', 'mt_pick', 'mt_beta', 'mt_locked', 'mt_kind_q', 'mt_src',
+    ...M.METHODS.map(m => 'mt_p_' + m.key.toLowerCase()), ...M.DATA_KIND_OPTIONS.map(o => o.labelKey.replace('mt_k_', 'mt_ks_'))].filter(Boolean);  // P25 U-08
   for (const lang of LANGS) for (const k of keys) assert.ok(typeof TR[lang][k] === 'string' && TR[lang][k].trim(), `${lang}: ${k}`);
   for (const lang of LANGS) assert.ok(TR[lang].adv_r_mcm.includes('{c}'));
 });
@@ -110,7 +111,11 @@ test('standart holat — "Usul: Avtomatik → GUM (LPU)" + sabab va manba; "O\'z
   assert.equal($('[data-method-name]').dataset.methodName, 'AUTO');
   assert.equal($('[data-method-name]').textContent, 'Avtomatik');
   assert.equal($('[data-method-suggested]').dataset.methodSuggested, 'GUM');
-  assert.match(row.textContent, /Usul: Avtomatik → GUM \(LPU\) — o'lchash modeli bo'yicha noaniqlik byudjeti JCGM 100:2008 §5\.1/);
+  // P25 U-08: birinchi qator — oddiy jumla; sabab va standart shifri — "Manba" ichida
+  assert.match($('.method-text').textContent, /Usul: Avtomatik → GUM \(LPU\) — Formula bo'yicha har bir manbaning hissasi hisoblanadi\./);
+  assert.ok(!/JCGM/.test($('.method-text').textContent), 'birinchi qatorda standart shifri yo\'q');
+  assert.equal($('[data-method-src]').tagName, 'DETAILS');
+  assert.match($('[data-method-src]').textContent, /o'lchash modeli bo'yicha noaniqlik byudjeti JCGM 100:2008 §5\.1/);
   assert.equal($('[data-method-change]').tagName, 'BUTTON');
   assert.equal($('[data-method-go]'), null, 'GUM — shu oqimning o\'zi: "O\'tish" yo\'q');
   assert.ok($('#method-pick').hidden);
@@ -243,4 +248,11 @@ test('til almashganda qator qayta chiziladi (uch tilda); ko\'rinadigan matnda "n
     assert.ok(!/\b(null|undefined|NaN)\b/.test(text) && !/\b(mt|adv_r)_[a-z_]+/i.test(text), lang + ': ' + text);
   }
   w.i18n.lang = 'uz';
+});
+
+test('P25 U-08: "Ma\'lumot turi" tugmalari — qisqa nom, atama title da; birinchi testda — kalitlar uch tilda', () => {
+  reset();
+  const b = $('[data-method-kind="interlab_sr_sR"]');
+  assert.equal(b.textContent, 'Laboratoriyalararo');
+  assert.equal(b.getAttribute('title'), 'laboratoriyalararo s_r, s_R');
 });

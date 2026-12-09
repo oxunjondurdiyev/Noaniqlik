@@ -203,6 +203,7 @@ const TRANSLATIONS = {
     preset_length:          'Length',
     preset_area:            'Area  A = L\u00d7W',
     preset_temperature:     'Temperature',
+    p25_ph_eg: "e.g. {v}",
   },
 
   /* ═══════════════  RUSSIAN  ═══════════════════════════════ */
@@ -394,6 +395,7 @@ const TRANSLATIONS = {
     preset_length:          'Длина',
     preset_area:            'Площадь  A = L\u00d7W',
     preset_temperature:     'Температура',
+    p25_ph_eg: "например: {v}",
   },
 
   /* ═══════════════  UZBEK  ══════════════════════════════════ */
@@ -585,13 +587,30 @@ const TRANSLATIONS = {
     preset_length:          'Uzunlik',
     preset_area:            'Yuza  A = L\u00d7W',
     preset_temperature:     'Harorat',
+    p25_ph_eg: "masalan: {v}",
   }
 };
 
 /* ─── I18n class ────────────────────────────────────── */
 class I18n {
   constructor() {
-    this.lang = localStorage.getItem('uc_lang') || 'en';
+    let stored = null;
+    try { stored = localStorage.getItem('uc_lang'); } catch (e) { stored = null; }
+    let langs = [];
+    try { langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language]; } catch (e) { langs = []; }
+    /* P25 U-02: saqlangan tanlov ustun; bo'lmasa — brauzer tilidan. Avtomatik aniqlash uc_lang ga YOZMAYDI. */
+    this.lang = I18n.detect(stored, langs);
+  }
+
+  /* P25 U-02 (sof): saqlangan til (TRANSLATIONS da bo'lsa) → brauzer tillaridan birinchi mos (uz* / ru* / en*) →
+     DEFAULT_LANG. Noma'lum til uchun standart — egasi qarori Q-U1 (tavsiya bo'yicha 'uz'; tasdiq kutilmoqda). */
+  static detect(stored, langs) {
+    if (stored && TRANSLATIONS[stored]) return stored;
+    for (const l of (langs || [])) {
+      const base = String(l || '').toLowerCase().split(/[-_]/)[0];
+      if (TRANSLATIONS[base]) return base;
+    }
+    return I18n.DEFAULT_LANG;
   }
 
   t(key) {
@@ -650,5 +669,6 @@ class I18n {
     document.dispatchEvent(new CustomEvent('langchange', { detail: this.lang }));
   }
 }
+I18n.DEFAULT_LANG = 'uz';   /* Q-U1 (tavsiya; egasi tasdiqlaydi) */
 
 window.i18n = new I18n();

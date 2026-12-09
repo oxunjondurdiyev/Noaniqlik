@@ -115,6 +115,7 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
         const pts = [[0.101, 0.0950, 0.0022], [0.201, 0.1966, 0.0021], [0.305, 0.3016, 0.0017], [0.501, 0.4983, 0.0017], [1.001, 1.0083, 0.0040]];
         window.UCRegression.setState({ method: 'WLS', unitX: 'N·m', unitY: 'N·m', rows: pts.map(([x, y, uy]) => ({ x: String(x), ux: '', y: String(y), uy: String(uy) })), y0: '0.4', uy0: '0.005', uncertaintyMethod: 'gum-consistent', evaluation: { mode: 'inverse', x0: '', ux0: '' } });
         window.UCRegression.calculate(); });
+      await page.click('#btn-regression-more');   // P25 U-09: saqlash — "Ko'proq" menyusida
       await page.click('[data-saved-act="save"][data-saved-scope="regression"]');
       await dialogSave(page, 'regression', 'Regressiya');
       await waitCount(page, 4);
@@ -122,12 +123,14 @@ export async function runSaved({ browser, server, name, out, problems, rows, aud
       await page.evaluate(() => { window.UCShell.go('topdown');
         window.UCTopDown.setState({ step: 1, basis: 'sR', rwSources: [], bias: 'none', scale: 'absolute', unit: '% m/m', empirical: true, covers: [], sR: '0,29', sr: '', additional: [{ name: 'T', category: 'temperature', u: '0,05' }] });
         window.UCTopDown.calculate(); });
+      await page.click('#btn-topdown-more');   // P25 U-09: saqlash — "Ko'proq" menyusida
       await page.click('[data-saved-act="save"][data-saved-scope="topdown"]');
       await dialogSave(page, 'topdown', 'Top-down');
       await waitCount(page, 5);
 
       await page.evaluate(() => { window.UCShell.go('special'); const s = window.UCSpecial.getState();
         window.UCSpecial.setState({ ...s, mode: 'qualitative', qlTp: '90', qlFn: '10', qlFp: '5', qlTn: '95' }); window.UCSpecial.calculate(); });
+      await page.click('#btn-special-more');   // P25 U-09: saqlash — "Ko'proq" menyusida
       await page.click('[data-saved-act="save"][data-saved-scope="special"]');
       await dialogSave(page, 'special', 'Sifatli');
       await waitCount(page, 6);

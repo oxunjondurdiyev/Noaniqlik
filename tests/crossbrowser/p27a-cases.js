@@ -131,6 +131,7 @@ export async function runP27a({ browser, server, name, out, problems, rows, audi
         await page.evaluate(pts => { window.App.showScreen('app'); window.UCShell.go('regression');
           window.UCRegression.setState({ method: 'OLS', unitX: 'mg/L', unitY: '', rows: pts.map(([x, y]) => ({ x: String(x), ux: '', y: String(y), uy: '' })), y0: '0.0712', uy0: '', uncertaintyMethod: 'gum-consistent', evaluation: { mode: 'inverse', x0: '', ux0: '' } });
           window.UCRegression.calculate(); }, A5);
+        await page.click('#btn-regression-more');   // P25 U-09: saqlash — "Ko'proq" menyusida
         await page.click('[data-saved-act="save"][data-saved-scope="regression"]');
         await page.waitForSelector('#saved-dialog:not([hidden])');
         await page.fill('#saved-dialog-input', 'Cd kalibrlash');
