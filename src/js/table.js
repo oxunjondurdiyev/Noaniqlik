@@ -139,9 +139,9 @@ const Table = (() => {
             </div>
             ${locked ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-out-remove="${j}" title="${escHtml(i18n.t('model_remove_output'))}">✕</button>`}
           </div>`).join('')}
+          ${/* P25 Q-U2 (tavsiya): ikkinchi chiqish kam ishlatiladi — "Qo'shimcha imkoniyatlar" ichida; chiqishlar bor bo'lsa (MV-01) ochiq */ ''}
           ${locked ? '' : `<details class="model-more" data-model-more="1"${extraOutputs(state).length ? ' open' : ''}>
             <summary>${i18n.t('p25_more_options')}</summary>
-            <!-- P25 Q-U2 (tavsiya): ikkinchi chiqish — kam ishlatiladi; chiqishlar bor bo'lsa (masalan, MV-01) ochiq -->
             <button type="button" class="btn btn-outline btn-sm" data-out-add="1">+ ${i18n.t('model_add_output')}</button>
             <span class="text-muted text-xs">${i18n.t('model_outputs_hint')}</span>
           </details>`}
