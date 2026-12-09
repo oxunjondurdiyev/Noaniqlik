@@ -17,7 +17,13 @@ const area = (ctx, st, key, rows) =>
   `<textarea id="td-${key}" data-td-field="${key}" rows="${rows || 6}" spellcheck="false" class="td-area">${ctx.esc(st[key] ?? '')}</textarea>`;
 const radio = (ctx, name, value, cur, labelKey, descKey) =>
   `<label class="td-choice"><input type="radio" name="td-${name}" data-td-field="${name}" value="${ctx.esc(value)}"${cur === value ? ' checked' : ''} />
-    <span><strong>${ctx.esc(ctx.t(labelKey))}</strong>${descKey ? `<small class="text-muted">${ctx.esc(ctx.t(descKey))}</small>` : ''}</span></label>`;
+    <span><strong>${ctx.esc(ctx.t(labelKey))}</strong>${plainOf(ctx, descKey)}${descKey ? `<small class="text-muted">${ctx.esc(ctx.t(descKey))}</small>` : ''}</span></label>`;
+// P25 U-10: avval bitta oddiy gap (`…_p`), formula / manba — ikkinchi qatorda (mavjud `…_d` matni o'zgarmagan)
+function plainOf(ctx, descKey) {
+  const k = descKey ? descKey.replace(/_d$/, '_p') : '';
+  const v = k ? ctx.t(k) : '';
+  return v && v !== k ? `<small class="td-plain" data-td-plain="${ctx.esc(k)}">${ctx.esc(v)}</small>` : '';
+}
 const check = (ctx, attr, value, on, labelKey, descKey) =>
   `<label class="td-choice"><input type="checkbox" ${attr}="${ctx.esc(value)}"${on ? ' checked' : ''} />
     <span><strong>${ctx.esc(ctx.t(labelKey))}</strong>${descKey ? `<small class="text-muted">${ctx.esc(ctx.t(descKey))}</small>` : ''}</span></label>`;

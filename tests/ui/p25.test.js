@@ -125,3 +125,23 @@ test('U-09: Regressiya / Top-down / Maxsus — "Usul: … · O\'zgartirish" qato
     assert.equal(panel.querySelectorAll('.btn-primary, [data-primary]').length, 0, sc + ': asosiy tugma qo\'shilmagan');
   }
 });
+
+test('U-10: Top-down va Regressiya tanlovlari — avval oddiy gap, formula ikkinchi qatorda; kalitlar uch tilda; select yozuvi title da', async () => {
+  const { pathToFileURL } = require('node:url');
+  const win = new JSDOM('<!doctype html><body></body>', { url: 'https://example.test/', runScripts: 'outside-only' }).window;
+  const TR = win.eval(['i18n.js', 'i18n-topdown.js', 'i18n-regression.js'].map(f => read('src/js/' + f)).join('\n;\n') + '\n;TRANSLATIONS');
+  const B = await import(pathToFileURL(path.join(ROOT, 'src/ui/topdown/build.js')).href);
+  const keys = [...B.BASES.map(b => 'td_basis_' + b + '_p'), ...B.RW_SOURCES.map(s => 'td_src_' + s + '_p'), ...B.BIAS_SOURCES.map(b => 'td_bias_' + b + '_p'),
+    ...['OLS', 'WLS', 'WTLS', 'GLS'].map(m => 'rg_p_m_' + m), ...[1, 2, 3].map(d => 'rg_p_deg_' + d), ...['auto', 'prior', 'posterior'].map(s => 'rg_p_sigma_' + s)];
+  for (const lang of ['uz', 'ru', 'en']) for (const k of keys) assert.ok(TR[lang][k], `${lang}: ${k}`);
+  const V = await import(pathToFileURL(path.join(ROOT, 'src/ui/topdown/view.js')).href);
+  const ctx = { t: k => TR.uz[k] || k, esc: s => String(s) };
+  const html = V.step1HTML(B.defaults ? B.defaults() : { basis: 'within', rwSources: [], bias: 'none' }, ctx);
+  const doc = new JSDOM(html).window.document;
+  const ch = doc.querySelector('input[value="within"]').closest('.td-choice');
+  const smalls = [...ch.querySelectorAll('small')];
+  assert.equal(smalls[0].dataset.tdPlain, 'td_basis_within_p', 'birinchi — oddiy gap');
+  assert.equal(smalls[1].textContent, TR.uz.td_basis_within_d, 'mavjud matn saqlangan, ikkinchi qatorda');
+  const src = read('src/ui/regression/app.js');
+  for (const id of ['rg-method', 'rg-degree', 'rg-sigma']) assert.match(src, new RegExp(`id="${id}"[^>]*\\$\\{selTitle\\(`), id + ': title');
+});

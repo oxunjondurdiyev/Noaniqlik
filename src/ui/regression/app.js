@@ -112,9 +112,13 @@ function labSettings() {
 function option(value, label, cur) {
   return `<option value="${esc(value)}"${String(cur) === String(value) ? ' selected' : ''}>${esc(label)}</option>`;
 }
-function field(id, labelKey, inner) {
-  return `<label class="rg-field" for="${id}"><span>${esc(t(labelKey))}</span>${inner}</label>`;
+function field(id, labelKey, inner, plainKey) {
+  // P25 U-10: tanlovning oddiy tavsifi — select ostida bitta gap
+  const plain = plainKey ? `<small class="rg-plain" data-rg-plain="${esc(plainKey)}">${esc(t(plainKey))}</small>` : '';
+  return `<label class="rg-field" for="${id}"><span>${esc(t(labelKey))}</span>${inner}${plain}</label>`;
 }
+// P25 U-10: select yozuvi kesilsa ham to'liq matn — title da
+const selTitle = text => ` title="${esc(text)}"`;
 function textInput(id, key, ph) {
   return `<input type="text" id="${id}" data-rg-field="${key}" value="${esc(state[key] ?? '')}" placeholder="${esc(ph || '')}" autocomplete="off" />`;
 }
@@ -146,9 +150,9 @@ function render() {
     ${templateBanner()}
     <div class="card rg-card">
       <div class="settings-grid">
-        ${field('rg-method', 'rg_method', `<select id="rg-method" data-rg-field="method">${methods.map(m => option(m, t('rg_m_' + m), state.method)).join('')}</select>`)}
-        ${field('rg-degree', 'rg_degree', `<select id="rg-degree" data-rg-field="degree">${[1, 2, 3].map(d => option(d, t('rg_deg_' + d), state.degree)).join('')}</select>`)}
-        ${field('rg-sigma', 'rg_sigma', `<select id="rg-sigma" data-rg-field="sigma">${['auto', 'prior', 'posterior'].map(s => option(s, t('rg_sigma_' + s), state.sigma)).join('')}</select>`)}
+        ${field('rg-method', 'rg_method', `<select id="rg-method" data-rg-field="method"${selTitle(t('rg_m_' + state.method))}>${methods.map(m => option(m, t('rg_m_' + m), state.method)).join('')}</select>`, 'rg_p_m_' + state.method)}
+        ${field('rg-degree', 'rg_degree', `<select id="rg-degree" data-rg-field="degree"${selTitle(t('rg_deg_' + state.degree))}>${[1, 2, 3].map(d => option(d, t('rg_deg_' + d), state.degree)).join('')}</select>`, 'rg_p_deg_' + state.degree)}
+        ${field('rg-sigma', 'rg_sigma', `<select id="rg-sigma" data-rg-field="sigma"${selTitle(t('rg_sigma_' + state.sigma))}>${['auto', 'prior', 'posterior'].map(s => option(s, t('rg_sigma_' + s), state.sigma)).join('')}</select>`, 'rg_p_sigma_' + state.sigma)}
         ${field('rg-xref', 'rg_xref', textInput('rg-xref', 'xRef'))}
         ${field('rg-unit-x', 'rg_unit_x', textInput('rg-unit-x', 'unitX', t('p25_ph_eg').replace('{v}', 'mA')))}
         ${field('rg-unit-y', 'rg_unit_y', textInput('rg-unit-y', 'unitY', t('p25_ph_eg').replace('{v}', 'kPa')))}
