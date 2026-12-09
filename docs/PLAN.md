@@ -274,7 +274,7 @@ Avvalgi yozuvlardagi "P17 — Kragten" (`docs/RISKS.md` R-29, `CHANGELOG.md` P16
 - `control_limits.chart` (`mean` ÷ 3, `range` ÷ 3,69, `acceptance` ÷ √3 — §8.2.1; `standards.js::ISO11352_CHART_DIVISORS`); recovery havolasi §8.3.4 Formula (11)–(12); `spec.transition` — o'tish nuqtasi c_T (Annex A, faqat ma'lumot; `transition.js`), info `transition_scale_mismatch`.
 - UI: ustada karta turi tanlovi va "O'tish nuqtasi" kartasi (faqat ISO 11352 rejimida); hisobot — karta turi va c_T satri.
 - Testlar: fixture'lar `tests/fixtures/iso11352-2025/{C.4,C.5,A.3}.json`, `tests/engine/topdown-iso11352.test.js`, `tests/ui/topdown.test.js`. Talablar REQ-TDN-036…038.
-- **Qoldiq / savollar:** D-26 (C.5 — manba oraliq yaxlitlashi); "≥ 6 recovery" ogohlantirishi — egasi qarori kerak; absolyut / nisbiy qismlarga ajratilgan U (Annex A ning to'liq qo'llanishi) — qilinmagan.
+- **Qoldiq / savollar:** D-26 (C.5 — manba oraliq yaxlitlashi) — todo qoladi (egasi qarori 2026-12-09); "≥ 6 recovery" — `recovery_n_lt_6` qo'shildi (egasi qarori 2026-12-09); absolyut / nisbiy qismlarga ajratilgan U (Annex A ning to'liq qo'llanishi) — qilinmagan.
 
 ## P28 — Ichki shablonlarni tasdiqlash paketi (B oqimi)
 
