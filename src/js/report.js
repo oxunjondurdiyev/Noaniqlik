@@ -969,6 +969,16 @@ const Results = (() => {
     previewTarget = el;
     try { return await printReport(); } finally { previewTarget = null; }
   }
+  /* P25 U-07: majburiy rekvizit bo'sh (hisobot QORALAMA) — UI qatlamida eslatma va oynani ochuvchi tugma (birinchi bo'sh
+     maydonga fokus). Hujjat (src/report/) o'zgarmaydi; yangi asosiy tugma emas. */
+  function requisitesNote() {
+    const R = window.UCReport;
+    const miss = R && typeof R.missingRequisites === 'function' ? R.missingRequisites() : [];
+    if (!miss.length) return '';
+    return `<div class="report-req-note" data-report-req-note="${miss.length}" role="note">
+      <span class="text-sm">${escHtml(i18n.tf('p25_req_missing', { n: miss.length }))}</span>
+      <button type="button" class="btn btn-outline btn-sm" data-report-requisites-open="1" data-req-focus-first="1">${escHtml(i18n.t('p25_req_fill'))}</button></div>`;
+  }
   function renderReportTab() {
     const root = document.getElementById('report-root');
     if (!root) return Promise.resolve(false);
@@ -990,6 +1000,7 @@ const Results = (() => {
         </div>
         <button type="button" class="btn btn-outline btn-sm" data-report-requisites-open="1">${escHtml(i18n.t('rp_requisites_btn'))}</button>
       </div>
+      ${has ? requisitesNote() : ''}
       <p class="text-xs text-muted">${escHtml(i18n.t('rp2_pdf_hint'))}</p>
       <div class="paper-stage">${has
         ? '<article class="paper report-doc" id="report-preview" data-theme="light" tabindex="0"></article>'

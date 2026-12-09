@@ -211,3 +211,29 @@ test('xotira ishlamasa (sessionStorage / localStorage murojaati xato beradi): xa
   assert.match(src, /function read\(name, key\) \{\s*try \{/);
   assert.match(src, /function write\(name, key, value\) \{\s*try \{/);
 });
+
+test('P25 U-07: majburiy rekvizit bo\'sh — Hisobot qadamida UI eslatmasi va "Rekvizitlarni to\'ldirish" (birinchi bo\'sh maydonga fokus); hujjat va asosiy tugmalar o\'zgarmaydi', async () => {
+  w.UCReport.setRequisites({});
+  setGum('excel-density');
+  await w.Results.renderReportTab();
+  const note = $('#report-root [data-report-req-note]');
+  assert.ok(note, 'eslatma bor');
+  const n = w.UCReport.missingRequisites().length;
+  assert.ok(n > 0);
+  assert.equal(note.dataset.reportReqNote, String(n));
+  assert.equal(note.querySelector('.btn-primary'), null, 'yangi asosiy tugma yo\'q');
+  assert.equal(note.closest('.report-doc'), null, 'hujjat ichida emas (UI qatlami)');
+  note.querySelector('[data-report-requisites-open]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  const ov = doc.getElementById('report-req-overlay');
+  assert.equal(ov.hidden, false, 'rekvizitlar oynasi ochildi');
+  const first = ov.querySelector('.report-req-missing input[data-req-field]');
+  assert.equal(doc.activeElement, first, 'birinchi bo\'sh majburiy maydonga fokus');
+  ov.querySelector('[data-req-close]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  // hammasi to'ldirilgan — eslatma yo'q
+  const all = {};
+  for (const k of w.UCReport.missingRequisites()) all[k] = 'X';
+  w.UCReport.setRequisites(all);
+  await w.Results.renderReportTab();
+  assert.equal($('#report-root [data-report-req-note]'), null);
+  w.UCReport.setRequisites({});
+});
