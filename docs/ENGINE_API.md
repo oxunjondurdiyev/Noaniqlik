@@ -575,7 +575,7 @@ Testlar: `tests/engine/decision.test.js`, `tests/io/*.test.js`, `tests/report/fo
 
 ## 12. Monte-Karlo 2.0 (P06)
 
-Manba: JCGM 101:2008 (`docs/references/JCGM_101_2008_GUM-S1_MonteCarlo.pdf`). Har bir formula ustida `// Ref: JCGM 101:2008 §…`.
+Manba: JCGM 101:2008 (qaydnoma `docs/references/JCGM_101_2008-NOTES.md`; PDF — BIPM sayti). Har bir formula ustida `// Ref: JCGM 101:2008 §…`.
 
 ```js
 import { monteCarlo, createMonteCarlo } from './src/engine/index.js';

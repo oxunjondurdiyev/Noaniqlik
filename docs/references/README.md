@@ -1,13 +1,13 @@
 # Me'yoriy manbalar (reference documents)
 
-Test misollarining kutilgan qiymatlari faqat shu papkadagi asl manbalardan olinadi.
+Test misollarining kutilgan qiymatlari faqat shu papkadagi asl manbalardan olinadi. JCGM hujjatlari (BIPM shartlari: ommaga onlayn qayta tarqatish yozma ruxsatsiz taqiqlangan) repoda faqat `*-NOTES.md` qaydnomasi sifatida turadi — rasmiy PDF BIPM saytidan (https://www.bipm.org/en/committees/jc/jcgm/publications) yuklab olinadi; egasi qarori 2026-12-09 (P30). Eslatma: olib tashlangan PDF lar git tarixida qoladi.
 
 | Fayl | Hujjat | Nashr |
 |---|---|---|
-| `JCGM_100_2008_GUM.pdf` | JCGM 100:2008 — Guide to the expression of uncertainty in measurement (GUM) | 2008 (GUM 1995 with minor corrections) |
-| `JCGM_101_2008_GUM-S1_MonteCarlo.pdf` | JCGM 101:2008 — Supplement 1 to the GUM: Propagation of distributions using a Monte Carlo method | 2008 |
-| `JCGM_102_2011_GUM-S2_multivariate.pdf` | JCGM 102:2011 — Supplement 2 to the GUM: Extension to any number of output quantities | 2011 |
-| `JCGM_106_2012_conformity.pdf` | JCGM 106:2012 — Evaluation of measurement data: The role of measurement uncertainty in conformity assessment | 2012 |
+| `JCGM_100_2008-NOTES.md` | JCGM 100:2008 — Guide to the expression of uncertainty in measurement (GUM). **Faqat qaydnoma** (© JCGM/BIPM — PDF egasi qarori bilan olib tashlandi, 2026-12-09) | 2008 (GUM 1995 with minor corrections) |
+| `JCGM_101_2008-NOTES.md` | JCGM 101:2008 — Supplement 1 to the GUM: Propagation of distributions using a Monte Carlo method. **Faqat qaydnoma** (shartlar — yuqoridagidek) | 2008 |
+| `JCGM_102_2011-NOTES.md` | JCGM 102:2011 — Supplement 2 to the GUM: Extension to any number of output quantities. **Faqat qaydnoma** | 2011 |
+| `JCGM_106_2012-NOTES.md` | JCGM 106:2012 — The role of measurement uncertainty in conformity assessment. **Faqat qaydnoma** | 2012 |
 | `EA-4-02_M_2022.pdf` | EA-4/02 M:2022 — Evaluation of the Uncertainty of Measurement in Calibration | 2022 (Rev. 3) |
 | `EURACHEM_CITAC_QUAM_2012.pdf` | EURACHEM/CITAC Guide CG 4 — Quantifying Uncertainty in Analytical Measurement (QUAM) | 3rd ed., 2012 |
 | `Nordtest_TR_537_ed4.pdf` | Nordtest TR 537 — Handbook for calculation of measurement uncertainty in environmental laboratories | Edition 4 |
