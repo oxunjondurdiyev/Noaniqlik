@@ -580,6 +580,7 @@ const ALLOW_LITERALS = new Set([
   'Unknown batch op:',          // DB.batch() ga noto'g'ri op berilganda ishlab chiquvchi uchun xato (dasturlash xatosi, UI'ga chiqmaydi)
   'NIST/SEMATECH e-Handbook of Statistical Methods', // P12: normativ manba nomi (tarjima qilinmaydi — JCGM / ISO nomlari kabi)
   'ГОСТ 34100.3.1-2017',        // normativ hujjat shifri (tarjima qilinmaydi); faqat ru hisobotdagi ekvivalent — src/report/normative.js, docs/references/GOST_34100-NOTES.md
+  'ГОСТ 34100.3-2017',          // normativ hujjat shifri (tarjima qilinmaydi); faqat ru hisobotdagi ekvivalent — src/report/normative.js, docs/references/GOST_34100-NOTES.md
   'new version', 'lab settings', 'migration mark', // audit jurnaliga yoziladigan sabab kodlari (xesh zanjirida saqlanadigan ma'lumot; tilga bog'liq bo'lmasligi kerak)
 ]);
 

@@ -263,11 +263,13 @@ test('rekvizitlar: sarlavhada laboratoriya nomi, manzili, logotip; matn escape q
 
 /* ── normativ havolalar ── */
 
-test('normativ havolalar hisobot tiliga qarab: tekshirilmagan ekvivalent (GOST) qo\'shilmaydi — rus tilida ham faqat JCGM havolasi', () => {
+test('normativ havolalar hisobot tiliga qarab: GOST ekvivalenti faqat rus tilida va faqat tekshirilgani', () => {
   for (const lang of LANGS) {
     const refs = NR.normativeRefs(lang, { form: 'calibration_certificate', mode: 'GUM' });
-    assert.deepEqual(refs, ['ISO/IEC 17025:2017', 'JCGM 100:2008 (GUM)', 'EA-4/02 M:2022', 'ILAC P14:09/2020'], lang);
-    assert.ok(!refs.join(' ').includes('ГОСТ') && !refs.join(' ').includes('Guide 98-3'), lang);
+    const gum = lang === 'ru' ? 'JCGM 100:2008 (GUM; ГОСТ 34100.3-2017)' : 'JCGM 100:2008 (GUM)';
+    assert.deepEqual(refs, ['ISO/IEC 17025:2017', gum, 'EA-4/02 M:2022', 'ILAC P14:09/2020'], lang);
+    assert.ok(!refs.join(' ').includes('Guide 98-3'), lang);
+    if (lang !== 'ru') assert.ok(!refs.join(' ').includes('ГОСТ'), lang);
   }
   // qaror qoidasi bo'lsa — JCGM 106 (ISO/IEC Guide 98-4:2012 — ILAC G8:09/2019 §9 [2] da tasdiqlangan) va ILAC G8
   const d = NR.normativeRefs('ru', { form: 'conformity', mode: 'GUM' });
@@ -276,8 +278,11 @@ test('normativ havolalar hisobot tiliga qarab: tekshirilmagan ekvivalent (GOST) 
   // JCGM 101:2008 = ГОСТ 34100.3.1-2017 (IDT; Предисловие, 5-band — docs/references/GOST_34100-NOTES.md) — faqat rus tilida
   assert.ok(NR.normativeRefs('ru', { mode: 'GUM', monteCarlo: true }).includes('JCGM 101:2008 (ГОСТ 34100.3.1-2017)'));
   for (const l of ['uz', 'en']) assert.ok(!NR.normativeRefs(l, { mode: 'GUM', monteCarlo: true }).join(' ').includes('ГОСТ'), l);
-  // GUM (JCGM 100) uchun GOST ekvivalenti hali YO'Q (ГОСТ 34100.3-2017 nusxasi kutilmoqda — R-22, KL-008)
-  assert.ok(NR.normativeRefs('ru', { mode: 'GUM', monteCarlo: true }).includes('JCGM 100:2008 (GUM)'));
+  // JCGM 100:2008 = ГОСТ 34100.3-2017 (IDT; Предисловие, 5-band — docs/references/GOST_34100-NOTES.md) — faqat rus tilida
+  for (const mode of ['GUM', 'REGRESSION', 'MULTIVARIATE']) {
+    assert.ok(NR.normativeRefs('ru', { mode }).includes('JCGM 100:2008 (GUM; ГОСТ 34100.3-2017)'), mode);
+    for (const l of ['uz', 'en']) assert.ok(NR.normativeRefs(l, { mode }).includes('JCGM 100:2008 (GUM)'), l + mode);
+  }
   assert.deepEqual(NR.normativeRefs('en', { mode: 'TOP_DOWN', form: 'test_report' }), ['ISO/IEC 17025:2017', 'Nordtest TR 537 ed. 4', 'EURACHEM/CITAC QUAM:2012']);
   assert.ok(NR.normativeRefs('en', { mode: 'SAMPLING' }).includes('EURACHEM/CITAC UfS:2019'));
   assert.ok(NR.normativeRefs('en', { mode: 'QUALITATIVE' }).includes('EURACHEM/CITAC AQA:2021'));
@@ -290,7 +295,7 @@ test('normativ havolalar hisobot tiliga qarab: tekshirilmagan ekvivalent (GOST) 
   const el = frag(report('ru', { result: r, snapshot: spec.state })).querySelector('[data-report-refs]');
   assert.equal(el.dataset.reportRefs, 'ru');
   assert.ok(el.textContent.startsWith(DICT.ru.rf_refs + ':'));
-  assert.ok(el.textContent.includes('JCGM 100:2008 (GUM)') && el.textContent.includes('JCGM 106:2012') && !el.textContent.includes('ГОСТ'));
+  assert.ok(el.textContent.includes('JCGM 100:2008 (GUM; ГОСТ 34100.3-2017)') && el.textContent.includes('JCGM 106:2012') && !el.textContent.includes('ГОСТ 34100.3.1'));
 });
 
 /* ── pastki qism: xesh, QR ── */
