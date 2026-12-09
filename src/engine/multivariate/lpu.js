@@ -18,7 +18,11 @@ import { mcmForUsedInputs } from '../mcm-decision.js';
 
 export const MULTIVARIATE_MODE = 'MULTIVARIATE';
 /** Chiqishga xos sozlamalar (umumiy sozlamalardan olib tashlanadi; outputs[j].settings orqali beriladi) */
-export const OUTPUT_SETTINGS = Object.freeze(['mpe', 'modelKind', 'nominal', 'range', 'cmc', 'decisionRule', 'guardR', 'decisionStatement', 'tolLower', 'tolUpper', 'agreement', 'decisionPreset', 'physicalBounds']);
+/* P27a (egasi qarori Q-27a, 2026-12-08): reestr CMC jadvali (`cmcRows`, `cmcX`, eski `cmcRow`) ham chiqishga xos — har chiqishning
+   U_j si O'Z CMC qatori bilan solishtiriladi (Ref: ILAC P14:09/2020 §5.5). Yangi kalitlar ro'yxat OXIRIGA qo'shiladi. */
+export const OUTPUT_SETTINGS = Object.freeze(['mpe', 'modelKind', 'nominal', 'range', 'cmc', 'decisionRule', 'guardR', 'decisionStatement', 'tolLower', 'tolUpper', 'agreement', 'decisionPreset', 'physicalBounds', 'cmcRows', 'cmcX', 'cmcRow']);
+/** U < CMC tekshiruvini belgilaydigan kalitlar: umumiy sozlamada qolsa tekshiruv bajarilmaydi → MV3 error (linter). */
+export const OUTPUT_CMC_SETTINGS = Object.freeze(['cmc', 'cmcRows', 'cmcX', 'cmcRow']);
 
 /**
  * Sozlamalar obyektida OUTPUT_SETTINGS dan QIYMATI BOR kalitlar (OUTPUT_SETTINGS tartibida). Yagona ta'rif — ko'chirish
@@ -109,6 +113,8 @@ export function evaluateMultivariate(state, evalSingle) {
     return {
       ...r.outputs[0], symbol: symbols[j],
       relU: r.relU, relUc: r.relUc, conf: r.conf, decision: r.decision, modelKind: r.modelKind, deviation: r.deviation, gamma: r.gamma,
+      // P27a (Q-27a): chiqishning O'Z CMC tekshiruvi (outputs[j].settings.cmc / cmcRows + cmcX); yo'q — maydon ham yo'q
+      ...(r.cmc !== null && r.cmc !== undefined ? { cmc: r.cmc } : {}), ...(r.cmcCheck ? { cmcCheck: r.cmcCheck } : {}),
       inputsUsed: params.filter(p => used.has(p)),
       // Eq. (3) diagonali — bir o'lchamli u_c² bilan bir xil bo'lishi kerak (1-tartib); 2-tartibli hadlar U_y ga kirmaydi
       varianceFromUy: Uy[j][j],
@@ -120,7 +126,8 @@ export function evaluateMultivariate(state, evalSingle) {
     const used = outputs[j].inputsUsed;
     for (const f of r.findings || []) {
       if (f.code === 'c_zero' && f.param && !used.includes(f.param)) continue;
-      outputFindings.push({ ...f, id: `${symbols[j]}:${f.id}`, output: symbols[j] });
+      // P27a: U_j < CMC — topilma qiymatida chiqish nomi (qaysi chiqish CMC dan kichik — ILAC P14:09/2020 §5.5)
+      outputFindings.push({ ...f, id: `${symbols[j]}:${f.id}`, output: symbols[j], ...(f.code === 'below_cmc' ? { value: `${symbols[j]}: ${f.value}` } : {}) });
     }
   });
   return {

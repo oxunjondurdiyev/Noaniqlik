@@ -417,10 +417,13 @@ function onPickClick(e) {
 function onSettingsChange(e) {
   const el = e.target;
   if (!el.dataset || el.dataset.lbCmcPick === undefined) return;
-  const settings = { ...(window.appState.get('settings') || {}) };
   const q = cmcQuantities(cmc.rows).find(x => x.key === el.value);
-  if (q) settings.cmcRows = q.rows.map(r => ({ ...r, tableVersion: cmc.version, ...(cmc.savedBy ? { savedBy: cmc.savedBy } : {}) })); else delete settings.cmcRows;
-  settings.cmcKey = q ? q.key : '';
+  const changes = { cmcRows: q ? q.rows.map(r => ({ ...r, tableVersion: cmc.version, ...(cmc.savedBy ? { savedBy: cmc.savedBy } : {}) })) : undefined, cmcKey: q ? q.key : '' };
+  // P27a (Q-27a): CMC jadvali chiqishga xos — ko'p chiqishli hisobda formada TANLANGAN chiqishga yoziladi (yagona yozish yo'li: TypeB.applySettings)
+  if (window.TypeB && window.TypeB.applySettings) { window.TypeB.applySettings(changes); return; }
+  const settings = { ...(window.appState.get('settings') || {}) };
+  if (changes.cmcRows) settings.cmcRows = changes.cmcRows; else delete settings.cmcRows;
+  settings.cmcKey = changes.cmcKey;
   window.appState.set({ settings, combined: null });
 }
 

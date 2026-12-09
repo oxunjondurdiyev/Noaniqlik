@@ -117,9 +117,17 @@ span.tb-unit-missing { color: var(--c-text); border-bottom: 1px dashed var(--c-a
 .tb-settings > summary:focus-visible { outline: 2px solid var(--c-blue); outline-offset: -2px; }
 .tb-settings[open] > summary { border-bottom: 1px solid var(--c-border); }
 .tb-settings #typeb-settings { margin-top: 0; padding: var(--s-3); }
+/* P27a: chiqish tanlovi (ko'p chiqishli hisob) — chiqishga xos sozlamalar ustida */
+.tb-out-pick { margin: var(--s-2) 0 var(--s-3); max-width: 28rem; }
 @media (max-width: 719px) {
   .typeb-header { flex-wrap: wrap; }
   .typeb-header .panel-title { flex: 1 1 100%; }
   .typeb-actions { flex: 1 1 100%; }
   .typeb-actions > .btn { flex: 1 1 auto; }
 }
+/* P27a: "Regressiyadan olish…" oynasi — bitta egri chiziqdan olingan kirishlar ro'yxati */
+.rl-pairs { list-style: none; margin: var(--s-2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.rl-pairs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+
+/* P27a: "Regressiyadan olish…" oynasi — x₀ ko'rinishi tor ekranda qatorga bo'linadi (gorizontal surilmaydi) */
+[data-rl-preview] { white-space: normal; overflow-wrap: anywhere; }

@@ -1463,6 +1463,36 @@
   "status": "pending",
   "note": "❌ qilinmagan (R-24)"
  },
+ "REQ-MVR-034": {
+  "code": [
+   "src/ui/flow/model.js::settingsPatch",
+   "src/ui/flow/model.js::settingsView",
+   "src/js/typeB.js",
+   "src/js/report.js",
+   "src/report/sections.js"
+  ],
+  "tests": [
+   "tests/ui/outputs-settings.test.js",
+   "tests/report/p27a.test.js",
+   "tests/io/reglink.test.js"
+  ],
+  "status": "verified",
+  "evidence": "jsdom: chiqish tanlovi, to'g'ri chiqishga yozish, bitta chiqishda deepEqual, har chiqish uchun qaror qoidasi tasdig'i; `test:screens --only=p27a` (Chromium; CI da Firefox va WebKit)",
+  "codeNote": "`flow/model.js::settingsPatch / settingsView`, `typeB.js::applySettings`, `report.js::vectorChoosers`, `sections.js::mvConformity`"
+ },
+ "REQ-MVR-035": {
+  "code": [
+   "src/engine/multivariate/lpu.js",
+   "src/engine/linter/rules/mv03-output-settings-ignored.js"
+  ],
+  "tests": [
+   "tests/engine/p27a.test.js",
+   "tests/ui/outputs-settings.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/engine/p27a.test.js`: chiqishga xos CMC ±, `below_cmc` chiqish nomi bilan, MV3 error, mavjud vektor misollar",
+  "codeNote": "`lpu.js::OUTPUT_SETTINGS`, `OUTPUT_CMC_SETTINGS`; `mv03-output-settings-ignored.js`"
+ },
  "REQ-REG-001": {
   "code": [
    "src/engine/regression/fit.js::fitPolynomial"
@@ -1714,6 +1744,37 @@
   "status": "verified",
   "evidence": "jsdom: rejim almashtirish, karta, eski holat; hisobot uch tilda; `test:screens` (Chromium) — regressiya ekrani",
   "codeNote": "`ui/regression/app.js`, `report/sections.js::rgEvaluation`"
+ },
+ "REQ-REG-022": {
+  "code": [
+   "src/engine/regression/link.js::x0Link",
+   "src/ui/reglink/model.js",
+   "src/ui/reglink/app.js",
+   "src/report/lab.js::regressionSources"
+  ],
+  "tests": [
+   "tests/engine/p27a.test.js",
+   "tests/ui/reglink.test.js",
+   "tests/io/reglink.test.js",
+   "tests/report/p27a.test.js"
+  ],
+  "status": "verified",
+  "evidence": "QUAM:2012 A5 egri chizig'i: x₀, u(x₀) GUM manbasiga bit darajasida (`Object.is`); eksport → import → qayta hisob bit darajasida; `test:screens --only=p27a`",
+  "codeNote": "`regression/link.js::x0Link`, `ui/reglink/model.js::snapshotOf / componentOf / applyPatch`, `report/lab.js::regressionSources`"
+ },
+ "REQ-REG-023": {
+  "code": [
+   "src/engine/regression/link.js::x0Covariance",
+   "src/ui/reglink/model.js::sharedPairs"
+  ],
+  "tests": [
+   "tests/engine/p27a.test.js",
+   "tests/ui/reglink.test.js"
+  ],
+  "status": "unverified",
+  "evidence": "`tests/engine/p27a.test.js`: mustaqil qo'lda hisob (cov = 0,021; r = 0,81236) va Monte-Karlo tekshiruvi (M = 2·10⁵; tolerans 4·s_e)",
+  "note": "loyiha hosilasi — manba misoli yo'q (egasi qarori Q-27b: \"(unverified)\" belgisi bilan)",
+  "codeNote": "`regression/link.js::x0Covariance`, `ui/reglink/model.js::sharedPairs`"
  },
  "REQ-TDN-001": {
   "code": [
@@ -2601,6 +2662,18 @@
   "evidence": "55 misolning natija JSON'i 2.3.0 bilan bayt darajasida bir xil (yangi maydonlardan tashqari); 9 Excel nuqtasi, 10-test",
   "note": "Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001).",
   "codeNote": "`evaluate`"
+ },
+ "REQ-LNT-018": {
+  "code": [
+   "src/engine/linter/rules/rg01-regression-double-count.js",
+   "src/engine/linter/rules/rg02-regression-shared-curve.js"
+  ],
+  "tests": [
+   "tests/engine/p27a.test.js"
+  ],
+  "status": "verified",
+  "evidence": "har kod uchun ijobiy va salbiy holat; matnlar uch tilda",
+  "codeNote": "`linter/rules/rg01-…`, `rg02-…`"
  },
  "REQ-RIO-001": {
   "code": [

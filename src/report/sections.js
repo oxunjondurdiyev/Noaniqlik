@@ -1417,6 +1417,22 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         <div class="print-point-title">${escHtml(x.label || '')}</div>${multivariateSection(x.r, { print: true, acceptances: (x.point && x.point.acceptances) || {}, mc: (x.point && x.point.mc) || null })}</div>`).join('') : ''}`;
   }
 
+  /* P27a: har chiqishning O'Z muvofiqlik bayonoti (outputs[j].settings dagi MPE / qaror qoidasi → results[j].decision) va
+     O'Z CMC tekshiruvi (Q-27a: results[j].cmcCheck; Ref: ILAC P14:09/2020 §5.5). Hech bir chiqishda MPE / qaror / CMC jadvali
+     bo'lmasa — bo'sh satr (avvalgi vektor hisobotlar bayt darajasida o'zgarmaydi). */
+  function mvConformity(r, opt) {
+    const wrap = l => (opt.print ? `<p class="print-note">${l}</p>` : `<div class="formula-box">${l}</div>`);
+    return r.results.map((x, j) => {
+      const sym = r.symbols[j];
+      const lines = confLines(x);
+      const own = { ...x, findings: (r.findings || []).filter(f => f.output === sym) };
+      const cmc = x.cmcCheck ? labSection(own, { print: !!opt.print, acceptances: opt.acceptances || env.acceptances('gum'), only: 'cmc' }) : '';
+      if (!lines.length && !cmc) return '';
+      const head = `${escHtml(i18n.t('conf_title'))} — <span class="mono">${escHtml(sym)}</span>`;
+      return `<div data-mv-conformity="${escHtml(sym)}">${lines.length ? (opt.print ? `<div class="print-section">${head}</div>` : `<div class="section-title">${head}</div>`) + lines.map(wrap).join('') : ''}${cmc}</div>`;
+    }).join('');
+  }
+
   function multivariateSection(r, o) {
     const opt = o || {};
     if (!r) return '';
@@ -1429,7 +1445,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       ${r.implicit ? wrap(`${escHtml(i18n.t('imp_method'))};  m = ${r.m}${LS}  N = ${r.N}`) + wrap(implicitLine(r))
         : wrap(`${i18n.t('mv_method')}: U_y = C_x U_x C_xᵀ (JCGM 102:2011 §6.2);  m = ${r.m}${LS}  N = ${r.N}`)}
       ${findingsHtml(r, { scope: 'gum', print: !!opt.print, acceptances: opt.acceptances, showEmpty: true, mc: opt.mc === undefined ? undefined : (opt.mc || null) })}${opt.noMcm ? '' : mcmSection(r, { print: !!opt.print, mc: opt.mc === undefined ? undefined : (opt.mc || null) })}
-      ${mvOutputsTable(r, cls)}
+      ${mvOutputsTable(r, cls)}${mvConformity(r, opt)}${labSection({ budget: r.results.flatMap(x => x.budget || []) }, { print: !!opt.print, only: 'regression' })}
       ${title('mv_corr_title')}
       ${mvMatrix(r.symbols, r.correlation, cls, 'data-mv-correlation="1"')}
       ${title('mv_region_title')}
@@ -1448,6 +1464,6 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
   return {
     decisionLines, decisionCell, decisionOf, verdictBadge,
     kragtenLine, kragtenTable, kragtenLines, kragtenReason, kragtenView, kragtenPrint,
-    unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcmBoundsLines, mcOf, multivariateSection, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgEvaluation, rgUncertaintyMethod, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
+    unitOf, pct, nuText, distLabel, rounded, statement, ilacNote, confLabel, notesHtml, implicitLine, fctx, findingsOf, findingsHtml, statusOf, marksHtml, officialMarksHtml, blockedBy, modelKindLine, nuUsedText, nuRuleText, confKind, confPending, confLines, mcLines, mcFindingsHtml, mcmSection, mcmReasons, mcmReasonText, mcmBoundsLines, mcOf, multivariateSection, mvConformity, vectorSummaryTable, vectorPointsSection, mvMcLines, mvOutputsTable, mvRegionLines, corrText, renderKPIs, heroCard, kpiTiles, dominantSource, budgetPareto, paretoRows, inputsTable, renderInputs, budgetRows, budgetTable, renderBudget, labSection, ptSection, validationSection, corrTable, corrNote, hasCorrelation, renderCorrelation, stepLines, secondOrderLines, renderSteps, verifyLines, renderVerify, dataTable, pointDetail, summaryTable, rgWarnText, rgErrText, rgUnit, rgNu, rgPair, rgEquation, rgWarnings, rgChi2, rgMatrix, rgInverse, rgEvaluation, rgUncertaintyMethod, rgPredict, rgURange, rgResiduals, regressionSection, tdNum, tdU2, tdScaleUnit, tdWarnings, tdBudgetName, tdBudget, tdRw, tdBias, tdRecovery, tdRepro, tdLevel, topdownSection, spWarnings, spHead, spPct, samplingSection, qualitativeSection, microSection, medicalSection, specialSection, isBlankCell, CONF_KEYS, DIST_KEYS,
   };
 }
