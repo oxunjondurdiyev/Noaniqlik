@@ -89,7 +89,8 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
       if (!land.templates || !land.templates.includes(land.stat)) bad(`shablonlar soni blokda (${land.templates}) statistikadagi (${land.stat}) bilan mos emas`);
       // P19 (ISO 19036:2019): mikrobiologiya BETA emas — blokda BETA belgisi yo'q, standart shifri bor
       if (land.microBeta || land.betas !== 0 || !/ISO 19036:2019/.test(land.micro || '')) bad(`mikrobiologiya: P19 dan keyin BETA qolgan yoki shifr yo'q (${land.micro})`);
-      if (!land.unverified.includes('pt') || !/\(tekshirilmagan\)/.test(land.pt || '')) bad(`malaka sinovlari: "(tekshirilmagan)" belgisi yo'q (${land.pt})`);
+      // D-28 (egasi qarori 2026-12-09): yangi PT seriyalari qoidasi ISO 13528 §9.7.2 bilan tekshirilgan — belgi YO'Q
+      if (land.unverified.includes('pt') || /\(tekshirilmagan\)/.test(land.pt || '')) bad(`malaka sinovlari: D-28 dan keyin "(tekshirilmagan)" qolgan (${land.pt})`);
       if (!/ISO 28037:2026/.test(land.regression || '')) bad(`standart shifri qo'yilmagan (${land.regression})`);
       if (/[{}]|\bnull\b|undefined|NaN/.test(land.all)) bad('bloklarda to\'ldirilmagan o\'rinbosar yoki "null" / "undefined"');
       if (/sonini belgilang|Sozlamani yuklang|preset/i.test(land.how)) bad('"Qanday ishlaydi" da eskirgan qadam matni');
@@ -112,7 +113,7 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
       await page.evaluate(() => window.i18n.setLang('en'));
       await page.waitForFunction(() => /Calibration laboratory/.test(document.getElementById('landing-audience-grid').textContent), null, { timeout: 5000 }).catch(() => bad('til almashganda bloklar yangilanmadi'));
       const en = await page.evaluate(() => document.getElementById('landing-audience-grid').textContent);
-      if (!/ISO 28037:2026/.test(en) || !/\(not verified\)/.test(en) || !en.includes(land.stat)) bad('inglizcha bloklarda shifr / belgi / son yo\'q');
+      if (!/ISO 28037:2026/.test(en) || /\(not verified\)/.test(en) !== land.unverified.length > 0 || !en.includes(land.stat)) bad('inglizcha bloklarda shifr / belgi / son yo\'q');
       await page.evaluate(() => window.i18n.setLang('uz'));
 
       /* ── 2. Yo'riqnoma: Bosh sahifaga birinchi kelganda ochiladi ── */
