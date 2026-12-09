@@ -159,46 +159,65 @@ export const isOutputSetting = key => OUTPUT_KEYS.has(key);
  * P27a: sozlamalarni YOZISH — yagona joy (B tur qadamidagi sozlamalar formasi, reestr CMC tanlovi, natija ekranidagi
  * qaror qoidasi tasdig'i va fizik chegara shundan foydalanadi; boshqa yozish yo'li yozilmaydi).
  *   • bitta chiqishli hisob: hamma kalit umumiy `settings` ga (avvalgi xatti-harakat — o'zgarmagan);
- *   • ko'p chiqishli hisob: chiqishga xos kalitlar (isOutputSetting) — `outputs[j].settings` ga, qolganlari — umumiy `settings` ga.
+ *   • ko'p chiqishli hisob: chiqishga xos kalitlar (isOutputSetting) — `outputs[j].settings` ga, qolganlari — umumiy `settings` ga;
+ *   • P27b: bir nechta noma'lumli oshkormas model — xuddi shu qoida, joyi `implicit.unknowns[j].settings` (outputTargets).
  * `undefined` qiymat — kalit olib tashlanadi; bo'sh qolgan `outputs[j].settings` obyekti qoldirilmaydi (eksport o'zgarmasligi uchun).
  * Qiymatlar tekshirilmaydi va o'zgartirilmaydi. Sof funksiya.
  * @param {object} state
  * @param {number} j        chiqish tartib raqami (bitta chiqishli hisobda e'tiborsiz)
  * @param {object} changes  { kalit: qiymat }
- * @returns {object} appState.set() uchun patch: { settings } va / yoki { outputs }
+ * @returns {object} appState.set() uchun patch: { settings } va / yoki { outputs } / { implicit }
  */
+/**
+ * P27b: chiqishga xos sozlamalar SAQLANADIGAN ro'yxat (yagona ta'rif — settingsPatch / settingsView / forma shundan foydalanadi):
+ *   • oshkor bo'lmagan model, bir nechta noma'lum — `implicit.unknowns` (dvigatel `unknowns[j].settings` ni o'qiydi);
+ *   • ko'p chiqishli oshkor model — `outputs`;
+ *   • bitta chiqish / bitta noma'lum — null (hamma sozlama umumiy `settings` da, avvalgidek).
+ * @returns {{ kind: 'implicit'|'outputs', list: object[] }|null}
+ */
+export function outputTargets(state) {
+  const st = state || {};
+  if (st.implicit && typeof st.implicit === 'object') {
+    const un = Array.isArray(st.implicit.unknowns) ? st.implicit.unknowns : [];
+    return un.length > 1 ? { kind: 'implicit', list: un } : null;
+  }
+  return Array.isArray(st.outputs) && st.outputs.length > 1 ? { kind: 'outputs', list: st.outputs } : null;
+}
+
 export function settingsPatch(state, j, changes) {
   const st = state || {};
-  const multi = Array.isArray(st.outputs) && st.outputs.length > 1;
+  const tg = outputTargets(st);
   const put = (target, k, v) => { if (v === undefined) delete target[k]; else target[k] = v; };
   const global = { ...(st.settings || {}) };
-  const idx = multi ? Math.min(Math.max(Number(j) || 0, 0), st.outputs.length - 1) : 0;
-  const own = multi ? { ...(st.outputs[idx].settings || {}) } : null;
+  const idx = tg ? Math.min(Math.max(Number(j) || 0, 0), tg.list.length - 1) : 0;
+  const own = tg ? { ...(tg.list[idx].settings || {}) } : null;
   let touchedGlobal = false, touchedOwn = false;
   for (const [k, v] of Object.entries(changes || {})) {
-    if (multi && isOutputSetting(k)) { put(own, k, v); touchedOwn = true; } else { put(global, k, v); touchedGlobal = true; }
+    if (tg && isOutputSetting(k)) { put(own, k, v); touchedOwn = true; } else { put(global, k, v); touchedGlobal = true; }
   }
   const patch = {};
   if (touchedGlobal) patch.settings = global;
   if (touchedOwn) {
-    patch.outputs = st.outputs.map((o, i) => {
+    const list = tg.list.map((o, i) => {
       if (i !== idx) return o;
       const next = { ...o };
       if (Object.keys(own).length) next.settings = own; else delete next.settings;
       return next;
     });
+    if (tg.kind === 'implicit') patch.implicit = { ...st.implicit, unknowns: list }; else patch.outputs = list;
   }
   return patch;
 }
 
-/** Forma ko'rsatadigan sozlamalar: bitta chiqish — umumiy; ko'p chiqish — umumiy (chiqishga xos kalitlarsiz) + j-chiqishniki. */
+/** Forma ko'rsatadigan sozlamalar: bitta chiqish — umumiy; ko'p chiqish / bir nechta noma'lum — umumiy (chiqishga xos kalitlarsiz) + j-chiqishniki. */
 export function settingsView(state, j) {
   const st = state || {};
   const global = st.settings || {};
-  if (!(Array.isArray(st.outputs) && st.outputs.length > 1)) return global;
+  const tg = outputTargets(st);
+  if (!tg) return global;
   const view = {};
   for (const [k, v] of Object.entries(global)) if (!isOutputSetting(k)) view[k] = v;
-  const o = st.outputs[Math.min(Math.max(Number(j) || 0, 0), st.outputs.length - 1)] || {};
+  const o = tg.list[Math.min(Math.max(Number(j) || 0, 0), tg.list.length - 1)] || {};
   return { ...view, ...(o.settings || {}) };
 }
 

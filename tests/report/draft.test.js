@@ -165,26 +165,41 @@ test('P24 vektor hisobot (JCGM 102 §9.2.2 + chiqishga xos fizik chegara): MCM b
   assert.deepEqual(FM.draftReasons({ form: 'test_report', requisites: sreq, mode: 'MULTIVARIATE' }), []);
 });
 
-test('P24 oshkormas model (JCGM 102 §9.5): MCM talab qilinsa — QORALAMA, ALOHIDA sabab mcm_unsupported (uch tilda), bloklanmaydi; talab qilinmasa — yakuniy va "(a) baholanmagan" izohi', () => {
+test('P24 / P27b oshkormas model (JCGM 102 §9.5): MCM talab qilinsa va bajarilmagan / yaqinlashmagan sinov bo\'lsa — QORALAMA sababi "mcm" (uch tilda), bloklanmaydi; bajarilgach — yakuniy; talab qilinmasa — yakuniy va "(a) baholanmagan" izohi; "mcm_unsupported" endi chiqmaydi', () => {
   const load = id => JSON.parse(JSON.stringify(require('../cases/jcgm102/' + id + '.json').modelSpec));
   const sreq = { ...REQ, receiptDate: '2026-11-19' };
-  assert.deepEqual(FM.DRAFT_REASONS, ['requisites', 'mcm', 'mcm_unsupported']);
+  assert.deepEqual(FM.DRAFT_REASONS, ['requisites', 'mcm', 'mcm_unsupported'], 'eskirgan sabab nomi ro\'yxatda qoladi');
   for (const lang of LANGS) {
     const env = envOf(lang), S = createSections(env);
-    const build = r => frag(FM.buildReport({ form: 'test_report', lang, env, sections: S, requisites: sreq, mode: 'MULTIVARIATE',
-      bodyHTML: S.multivariateSection(r, { print: true, mc: null }), mcmItems: [{ r, mc: null }], footer: FOOT }));
+    const build = (r, mc) => frag(FM.buildReport({ form: 'test_report', lang, env, sections: S, requisites: sreq, mode: 'MULTIVARIATE',
+      bodyHTML: S.multivariateSection(r, { print: true, mc: mc || null }), mcmItems: [{ r, mc: mc || null }], footer: FOOT }));
     const spec = load('jcgm102-9-5-3-several');
     const plain = build(E.evaluate(spec));
     assert.equal(plain.querySelector('[data-report-draft]'), null, lang);
     assert.ok(plain.querySelector('[data-mcm-status="not_required"]').textContent.includes(env.t('mcm_unevaluated_a')), lang);
     spec.state.implicit.unknowns[0].settings = { physicalBounds: { lower: 0.009 } };
-    const d = build(E.evaluate(spec));
-    assert.equal(d.querySelector('[data-report-draft-reasons]').dataset.reportDraftReasons, 'mcm_unsupported', lang);
+    const r = E.evaluate(spec);
+    const d = build(r);
+    assert.equal(d.querySelector('[data-report-draft-reasons]').dataset.reportDraftReasons, 'mcm', lang);
     assert.ok(d.querySelector('[data-report-draft]'), lang);
-    assert.equal(d.querySelector('[data-mcm-status]').dataset.mcmStatus, 'unsupported');
-    assert.ok(d.querySelector('[data-finding="mcm_unsupported"]'), lang);
-    assert.ok(d.querySelector('tfoot [data-report-foot="status"]').textContent.includes(env.t('rf_draft_reason_mcm_unsupported')), lang);
-    assert.notEqual(env.t('rf_draft_reason_mcm_unsupported'), 'rf_draft_reason_mcm_unsupported');
+    assert.equal(d.querySelector('[data-mcm-status]').dataset.mcmStatus, 'pending');
+    assert.equal(d.querySelector('[data-finding="mcm_unsupported"]'), null, lang);
+    assert.ok(d.querySelector('[data-finding="mcm_required"]'), lang);
+    // yaqinlashmagan sinov (Q-27d (a)): natija yo'q — QORALAMA sababi "mcm"
+    const bad = build(r, { error: 'implicit_mc_nonconvergence', mode: 'MC', failed: 2, M: 5000, detail: '2 / 5000' });
+    assert.equal(bad.querySelector('[data-report-draft-reasons]').dataset.reportDraftReasons, 'mcm', lang);
+    assert.equal(bad.querySelector('[data-mcm-status]').dataset.mcmStatus, 'failed');
+    // bajarilgan MCM: QORALAMA emas
+    const mc = E.monteCarlo(spec, { mode: 'fixed', M: 2000 });
+    assert.ok(!mc.error, mc.error);
+    const ok = build(r, mc);
+    assert.equal(ok.querySelector('[data-report-draft]'), null, lang);
+    // usul satri: har sinovda tenglama yechilgani, iteratsiyalar va yaqinlashmagan sinovlar soni — natijadan (mc.implicit)
+    const line = ok.querySelector('[data-mc-implicit]').textContent;
+    assert.ok(line.includes(String(mc.implicit.iterationsMax)) && /: 0 \(JCGM 101:2008 §5\.1; JCGM 102:2011 §6\.3, §7\.4\)$/.test(line), line);
+    assert.ok(!/\{[a-z]+\}/.test(line), line);
+    assert.equal(plain.querySelector('[data-mc-implicit]'), null);
+    assert.notEqual(env.t('rf_draft_reason_mcm_unsupported'), 'rf_draft_reason_mcm_unsupported', 'eskirgan matn saqlanadi');
   }
 });
 
