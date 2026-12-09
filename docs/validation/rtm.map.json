@@ -1493,6 +1493,54 @@
   "evidence": "`tests/engine/p27a.test.js`: chiqishga xos CMC ±, `below_cmc` chiqish nomi bilan, MV3 error, mavjud vektor misollar",
   "codeNote": "`lpu.js::OUTPUT_SETTINGS`, `OUTPUT_CMC_SETTINGS`; `mv03-output-settings-ignored.js`"
  },
+ "REQ-MVR-036": {
+  "code": [
+   "src/engine/multivariate/implicit.js::implicitTrial",
+   "src/engine/multivariate/implicit.js::solveImplicit",
+   "src/engine/montecarlo.js",
+   "src/engine/multivariate/montecarlo.js"
+  ],
+  "tests": [
+   "tests/engine/implicit-mcm.test.js",
+   "tests/engine/implicit.test.js"
+  ],
+  "status": "unverified",
+  "evidence": "`tests/engine/implicit-mcm.test.js`: oshkor ↔ oshkormas ekvivalentlik (chiziqli, nochiziqli, ikki noma'lum; bir xil urug' va M), JCGM 102:2011 §9.5.2 ning oshkor ildiz ko'rinishi bilan tenglik, §9.5.2 / §9.5.3 da MCM ↔ LPU (5 standart xato), bloklab bajarish, eksport → import; `cases-snapshot --compare`: LPU bit darajasida",
+  "note": "manbada oshkormas model uchun MCM son qiymati yo'q (JCGM 102:2011 §9.5 — faqat GUF) — \"(unverified — manba MCM qiymati yo'q)\"; KL-198"
+ },
+ "REQ-MVR-037": {
+  "code": [
+   "src/engine/montecarlo.js::implicitFailure",
+   "src/engine/multivariate/montecarlo.js",
+   "src/report/forms.js::draftReasons"
+  ],
+  "tests": [
+   "tests/engine/implicit-mcm.test.js",
+   "tests/engine/mcm-decision.test.js",
+   "tests/ui/bounds.test.js",
+   "tests/report/draft.test.js"
+  ],
+  "status": "verified",
+  "evidence": "sun'iy model Y² = a (a < 0 da ildiz yo'q): `failed` — o'sha urug'dagi mustaqil sanoq bilan aynan teng; skalyar, adaptiv va vektor; QORALAMA sababi `mcm`; xato matni uch tilda",
+  "note": "egasi qarori Q-27d (a) — tavsiya etilgan variant qo'llandi, tasdiq kutadi"
+ },
+ "REQ-MVR-038": {
+  "code": [
+   "src/ui/flow/model.js::outputTargets",
+   "src/ui/flow/model.js::settingsPatch",
+   "src/ui/flow/model.js::settingsView",
+   "src/js/typeB.js",
+   "src/js/report.js",
+   "src/engine/linter/rules/mv03-output-settings-ignored.js"
+  ],
+  "tests": [
+   "tests/ui/outputs-settings.test.js",
+   "tests/ui/bounds.test.js",
+   "tests/engine/implicit-mcm.test.js"
+  ],
+  "status": "verified",
+  "evidence": "jsdom: chiqish tanlovi (noma'lumlar), `implicit.unknowns[j].settings` ga yozish, har noma'lum uchun model turi / qaror qoidasi tasdig'i, CMC bloki, MV3; bitta noma'lumda `implicit` o'zgarmaydi; oshkor yozuv bilan bir xil natija; `test:screens --only=p27b` (Chromium; CI da Firefox va WebKit)"
+ },
  "REQ-REG-001": {
   "code": [
    "src/engine/regression/fit.js::fitPolynomial"
@@ -1775,6 +1823,19 @@
   "evidence": "`tests/engine/p27a.test.js`: mustaqil qo'lda hisob (cov = 0,021; r = 0,81236) va Monte-Karlo tekshiruvi (M = 2·10⁵; tolerans 4·s_e)",
   "note": "loyiha hosilasi — manba misoli yo'q (egasi qarori Q-27b: \"(unverified)\" belgisi bilan)",
   "codeNote": "`regression/link.js::x0Covariance`, `ui/reglink/model.js::sharedPairs`"
+ },
+ "REQ-REG-024": {
+  "code": [
+   "src/engine/regression/link.js::x0Covariance",
+   "src/ui/reglink/view.js"
+  ],
+  "tests": [
+   "tests/engine/p27a.test.js",
+   "tests/ui/reglink.test.js"
+  ],
+  "status": "verified",
+  "evidence": "ijobiy va salbiy holatlar: u = 0 (har ikki nusxa), |r| > 1 (nomuvofiq nusxa), ε ichidagi yaxlitlash xatosi, ε dan tashqari; oynada `role=\"alert\"` matni uch tilda, tugma o'chiq",
+  "note": "ε = X0_R_EPS = 10⁻¹² — loyiha tanlovi (suzuvchi nuqta zaxirasi), egasi tasdig'ini kutadi"
  },
  "REQ-TDN-001": {
   "code": [
@@ -2674,6 +2735,18 @@
   "status": "verified",
   "evidence": "har kod uchun ijobiy va salbiy holat; matnlar uch tilda",
   "codeNote": "`linter/rules/rg01-…`, `rg02-…`"
+ },
+ "REQ-LNT-019": {
+  "code": [
+   "src/engine/linter/rules/a05-welch-correlated.js"
+  ],
+  "tests": [
+   "tests/engine/linter.test.js",
+   "tests/engine/linter-fixtures.test.js"
+  ],
+  "status": "verified",
+  "evidence": "ijobiy (B tur kovariatsiyasi, chekli ν_eff) va salbiy (korrelyatsiyasiz; ν_eff = ∞; hadi nol) holat; ν_eff(korr.) / ν_eff(korr.siz) = (u_c nisbati)⁴ — formula o'zgarmagani; matnlar uch tilda",
+  "note": "JCGM 100:2008 G.4.1 matni PDF bilan solishtirilgan; umumlashtirilgan formula — tekshirilmagan, kiritilmagan (KL-199)"
  },
  "REQ-RIO-001": {
   "code": [
@@ -4839,7 +4912,8 @@
    "src/engine/mcm-decision.js::mcmUnsupported",
    "src/engine/multivariate/implicit.js",
    "src/engine/linter/rules/m05-mcm-required.js",
-   "src/report/forms.js::draftReasons"
+   "src/report/forms.js::draftReasons",
+   "src/js/report.js"
   ],
   "tests": [
    "tests/engine/mcm-decision.test.js",
@@ -4847,7 +4921,7 @@
    "tests/report/draft.test.js"
   ],
   "status": "verified",
-  "note": "JCGM 102:2011 §9.5 holatlari; oshkormas model uchun MCM qilinmagan (KL-187) — (a) sharti baholanmaydi"
+  "note": "JCGM 102:2011 §9.5 holatlari; (a) sharti baholanmaydi; P27b dan MCM bajariladi (REQ-MVR-036) — `mcm_unsupported` eskirgan"
  },
  "REQ-AUD-014": {
   "code": [
