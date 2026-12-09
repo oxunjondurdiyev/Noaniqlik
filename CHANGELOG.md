@@ -4,6 +4,14 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [2.23.0] — ISO 28037:2026 9-band: x va y ning to'liq kovariatsiyasi (GGMR) — dvigatel API (2026-12-09)
+
+**Mavjud natijalar O'ZGARMAGAN.** `ENGINE_VERSION` 2.22.1 → **2.23.0** (minor: yangi ixtiyoriy maydonlar `covX`, `covY`). Matritsasiz hisoblar bit darajasida bir xil: `node scripts/cases-snapshot.js --compare` (2.22.1 ↔ yangi holat), **`--ignore` siz**: 92 / 92.
+
+- **Dvigatel** — `src/engine/regression/ggmr.js::fitGgmr` (ISO 28037:2026 §9.2.1.1 — Gauss–Nyuton, boshlang'ich nuqta: V_y diagonali bilan WLS va x* = x; §9.2.1.2 — V_θ = (H + K)⁻¹H(H + K)⁻¹; §9.3 — χ² testi). `uc-regression/1`: ixtiyoriy `covX`, `covY` (m × m, simmetrik); faqat `method: 'WTLS'` + `uncertaintyMethod: 'gum-consistent'` (aks holda `regression_bad_method`); bir tomoni berilmasa — nuqtalardagi u² dan diagonal. 2m × 2m V musbat aniqlanmagan — xato `regression_bad_covariance` (`not_positive_definite`; jimgina tuzatilmaydi). Natijada `fullCovariance: true`, `uncertaintyRef` = `FULL_COVARIANCE_REF`. Yaqinlashuv: a, b va x* tuzatmalari ≤ `GDR_TOL`·max|x|. GLS ham umumiy `readCov` yordamchisini ishlatadi (natija o'zgarmagan).
+- **Tekshiruv:** E.5.2 (13 nuqta, to'liq V_x, V_y; oshirilgan va asl noaniqliklar; to'g'ri baholash x₀ = 7,497 mA) — a, b, u(a), u(b), u(a, b), χ², χ²_crit, y₀ mos; diagonal V da GGMR = §7 GDR (E.3.2, 10⁻⁹ gacha). **D-29:** V tuzilmasi talqini (so'zma-so'z o'qilsa V_y singular) va u(y₀) = 0,059 (manba yaxlitlangan u(x₀) = 0,0155 ishlatgan) — todo, egasiga savol.
+- **Interfeys va hisobot O'ZGARMAGAN** — 9-band hozir faqat dvigatel API orqali (fayl / JSON hisob hujjati); regressiya ekranida matritsa kiritish yo'q.
+
 ## [2.22.1] — ISO 13528:2022 bilan solishtiruv: PT ballari (Annex E.4), ISO/IEC 17025 band raqamlari (2026-12-09)
 
 **y, u_c, ν_eff, k, U va PT ballari / baholari O'ZGARMAGAN.** `ENGINE_VERSION` 2.22.0 → **2.22.1** (patch: faqat havola matnlari va "tekshirilmagan" belgilari). `node scripts/cases-snapshot.js --compare` (2.22.0 ↔ yangi holat), **`--ignore` siz**: 92 / 92.

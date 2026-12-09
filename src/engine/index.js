@@ -40,7 +40,7 @@ export {
   fitPolynomial, fitWtls, predict, inversePredict, uRangeFunction, uRangeAt, URANGE_MODES,
   // P23b: x₀ / y₀ baholash (ISO 28037:2026 §10.2, §10.3) va GUM ga mos x–y regressiya (§7.2.1, Annex F)
   fitGdr, GDR_MAX_ITER, GDR_TOL, GDR_COND_LIMIT, evaluateAt, EVALUATION_MODES, EVALUATION_REFS, EVALUATION_ERRORS,
-  UNCERTAINTY_METHODS, DEFAULT_UNCERTAINTY_METHOD, UNCERTAINTY_METHOD_REF,
+  UNCERTAINTY_METHODS, DEFAULT_UNCERTAINTY_METHOD, UNCERTAINTY_METHOD_REF, FULL_COVARIANCE_REF, fitGgmr,
   chi2Cdf, chi2Quantile, gammaP,
   // P27a: x₀ ± u(x₀) ni GUM kirishiga uzatish va bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (loyiha hosilasi — unverified)
   x0Link, x0Covariance, X0_LINK_REF, X0_COVARIANCE_REF, X0_LINK_ERRORS, X0_R_EPS,

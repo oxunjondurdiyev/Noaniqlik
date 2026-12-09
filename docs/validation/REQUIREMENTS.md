@@ -175,6 +175,7 @@
 | REQ-REG-022 | Regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish — NUSXA (egasi qarori Q-27c; faqat teskari baholash): qiymat = x₀, B tur manbasi normal, k = 1, yarim kenglik = u(x₀), ν = `evaluation.nu`; `typeB[].regression` nusxa yozuvi (shaxsiy ma'lumotsiz); x₀ va u(x₀) bit darajasida (QUAM:2012 A5 egri chizig'i); qo'lda o'zgartirilsa bog'lanish uziladi; `uc-calc/1` nusxani saqlaydi | P27a topshirig'i §2.1, §2.4 |
 | REQ-REG-023 | Bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (`x0Covariance`; egasi qarori Q-27b — taklif qilinadi, foydalanuvchi tasdiqlaydi; loyiha hosilasi — unverified): mustaqil qo'lda hisob va Monte-Karlo tekshiruvi | P27a topshirig'i §2.3 |
 | REQ-REG-024 | `x0Covariance` tekshiruvlari: u(x₀) = 0 → xato `x0_link_zero_u` ("r = 0" berilmaydi); \|r\| > 1 + ε (`X0_R_EPS`) → xato `invalid_covariance` (kesilmaydi); taklif oynasida xato matni, korrelyatsiya taklif qilinmaydi | P27b topshirig'i §3.1; JCGM 100:2008 §5.2.2 Eq. (14) |
+| REQ-REG-025 | ISO 28037:2026 9-band: `covX` / `covY` (to'liq V_x, V_y) — GGMR (§9.2.1.1, §9.2.1.2, §9.3); faqat WTLS + `gum-consistent`; musbat aniqlanmagan V — xato `regression_bad_covariance` (tuzatilmaydi); matritsasiz hisob o'zgarmaydi | ISO 28037:2026 §9, E.5.2 |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 

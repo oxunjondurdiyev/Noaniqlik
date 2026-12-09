@@ -8,10 +8,10 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 455 |
-| Kamida bitta testga bog'langan | 441 |
+| Talablar | 456 |
+| Kamida bitta testga bog'langan | 442 |
 | ✅ verified | 384 |
-| ⚠️ verified (farq bilan) | 8 |
+| ⚠️ verified (farq bilan) | 9 |
 | ❔ unverified | 25 |
 | ⏳ pending | 32 |
 | ✋ manual | 6 |
@@ -184,6 +184,7 @@
 | REQ-REG-022 | Regressiyadan x₀ ± u(x₀) ni GUM kirishiga uzatish — NUSXA (egasi qarori Q-27c; faqat teskari baholash): qiymat = x₀, B tur manbasi normal, k = 1, yarim kenglik = u(x₀), ν = `evaluation.nu`; `typeB[].regression` nusxa yozuvi (shaxsiy ma'lumotsiz); x₀ va u(x₀) bit darajasida (QUAM:2012 A5 egri chizig'i); qo'lda o'zgartirilsa bog'lanish uziladi; `uc-calc/1` nusxani saqlaydi | `src/engine/regression/link.js::x0Link`; `src/ui/reglink/model.js`; `src/ui/reglink/app.js`; `src/report/lab.js::regressionSources` | `tests/engine/p27a.test.js`; `tests/ui/reglink.test.js`; `tests/io/reglink.test.js`; `tests/report/p27a.test.js` | ✅ verified | — |
 | REQ-REG-023 | Bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (`x0Covariance`; egasi qarori Q-27b — taklif qilinadi, foydalanuvchi tasdiqlaydi; loyiha hosilasi — unverified): mustaqil qo'lda hisob va Monte-Karlo tekshiruvi | `src/engine/regression/link.js::x0Covariance`; `src/ui/reglink/model.js::sharedPairs` | `tests/engine/p27a.test.js`; `tests/ui/reglink.test.js` | ❔ unverified | loyiha hosilasi — manba misoli yo'q (egasi qarori Q-27b: "(unverified)" belgisi bilan) |
 | REQ-REG-024 | `x0Covariance` tekshiruvlari: u(x₀) = 0 → xato `x0_link_zero_u` ("r = 0" berilmaydi); \|r\| > 1 + ε (`X0_R_EPS`) → xato `invalid_covariance` (kesilmaydi); taklif oynasida xato matni, korrelyatsiya taklif qilinmaydi | `src/engine/regression/link.js::x0Covariance`; `src/ui/reglink/view.js` | `tests/engine/p27a.test.js`; `tests/ui/reglink.test.js` | ✅ verified | ε = X0_R_EPS = 10⁻¹² — loyiha tanlovi (suzuvchi nuqta zaxirasi), egasi tasdig'ini kutadi |
+| REQ-REG-025 | ISO 28037:2026 9-band: `covX` / `covY` (to'liq V_x, V_y) — GGMR (§9.2.1.1, §9.2.1.2, §9.3); faqat WTLS + `gum-consistent`; musbat aniqlanmagan V — xato `regression_bad_covariance` (tuzatilmaydi); matritsasiz hisob o'zgarmaydi | `src/engine/regression/ggmr.js::fitGgmr`; `src/engine/regression/index.js::FULL_COVARIANCE_REF` | `tests/engine/regression-iso28037.test.js`; `tests/engine/regression-iso28037-clause9.test.js` | ⚠️ verified (farq bilan) | D-29: V tuzilmasi talqini (egasi tasdiqlaydi) va u(y₀) = 0,059 (manba yaxlitlangan u(x₀)) — todo-test; UI da kiritish yo'q |
 
 ## TDN — Top-down va empirik kattaliklar (P09)
 

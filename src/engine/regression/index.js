@@ -10,6 +10,7 @@ import { DEFAULT_NU_RULE } from '../coverage.js';
 import { fitPolynomial } from './fit.js';
 import { fitWtls } from './wtls.js';
 import { fitGdr, GDR_COND_LIMIT } from './gdr.js';
+import { fitGgmr } from './ggmr.js';
 import { evaluateAt } from './evaluation.js';
 import { chi2Cdf, chi2Quantile } from './chi2.js';
 import { predict, inversePredict } from './predict.js';
@@ -26,6 +27,8 @@ export const UNCERTAINTY_METHOD_REF = Object.freeze({
   'gum-consistent': 'ISO 28037:2026 §7.2.1, Annex F; JCGM 102:2011 §6.3',
   'ts2010-approx': 'ISO 28037:2026 Annex G.2 (ISO/TS 28037:2010 yaqinlashuvi); York et al. (2004) Eq. (13)',
 });
+/** P31: covX / covY berilganda (to'liq kovariatsiya, 9-band) — natijadagi uncertaintyRef. */
+export const FULL_COVARIANCE_REF = 'ISO 28037:2026 §9.1.3, §9.2.1.1, §9.2.1.2, §9.3';
 
 /* Ogohlantirishlar: { code, severity, ref } — P05 da linter qoidalariga ko'chiriladi. */
 export const REGRESSION_WARNINGS = {
@@ -50,9 +53,21 @@ export const REGRESSION_WARNINGS = {
 
 function num(v) { return isBlank(v) ? NaN : toNum(v); }
 
+/** m × m kovariatsiya matritsasi: o'lcham, son, simmetriya (nisbiy 10⁻¹²), musbat diagonal. Xato — { error, detail }. */
+function readCov(V, m) {
+  if (!Array.isArray(V) || V.length !== m || V.some(r => !Array.isArray(r) || r.length !== m)) return { error: 'regression_bad_covariance', detail: 'size' };
+  const Vn = V.map(r => r.map(Number));
+  for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+    if (!isFinite(Vn[i][j]) || Math.abs(Vn[i][j] - Vn[j][i]) > 1e-12 * Math.max(Math.abs(Vn[i][j]), Math.abs(Vn[j][i]))) return { error: 'regression_bad_covariance', detail: `${i + 1},${j + 1}` };
+  }
+  const z = Vn.findIndex((r, i) => !(r[i] > 0));
+  if (z >= 0) return { error: 'regression_zero_u', detail: String(z + 1) };
+  return { V: Vn };
+}
+
 /**
  * Regressiya baholashi.
- * @param {object} spec  { format:'uc-regression/1', model:{degree, xRef}, method, points[], covY?, settings?, predict?, inverse?, uRange? }
+ * @param {object} spec  { format:'uc-regression/1', model:{degree, xRef}, method, points[], covY?, covX? (WTLS + gum-consistent — 9-band), settings?, predict?, inverse?, uRange? }
  * @returns {object} natija (docs/ENGINE_API.md §7) yoki { error: code, detail }
  */
 export function evaluateRegression(spec) {
@@ -85,6 +100,9 @@ export function evaluateRegression(spec) {
   if (m < nParam + 1) return { error: 'regression_too_few_points', detail: `${m} < ${nParam + 1}` };
   if (new Set(x).size < nParam) return { error: 'regression_x_degenerate', detail: String(new Set(x).size) };
 
+  // P31: to'liq kovariatsiya (9-band) — faqat WTLS + 'gum-consistent' va covX / covY berilganda; aks holda avvalgi yo'l
+  const fullCov = method === 'WTLS' && (spec.covX !== undefined && spec.covX !== null || spec.covY !== undefined && spec.covY !== null);
+  if (fullCov && um !== 'gum-consistent') return { error: 'regression_bad_method', detail: 'covX/covY: uncertaintyMethod gum-consistent' };
   const theta = x.map(v => v - xRef);
   const nu = m - nParam;
   const warnings = [];
@@ -113,14 +131,21 @@ export function evaluateRegression(spec) {
     if (bad >= 0) return { error: 'regression_zero_u', detail: String(bad + 1) };
     fit = fitPolynomial(theta, y, degree, { uy });
   } else if (method === 'GLS') {
-    const V = spec.covY;
-    if (!Array.isArray(V) || V.length !== m || V.some(r => !Array.isArray(r) || r.length !== m)) return { error: 'regression_bad_covariance', detail: 'size' };
-    const Vn = V.map(r => r.map(Number));
-    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
-      if (!isFinite(Vn[i][j]) || Math.abs(Vn[i][j] - Vn[j][i]) > 1e-12 * Math.max(Math.abs(Vn[i][j]), Math.abs(Vn[j][i]))) return { error: 'regression_bad_covariance', detail: `${i + 1},${j + 1}` };
-    }
-    if (Vn.some((r, i) => !(r[i] > 0))) return { error: 'regression_zero_u', detail: String(Vn.findIndex((r, i) => !(r[i] > 0)) + 1) };
-    fit = fitPolynomial(theta, y, degree, { covY: Vn });
+    const c = readCov(spec.covY, m);
+    if (c.error) return c;
+    fit = fitPolynomial(theta, y, degree, { covY: c.V });
+  } else if (fullCov) {
+    // Ref: ISO 28037:2026 9-band — x va y kovariatsiyasi (GGMR). covX / covY yo'q tomoni — diag(u²) nuqtalardan.
+    const side = (V, u, name) => {
+      if (V !== undefined && V !== null) return readCov(V, m);
+      const k = u.findIndex(v => v === null || !(v > 0) || !isFinite(v));
+      if (k >= 0) return { error: 'regression_zero_u', detail: `${name} ${k + 1}` };
+      return { V: u.map((v, i) => u.map((_, j) => (i === j ? v * v : 0))) };
+    };
+    const cx = side(spec.covX, ux, 'x'), cy = side(spec.covY, uy, 'y');
+    if (cx.error) return cx;
+    if (cy.error) return cy;
+    fit = fitGgmr(theta, y, cx.V, cy.V);
   } else {
     const sx = ux.map(v => v === null ? 0 : v), sy = uy.map(v => v === null ? 0 : v);
     const bad = sx.findIndex((v, i) => !(v > 0) && !(sy[i] > 0));
@@ -215,7 +240,8 @@ export function evaluateRegression(spec) {
     xRange: core.xRange,
     points: x.map((v, i) => ({ x: v, ux: ux[i], y: y[i], uy: uy[i] })),
     wtls: method === 'WTLS' ? { iterations: fit.iterations, adjustedX: fit.adjusted.map(t => t + xRef), ...(um === 'gum-consistent' ? { cond: fit.cond } : {}) } : null,
-    ...(um === null ? {} : { uncertaintyMethod: um, uncertaintyRef: UNCERTAINTY_METHOD_REF[um] }),
+    ...(um === null ? {} : { uncertaintyMethod: um, uncertaintyRef: (fullCov ? FULL_COVARIANCE_REF : UNCERTAINTY_METHOD_REF[um]) }),
+    ...(fullCov ? { fullCovariance: true } : {}),
     predictions, inverse, uRange,
     ...(evaluation ? { evaluation } : {}),
     P: Number(settings.P) || 0.9545, nuRule: opt.nuRule,
@@ -227,6 +253,7 @@ export function evaluateRegression(spec) {
 export { fitPolynomial, basis } from './fit.js';
 export { fitWtls } from './wtls.js';
 export { fitGdr, GDR_MAX_ITER, GDR_TOL, GDR_COND_LIMIT } from './gdr.js';
+export { fitGgmr } from './ggmr.js';
 export { evaluateAt, EVALUATION_MODES, EVALUATION_REFS, EVALUATION_ERRORS } from './evaluation.js';
 export { x0Link, x0Covariance, X0_LINK_REF, X0_COVARIANCE_REF, X0_LINK_ERRORS, X0_R_EPS } from './link.js';
 export { chi2Cdf, chi2Quantile, gammaP } from './chi2.js';
