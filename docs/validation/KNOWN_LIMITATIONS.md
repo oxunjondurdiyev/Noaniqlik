@@ -102,7 +102,7 @@
 | KL-076 | Holat `localStorage` (`uc_special_v1`) da — audit izisiz | qoldiq xavf | RISKS R-21 | — |
 | KL-077 | Manba nuanslari D-15, D-17 (AQA:2021) — toleransda hisobga olingan | qoldiq xavf (manba nuansi) | DISCREPANCIES D-15, D-17 | — |
 | KL-078 | `SP-01…SP-04` shablonlari DRAFT, raqamsiz (`SP-04` — P18 dan BETA emas, G1 orqali "manba bilan mos") | qoldiq xavf | `CLAUDE.md` (P10, P18) | — |
-| KL-079 | Mikrobiologiya (M8, ISO 19036) — qo'llab-quvvatlanMAYDI: tasdiqlash (konfirmatsiya) noaniqligi u_conf (§7.3); MPN noaniqligi u_MPN (§7.4); §8.1.3 varianti; tuzatilgan oraliq takrorlanuvchanlik s_IR,corr (D ilova); LOQ dan past natija (§9.2). Band raqamlari egasi ko'rsatmasidan (standart matni repoda yo'q — unverified) | qilinmagan / BETA | egasi ko'rsatmasi (2026-11-20); `CLAUDE.md` (P10); RISKS R-21 | modul to'liq standart matni bilan tasdiqlanmaguncha BETA bo'lib qoladi; bu holatlarda natija ISO 19036 ga muvofiq deb berilmaydi; ISO matni repoga qo'shilmaydi |
+| KL-079 | **Yopildi (2026-12-09, ENGINE 2.22.0, P19):** ISO 19036:2019 — egasi taqdim etdi (matn repoda yo'q); u_conf (§7.3), MPN (Annex C), §8.1.3, Annex D, LOQ dan past natija (§9.2) qo'shildi va ishlangan misollar bilan tekshirildi (`tests/fixtures/iso19036-2019/`; D-27 — todo). Avvalgi yozuv: Mikrobiologiya (M8, ISO 19036) — qo'llab-quvvatlanMAYDI: tasdiqlash (konfirmatsiya) noaniqligi u_conf (§7.3); MPN noaniqligi u_MPN (§7.4); §8.1.3 varianti; tuzatilgan oraliq takrorlanuvchanlik s_IR,corr (D ilova); LOQ dan past natija (§9.2). Band raqamlari egasi ko'rsatmasidan (standart matni repoda yo'q — unverified) | qilinmagan / BETA | egasi ko'rsatmasi (2026-11-20); `CLAUDE.md` (P10); RISKS R-21 | modul to'liq standart matni bilan tasdiqlanmaguncha BETA bo'lib qoladi; bu holatlarda natija ISO 19036 ga muvofiq deb berilmaydi; ISO matni repoga qo'shilmaydi |
 
 ## 7. Laboratoriya reestri, CMC, QC
 
@@ -121,7 +121,7 @@
 
 | ID | Cheklov | Turi | Manba | Foydalanuvchiga ta'siri |
 |---|---|---|---|---|
-| KL-090 | ISO 13528 (ball formulalari, u(x_pt) > 0,3·σ_pt), ISO/IEC 17043 — solishtirilmagan | unverified | `CLAUDE.md` (P12); RISKS R-26 | — |
+| KL-090 | PT: |E_n| = 1 chegarasi — loyiha qoidasi (≤ 1 qoniqarli) ISO 13528:2022 §9.7.2 / ISO/IEC 17043:2023 B.4.1.3 e) dan farq qiladi (D-28); ball formulalari va z / ζ chegaralari ISO 13528 E.4 bilan tekshirilgan | unverified | `CLAUDE.md` (P12, ISO 13528 bandi); RISKS R-26; D-28 | egasi qarori |
 | KL-091 | PT baholash chegaralari (2 / 3; E_n 1), chegaradagi qiymat qoniqarli, 10⁻¹² tolerans | tasdiq kutadi (loyiha standarti) | `CLAUDE.md` (P12); RISKS R-26 #1 | tasdiqlanmaguncha hisobotda "loyiha standarti" deb yoziladi |
 | KL-092 | ANOVA da s_b² < 0 → s_b = 0 + info | tasdiq kutadi | RISKS R-26 #2 | — |
 | KL-093 | Grubbs: α = 0,05 standart; faqat bitta chetga chiquvchi; avtomatik chiqarish yo'q; generalized ESD yo'q | tasdiq kutadi / qilinmagan | RISKS R-26 #3 | chiqarish — foydalanuvchi qarori |

@@ -249,7 +249,7 @@ test('P22-6b: auditoriya bloklari ma\'lumotdan quriladi — usullar METHODS dan,
     if (key === 'GUM') continue;                                   // 'model' — umumiy GUM qoidasi
     assert.equal(cat.find(m => m.key === key).verified, s.reasons.every(r => r.verified !== false), kind);
   }
-  assert.deepEqual(cat.filter(m => !m.verified).map(m => m.key), ['MICRO'], 'hozir manba bilan solishtirilmagan yagona usul — mikrobiologiya (ISO 19036, P19)');
+  assert.deepEqual(cat.filter(m => !m.verified).map(m => m.key), [], 'P19 dan barcha usullar manba bilan solishtirilgan (mikrobiologiya — ISO 19036:2019)');
   // maslahatchi tavsiya bermagan usul "tekshirilgan" deb ko'rsatilmaydi (holat o'ylab topilmaydi)
   assert.equal(M.methodCatalog([{ key: 'NEW', labelKey: 'x' }])[0].verified, false);
   assert.equal(M.methodCatalog(METHODS, () => ({ method: 'GUM', reasons: [{ code: 'x', verified: false }] })).find(m => m.key === 'GUM').verified, false);
@@ -266,11 +266,11 @@ test('P22-6b: auditoriya bloklari ma\'lumotdan quriladi — usullar METHODS dan,
   // shablonlar soni — statistikadan; noma'lum bo'lsa son o'ylab topilmaydi
   assert.equal(item('templates').n, '35');
   assert.equal(M.audienceBlocks(M.landingStats({}), cat)[1].items.find(i => i.key === 'templates').n, '—');
-  // mikrobiologiya — BETA + mavjud izoh; malaka sinovlari — dvigateldagi havola "unverified" ekan, "(tekshirilmagan)"
-  assert.deepEqual([item('micro').beta, item('micro').verified, item('micro').noteKey], [true, false, 'mt_beta_note']);
+  // P19: mikrobiologiya — ISO 19036:2019 bilan tekshirilgan, BETA emas; malaka sinovlari — havola "unverified" ekan, "(tekshirilmagan)"
+  assert.deepEqual([item('micro').beta, item('micro').verified, item('micro').noteKey, item('micro').std], [false, true, null, M.LANDING_STD.ISO_19036]);
   assert.equal(item('pt').verified, !/unverified/i.test(E.PT_LIMITS_REF));
   assert.equal(item('pt').verified, false, 'ISO 13528 hali solishtirilmagan (P12) — holat o\'zgarsa bu qator ham o\'zgaradi');
-  assert.equal(blocks.flatMap(b => b.items).filter(i => i.beta).length, 1);
+  assert.equal(blocks.flatMap(b => b.items).filter(i => i.beta).length, 0);
   // ro'yxatda yo'q usul bandi chiqmaydi (faqat haqiqatda mavjud imkoniyatlar); usul bo'lmagan bandlar qoladi
   const noReg = M.audienceBlocks({}, cat.filter(m => m.key !== 'REGRESSION' && m.key !== 'MICRO'));
   assert.ok(!noReg.flatMap(b => b.items).some(i => i.key === 'regression' || i.key === 'micro'));

@@ -87,7 +87,8 @@ export async function runOnboarding({ browser, server, name, sizes, themes, out,
       if (land.cols !== audienceColumns(w)) bad(`ustunlar soni ${land.cols} (kutilgan ${audienceColumns(w)})`);
       if (land.items.some(n => n < 4)) bad(`blokdagi bandlar soni: ${land.items.join(', ')}`);
       if (!land.templates || !land.templates.includes(land.stat)) bad(`shablonlar soni blokda (${land.templates}) statistikadagi (${land.stat}) bilan mos emas`);
-      if (!land.microBeta || land.betas !== 1 || !/ISO 19036/.test(land.micro || '')) bad(`mikrobiologiya: BETA belgisi / izohi yo'q (${land.micro})`);
+      // P19 (ISO 19036:2019): mikrobiologiya BETA emas — blokda BETA belgisi yo'q, standart shifri bor
+      if (land.microBeta || land.betas !== 0 || !/ISO 19036:2019/.test(land.micro || '')) bad(`mikrobiologiya: P19 dan keyin BETA qolgan yoki shifr yo'q (${land.micro})`);
       if (!land.unverified.includes('pt') || !/\(tekshirilmagan\)/.test(land.pt || '')) bad(`malaka sinovlari: "(tekshirilmagan)" belgisi yo'q (${land.pt})`);
       if (!/ISO 28037:2026/.test(land.regression || '')) bad(`standart shifri qo'yilmagan (${land.regression})`);
       if (/[{}]|\bnull\b|undefined|NaN/.test(land.all)) bad('bloklarda to\'ldirilmagan o\'rinbosar yoki "null" / "undefined"');

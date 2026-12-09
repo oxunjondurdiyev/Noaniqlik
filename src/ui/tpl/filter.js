@@ -11,8 +11,8 @@ export const DOMAIN_ORDER = Object.freeze(['TESTING', 'CALIBRATION']);
 /** 'EXAMPLE' — `origin: 'example'` (o'quv namunasi): status emas, origin ustun. AI_DRAFT → 'DRAFT'. */
 export const STATUS_ORDER = Object.freeze(['APPROVED', 'REVIEWED', 'DRAFT', 'EXAMPLE']);
 export const MODE_ORDER = Object.freeze(['GUM_BOTTOM_UP', 'TOP_DOWN', 'REGRESSION', 'SAMPLING', 'QUALITATIVE', 'MICROBIOLOGY', 'MEDICAL']);
-/** BETA belgili usullar (P19 gacha — src/ui/method/model.js dagi `beta: true` bilan bir xil). */
-export const BETA_MODES = Object.freeze(['MICROBIOLOGY']);
+/** BETA belgili usullar (src/ui/method/model.js dagi `beta: true` bilan bir xil). P19 dan — bo'sh: mikrobiologiya ISO 19036:2019 bilan tekshirilgan. */
+export const BETA_MODES = Object.freeze([]);
 
 export const FACETS = Object.freeze({ section: SECTION_ORDER, domain: DOMAIN_ORDER, status: STATUS_ORDER, mode: MODE_ORDER });
 export const FACET_KEYS = Object.freeze(Object.keys(FACETS));

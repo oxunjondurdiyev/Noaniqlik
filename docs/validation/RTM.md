@@ -8,11 +8,11 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 452 |
-| Kamida bitta testga bog'langan | 438 |
-| ✅ verified | 381 |
-| ⚠️ verified (farq bilan) | 7 |
-| ❔ unverified | 26 |
+| Talablar | 455 |
+| Kamida bitta testga bog'langan | 441 |
+| ✅ verified | 384 |
+| ⚠️ verified (farq bilan) | 8 |
+| ❔ unverified | 25 |
 | ⏳ pending | 32 |
 | ✋ manual | 6 |
 | Testsiz (faqat aniq belgi bilan: unverified / pending / manual) | 14 |
@@ -258,6 +258,9 @@
 | REQ-SPM-024 | M9: manba misolisiz qismlar — proporsional bias tuzatishi (C.5.4), erkinlik darajalari bo'yicha vaznli pooling (A.3.1), sanoq u = √count (§6.10), `allowable` ning boshqa turlari: natijada `medical_no_source_example` | `src/engine/medical/index.js::evaluateMedical` | `tests/engine/medical.test.js` | ❔ unverified | manbadan ishlangan misol berilmagan — faqat analitik testlar; natijada har doim belgi (R-31) |
 | REQ-SPM-025 | M9: U ni yaxlitlash — standart half_up (ISO/TS 20914 §5.4 Option B; egasi qarori 23.11.2026), `up` — sozlama; usul hisobotda yoziladi; boshqa rejimlar yaxlitlashi o'zgarmagan | `src/engine/medical/index.js::evaluateMedical`; `src/report/sections.js::medicalSection` | `tests/engine/medical.test.js`; `tests/ui/special.test.js`; `tests/engine/rounding.test.js` | ✅ verified | — |
 | REQ-SPM-026 | M9 hisoboti va shakli: A.1 shaklidagi jadval, "Laboratoriya foydalanuvchisi uchun ma'lumot" (§5.6), bias ± U_bias va tuzatish turi, §6.3 ogohlantirishi; shakl maydonlari uch tilda; shablon SP-04 — G1 orqali "manba bilan mos" | `src/engine/medical/index.js::evaluateMedical`; `src/report/sections.js::medicalSection`; `src/ui/special/build.js::buildSpec`; `scripts/template-validation.js::isoRecord` | `tests/ui/special.test.js`; `tests/templates/validation-badge.test.js` | ✅ verified | — |
+| REQ-SPM-027 | M8 (P19): `standard: 'ISO 19036:2019'` — texnik noaniqlik (§5.2.2.3.2 Formula (1), Annex A (A.1), Annex D), matritsa (§6), Puasson (§7.2), tasdiqlash (§7.3 Formula (3)), MPN (Annex C), §8.1.2 NOTE, §8.1.3, U = 2·u_c (§8.2), LOQ dan past natija (§9.2); ishlangan misollar bilan (D-27 — todo) | `src/engine/micro/iso19036.js::evaluateMicroIso`; `src/engine/micro/iso19036.js::mpnEstimate`; `src/engine/micro/iso19036.js::uMpn` | `tests/engine/micro.iso19036.test.js` | ⚠️ verified (farq bilan) | D-27 — §9.2 misolidagi ikki oraliq son (manba yaxlitlashi), todo |
+| REQ-SPM-028 | M8 (P19): standartsiz (P19 gacha saqlangan) hisob — avvalgi BETA yo'l bit darajasida o'zgarmagan; noma'lum standart — xato; BETA belgisi faqat shu yo'lda | `src/engine/micro/index.js::evaluateMicro`; `src/ui/special/build.js::migrateState` | `tests/engine/micro.iso19036.test.js`; `tests/ui/special.test.js` | ✅ verified | — |
+| REQ-SPM-029 | M8 (P19): interfeys va hisobot — standart tanlovi, usul turi, s_R asosi, "< x_LOQ", e'tiborsiz hissalar, yaxlitlash bayonoti (§9.1; half_up, `up` — sozlama); matnlar uch tilda | `src/report/sections.js::microIsoSection`; `src/ui/special/build.js::buildSpec`; `src/ui/special/view.js::formHTML` | `tests/ui/special.test.js` | ✅ verified | — |
 
 ## LNT — Metrologik linter, asoslangan qabul (P05a)
 
@@ -397,9 +400,9 @@
 | REQ-PTV-011 | Recovery t-testi — P09 funksiyasi chaqiriladi | `src/engine/topdown/recovery.js::evaluateRecovery` | `tests/engine/validation.test.js` | ✅ verified | (QUAM A4 — P09 da verified) |
 | REQ-PTV-012 | Chiziqlilik — P08 regressiyasi chaqiriladi | `src/engine/regression/index.js::evaluateRegression` | `tests/engine/validation.test.js` | ✅ verified | (P08) |
 | REQ-PTV-013 | LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10); s′₀ — o'rtachalash va blank tuzatmasi (Eurachem FfP 2025 §5.3, Misol 4) | `src/engine/validation/lod.js::lodFromBlank` | `tests/engine/validation.test.js` | ✅ verified | Eurachem FfP 3rd ed. (2025) §5.3 (P30; qaydnoma) |
-| REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | `src/engine/pt/index.js::ptScores`; `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ❔ unverified | mustaqil qo'lda hisob; formulalar Eurachem PT Guide 2021 §7.2.4 bilan mos (P30), sonli misol yo'q; ISO 13528 — unverified |
-| REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | `src/engine/pt/index.js::PT_LIMITS`; `src/engine/pt/index.js::verdictOf`; `src/report/pt-chart.js::scoreText` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | egasi tasdiqladi (R-26 #1); Eurachem PT Guide 2021 §7.2.4 bilan mos (P30); ISO 13528 — unverified |
-| REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ✅ verified | Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528 — unverified |
+| REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | `src/engine/pt/index.js::ptScores`; `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js`; `tests/engine/pt-iso13528.test.js` | ✅ verified | ISO 13528:2022 §9.4.1–§9.7.1 Formula (14), (15), (19), (20) — Annex E.4 (84 ball) bilan mos; Eurachem PT Guide 2021 §7.2.4 bilan mos (P30) |
+| REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | `src/engine/pt/index.js::PT_LIMITS`; `src/engine/pt/index.js::verdictOf`; `src/report/pt-chart.js::scoreText` | `tests/engine/pt.test.js`; `tests/engine/pt-iso13528.test.js`; `tests/ui/quality.test.js` | ✅ verified | egasi tasdiqladi (R-26 #1); z / ζ chegaralari ISO 13528:2022 §9.4.2, §9.6.2 bilan mos; \|E_n\| = 1 — ISO 13528 §9.7.2 bilan farq (D-28, todo-test, egasi qarori kutilmoqda) |
+| REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ✅ verified | Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528:2022 §9.2.1 Formula (10) bilan mos |
 | REQ-PTV-017 | PT tarixi → top-down u(bias) (Nordtest TR 537 §6.2) — mavjud dvigatel | `src/engine/pt/index.js::ptToTopDownBias`; `src/engine/topdown/bias.js::evaluateBias` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | (P09 da verified) |
 | REQ-PTV-018 | Top-down qoralama: DRAFT, RFC 8785 xesh, sana; builtin da raqam yo'q | `src/engine/validation/draft.js::topDownDraft`; `src/engine/validation/draft.js::checkTemplate` | `tests/templates/validation-draft.test.js`; `tests/ui/quality.test.js` | ✅ verified | — |
 | REQ-PTV-019 | Saqlash: `pt`, `validation` omborlari, audit, rol, IndexedDB 1 → 2 (eski ma'lumot saqlanadi) | `src/storage/quality.js` | `tests/storage/quality.test.js` | ✅ verified | — |

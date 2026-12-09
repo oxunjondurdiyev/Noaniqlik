@@ -207,7 +207,8 @@ const REJECTS = [
   ['basis_missing — ruxsat etilmagan asos turi', 'legacy-density', () => { const r = DENSITY(); r.steps[1].note = 'asos: gemini-audit; ma\'lumot: real'; return r; }, ['basis_missing']],
   ['blocking_open — SP-04: paket savoli P1 (G1 fixture — egasi tekshiradi) javobsiz', 'SP-04', () => record('SP-04', { standards: [{ code: 'TEST-STD', edition: '2099' }], openQuestions: answers('SP-04') }), ['blocking_open']],
   ['question_unknown — paket savoli boshqa shablonda yo\'q (P1 faqat SP-04 da)', 'MV-01', () => record('MV-01', { openQuestions: [{ id: 'P1', answer: { uz: 'a', ru: 'b', en: 'c' } }] }), ['question_unknown']],
-  ['beta_mode — BETA rejim (mikrobiologiya, P19)', 'SP-03', () => record('SP-03', { standards: [{ code: 'TEST-STD', edition: '2099' }], openQuestions: answers('SP-03'), verifiedCase: 'x', steps: [step('REVIEWED', 'a-rol'), step('APPROVED', 'b-rol')] }), ['beta_mode', 'verified_case_not_linked']],
+  // P19 dan mikrobiologiya BETA emas (ISO 19036:2019) — SP-03 da beta_mode chiqmaydi; bog'langan misol hali yo'q
+  ['P19: SP-03 — beta_mode yo\'q, faqat verified_case_not_linked', 'SP-03', () => record('SP-03', { standards: [{ code: 'TEST-STD', edition: '2099' }], openQuestions: answers('SP-03'), verifiedCase: 'x', steps: [step('REVIEWED', 'a-rol'), step('APPROVED', 'b-rol')] }), ['verified_case_not_linked']],
 ];
 for (const [name, id, make, expected, opts] of REJECTS) {
   test('rad: ' + name, () => {

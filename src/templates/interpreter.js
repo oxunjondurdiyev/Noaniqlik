@@ -440,6 +440,8 @@ export function buildTopDownState(tpl, opts = {}) {
 
 /* ─── Maxsus rejimlar (P10) ─────────────────────────────── */
 
+/** BETA (manba misoli bilan tasdiqlanmagan) maxsus rejimlar — APPROVED bo'la olmaydi. P19 dan bo'sh. */
+export const BETA_SPECIAL_MODES = Object.freeze([]);
 export const SPECIAL_MODES = { SAMPLING: 'sampling', QUALITATIVE: 'qualitative', MICROBIOLOGY: 'micro', MEDICAL: 'medical' };
 export const isSpecial = tpl => !!tpl && Object.prototype.hasOwnProperty.call(SPECIAL_MODES, tpl.evaluationMode);
 
@@ -452,7 +454,8 @@ function checkSpecialTemplate(tpl, errors, warnings) {
   if (tpl.evaluationMode === 'MEDICAL' && isBlank(tpl.measurand && tpl.measurand.unit)) errors.push('special: MEDICAL requires measurand.unit');
   // BETA rejimlar manba misoli bilan tasdiqlanmagan — APPROVED holatiga o'tkazib bo'lmaydi.
   // MEDICAL (M9) — P18 dan BETA emas: ISO/TS 20914:2019 Annex A / C misollari (tests/fixtures/iso20914, G1–G11)
-  if (['MICROBIOLOGY'].includes(tpl.evaluationMode)) {
+  // MICROBIOLOGY (M8) — P19 dan BETA emas: ISO 19036:2019 ishlangan misollari (tests/fixtures/iso19036-2019)
+  if (BETA_SPECIAL_MODES.includes(tpl.evaluationMode)) {
     if (tpl.status === 'APPROVED') errors.push(`special: ${tpl.evaluationMode} is BETA (unverified) — the template cannot be APPROVED`);
     else warnings.push(`special: ${tpl.evaluationMode} is BETA (unverified: the standard is not in docs/references/)`);
   }

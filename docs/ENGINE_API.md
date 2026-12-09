@@ -52,7 +52,7 @@ Brauzer UI uchun moslik qatlami: `src/js/calc.js` (`<script type="module">`) P00
 | `topdown/level.js` | u(x) = √(s₀² + (x·s₁)²), s₀ va s₁ ni aniqlash | QUAM:2012 E.5.2.1 Eq. [1], E.5.5.2 |
 | `sampling/index.js` | `evaluateSampling` — dublikat usuli, klassik va robust ichma-ich ANOVA, U′, ᶠU (P10), §9.1 | EURACHEM/CITAC UfS:2019 §9.4–9.5, A1, A2 |
 | `qualitative/index.js` | `evaluateQualitative` — 2×2 jadval, SS, SP, LR, posterior, Wilson va Clopper–Pearson (P10), §9.2 | EURACHEM/CITAC AQA:2021 §3.2, §4.2–4.4 |
-| `micro/index.js` | `evaluateMicro` — log₁₀ sanoq: texnik, matritsa, Puasson (P10, **BETA**), §9.3 | ISO 19036 (repoda yo'q — unverified) |
+| `micro/index.js`, `micro/iso19036.js` | `evaluateMicro` → `evaluateMicroIso` (`standard: 'ISO 19036:2019'`, P19) yoki avvalgi BETA hisob, §9.3 | ISO 19036:2019 (P19 — verified); standartsiz — BETA |
 | `medical/index.js` | `evaluateMedical` — M9, IQC darajalari: u = √(u_cal² + u_Rw² + u_bias²); oraliq, lotlar / tizimlar / davrlar, bias (CRM), log₁₀, §5.2 (P10; P18 da kengaytirildi), §9.4 | ISO/TS 20914:2019 (PDF repoda yo'q — misollar `tests/fixtures/iso20914/`, G1–G11) |
 | `linter/index.js`, `linter/rules/*.js` | `lint(spec, result, ctx)` — metrologik linter: X1–X12, A1–A4, M1, D1, W1, W2 (P05a, P05b); M2–M4 — Monte-Karlo natijasi uchun (P06), §10, §12 | [LINTER_RULES.md](LINTER_RULES.md) |
 | `util.js` | `toNum`, `isBlank`, `pairKey` | — |
@@ -461,7 +461,22 @@ Manfiy dispersiya bahosi 0 ga tenglanadi va `sampling_negative_variance` chiqadi
 
 **Interval usuli (egasi qarori 2026-11-18, RISKS R-21).** Standart — Wilson; `settings.ciMethod: 'clopper_pearson'` — laboratoriya sozlamasi (`LAB_DEFAULTS.ciMethod`, "Laboratoriya sozlamalari" oynasi). `Rate.ci` — tanlangan usul intervali; `wilson` va `clopperPearson` har doim natijada saqlanadi (ekrandagi solishtirish uchun). Bosma hisobotda faqat tanlangan usul intervali, usul nomi va P chiqadi. Noto'g'ri `ciMethod` → `qualitative_bad_data`. Ogohlantirishlar: `qualitative_zero_false`, `qualitative_small_n` (< 30 holat), `qualitative_prevalence_study`, `qualitative_cp_project_addition` (info; faqat Clopper–Pearson tanlanganda). Xatolar: `qualitative_bad_spec`, `qualitative_bad_data`, `qualitative_no_positive_cases`, `qualitative_no_negative_cases`.
 
-### 9.3. Mikrobiologiya: `uc-micro/1` — BETA, unverified
+### 9.3. Mikrobiologiya: `uc-micro/1` — ISO 19036:2019 (P19, ENGINE 2.22.0); standartsiz — avvalgi (BETA) hisob
+
+**`standard: 'ISO 19036:2019'`** → `src/engine/micro/iso19036.js::evaluateMicroIso` (BETA emas; ishlangan misollar — `tests/fixtures/iso19036-2019/`, `tests/engine/micro.iso19036.test.js`):
+
+`{ standard, method?:'colony'|'mpn'|'instrumental', basis?:'components'|'sR', unit?, result:{ value, sumCounts?, loq? }, technical?:{ pairs:[[x…]…] | groups:[[x…]…] (element — son yoki {x, sumCounts}), correct?:{ matrixU } } | { s }, matrix?:{ u } | { groups, correct? }, confirmation?:{ np, nc }, mpn?:{ tubes:[{m, n, x}…], value? } | { value?, u }, settings?:{ neglectSmall?, rounding?:'up', k?:2 } }`
+
+- Texnik: §5.2.2.3.2 Formula (1) (dublikatlar) yoki Annex A Formula (A.1) (guruhlar); Annex D — s²_corr = s² − u²_unwanted (manfiy → 0 + info `micro_corr_negative`).
+- Taqsimot: Puasson u = 1/(ln10·√ΣC) (§7.2; ΣC = 0 → ΣC = 1 bilan 0,434); tasdiqlash — §7.3 Formula (3) (nc = 0 → 1; natija = taxminiy · nc/np); MPN — Annex C (u eng katta ehtimollik μ yoki MPN jadvali qiymatida; nol musbat — eng katta m da bitta musbat).
+- §8.1.2 NOTE — `neglectSmall`: eng katta hissaning 1/5 qismidan oshmagan matritsa / taqsimot hissasi e'tiborsiz (texnik — hech qachon); §8.1.3 — `basis: 'sR'` → u_c = s_R; §8.2 — U = 2·u_c (k ≠ 2 — xato).
+- §9.2 — LOQ dan past natija (ΣC = 0, nc = 0, MPN = 0): `y: null`, `loq: {x, y}`, `interval: [0; 10^(y_LOQ + U)]`, `intervalLog.lowIsUpperBound`; `result.loq` yo'q — xato `micro_need_loq`.
+- §9.1 — U 2 ta qiymatli raqamgacha oddiy yaxlitlash (`rounding: 'half_up'`; `up` — sozlama), faqat hisobot qatlamida.
+- Natija: `{ mode:'MICROBIOLOGY', format, standard, standardRefs[], approach:'ISO19036', unverified:false, basis, method, value, presumptive, sumCounts, y, belowLoq, loq, technical, matrix, confirmation, mpn, uTech, uMatrix, uPoisson, uc, uc2, k, U, budget[{id, u, variance, ratio, neglected?, share}], interval, intervalLog, roundUp, rounding, warnings[] }`.
+- Ogohlantirishlar (`ISO19036_WARNINGS`): `micro_no_technical`, `micro_few_samples` (< 10 namuna), `micro_data_low_count` (ΣC < 30), `micro_matrix_few_portions` (§6.3), `micro_corr_negative`, `micro_below_loq`, `micro_neglected`, `micro_basis_sr`. Xatolar: `micro_bad_spec`, `micro_bad_data`, `micro_need_technical`, `micro_need_result`, `micro_need_counts`, `micro_need_loq`, `micro_mpn_all_positive`.
+- Ma'lum farq — D-27 (§9.2 misolidagi ikki oraliq son; todo).
+
+**`standard` yo'q** — avvalgi hisob (P19 gacha saqlangan hisoblar; natija bit darajasida o'zgarmagan, egasi qarori 2026-11-29 "legacy"); boshqa `standard` — `micro_bad_spec`:
 
 `{ result:{value, sumCounts}, technical?:{pairs:[[x1,x2]…]} | {s}, matrix?:{u}, unit?, settings?:{k=2, lowCountThreshold=10} }` → `{ mode:'MICROBIOLOGY', unverified:true, y (= log₁₀ N), uTech, uMatrix, uPoisson (= 0,4343/√ΣC), uc, k, U, interval:{low: 10^(y−U), high: 10^(y+U)}, intervalLog, budget[] }`. Har doim `micro_unverified` (warning); `micro_low_count`, `micro_no_technical`, `micro_few_pairs`. Xatolar: `micro_bad_spec`, `micro_bad_data`, `micro_zero_count`, `micro_need_result`.
 
@@ -826,7 +841,7 @@ evaluate({ format: 'uc-pt/1', quantity, method, matrix, savedBy,
     n, counts: { satisfactory, questionable, unsatisfactory }, limits, limitsRef, mixedUnits, findings }
 ```
 
-- z = d/σ_pt; z′ = d/√(σ_pt² + u²(x_pt)); ζ = d/√(u²(x) + u²(x_pt)); E_n = d/√(U²(x) + U²(x_pt)), d = x − x_pt (ISO 13528:2022 — **unverified**).
+- z = d/σ_pt; z′ = d/√(σ_pt² + u²(x_pt)); ζ = d/√(u²(x) + u²(x_pt)); E_n = d/√(U²(x) + U²(x_pt)), d = x − x_pt (ISO 13528:2022 §9.4.1, §9.5.1, §9.6.1, §9.7.1, Formula (14), (15), (19), (20) — Annex E.4 bilan **verified**, `tests/fixtures/iso13528-2022/E.4.json`; |E_n| = 1 chegarasi — D-28, unverified).
 - `PT_LIMITS = { warn: 2, action: 3, en: 1 }` — yagona joy; chegaradagi qiymat qoniqarli; solishtirish `PT_BOUNDARY_TOL` = 10⁻¹² nisbiy tolerans bilan (egasi tasdiqladi, R-26 #1). Hisobotda ball 2 o'nlik xonada (`src/report/pt.js::scoreText`), baho yaxlitlanmagan qiymatdan.
 - `primary` — `'z' | 'zPrime' | 'zeta' | 'En'`; bo'sh bo'lsa mavjudlaridan birinchisi (E_n, z, z′, ζ). Ball **avtomatik almashtirilmaydi**.
 - Xatolar: `pt_bad_spec`, `pt_bad_data`, `pt_sigma_nonpositive` (σ_pt ≤ 0), `pt_u_nonpositive` (u(x), U ≤ 0; u(x_pt) < 0), `pt_unit_mismatch`, `pt_unit_unknown`, `pt_no_score`.
@@ -892,14 +907,14 @@ Qoidalar — tartib bilan, birinchi mos kelgani:
 | 3 | `'interlab_sr_sR'` | `TOP_DOWN` | `interlab_precision` | ISO 21748:2017 §10, Formula (14) — misol C.1 (verified, P23); interfeysda Top-down ustasining ichki rejimi (`approach: 'REPRODUCIBILITY'`, `standard: 'ISO 21748:2017'`) |
 | 3 | `'sampling_duplicates'` | `SAMPLING` | `sampling_duplicates` | EURACHEM/CITAC UfS:2019 §9.4, App. A (verified) |
 | 3 | `'binary'` | `QUALITATIVE` | `binary` | EURACHEM/CITAC AQA:2021 (verified) |
-| 3 | `'micro_count'` | `MICRO` | `micro_count` | ISO 19036 (unverified; BETA) |
+| 3 | `'micro_count'` | `MICRO` | `micro_count` | ISO 19036:2019 (P19 dan verified) |
 | 3 | `'iqc_medical'` | `MEDICAL` | `iqc_medical` | ISO/TS 20914:2019 (P18 fixture'lari) |
 | 4 | aks holda; `result.mcm.required === true` | `MC` | `result.mcm.reasons` ning **aynan nusxasi** (`a`–`d`, `value`, `threshold`, `ref`, …) | mcm-decision.js (P20) |
 | 4 | aks holda | `GUM` | `measurement_model`, `kragten_check` | JCGM 100:2008 §5.1 (verified); EURACHEM/CITAC QUAM:2012 Appendix E.2 — Kragten jadvali bilan solishtirish mumkin (verified, P21; usul kaliti emas) |
 
 - **1a — qoidalar tartibidan chetlanish (egasi tasdiqladi, 2026-11-27):** "birinchi mos kelgan qoida" bo'yicha ko'p chiqishli GUM shabloni (MV-01) `GUM` bo'lar edi; vektor modelda natija kovariatsiya matritsasi va qamrov sohasi bilan beriladi (JCGM 102:2011 §6.2, §6.3), shuning uchun `MULTIVARIATE` qaytadi. Shablon qulfi saqlanadi: `alternatives` bo'sh, `settings.dataKind` va `result.mcm` e'tiborga olinmaydi (test: `1a-qoida`).
 - **ISO 11352:2025 va ISO 28037:2026** — nashr yillarini egasi rasmiy nusxalar bilan solishtirgan (2026-11-26: ISO 11352:2025 — 2-nashr, 2012 o'rniga; ISO 28037:2026 — 1-nashr, ISO/TS 28037:2010 o'rniga); P23 / P23b da fixture'lar bilan tasdiqlandi (`tests/fixtures/iso11352-2025/`, `iso28037-2026/`, `iso21748-2017/`) — 2.15.0 dan `verified: true`; standart matni repoda yo'q (litsenziyalangan nusxa egasida).
-- `verified: false` — manba bilan solishtirilmagan; bunday `ref` "(unverified)" bilan tugaydi. Hozir yagona shunday havola — ISO 19036 (mikrobiologiya, P19).
+- `verified: false` — manba bilan solishtirilmagan; bunday `ref` "(unverified)" bilan tugaydi. P19 dan bunday havola yo'q (ISO 19036:2019 ham verified).
 - `DATA_KINDS` — `settings.dataKind` qiymatlari (`'model'` va noma'lum qiymat — 4-qoida); `ADVISOR_REASONS` — sabab kodlari (i18n: `adv_r_<kod>`).
 - **`settings.dataKind` (va interfeysdagi `settings.method`) — faqat interfeys maydonlari:** `evaluate()` ularni o'qimaydi; 9 ta etalon nuqtada natija bit darajasida o'zgarmasligi `tests/engine/method-advisor.test.js` da tekshiriladi.
 

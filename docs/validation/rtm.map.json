@@ -3957,11 +3957,12 @@
    "src/engine/pt/index.js::evaluatePT"
   ],
   "tests": [
-   "tests/engine/pt.test.js"
+   "tests/engine/pt.test.js",
+   "tests/engine/pt-iso13528.test.js"
   ],
-  "status": "unverified",
-  "evidence": "`tests/engine/pt.test.js`",
-  "note": "mustaqil qo'lda hisob; formulalar Eurachem PT Guide 2021 §7.2.4 bilan mos (P30), sonli misol yo'q; ISO 13528 — unverified",
+  "status": "verified",
+  "evidence": "`tests/engine/pt.test.js`, `tests/engine/pt-iso13528.test.js` (ISO 13528:2022 Annex E.4)",
+  "note": "ISO 13528:2022 §9.4.1–§9.7.1 Formula (14), (15), (19), (20) — Annex E.4 (84 ball) bilan mos; Eurachem PT Guide 2021 §7.2.4 bilan mos (P30)",
   "codeNote": "`ptScores`, `evaluatePT`"
  },
  "REQ-PTV-015": {
@@ -3972,11 +3973,12 @@
   ],
   "tests": [
    "tests/engine/pt.test.js",
+   "tests/engine/pt-iso13528.test.js",
    "tests/ui/quality.test.js"
   ],
   "status": "verified",
-  "evidence": "`pt.test.js`, `tests/ui/quality.test.js`",
-  "note": "egasi tasdiqladi (R-26 #1); Eurachem PT Guide 2021 §7.2.4 bilan mos (P30); ISO 13528 — unverified",
+  "evidence": "`pt.test.js`, `pt-iso13528.test.js`, `tests/ui/quality.test.js`",
+  "note": "egasi tasdiqladi (R-26 #1); z / ζ chegaralari ISO 13528:2022 §9.4.2, §9.6.2 bilan mos; |E_n| = 1 — ISO 13528 §9.7.2 bilan farq (D-28, todo-test, egasi qarori kutilmoqda)",
   "codeNote": "`PT_LIMITS`, `verdictOf`, `scoreText`"
  },
  "REQ-PTV-016": {
@@ -3988,7 +3990,7 @@
   ],
   "status": "verified",
   "evidence": "`pt.test.js`",
-  "note": "Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528 — unverified",
+  "note": "Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528:2022 §9.2.1 Formula (10) bilan mos",
   "codeNote": "`evaluatePT`"
  },
  "REQ-PTV-017": {
@@ -5198,6 +5200,41 @@
   "tests": [
    "tests/ui/special.test.js",
    "tests/templates/validation-badge.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-SPM-027": {
+  "code": [
+   "src/engine/micro/iso19036.js::evaluateMicroIso",
+   "src/engine/micro/iso19036.js::mpnEstimate",
+   "src/engine/micro/iso19036.js::uMpn"
+  ],
+  "tests": [
+   "tests/engine/micro.iso19036.test.js"
+  ],
+  "status": "verified-discrepancy",
+  "evidence": "ISO 19036:2019 ishlangan misollari — `tests/fixtures/iso19036-2019/` (T1, A.1, 7, 8.3, 9.2)",
+  "note": "D-27 — §9.2 misolidagi ikki oraliq son (manba yaxlitlashi), todo"
+ },
+ "REQ-SPM-028": {
+  "code": [
+   "src/engine/micro/index.js::evaluateMicro",
+   "src/ui/special/build.js::migrateState"
+  ],
+  "tests": [
+   "tests/engine/micro.iso19036.test.js",
+   "tests/ui/special.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-SPM-029": {
+  "code": [
+   "src/report/sections.js::microIsoSection",
+   "src/ui/special/build.js::buildSpec",
+   "src/ui/special/view.js::formHTML"
+  ],
+  "tests": [
+   "tests/ui/special.test.js"
   ],
   "status": "verified"
  },

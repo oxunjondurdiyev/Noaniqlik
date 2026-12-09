@@ -1,0 +1,228 @@
+{
+ "id": "ISO19036-7",
+ "source": "ISO 19036:2019",
+ "clause": "7.2, 7.3, Annex C",
+ "formula": "Formula (2), (3), (C.1)",
+ "table": "Table 2, Table 3, Table C.1",
+ "title": "Taqsimot tarkibiy qismlari: u_Poisson (ΣC = 0 va 110), u_conf (n_p, n_c), u_MPN (Annex C misoli va nol musbat)",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "u_tech = 0 — faqat taqsimot qismini o'qish uchun. Annex C: MPN = 1,7 MPN/g (manbada jadvaldan); u shu μ da (mpn.value). Nol musbat — eng katta m_i da bitta musbat deb (C.1 dan keyingi qoida): 0,20 MPN/g, u = 0,44.",
+ "runs": {
+  "p0": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "result": {
+    "value": 0,
+    "sumCounts": 0,
+    "loq": 1
+   }
+  },
+  "p110": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   }
+  },
+  "c51": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   },
+   "confirmation": {
+    "np": 5,
+    "nc": 1
+   }
+  },
+  "c54": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   },
+   "confirmation": {
+    "np": 5,
+    "nc": 4
+   }
+  },
+  "c2020": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   },
+   "confirmation": {
+    "np": 20,
+    "nc": 20
+   }
+  },
+  "mpnC1": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "mpn": {
+    "tubes": [
+     {
+      "m": 1,
+      "n": 5,
+      "x": 4
+     },
+     {
+      "m": 0.1,
+      "n": 5,
+      "x": 0
+     },
+     {
+      "m": 0.01,
+      "n": 5,
+      "x": 1
+     }
+    ],
+    "value": 1.7
+   }
+  },
+  "mpnML": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "mpn": {
+    "tubes": [
+     {
+      "m": 1,
+      "n": 5,
+      "x": 4
+     },
+     {
+      "m": 0.1,
+      "n": 5,
+      "x": 0
+     },
+     {
+      "m": 0.01,
+      "n": 5,
+      "x": 1
+     }
+    ]
+   }
+  },
+  "mpn0": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0
+   },
+   "mpn": {
+    "tubes": [
+     {
+      "m": 1,
+      "n": 5,
+      "x": 0
+     },
+     {
+      "m": 0.1,
+      "n": 5,
+      "x": 0
+     },
+     {
+      "m": 0.01,
+      "n": 5,
+      "x": 0
+     }
+    ]
+   },
+   "result": {
+    "loq": 1
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "p0",
+   "path": "uPoisson",
+   "value": 0.434,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (Table 2, ΣC = 1 bilan bir xil)"
+  },
+  {
+   "run": "p110",
+   "path": "uPoisson",
+   "value": 0.0414,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "c51",
+   "path": "confirmation.u",
+   "value": 0.3554,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "c54",
+   "path": "confirmation.u",
+   "value": 0.0888,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "c2020",
+   "path": "confirmation.u",
+   "value": 0.0141,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "mpnC1",
+   "path": "mpn.u",
+   "value": 0.2129,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "mpnML",
+   "path": "mpn.value",
+   "value": 1.7,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (ML bahosi, manbada 1,7)"
+  },
+  {
+   "run": "mpn0",
+   "path": "mpn.muForU",
+   "value": 0.2,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "mpn0",
+   "path": "mpn.u",
+   "value": 0.44,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  }
+ ]
+}

@@ -7,9 +7,9 @@
   "section": "food_chem",
   "evaluationMode": "MICROBIOLOGY",
   "title": {
-    "uz": "Mikrobiologik sanoq (CFU): log₁₀ shkalada noaniqlik — BETA",
-    "ru": "Микробиологический подсчёт (КОЕ): неопределённость в шкале log₁₀ — BETA",
-    "en": "Microbiological count (CFU): uncertainty on the log₁₀ scale — BETA"
+    "uz": "Mikrobiologik sanoq (CFU): log₁₀ shkalada noaniqlik",
+    "ru": "Микробиологический подсчёт (КОЕ): неопределённость в шкале log₁₀",
+    "en": "Microbiological count (CFU): uncertainty on the log₁₀ scale"
   },
   "description": {
     "uz": "Texnik noaniqlik (dublikatlarning log farqlaridan), matritsa hissasi va Puasson hissasi; natija log₁₀ da y ± U va oddiy shkalada asimmetrik interval.",
@@ -19,9 +19,9 @@
   "standards": [],
   "labCount": null,
   "sourceNote": {
-    "uz": "P10 shabloni (DRAFT, BETA). Yondashuv ISO 19036 ga tayanadi; standart matni repozitoriyda yo'q — tekshirilmagan. Barcha raqamli maydonlar bo'sh — laboratoriya o'z ma'lumotlarini kiritadi.",
-    "ru": "Шаблон P10 (DRAFT, BETA). Подход основан на ISO 19036; текста стандарта в репозитории нет — не проверено. Все числовые поля пусты — лаборатория вводит собственные данные.",
-    "en": "P10 template (DRAFT, BETA). The approach follows ISO 19036; the text of the standard is not in the repository — unverified. All numeric fields are empty — the laboratory enters its own data."
+    "uz": "P10 shabloni (DRAFT). Yondashuv ISO 19036 ga tayanadi; standart matni repozitoriyda yo'q — tekshirilmagan. Barcha raqamli maydonlar bo'sh — laboratoriya o'z ma'lumotlarini kiritadi.",
+    "ru": "Шаблон P10 (DRAFT). Подход основан на ISO 19036; текста стандарта в репозитории нет — не проверено. Все числовые поля пусты — лаборатория вводит собственные данные.",
+    "en": "P10 template (DRAFT). The approach follows ISO 19036; the text of the standard is not in the repository — unverified. All numeric fields are empty — the laboratory enters its own data."
   },
   "ref": "docs/TEMPLATE_GUIDE.md#11-maxsus-rejimlar-p10",
   "measurand": {
@@ -76,9 +76,9 @@
       "owner": "lab+owner",
       "blocking": true,
       "text": {
-        "uz": "⚠ BETA: ISO 19036 matni repozitoriyda yo'q — hisob manba misoli bilan tasdiqlanmagan. Shablon tasdiqlanishidan (APPROVED) oldin standart yoki laboratoriya Excel'i bilan solishtirilishi shart.",
-        "ru": "⚠ BETA: текста ISO 19036 в репозитории нет — расчёт не подтверждён примером из источника. До утверждения шаблона (APPROVED) обязательна сверка со стандартом или лабораторным Excel.",
-        "en": "⚠ BETA: the text of ISO 19036 is not in the repository — the calculation is not confirmed by a source example. Before the template is APPROVED it must be checked against the standard or a laboratory spreadsheet."
+        "uz": "⚠ ISO 19036 matni repozitoriyda yo'q — hisob manba misoli bilan tasdiqlanmagan. Shablon tasdiqlanishidan (APPROVED) oldin standart yoki laboratoriya Excel'i bilan solishtirilishi shart.",
+        "ru": "⚠ текста ISO 19036 в репозитории нет — расчёт не подтверждён примером из источника. До утверждения шаблона (APPROVED) обязательна сверка со стандартом или лабораторным Excel.",
+        "en": "⚠ the text of ISO 19036 is not in the repository — the calculation is not confirmed by a source example. Before the template is APPROVED it must be checked against the standard or a laboratory spreadsheet."
       }
     }
   ],

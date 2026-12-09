@@ -7,8 +7,9 @@
      E_n = (x − x_pt) / √(U²(x) + U²(x_pt))
    Ref: Eurachem "Selection, Use and Interpretation of PT Schemes", 3rd ed. (2021) §7.2.4 (z, z′, ζ, E_n formulalari va
         talqin chegaralari), §7.2.6 (u(x_pt) < 0,3·σ_pt — e'tiborsiz); PDF repoda yo'q (mualliflik huquqi), qaydnoma —
-        docs/references/Eurachem_PT_Guide_2021-NOTES.md. ISO 13528:2022 §9.4–9.7 (unverified — pullik, repoda yo'q).
-        Guide da sonli misol yo'q — ballar testi mustaqil qo'lda hisob.
+        docs/references/Eurachem_PT_Guide_2021-NOTES.md. ISO 13528:2022 §9.4.1 (14), §9.5.1 (15), §9.6.1 (19), §9.7.1 (20) —
+        Annex E.4 (Table E.6 / E.7) bilan verified (tests/fixtures/iso13528-2022/E.4.json; standart matni repoda yo'q).
+        Talqin §9.4.2, §9.6.2 bilan mos; E_n chegarasi — R-26 #1, ISO 13528 §9.7.2 bilan farq (D-28, egasi qarorini kutadi).
    Baholash chegaralari — R-26 #1 (egasi tasdiqlagan 2026-11-19), Eurachem PT Guide §7.2.4 bilan mos: PT_LIMITS (yagona joy).
    Ball avtomatik almashtirilmaydi: u(x_pt) > 0,3·σ_pt bo'lsa faqat topilma `pt_uxpt_large` (z′ tavsiya qilinadi).
    Sof: soat o'qilmaydi (raund sanasi tashqaridan).
@@ -19,21 +20,22 @@ import { parseUnit, convert } from '../units.js';
 
 export const PT_FORMAT = 'uc-pt/1';
 export const PT_SCORES = Object.freeze(['z', 'zPrime', 'zeta', 'En']);
-/** Baholash chegaralari — R-26 #1; Ref: Eurachem PT Guide (2021) §7.2.4 (ISO 13528 — unverified).
+/** Baholash chegaralari — R-26 #1; Ref: Eurachem PT Guide (2021) §7.2.4; ISO 13528:2022 §9.4.2, §9.6.2 (z, z′, ζ — mos).
+    E_n: ISO 13528 §9.7.2 va ISO/IEC 17043:2023 B.4.1.3 e) — |E_n| ≥ 1,0 harakat signali; bu yerda |E_n| = 1 qoniqarli (D-28).
     |z|, |z′|, |ζ| ≤ 2 — qoniqarli; 2 < |·| < 3 — shubhali; ≥ 3 — qoniqarsiz. |E_n| ≤ 1 — qoniqarli; > 1 — qoniqarsiz.
     Chegaradagi qiymat (|z| = 2,0; |E_n| = 1,0) — qoniqarli. */
 export const PT_LIMITS = Object.freeze({ warn: 2, action: 3, en: 1 });
 /** Chegara bilan solishtirish toleransi (nisbiy) — ikkilik yaxlitlash xatosi chegarani o'zgartirmasligi uchun (R-26 #1). */
 export const PT_BOUNDARY_TOL = 1e-12;
-export const PT_LIMITS_REF = 'Eurachem PT Guide, 3rd ed. (2021) §7.2.4; ISO 13528:2022 §9.4–9.7 (unverified) — R-26';
-/** u(x_pt) > 0,3·σ_pt → z′ tavsiyasi. Ref: Eurachem PT Guide (2021) §7.2.6; ISO 13528:2022 §9.2.1 (unverified). */
+export const PT_LIMITS_REF = 'ISO 13528:2022 §9.4.2, §9.6.2; Eurachem PT Guide, 3rd ed. (2021) §7.2.4; E_n = 1 chegarasi — R-26 #1 (unverified: ISO 13528 §9.7.2 bilan farq, D-28)';
+/** u(x_pt) > 0,3·σ_pt → z′ tavsiyasi. Ref: ISO 13528:2022 §9.2.1, Formula (10); Eurachem PT Guide (2021) §7.2.6. */
 export const PT_UXPT_RATIO = 0.3;
 export const PT_VERDICTS = Object.freeze(['satisfactory', 'questionable', 'unsatisfactory']);
 export const PT_ERRORS = Object.freeze(['pt_bad_spec', 'pt_bad_data', 'pt_sigma_nonpositive', 'pt_u_nonpositive', 'pt_unit_mismatch', 'pt_unit_unknown', 'pt_no_score']);
 export const PT_NULL_REASONS = Object.freeze(['pt_need_sigma', 'pt_need_ux', 'pt_need_uxpt', 'pt_need_U', 'pt_need_Uxpt']);
 
 export const PT_FINDINGS = Object.freeze({
-  pt_uxpt_large: { severity: 'info', ref: 'Eurachem PT Guide (2021) §7.2.6; ISO 13528:2022 §9.2.1 (unverified): u(x_pt) > 0,3·σ_pt — z′ tavsiya qilinadi' },
+  pt_uxpt_large: { severity: 'info', ref: 'ISO 13528:2022 §9.2.1, Formula (10); Eurachem PT Guide (2021) §7.2.6: u(x_pt) > 0,3·σ_pt — z′ tavsiya qilinadi' },
   // Eski yozuvlar uchun saqlanadi; 2.20.1 dan chiqmaydi (chegaralar Eurachem PT Guide §7.2.4 bilan tekshirilgan)
   pt_limits_unverified: { severity: 'info', ref: 'ISO 13528:2022 §9.4–9.7; Eurachem PT Guide (2021) (unverified) — R-26', unverified: true },
   pt_unsatisfactory: { severity: 'warning', ref: PT_LIMITS_REF },
@@ -90,17 +92,17 @@ export function ptScores(r) {
   if (uxpt !== null && !(uxpt >= 0)) fail('pt_u_nonpositive', `uxpt = ${uxpt}`);
   const d = x - xpt;
   const scores = { z: null, zPrime: null, zeta: null, En: null }, reasons = {};
-  // Ref: Eurachem PT Guide (2021) §7.2.4 a); ISO 13528:2022 §9.4 (unverified) — z = (x − x_pt)/σ_pt
+  // Ref: ISO 13528:2022 §9.4.1, Formula (14); Eurachem PT Guide (2021) §7.2.4 a) — z = (x − x_pt)/σ_pt
   if (sigmaPt !== null) scores.z = d / sigmaPt; else reasons.z = 'pt_need_sigma';
-  // Ref: Eurachem PT Guide (2021) §7.2.4 b); ISO 13528:2022 §9.5 (unverified) — z′ = (x − x_pt)/√(σ_pt² + u²(x_pt))
+  // Ref: ISO 13528:2022 §9.5.1, Formula (15); Eurachem PT Guide (2021) §7.2.4 b) — z′ = (x − x_pt)/√(σ_pt² + u²(x_pt))
   if (sigmaPt === null) reasons.zPrime = 'pt_need_sigma';
   else if (uxpt === null) reasons.zPrime = 'pt_need_uxpt';
   else scores.zPrime = d / Math.sqrt(sigmaPt * sigmaPt + uxpt * uxpt);
-  // Ref: Eurachem PT Guide (2021) §7.2.4 c); ISO 13528:2022 §9.6 (unverified) — ζ = (x − x_pt)/√(u²(x) + u²(x_pt))
+  // Ref: ISO 13528:2022 §9.6.1, Formula (19); Eurachem PT Guide (2021) §7.2.4 c) — ζ = (x − x_pt)/√(u²(x) + u²(x_pt))
   if (ux === null) reasons.zeta = 'pt_need_ux';
   else if (uxpt === null) reasons.zeta = 'pt_need_uxpt';
   else scores.zeta = d / Math.sqrt(ux * ux + uxpt * uxpt);
-  // Ref: Eurachem PT Guide (2021) §7.2.4 d); ISO 13528:2022 §9.7 (unverified) — E_n = (x − x_pt)/√(U²(x) + U²(x_pt))
+  // Ref: ISO 13528:2022 §9.7.1, Formula (20); Eurachem PT Guide (2021) §7.2.4 d) — E_n = (x − x_pt)/√(U²(x) + U²(x_pt))
   if (Ux === null) reasons.En = 'pt_need_U';
   else if (Uxpt === null) reasons.En = 'pt_need_Uxpt';
   else scores.En = d / Math.sqrt(Ux * Ux + Uxpt * Uxpt);

@@ -4,7 +4,7 @@
    reestr nusxasi kabi — seriya o'zgarsa eski hisob o'zgarmaydi). Baho nusxadan olinadi, qayta hisoblanmaydi.
    pt_last_unsatisfactory (info)  oxirgi raund bahosi "qoniqarsiz" (PT_LIMITS — loyiha standarti, egasi tasdiqladi R-26 #1).
    Maqsad — ISO/IEC 17025:2017 §7.7.2 (standart repoda yo'q — topilma `ref` ida keltirilmaydi, linter qoidasi);
-   baho chegaralari — ISO 13528:2022 (unverified); daraja — docs/LINTER_RULES.md §4 #30. */
+   baho chegaralari — ISO 13528:2022 §9.4.2, §9.6.2 (E_n chegarasi — D-28); daraja — docs/LINTER_RULES.md §4 #30. */
 import { finding, gumState, short } from '../util.js';
 
 const settingsOf = spec => {
@@ -16,7 +16,7 @@ const settingsOf = spec => {
 const rule = {
   id: 'L3',
   severity: 'info',
-  ref: 'ISO 13528:2022 §9 (unverified); docs/LINTER_RULES.md §4 #30 (loyiha qoidasi, egasi qarori 2026-11-19)',
+  ref: 'ISO 13528:2022 §9.4.2; docs/LINTER_RULES.md §4 #30 (loyiha qoidasi, egasi qarori 2026-11-19)',
   unverified: true,
   modes: ['GUM', 'TOP_DOWN'],
   codes: { pt_last_unsatisfactory: {} },

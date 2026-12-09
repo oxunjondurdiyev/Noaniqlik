@@ -21,4 +21,4 @@ Egasi 2026-12-09 da PDF ni taqdim etdi; qaydlar shu nusxa bilan solishtirib yozi
 Chegaradagi qiymat (\|z\| = 2,0; \|E_n\| = 1,0) — qoniqarli: Guide bilan mos (R-26 #1 qarori ham shunday).
 
 **Sonli misol yo'q** — Guide formulalar va talqinni beradi, ishlangan raqamli misol yo'q. Shuning uchun
-`tests/engine/pt.test.js` mustaqil qo'lda hisob bo'lib qoladi. ISO 13528:2022 (pullik) — `unverified`.
+`tests/engine/pt.test.js` mustaqil qo'lda hisob bo'lib qoladi. ISO 13528:2022 (pullik) — Annex E.4 bilan solishtirilgan (`tests/engine/pt-iso13528.test.js`); |E_n| = 1 chegarasida ISO bilan farq — D-28.
