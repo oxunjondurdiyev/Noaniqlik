@@ -635,6 +635,16 @@ async function run(name, playwright, server) {
               else { s3.open = false; s3.dispatchEvent(new Event('toggle')); }
               document.querySelector('#results-content [data-pt-load]').click(); await wait(150);
             }
+            // P25 U-12: bildirishnoma o'ng panel tugmalarini, .fab ni va natija kartasini to'smaydi
+            if (window.showToast) {
+              const tst = window.showToast('P25 U-12 — sinov bildirishnomasi', 'info', 5000); await wait(400);
+              const tr = tst.getBoundingClientRect();
+              const hit = el => { const r = el.getBoundingClientRect(); return !(r.top >= tr.bottom || r.bottom <= tr.top || r.left >= tr.right || r.right <= tr.left); };
+              const btns = [...document.querySelectorAll('.results-side button, .results-side a, #fab-primary')].filter(el => shown(el) && !el.hidden && !el.closest('[hidden]'));
+              for (const b of btns) if (hit(b)) bad.push('bildirishnoma tugmani to\'sadi: ' + (b.id || b.textContent.trim().slice(0, 30)));
+              if (hit(hero)) bad.push('bildirishnoma natija kartasini to\'sadi');
+              tst.remove();
+            }
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
             window.scrollTo(0, 0);
             return { bad, heroBottom: Math.round(hr.bottom), statusBottom, fabTop: fabOn ? Math.round(fab.getBoundingClientRect().top) : null, fab: fabOn, reports: rep.length };
