@@ -79,12 +79,33 @@ test('sifatli test: 2×2 kataklar va tarqalganlik (%) → AQA Table E6.2; yaroqs
 });
 
 test('mikrobiologiya va tibbiy laboratoriya: maydonlar → spetsifikatsiya; bo\'sh maydon 0 emas', () => {
-  const mi = B.buildSpec(st({ mode: 'micro', miValue: '1,5e4', miSum: '150', miPairs: '100\t120\n2000\t1800', miMatrix: '0,1' }));
+  const mi = B.buildSpec(st({ mode: 'micro', miStd: '', miValue: '1,5e4', miSum: '150', miPairs: '100\t120\n2000\t1800', miMatrix: '0,1' }));
   assert.deepEqual(mi.bad, []);
   assert.deepEqual(mi.spec.technical.pairs, [[100, 120], [2000, 1800]]);
   const r = E.evaluate(mi.spec);
   assert.equal(r.mode, 'MICROBIOLOGY'); assert.equal(r.nPairs, 2);
-  assert.equal(E.evaluate(B.buildSpec(st({ mode: 'micro', miValue: '', miSum: '' })).spec).error, 'micro_need_result');
+  assert.equal(E.evaluate(B.buildSpec(st({ mode: 'micro', miStd: '', miValue: '', miSum: '' })).spec).error, 'micro_need_result');
+  // P19 — yangi hisob standart bo'yicha ISO 19036:2019; eski saqlangan holat (miStd yo'q) — avvalgi hisob
+  assert.equal(B.defaults().miStd, 'ISO 19036:2019');
+  assert.equal(B.migrateState({ mode: 'micro', miValue: '1' }).miStd, '');
+  assert.equal(B.migrateState({ mode: 'micro', miStd: 'ISO 19036:2019' }).miStd, 'ISO 19036:2019');
+  const iso = B.buildSpec(st({ mode: 'micro', miValue: '1,5e4', miSum: '150', miPairs: '100\t120\n2000\t1800', miMatrix: '0,1', miLoq: '10' }));
+  assert.deepEqual(iso.bad, []);
+  assert.equal(iso.spec.standard, 'ISO 19036:2019');
+  assert.deepEqual(iso.spec.technical.pairs, [[100, 120], [2000, 1800]]);
+  assert.deepEqual(iso.spec.result, { value: 1.5e4, loq: 10, sumCounts: 150 });
+  const ri = E.evaluate(iso.spec);
+  assert.equal(ri.unverified, false); assert.equal(ri.standard, 'ISO 19036:2019');
+  // Annex D tuzatishi: juftlar x ΣC; MPN: probirkalar
+  const corr = B.buildSpec(st({ mode: 'micro', miCorr: true, miValue: '1e4', miSum: '100', miPairs: '100 50 120 60\n2000 200 1800 180', miMatrix: '0,05' }));
+  assert.deepEqual(corr.bad, []);
+  assert.deepEqual(corr.spec.technical.pairs[0], [{ x: 100, sumCounts: 50 }, { x: 120, sumCounts: 60 }]);
+  assert.equal(corr.spec.technical.correct.matrixU, 0.05);
+  const mpn = B.buildSpec(st({ mode: 'micro', miMethod: 'mpn', miValue: '17', miTechS: '0,2', miTubes: '1 3 3\n0,1 3 1\n0,01 3 0' }));
+  assert.deepEqual(mpn.bad, []);
+  assert.deepEqual(mpn.spec.mpn.tubes[1], { m: 0.1, n: 3, x: 1 });
+  assert.equal(mpn.spec.result.sumCounts, undefined);
+  assert.deepEqual(B.buildSpec(st({ mode: 'micro', miMethod: 'mpn', miTubes: '1 3' })).bad, ['tubes']);
   const me = B.buildSpec(st({ mode: 'medical', meUnit: 'mmol/L', meLevels: 'mean\tCV\tn\n5\t3\t60\n20\t2\t60', meCal: '4', meY: '6' }));
   assert.deepEqual(me.spec.levels, [{ id: 'L1', mean: 5, cv: 3, n: 60 }, { id: 'L2', mean: 20, cv: 2, n: 60 }]);
   const m = E.evaluate(me.spec);
@@ -100,13 +121,20 @@ test('oyna: 4 rejim, BETA belgisi faqat mikrobiologiyada (P18: tibbiy laboratori
     const w = loadReport(lang), ctx = ctxOf(w);
     const modes = frag(w, V.modesHTML(st({ mode: 'micro' }), ctx));
     assert.deepEqual([...modes.querySelectorAll('[data-sp-mode]')].map(b => b.dataset.spMode), B.MODES);
-    assert.equal(modes.querySelectorAll('.badge').length, 1);
+    assert.equal(modes.querySelectorAll('.badge').length, 0);                                  // P19: ISO 19036 — BETA emas
+    assert.equal(frag(w, V.modesHTML(st({ mode: 'micro', miStd: '' }), ctx)).querySelectorAll('.badge').length, 1);
     assert.equal(modes.querySelector('.active').dataset.spMode, 'micro');
     for (const mode of B.MODES) {
       const f = frag(w, V.formHTML(st({ mode }), ctx));
       assert.equal(f.querySelector('[data-sp-form]').dataset.spForm, mode);
-      assert.equal(!!f.querySelector('[data-sp-beta]'), mode === 'micro', `${lang} ${mode}`);
+      assert.equal(!!f.querySelector('[data-sp-beta]'), false, `${lang} ${mode}`);   // P19: ISO 19036 — BETA emas
       assert.ok(!/(sp|td)_[a-z_]+/.test(f.textContent), `${lang} ${mode}: tarjima qilinmagan kalit`);
+    }
+    // avvalgi (standartsiz) mikrobiologiya hisobi — BETA belgisi qoladi; ISO shaklining barcha variantlari tarjima qilingan
+    assert.ok(frag(w, V.formHTML(st({ mode: 'micro', miStd: '' }), ctx)).querySelector('[data-sp-beta]'), lang);
+    for (const extra of [{ miMethod: 'mpn' }, { miMethod: 'instrumental' }, { miBasis: 'sR' }, { miCorr: true }]) {
+      const f = frag(w, V.formHTML(st({ mode: 'micro', ...extra }), ctx));
+      assert.ok(!/(sp|td)_[a-z_]+/.test(f.textContent), `${lang} ${JSON.stringify(extra)}: tarjima qilinmagan kalit`);
     }
   }
 });
@@ -226,7 +254,7 @@ test('hisobot: xato — uch tilda matn', () => {
 
 /* ── shablonlar ── */
 
-test('shablonlar SP-01…SP-04: holat — tasdiqlash yozuvidan (yozuv yo\'q — DRAFT), sxema va semantik tekshiruvdan o\'tadi, raqamsiz; BETA rejim APPROVED bo\'la olmaydi', () => {
+test('shablonlar SP-01…SP-04: holat — tasdiqlash yozuvidan (yozuv yo\'q — DRAFT), sxema va semantik tekshiruvdan o\'tadi, raqamsiz; P19 dan BETA rejim yo\'q', () => {
   const modes = { 'SP-01': 'SAMPLING', 'SP-02': 'QUALITATIVE', 'SP-03': 'MICROBIOLOGY', 'SP-04': 'MEDICAL' };
   for (const [id, mode] of Object.entries(modes)) {
     const t = byId[id];
@@ -242,7 +270,7 @@ test('shablonlar SP-01…SP-04: holat — tasdiqlash yozuvidan (yozuv yo\'q — 
     assert.equal(b.state.mode, T.SPECIAL_MODES[mode]);
     assert.equal(b.meta.mode, mode); assert.ok(b.meta.hint);
     assert.equal(T.buildState(t).error, 'special_template');
-    const beta = mode === 'MICROBIOLOGY';   // P18: MEDICAL — ISO/TS 20914:2019 misollari bilan tekshirilgan, BETA emas
+    const beta = false;   // P18: MEDICAL, P19: MICROBIOLOGY (ISO 19036:2019) — BETA emas; BETA_SPECIAL_MODES bo'sh
     assert.equal(chk.warnings.some(x => /BETA/.test(x)), beta, id);
     const approved = JSON.parse(JSON.stringify(t)); approved.status = 'APPROVED';
     assert.equal(T.checkTemplate(approved, schema).errors.some(x => /BETA/.test(x)), beta, id);
@@ -306,11 +334,12 @@ test('kontroller (jsdom): namuna olish — jadvalni qo\'yish → hisoblash → n
   click('[data-sp-mode="sampling"]');
   assert.equal($('#sp-saMethod').value, 'robust');
   assert.ok($('[data-sp-report="SAMPLING"]'));
-  // shablon (BETA)
+  // shablon (P19 dan — ISO 19036:2019, BETA emas)
   assert.equal(w.UCSpecial.loadTemplate(byId['SP-03'], { silent: true }), true);
   assert.equal($('[data-sp-form]').dataset.spForm, 'micro');
   assert.equal($('[data-sp-template]').dataset.spTemplate, 'SP-03');
-  assert.ok($('[data-sp-template] [data-draft-warning]') && $('[data-sp-beta]'));
+  assert.ok($('[data-sp-template] [data-draft-warning]'));
+  assert.equal($('[data-sp-beta]'), null);
   assert.equal($('#sp-miValue').value, '');                          // raqam o'ylab topilmagan
   click('[data-sp-act="calc"]');
   assert.equal($('[data-sp-error]').dataset.spError, 'micro_need_result');
