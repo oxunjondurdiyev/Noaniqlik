@@ -115,7 +115,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
   1. Har bir formula ustida `// Ref: JCGM 100:2008 §…`.
   2. Parser AST; c_i — simvolik hosila, sonli hosila zaxira va o'zaro tekshiruv; c_i = 0/NaN → ogohlantirish.
   3. **t-kvantil:** 1 ≤ ν ≤ 200, P ∈ {0,95; 0,9545; 0,99; 0,9973} uchun 1e-6 nisbiy aniqlik testi. **ν_eff kasr qoidasi: standart `floor`** (Excel bilan mos), `interpolate` — ixtiyoriy laboratoriya sozlamasi (`docs/prompts` P01 dagi `exact` varianti ham ixtiyoriy sifatida qo'shilishi mumkin). Qo'llanilgan qoida natijada va hisobotda yoziladi (JCGM 100:2008 G.4.1 Note 1). ν=5000 dagi sakrash yo'qotiladi.
-  4. **Birliklar (P03 A):** `units.js` — SI o'lchamlik vektori, prefikslar, affin °C/K; AST bo'yicha o'lchamlik; birliksiz eski hisoblar avvalgidek, eslatma bilan. Ref: JCGM GUM-6:2020 §11 (PDF qo'shilgach tekshiriladi).
+  4. **Birliklar (P03 A):** `units.js` — SI o'lchamlik vektori, prefikslar, affin °C/K; AST bo'yicha o'lchamlik; birliksiz eski hisoblar avvalgidek, eslatma bilan. Ref: JCGM GUM-6:2020 §5.5 (P30: avvalgi "§11" havolasi xato edi — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md`).
   5. **2-tartibli hadlar (P03 B):** sonli Hessian (h — u(x_i) va masshtabga moslashuvchan), JCGM 100 5.1.2 Note hadlari; nochiziqlilik indeksi (> 1 % → ogohlantirish + MC tavsiyasi). **Standartda qo'shilmaydi**, faqat diagnostika; laboratoriya sozlamasi bilan yoqiladi. Test: Y = X², x̄ = 0 → u²(y) = 2u⁴(x).
   6. Manfiy dispersiya / |r| > 1 → xato.
   7. **Yaxlitlash** dvigateldan `src/report/rounding.js` ga ko'chiriladi, egasi qoidalari bilan (pastda, 7-javob): U ≤ 2 qiymatli raqam (0,0999↑ → 0,10), y — half away from zero (−0,125 → −0,13).

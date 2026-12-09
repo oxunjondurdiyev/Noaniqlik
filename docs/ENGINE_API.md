@@ -29,7 +29,7 @@ Brauzer UI uchun moslik qatlami: `src/js/calc.js` (`<script type="module">`) P00
 | `typeB.js` | taqsimot bo'luvchilari, `typeB`, `valueOrExpr` | §4.3, F.2.2.1 |
 | `coverage.js` | `coverage(P, ν, rule)` — k = t_P(ν_eff) | G.3, G.4.1 Note 1 |
 | `special.js` | ln Γ, ln B, I_x(a,b), Φ, Φ⁻¹ (Wichura AS241), t-taqsimot CDF/kvantil | A&S 26.5, 26.7 |
-| `units.js` | birliklarni tahlil qilish, o'lchamlik vektori, affin °C ↔ K, AST bo'yicha o'lchamlik | GUM-6 §11 (tekshirilmagan) |
+| `units.js` | birliklarni tahlil qilish, o'lchamlik vektori, affin °C ↔ K, AST bo'yicha o'lchamlik | GUM-6 §5.5 (tamoyil; algoritmga manba misoli yo'q) |
 | `conformity.js` | MPE bilan muvofiqlik, ko'p nuqtali bir xil k | ISO/IEC 17025 §7.8.6; COOMET §5.7.3 (tekshirilmagan) |
 | `montecarlo.js` | `monteCarlo`, `createMonteCarlo` — adaptiv / qat'iy M, intervallar, GUM tekshiruvi, korrelyatsiya (P06), §12 | JCGM 101:2008 §7.7, §7.9, §8 |
 | `mc/rng.js` | R(0, 1): kengaytirilgan Wichmann–Hill; `xorshift32` (faqat eski natijani takrorlash) | JCGM 101:2008 C.3.3, Table C.2 |
@@ -850,7 +850,7 @@ Bitta test xatosi qolganlarini to'xtatmaydi. Test turlari (`VALIDATION_TESTS`):
 | `ftest` | `a`, `b`, `tail`, `alpha` | `F`, `df1`, `df2`, `lower`, `upper`, `p`, `reject` | NIST §1.3.5.9 (verified) |
 | `recovery` | `values` (%) yoki `mean, s, n`; `correction` | P09 `evaluateRecovery` natijasi | QUAM:2012 A4 (verified, P09) |
 | `linearity` | `points: [{x, y}]`, `method`, `degree` | P08 regressiyasi: `params`, `s`, `residuals`, `chi2` | GUM H.3, QUAM E.4 (P08) |
-| `lod` | `method: 'blank'` (`values`, `replicates`, `blankCorrection`, `blankReplicates`, `kQ` = 10) yoki `'calibration'` (`points`) | `lod`, `loq`, `s0Prime` / `syx`, `slope` | Eurachem FfP 2014; ICH Q2 (unverified) |
+| `lod` | `method: 'blank'` (`values`, `replicates`, `blankCorrection`, `blankReplicates`, `kQ` = 10) yoki `'calibration'` (`points`) | `lod`, `loq`, `s0Prime` / `syx`, `slope` | blank — Eurachem FfP 2025 §5.3 (Misol 4); kalibrlash — ICH Q2 (unverified) |
 
 - **Chiqarish:** `excluded: [{ index, comment (≥ 10 belgi), role, at }]` — foydalanuvchi qarori (saqlash — `excludeValue`, faqat admin); dvigatel qiymatni o'chirmaydi (`values` to'liq qoladi), testni qolgan qiymatlarda bajaradi va `value_excluded` / `grubbs_multiple` topilmalarini beradi. Takroriy Grubbs avtomatik emas.
 - Xatolar: `validation_bad_spec`, `validation_bad_test`, `validation_bad_data`, `validation_too_few`, `validation_zero_sd`, `validation_unbalanced`, `validation_bad_alpha`, `validation_bad_exclusion`.

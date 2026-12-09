@@ -51,7 +51,7 @@
 | REQ-GUM-018 | U = k·u_c (§6.2.1) | Matritsa §1 |
 | REQ-GUM-019 | Ikkinchi tartibli hadlar (§5.1.2 Note) — diagnostika, standartda o'chiq | Matritsa §1 |
 | REQ-GUM-020 | Manfiy dispersiya,\|r\|> 1 → xato (C.3.6; PLAN P03 6-band) | Matritsa §1 |
-| REQ-GUM-021 | Birliklar va o'lchamlik tahlili (GUM-6 §11 — PDF yo'q) | Matritsa §1 |
+| REQ-GUM-021 | Birliklar va o'lchamlik tahlili (GUM-6 §5.5 — kattaliklar hisobi; algoritm uchun manba misoli yo'q) | Matritsa §1 |
 | REQ-GUM-022 | U = 0 → ogohlantirish (CLAUDE.md) | Matritsa §1 |
 | REQ-GUM-023 | Regressiya / kalibrlash egri chizig'i (H.3) | Matritsa §1 |
 | REQ-GUM-024 | Kragten usuli (P21): `kragten(spec, result)` — har bir kirish kattaligi o'z u(xᵢ) ga oshiriladi (faqat musbat tomonga), u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x), u(y)² = Σ u(y, xᵢ)² + korrelyatsiya hadlari (E.2.7); LPU o'rnini bosmaydi — `evaluate()` natijasi o'zgarmaydi; qo'llanmasa — `kragten_unsupported` (+ sabab), `kragten_undefined_at_shift`, `negative_variance`; xulosa va yangi chegara yo'q | EURACHEM/CITAC QUAM:2012 Appendix E.2 (E.2.2, E.2.4, E.2.7), E.3.3; egasi qarori R-29 (#2) |
@@ -253,7 +253,7 @@
 | REQ-LNT-002 | Noaniqlik nol bo'la olmaydi (JCGM 100:2008 3.3.1, F.2.2.1) | Matritsa §10 |
 | REQ-LNT-003 | U ≥ CMC (ILAC P14:09/2020 §5.5) | Matritsa §10 |
 | REQ-LNT-004 | Sertifikat U / k (4.3.3); ikki marta hisoblamaslik (4.3.10); korrelyatsiya (5.2.2–5.2.5); rezolyutsiya δ/(2√3) (F.2.2.1) | Matritsa §10 |
-| REQ-LNT-005 | Birliklar (5.1.3; GUM-6 — repoda yo'q) | Matritsa §10 |
+| REQ-LNT-005 | Birliklar (JCGM 100 5.1.3; GUM-6 §5.5 — qaydnoma) | Matritsa §10 |
 | REQ-LNT-006 | k = 2 ning ishonchliligi (EA-4/02 M:2022 §5.1–5.5; JCGM 100 G.6.6) | Matritsa §10 |
 | REQ-LNT-007 | U ≤ 2 qiymatli raqam, y — U xonasigacha (JCGM 100 7.2.6) | Matritsa §10 |
 | REQ-LNT-008 | Etalon drifti (EA-4/02 M:2022 App. C, S2.4) | Matritsa §10 |
@@ -382,7 +382,7 @@
 | REQ-PTV-010 | Cochran C va kritik qiymat | Matritsa §15 |
 | REQ-PTV-011 | Recovery t-testi — P09 funksiyasi chaqiriladi | Matritsa §15 |
 | REQ-PTV-012 | Chiziqlilik — P08 regressiyasi chaqiriladi | Matritsa §15 |
-| REQ-PTV-013 | LOD = 3·s′₀, LOQ = k_Q·s′₀; kalibrlash 3,3 / 10 | Matritsa §15 |
+| REQ-PTV-013 | LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10); s′₀ — o'rtachalash va blank tuzatmasi (Eurachem FfP 2025 §5.3, Misol 4) | Matritsa §15 |
 | REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | Matritsa §15 |
 | REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | Matritsa §15, R-26 #1 |
 | REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | Matritsa §15 |
@@ -394,6 +394,7 @@
 | REQ-PTV-022 | Mavjud natijalar o'zgarmagan | Matritsa §15 |
 | REQ-PTV-023 | ν(s_I) — Welch–Satterthwaite (JCGM 100 G.4.1): NIST §7.4.3 misolida ν = 3,903; s_b² < 0 → N − k | R-26 #7 |
 | REQ-PTV-024 | Linter L3: oxirgi PT raundi qoniqarsiz → info (GUM, TOP_DOWN); ijobiy va salbiy holatlar | R-26 #6 |
+| REQ-PTV-025 | LOD / LOQ kalibrlash grafigidan: 3,3·s_y/x / b, 10·s_y/x / b (ICH Q2 — repoda yo'q; FfP 2025 bu usulni bermaydi) | Matritsa §15, P30 |
 
 ## UIX — Interfeys 2.0 (P16)
 
@@ -439,6 +440,7 @@
 | REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | Matritsa §4 |
 | REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | Matritsa §4 |
 | REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | Matritsa §4 |
+| REQ-SRC-017 | NIST TN 1900 (2015) E2 — A tur, m = 22, ν = 21, k = 2,08 (P = 95 %) | P30 |
 
 ## INF — Test infratuzilmasi
 

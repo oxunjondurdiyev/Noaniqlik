@@ -32,7 +32,7 @@ Holat ustuni `CLAUDE.md` ("Joriy holat bo'yicha eslatmalar") va `docs/RISKS.md` 
 
 | Rejim | Kod | Holat | Verified qism | Unverified / qilinmagan qism |
 |---|---|---|---|---|
-| GUM (LPU), bitta chiqish | `src/engine/evaluate.js` va b. | **verified** | 9 etalon Excel nuqtasi; JCGM 100:2008 H.1, H.2, H.3; EA-4/02 M:2022 S2, S3; QUAM:2012 A1 | birliklar / o'lchamlik tahlili (JCGM GUM-6 — repoda yo'q); D-03, D-05 — todo (manba nuansi) |
+| GUM (LPU), bitta chiqish | `src/engine/evaluate.js` va b. | **verified** | 9 etalon Excel nuqtasi; JCGM 100:2008 H.1, H.2, H.3; EA-4/02 M:2022 S2, S3; QUAM:2012 A1 | birliklar / o'lchamlik tahlili (JCGM GUM-6:2020 §5.5 — faqat tamoyil, manba misoli yo'q); D-03, D-05 — todo (manba nuansi) |
 | Monte-Karlo (MCM) | `src/engine/montecarlo.js`, `src/engine/mc/` | **verified** | JCGM 101:2008 §9.2–9.5 (Table 2–4, 6, 8, 9, 11); 10-test (`excel-gas-p2-mc`) | log-normal taqsimot; oshkormas model uchun MCM — qilinmagan |
 | Vektor modellar (JCGM 102:2011) | `src/engine/multivariate/` | **qisman** | Table 1, 2, 3–5, 6–7, 11, 12–16; §7.7.4 misoli; JCGM 100 H.2 vektor | eng kichik soha m > 2, nuqtalararo soha — qilinmagan; sonli tafsilotlar va MV1 chegarasi tasdiq kutadi (R-24) |
 | Regressiya | `src/engine/regression/` | **qisman** | OLS + to'g'ri / teskari bashorat (GUM H.3, QUAM A5 / E.4) | WTLS, GLS, polinom, "U — diapazon" — unverified (R-19) |
@@ -91,7 +91,7 @@ Versiya quyidagilarning **hammasi** bajarilganda qabul qilinadi:
 
 1. `npm test` yashil (CI: `.github/workflows/test.yml`).
 2. **9 ta etalon Excel nuqtasi** (zichlik 1 + gazoanalizator 3 + termometr 5) o'zgarmagan va **10-test** (`excel-gas-p2-mc`) o'tadi. Kutilgan qiymatlar Excel katagi / qo'llanma iqtibosidan har safar qayta o'qiladi (`tests/fixture-refs.test.js`).
-3. `tests/cases/` dagi barcha **verified** misollar o'tadi (hozir 90 verified, 2 unverified; todo farqlar — D-03, D-05, `tests/cases/DISCREPANCIES.md`).
+3. `tests/cases/` dagi barcha **verified** misollar o'tadi (hozir 91 verified, 2 unverified; todo farqlar — D-03, D-05, `tests/cases/DISCREPANCIES.md`).
 4. 9 ta etalon nuqtada `error` darajasidagi linter topilmasi yo'q (`tests/engine/linter-fixtures.test.js`).
 5. **RTM da bog'lanmagan talab yo'q** (`tests/validation/rtm.test.js`; `scripts/rtm.js`).
 6. **Dvigatel xeshi** mos: `src/engine/` va `src/report/` fayllarining SHA-256 xeshi `tests/security/engine.sha256.json` bilan bir xil (`tests/security/static.test.js`); o'zgargan bo'lsa — `ENGINE_VERSION` va `CHANGELOG.md` yangilangan.
