@@ -41,7 +41,7 @@ test('har bir qoida — alohida modul: { id, severity, ref, modes, codes, check 
   assert.equal(files.length, E.LINTER_RULES.length);
   const ids = E.LINTER_RULES.map(r => r.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8', 'X9', 'X10', 'X11', 'X12', 'A1', 'A2', 'A3', 'A4', 'M1', 'M2', 'M3', 'M4', 'M5', 'MV1', 'MV2']) assert.ok(ids.includes(id), id);
+  for (const id of ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8', 'X9', 'X10', 'X11', 'X12', 'A1', 'A2', 'A3', 'A4', 'A5', 'M1', 'M2', 'M3', 'M4', 'M5', 'MV1', 'MV2']) assert.ok(ids.includes(id), id);
   for (const r of E.LINTER_RULES) {
     assert.ok(E.SEVERITIES.includes(r.severity), r.id);
     assert.equal(typeof r.ref, 'string');
@@ -408,6 +408,31 @@ test('A1 (info): bitta manba ulushi > 90 % → dominant_source; hissalar teng bo
   assert.ok(parseFloat(f.value) > 90);
   assert.match(f.ref, /EA-4\/02 M:2022 §5\.2, §5\.6, S8\.3, S9\.14/);
   assert.ok(!has(run(), 'dominant_source'));
+});
+
+test('A5 (info; P27b): ν_eff Welch–Satterthwaite bilan, kirishlar korrelyatsiyalangan → welch_correlated_inputs; korrelyatsiyasiz / ν_eff = ∞ / hadi nol — yo\'q; ν_eff, k, U o\'zgarmaydi', () => {
+  const corr = { covB: { 'X|Xref': 0.3 * 0.00001 } };           // B tur kovariatsiyasi (qiymat — o'quv namunasi)
+  const r = run(corr), base = run();
+  const f = find(r, 'welch_correlated_inputs');
+  assert.ok(f, codes(r).join(','));
+  assert.deepEqual([f.rule, f.severity, f.param], ['A5', 'info', 'X ↔ Xref']);
+  assert.match(f.ref, /JCGM 100:2008 G\.4\.1/);
+  assert.match(f.value, /^ν_eff = [\d.]+; r\(X, Xref\) = /);
+  assert.ok(isFinite(r.nuEff) && r.pairs[0].r !== 0);
+  // faqat ma'lumot: ν_eff formulasi o'zgarmagan (G.2b — maxraj Σ u_i⁴/ν_i korrelyatsiyaga bog'liq emas; korrelyatsiya hadi faqat
+  // u_c ga kiradi) → ν_eff(korr.) / ν_eff(korr.siz) = (u_c(korr.) / u_c(korr.siz))⁴. Umumlashtirilgan formula KIRITILMAGAN.
+  const ratio = Math.pow(r.uc / base.uc, 4);
+  assert.ok(Math.abs(r.nuEff / base.nuEff - ratio) <= 1e-12 * ratio, `${r.nuEff / base.nuEff} ≠ ${ratio}`);
+  assert.ok(r.uc !== base.uc);
+  // salbiy: korrelyatsiya yo'q
+  assert.ok(!has(base, 'welch_correlated_inputs'));
+  // salbiy: ν_eff = ∞ (A tur yo'q — barcha manbalar B tur, ν = ∞) — formula qo'llanmagan
+  const inf = run({ ...corr, measurements: { X: [10.02], Xref: [10] } });
+  assert.equal(inf.nuEff, Infinity);
+  assert.ok(inf.pairs[0].r !== 0 && !has(inf, 'welch_correlated_inputs'));
+  // salbiy: korrelyatsiya berilgan, lekin hadi nol (kirishlardan biri modelda sezgirligi 0) — u_c ga ta'siri yo'q
+  const zero = run({ ...corr, model: { formula: 'E = X - Xref*0', unit: 'V' } });
+  assert.ok(!zero.error && !has(zero, 'welch_correlated_inputs'), String(zero.error));
 });
 
 test('A2: n < 3 → n_lt3 (warning); 3 ≤ n < 5 → n_small (info); n ≥ 5 yoki s_p usuli — yo\'q', () => {

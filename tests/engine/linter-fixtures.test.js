@@ -38,7 +38,9 @@ test('9 ta etalon nuqtadagi topilmalar ro\'yxati (regressiya nazorati): error yo
   const D = 'warning:decision_rule_missing';
   const gas = ['info:n_small', 'info:x10_no_drift', D];
   assert.deepEqual(got, {
-    'excel-density': [],
+    // P27b (2.20.0): A5 welch_correlated_inputs (info) — m va V korrelyatsiyali (juftlangan kuzatuvlar), ν_eff chekli:
+    // Welch–Satterthwaite formulasi (JCGM 100:2008 G.4.1) mustaqil hissalar uchun; ν_eff va k O'ZGARMAGAN — faqat ma'lumot
+    'excel-density': ['info:welch_correlated_inputs'],
     // 4,000 mA × 3: s = 0, kalibrator rezolyutsiyasi byudjetda; MPE = ko'rsatishning 4 % i = 0 (nol nuqta) → chegara yo'q
     'excel-gas-p1': ['info:n_small', 'info:x10_no_drift', 'info:zero_s'],
     'excel-gas-p2': gas, 'excel-gas-p3': gas,
