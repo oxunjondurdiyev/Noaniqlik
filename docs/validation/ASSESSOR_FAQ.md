@@ -14,7 +14,7 @@ Mundarija: [A. Validatsiya](#a-validatsiya-va-test-misollari) · [B. Hisob](#b-h
 
 ### 1. Dastur hisob-kitobni to'g'ri bajarishi qanday tasdiqlangan?
 
-Uch qatlamda. (1) **OQ — avtomatik testlar:** `npm test` har bir push va PR da CI da ishlaydi (`.github/workflows/test.yml`); manba misollari `tests/cases/**.json` (90 verified, 2 unverified) `tests/run-cases.test.js` orqali; 9 ta etalon Excel nuqtasi va 10-test (MC intervali). (2) **Hisobot:** `scripts/validation-report.js` test natijalaridan `validation-report.html` va `.json` yaratadi (CI artifact; saytda `validation/` papkasi). (3) **PQ** — laboratoriyaning o'z metodikasidagi parallel hisobi ([PQ_PROTOCOL_TEMPLATE.md](PQ_PROTOCOL_TEMPLATE.md)); buni platforma laboratoriya o'rniga bajarmaydi. Reja — [VALIDATION_PLAN.md](VALIDATION_PLAN.md) §4–5.
+Uch qatlamda. (1) **OQ — avtomatik testlar:** `npm test` har bir push va PR da CI da ishlaydi (`.github/workflows/test.yml`); manba misollari `tests/cases/**.json` (91 verified, 2 unverified) `tests/run-cases.test.js` orqali; 9 ta etalon Excel nuqtasi va 10-test (MC intervali). (2) **Hisobot:** `scripts/validation-report.js` test natijalaridan `validation-report.html` va `.json` yaratadi (CI artifact; saytda `validation/` papkasi). (3) **PQ** — laboratoriyaning o'z metodikasidagi parallel hisobi ([PQ_PROTOCOL_TEMPLATE.md](PQ_PROTOCOL_TEMPLATE.md)); buni platforma laboratoriya o'rniga bajarmaydi. Reja — [VALIDATION_PLAN.md](VALIDATION_PLAN.md) §4–5.
 
 ### 2. Qaysi talab qaysi kod va test bilan qoplangan?
 
@@ -62,7 +62,7 @@ c_i — formulaning simvolik hosilasi (`src/engine/sensitivity.js::sensitivities
 
 ### 12. Birliklar aralashib ketmaydimi?
 
-O'lchamlik tahlili va birlik konvertatsiyasi bor: `src/engine/units.js::analyzeDimensions`, `convert`; linter qoidasi X6 (`src/engine/linter/rules/x06-units.js`); test: `tests/engine/units.test.js`. Cheklovlar: kirish birliklarini kiritish uchun UI maydoni yo'q — birliklar shablon yoki API orqali beriladi (KL-015); manba (JCGM GUM-6) repoda yo'q — bu qism unverified (KL-002).
+O'lchamlik tahlili va birlik konvertatsiyasi bor: `src/engine/units.js::analyzeDimensions`, `convert`; linter qoidasi X6 (`src/engine/linter/rules/x06-units.js`); test: `tests/engine/units.test.js`. Cheklovlar: kirish birliklarini kiritish uchun UI maydoni yo'q — birliklar shablon yoki API orqali beriladi (KL-015); JCGM GUM-6:2020 §5.5 faqat tamoyilni beradi (qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md`), algoritm uchun manba misoli yo'q — bu qism unverified (KL-002).
 
 ### 13. Foydalanuvchining metodologik xatolarini dastur ushlaydimi?
 

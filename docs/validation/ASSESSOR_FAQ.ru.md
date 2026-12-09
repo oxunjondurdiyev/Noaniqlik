@@ -15,7 +15,7 @@
 
 ### 1. Чем подтверждено, что программа выполняет расчёт правильно?
 
-На трёх уровнях. (1) **OQ — автоматические тесты:** `npm test` запускается в CI при каждом push и PR (`.github/workflows/test.yml`); примеры из источников `tests/cases/**.json` (90 verified, 2 unverified) — через `tests/run-cases.test.js`; 9 эталонных точек Excel и 10-й тест (интервал MC). (2) **Отчёт:** `scripts/validation-report.js` формирует из результатов тестов `validation-report.html` и `.json` (CI artifact; на сайте — папка `validation/`). (3) **PQ** — параллельный расчёт лаборатории по её собственной методике ([PQ_PROTOCOL_TEMPLATE.md](PQ_PROTOCOL_TEMPLATE.md)); платформа не выполняет его вместо лаборатории. План — [VALIDATION_PLAN.md](VALIDATION_PLAN.md) §4–5.
+На трёх уровнях. (1) **OQ — автоматические тесты:** `npm test` запускается в CI при каждом push и PR (`.github/workflows/test.yml`); примеры из источников `tests/cases/**.json` (91 verified, 2 unverified) — через `tests/run-cases.test.js`; 9 эталонных точек Excel и 10-й тест (интервал MC). (2) **Отчёт:** `scripts/validation-report.js` формирует из результатов тестов `validation-report.html` и `.json` (CI artifact; на сайте — папка `validation/`). (3) **PQ** — параллельный расчёт лаборатории по её собственной методике ([PQ_PROTOCOL_TEMPLATE.md](PQ_PROTOCOL_TEMPLATE.md)); платформа не выполняет его вместо лаборатории. План — [VALIDATION_PLAN.md](VALIDATION_PLAN.md) §4–5.
 
 ### 2. Какое требование каким кодом и тестом покрыто?
 
@@ -63,7 +63,7 @@ c_i — символьная производная формулы (`src/engine/
 
 ### 12. Не перепутаются ли единицы?
 
-Есть анализ размерностей и преобразование единиц: `src/engine/units.js::analyzeDimensions`, `convert`; правило линтера X6 (`src/engine/linter/rules/x06-units.js`); тест: `tests/engine/units.test.js`. Ограничения: поля UI для ввода единиц входных величин нет — единицы задаются через шаблон или API (KL-015); источника (JCGM GUM-6) в репозитории нет — эта часть unverified (KL-002).
+Есть анализ размерностей и преобразование единиц: `src/engine/units.js::analyzeDimensions`, `convert`; правило линтера X6 (`src/engine/linter/rules/x06-units.js`); тест: `tests/engine/units.test.js`. Ограничения: поля UI для ввода единиц входных величин нет — единицы задаются через шаблон или API (KL-015); JCGM GUM-6:2020 §5.5 даёт только принцип (заметка `docs/references/JCGM_GUM-6_2020-NOTES.md`), численного примера для алгоритма нет — эта часть unverified (KL-002).
 
 ### 13. Выявляет ли программа методологические ошибки пользователя?
 

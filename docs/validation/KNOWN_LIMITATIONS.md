@@ -16,11 +16,11 @@
 | ID | Cheklov | Turi | Manba | Foydalanuvchiga ta'siri |
 |---|---|---|---|---|
 | KL-001 | ISO/IEC 17025:2017 repoda yo'q (pullik); unga barcha havolalar "(unverified)" | unverified | `CLAUDE.md`; RISKS R-17 | bandlar raqami standart matni bilan solishtirilmagan |
-| KL-002 | JCGM GUM-6:2020 repoda yo'q — birliklar va o'lchamlik tahlili mustaqil qo'lda hisob bilan tekshirilgan | unverified | `CLAUDE.md`; VALIDATION_MATRIX §1; RISKS P03 natijasi (R-12) | — |
+| KL-002 | JCGM GUM-6:2020 PDF repoda yo'q (BIPM shartlari) — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30). Havola tuzatildi: §11 → **§5.5** (kattaliklar hisobi); GUM-6 o'lchamlik tahlili algoritmi va sonli misolini bermaydi — birliklar va o'lchamlik tahlili mustaqil qo'lda hisob bilan tekshirilgan | unverified | `CLAUDE.md`; VALIDATION_MATRIX §1; RISKS P03 natijasi (R-12) | — |
 | KL-003 | COOMET R/GM/32:2017 repoda yo'q — unga havola qilingan kod tekshirilmagan (jumladan "yagona k", DISCREPANCIES T4) | unverified | `CLAUDE.md`; DISCREPANCIES C (T4) | — |
 | KL-004 | NIST Uncertainty Machine qo'llanmasi repoda yo'q; `nist-um-ratio` misoli unverified | unverified | `CLAUDE.md`; VALIDATION_MATRIX §4; DISCREPANCIES C (T14) | — |
 | KL-005 | ISO 19036, ISO/TS 28038, ISO 13528 — repoda yo'q va solishtirilmagan; ISO/IEC 17043 ham. **P23 (2026-11-26):** ISO 11352:2025, ISO 21748:2017, ISO 28037:2026, ISO 5725 seriyasi, ISO/IEC 17025:2017 — litsenziyalangan nusxa egasida (repoga joylanmaydi); ularning misollari bilan tekshirilgan qismlar — KL-050, KL-052, KL-060, KL-061; qolgani unverified. ISO/TS 20914:2019 — xuddi shunday (KL-071) | unverified | `CLAUDE.md`; RISKS R-19, R-20, R-21, R-26; `docs/references/README.md` | tegishli funksiyalar natijasida "unverified" belgisi |
-| KL-006 | Eurachem PT Guide 2021 va Eurachem Fitness for Purpose 2014 repoda yo'q — egasi qo'shadi | unverified | `CLAUDE.md` (P12); RISKS R-26 | qo'shilgach formulalar / chegaralar solishtiriladi |
+| KL-006 | **Yopildi (P30, ENGINE 2.20.1):** Eurachem PT Guide 2021 va Eurachem FfP (3-nashr, 2025) — egasi taqdim etdi (2026-12-09); PDF repoda yo'q (mualliflik huquqi), qaydnomalar `docs/references/` da (P30). PT formulalari va chegaralari §7.2.4, §7.2.6 bilan mos (sonli misol yo'q); LOD blank usuli — §5.3, Misol 4 bilan tekshirilgan | yopildi | `CLAUDE.md` (P12, P30); RISKS R-26 | ISO 13528 — hamon unverified |
 | KL-007 | Westgard 1981 — repoda faqat qaydnoma (`docs/references/westgard-1981-NOTES.md`); PDF © AACC, repoda yo'q | qoldiq xavf | `CLAUDE.md`; RISKS R-25 #3 | qoidalar egasi nusxasi bilan solishtirilgan (2.8.1) |
 | KL-008 | GOST 34100.3-2017 normativ ekvivalentlar ro'yxatiga qo'shilmagan — egasining IDT tasdig'i kutiladi | tasdiq kutadi | `CLAUDE.md` (P05b); RISKS R-22 | ruscha hisobotda ham faqat JCGM 100:2008 havolasi |
 | KL-009 | Gemini hisoboti (`docs/audit/gemini-audit-2026-11.md`) dagi raqamlar unverified; T9 (GUM H.4) uchun misol yozilmagan; T10–T13, T17 tekshirilmagan | unverified | `CLAUDE.md`; DISCREPANCIES C | Gemini raqamlari test qiymati sifatida ishlatilmagan |
@@ -126,7 +126,7 @@
 | KL-092 | ANOVA da s_b² < 0 → s_b = 0 + info | tasdiq kutadi | RISKS R-26 #2 | — |
 | KL-093 | Grubbs: α = 0,05 standart; faqat bitta chetga chiquvchi; avtomatik chiqarish yo'q; generalized ESD yo'q | tasdiq kutadi / qilinmagan | RISKS R-26 #3 | chiqarish — foydalanuvchi qarori |
 | KL-094 | Cochran C (ISO 5725-2:2025 §8.3.4, Table 5) — kritik qiymat formuladan; jadval bilan solishtiruv egasida (DISCREPANCIES D-P23 ilova); Monte-Karlo bilan mustaqil tekshirilgan (todo-test) | unverified; tasdiq kutadi | `CLAUDE.md` (P12); RISKS R-26 #4 | natijada har doim `cochran_unverified` + hisobotda belgi |
-| KL-095 | LOD / LOQ (Eurachem FfP 2014, ICH Q2): k_Q = 10 standart; kalibrlash usuli (3,3 / 10) | unverified; tasdiq kutadi | `CLAUDE.md` (P12); RISKS R-26 #5 | hisobotda unverified belgisi |
+| KL-095 | LOD / LOQ: blank usuli (3·s′₀, k_Q = 10) — Eurachem FfP 2025 §5.3 bilan tekshirilgan (P30); kalibrlash usuli (3,3 / 10, ICH Q2) — FfP da yo'q, manba repoda yo'q | unverified (faqat kalibrlash usuli) | `CLAUDE.md` (P12, P30); RISKS R-26 #5 | kalibrlash usulida hisobotda unverified belgisi |
 | KL-096 | Teng bo'lmagan guruhlarda n₀ — formula manbasi repoda yo'q | unverified | `CLAUDE.md` (P12); VALIDATION_MATRIX §15 | — |
 | KL-097 | L3 linter qoidasi (oxirgi PT raundi qoniqarsiz) — yoqilmagan | tasdiq kutadi | LINTER_RULES §4 #30; RISKS R-26 #6 | — |
 | KL-098 | Top-down qoralamasida s_I ning erkinlik darajasi — bo'sh, foydalanuvchi kiritadi | tasdiq kutadi | RISKS R-26 #7 | — |
@@ -247,7 +247,7 @@
 
 Bu bandlarda `CLAUDE.md` va `docs/RISKS.md` ustun deb olindi; eskirgan satrlar tuzatilishi kerak (bu hujjat ularni o'zgartirmaydi).
 
-1. `docs/VALIDATION_MATRIX.md` §4: "JCGM 102, 106, GUM-6, ILAC P14, ILAC G8, COOMET R/GM/32 — PDF hali `docs/references/` da yo'q". Amalda JCGM 102, JCGM 106, ILAC P14, ILAC G8 repoda bor (`docs/references/`); yo'q — faqat GUM-6 va COOMET R/GM/32.
+1. `docs/VALIDATION_MATRIX.md` §4: "JCGM 102, 106, GUM-6, ILAC P14, ILAC G8, COOMET R/GM/32 — PDF hali `docs/references/` da yo'q". Amalda JCGM 102, JCGM 106, ILAC P14, ILAC G8 repoda bor (`docs/references/`); yo'q — faqat COOMET R/GM/32 (GUM-6 — P30 dan qaydnoma sifatida).
 2. `docs/VALIDATION_MATRIX.md` §14: Shewhart konstantalari, NIST §6.3.2.2 misoli (`todo`) va Westgard qoidalari "unverified" deb turibdi. `CLAUDE.md`, RISKS R-25 (xulosa jadvali) va `CHANGELOG.md` 2.8.1 bo'yicha — verified (yopildi 2026-11-19). RISKS R-25 ning batafsil jadvalidagi #2 qatori ham eski holatda.
 3. `docs/VALIDATION_MATRIX.md` §7: "U — diapazon (ILAC P14:09/2020 — PDF yo'q)". PDF repoda bor; funksiya baribir matn bilan solishtirilmagan (RISKS R-19) — KL-051.
 4. `docs/RISKS.md` P05a natijasi: "`below_cmc` manbasi (ILAC P14) repoda yo'q — unverified"; P05b natijasi va `CLAUDE.md` bo'yicha — §5.5, verified.

@@ -5,7 +5,7 @@
 > Rejimlar: `GUM`, `REGRESSION`, `TOP_DOWN`, `SAMPLING`, `QUALITATIVE`, `MICRO`, `MEDICAL`; **`MC`** (P06, 2.6.0) — `monteCarlo()` natijasi uchun (§2.2a).
 > Matnlar (nima topildi / nima uchun / qanday tuzatish) — `src/js/i18n-linter.js`, uch tilda: `w_<kod>`, `why_<kod>`, `fix_<kod>`.
 
-**Manba belgisi.** `ref` da hujjat nomi va bandi yoziladi. `docs/references/` da **yo'q** hujjatga havola `(unverified)` bilan belgilanadi (GUM-6, COOMET R/GM/32, ISO/IEC 17025, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, jadval bilan solishtiruv kutilmoqda). ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoda bor — ularga havolalar P05b da PDF bilan solishtirilgan. Hech bir manbasi repoda bo'lmagan qoida/kod — `unverified: true` (jadvalda ❔).
+**Manba belgisi.** `ref` da hujjat nomi va bandi yoziladi. `docs/references/` da **yo'q** hujjatga havola `(unverified)` bilan belgilanadi (COOMET R/GM/32, ISO/IEC 17025, ISO 5725-2:2025 — litsenziyalangan nusxa egasida, jadval bilan solishtiruv kutilmoqda). ILAC P14:09/2020, ILAC G8:09/2019 va JCGM 106:2012 repoda bor; JCGM GUM-6:2020 — qaydnoma (`docs/references/JCGM_GUM-6_2020-NOTES.md`, P30) — ularga havolalar P05b da PDF bilan solishtirilgan. Hech bir manbasi repoda bo'lmagan qoida/kod — `unverified: true` (jadvalda ❔).
 
 **Gemini hisoboti** (`docs/audit/gemini-audit-2026-11.md` §9) faqat g'oyalar manbai bo'ldi; har bir qoida quyidagi manba bandlari bilan mustaqil tekshirildi (matn `docs/references/` dagi PDF lardan).
 
@@ -35,7 +35,7 @@
 | | `x5_resolution_distribution` | warning | GUM | shu | Rezolyutsiya manbasi normal / uchburchak / arksinus taqsimotda | 'resol' yoki 'rect' |
 | | `x5_resolution_rect` | info | GUM | shu | Rezolyutsiya 'rect' bilan, δ ni kuzatuvlardan aniqlab bo'lmadi | a = δ/2 ekanini tekshirish |
 | | `x5_unusual_divisor` | warning | GUM | JCGM 100:2008 4.3.3, 4.3.4 | Normal taqsimotda k < 1 yoki k > 4 | To'g'ri k |
-| **X6** | `unit_budget`, `unit_output`, `unit_affine`, `unit_pow` | warning | GUM | JCGM 100:2008 5.1.3; JCGM GUM-6:2020 §11 (unverified) | Dvigatelning o'lchamlik tahlili (P03) — kodlar o'zgarmagan | Birlikni o'tkazish / ko'paytuvchi |
+| **X6** | `unit_budget`, `unit_output`, `unit_affine`, `unit_pow` | warning | GUM | JCGM 100:2008 5.1.3; JCGM GUM-6:2020 §5.5 (P30: avval §11 — xato) | Dvigatelning o'lchamlik tahlili (P03) — kodlar o'zgarmagan | Birlikni o'tkazish / ko'paytuvchi |
 | | `x6_source_units_differ` | warning | GUM | shu | Manba birligi kirish birligidan (yoki shu kirishning boshqa manbasidan) farq qiladi — masshtab ham (mK va K), ko'paytuvchi 1 | Birlikni o'tkazish / ko'paytuvchi |
 | **X7** | `x7_k2_low_dof` | warning (ν_eff < 10) / info (10 ≤ ν_eff < 30) | GUM | EA-4/02 M:2022 §5.1, §5.3, §5.5, Appendix E; JCGM 100:2008 G.6.6 | k = 2 qat'iy, ν_eff < 30 | k = t(ν_eff) yoki ko'proq kuzatuv / s_p |
 | | `x7_k2_few_observations` | warning | GUM | shu | k = 2 qat'iy, A tur ulushi > 30 % va n < 10 | shu |

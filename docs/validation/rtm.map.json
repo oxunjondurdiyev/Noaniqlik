@@ -507,7 +507,7 @@
   ],
   "status": "unverified",
   "evidence": "`tests/engine/units.test.js` (mustaqil qo'lda hisob; mA ↔ % об. misoli)",
-  "note": "manba PDF kerak (unverified)",
+  "note": "GUM-6 §5.5 — tamoyil (qaydnoma); algoritmga manba misoli yo'q — mustaqil qo'lda hisob (unverified)",
   "codeNote": "`units.js::parseUnit`, `analyzeDimensions`, `convert`"
  },
  "REQ-GUM-022": {
@@ -2559,7 +2559,7 @@
   ],
   "status": "unverified",
   "evidence": "`linter.test.js`",
-  "note": "/ ❔",
+  "note": "GUM-6 §5.5 (P30: avvalgi §11 havolasi xato edi)",
   "codeNote": "X6"
  },
  "REQ-LNT-006": {
@@ -3878,16 +3878,15 @@
  },
  "REQ-PTV-013": {
   "code": [
-   "src/engine/validation/lod.js::lodFromBlank",
-   "src/engine/validation/lod.js::lodFromCalibration"
+   "src/engine/validation/lod.js::lodFromBlank"
   ],
   "tests": [
    "tests/engine/validation.test.js"
   ],
-  "status": "unverified",
-  "evidence": "`validation.test.js` (manba misoli — `todo`)",
-  "note": "unverified (Eurachem FfP 2014 / ICH Q2)",
-  "codeNote": "`lodFromBlank`, `lodFromCalibration`"
+  "status": "verified",
+  "evidence": "`validation.test.js` — Eurachem FfP 2025, Example 4 (s′₀ = 1,4 va 1 mg/kg)",
+  "note": "Eurachem FfP 3rd ed. (2025) §5.3 (P30; qaydnoma)",
+  "codeNote": "`lodFromBlank`"
  },
  "REQ-PTV-014": {
   "code": [
@@ -3899,7 +3898,7 @@
   ],
   "status": "unverified",
   "evidence": "`tests/engine/pt.test.js`",
-  "note": "mustaqil qo'lda hisob; formula — ❔ ISO 13528 unverified",
+  "note": "mustaqil qo'lda hisob; formulalar Eurachem PT Guide 2021 §7.2.4 bilan mos (P30), sonli misol yo'q; ISO 13528 — unverified",
   "codeNote": "`ptScores`, `evaluatePT`"
  },
  "REQ-PTV-015": {
@@ -3914,7 +3913,7 @@
   ],
   "status": "verified",
   "evidence": "`pt.test.js`, `tests/ui/quality.test.js`",
-  "note": "egasi tasdiqladi (R-26 #1); manba bilan ❔ (ISO 13528)",
+  "note": "egasi tasdiqladi (R-26 #1); Eurachem PT Guide 2021 §7.2.4 bilan mos (P30); ISO 13528 — unverified",
   "codeNote": "`PT_LIMITS`, `verdictOf`, `scoreText`"
  },
  "REQ-PTV-016": {
@@ -3924,9 +3923,9 @@
   "tests": [
    "tests/engine/pt.test.js"
   ],
-  "status": "unverified",
+  "status": "verified",
   "evidence": "`pt.test.js`",
-  "note": "ISO 13528 unverified",
+  "note": "Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528 — unverified",
   "codeNote": "`evaluatePT`"
  },
  "REQ-PTV-017": {
@@ -4038,6 +4037,18 @@
   "evidence": "`tests/engine/linter-l3.test.js`, `tests/ui/quality.test.js`",
   "note": "daraja — egasi qarori R-26 #6",
   "codeNote": "`l03-pt-last-round.js`, `ptLinkOf`"
+ },
+ "REQ-PTV-025": {
+  "code": [
+   "src/engine/validation/lod.js::lodFromCalibration"
+  ],
+  "tests": [
+   "tests/engine/validation.test.js"
+  ],
+  "status": "unverified",
+  "evidence": "`validation.test.js` (formula)",
+  "note": "ICH Q2(R1) — repoda yo'q (P30: FfP 2025 bu usulni bermaydi)",
+  "codeNote": "`lodFromCalibration`"
  },
  "REQ-SRC-001": {
   "code": [],
@@ -4184,7 +4195,7 @@
   ],
   "status": "unverified",
   "evidence": "`nist-um-ratio`",
-  "note": "PDF yo'q"
+  "note": "PDF yo'q (P30: NIST TN 1900 — bu qo'llanma emas, REQ-SRC-017)"
  },
  "REQ-SRC-015": {
   "code": [],
@@ -4201,7 +4212,16 @@
   "code": [],
   "tests": [],
   "status": "unverified",
-  "note": "PDF `docs/references/` da yo'q (egasi qo'shadi). JCGM 102, JCGM 106, ILAC P14, ILAC G8 — qo'shilgan (P05b, P07)."
+  "note": "JCGM GUM-6:2020 — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30; BIPM shartlari — PDF repoga qo'yilmaydi); COOMET R/GM/32 — hamon yo'q (unverified)."
+ },
+ "REQ-SRC-017": {
+  "code": [],
+  "tests": [
+   "case:nist-tn1900-e2"
+  ],
+  "status": "verified",
+  "evidence": "`nist-tn1900-e2`",
+  "note": "qaydnoma `docs/references/NIST_TN1900-NOTES.md` (P30)"
  },
  "REQ-INF-001": {
   "code": [
