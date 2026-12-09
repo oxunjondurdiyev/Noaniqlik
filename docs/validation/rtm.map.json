@@ -5201,6 +5201,41 @@
   ],
   "status": "verified"
  },
+ "REQ-SPM-027": {
+  "code": [
+   "src/engine/micro/iso19036.js::evaluateMicroIso",
+   "src/engine/micro/iso19036.js::mpnEstimate",
+   "src/engine/micro/iso19036.js::uMpn"
+  ],
+  "tests": [
+   "tests/engine/micro.iso19036.test.js"
+  ],
+  "status": "verified-discrepancy",
+  "evidence": "ISO 19036:2019 ishlangan misollari — `tests/fixtures/iso19036-2019/` (T1, A.1, 7, 8.3, 9.2)",
+  "note": "D-27 — §9.2 misolidagi ikki oraliq son (manba yaxlitlashi), todo"
+ },
+ "REQ-SPM-028": {
+  "code": [
+   "src/engine/micro/index.js::evaluateMicro",
+   "src/ui/special/build.js::migrateState"
+  ],
+  "tests": [
+   "tests/engine/micro.iso19036.test.js",
+   "tests/ui/special.test.js"
+  ],
+  "status": "verified"
+ },
+ "REQ-SPM-029": {
+  "code": [
+   "src/report/sections.js::microIsoSection",
+   "src/ui/special/build.js::buildSpec",
+   "src/ui/special/view.js::formHTML"
+  ],
+  "tests": [
+   "tests/ui/special.test.js"
+  ],
+  "status": "verified"
+ },
  "REQ-UIX-017": {
   "code": [
    "src/js/app.js",

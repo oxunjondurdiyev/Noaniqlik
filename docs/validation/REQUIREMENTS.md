@@ -249,6 +249,9 @@
 | REQ-SPM-024 | M9: manba misolisiz qismlar — proporsional bias tuzatishi (C.5.4), erkinlik darajalari bo'yicha vaznli pooling (A.3.1), sanoq u = √count (§6.10), `allowable` ning boshqa turlari: natijada `medical_no_source_example` | P18 |
 | REQ-SPM-025 | M9: U ni yaxlitlash — standart half_up (ISO/TS 20914 §5.4 Option B; egasi qarori 23.11.2026), `up` — sozlama; usul hisobotda yoziladi; boshqa rejimlar yaxlitlashi o'zgarmagan | P18 |
 | REQ-SPM-026 | M9 hisoboti va shakli: A.1 shaklidagi jadval, "Laboratoriya foydalanuvchisi uchun ma'lumot" (§5.6), bias ± U_bias va tuzatish turi, §6.3 ogohlantirishi; shakl maydonlari uch tilda; shablon SP-04 — G1 orqali "manba bilan mos" | P18 |
+| REQ-SPM-027 | M8 (P19): `standard: 'ISO 19036:2019'` — texnik noaniqlik (§5.2.2.3.2 Formula (1), Annex A (A.1), Annex D), matritsa (§6), Puasson (§7.2), tasdiqlash (§7.3 Formula (3)), MPN (Annex C), §8.1.2 NOTE, §8.1.3, U = 2·u_c (§8.2), LOQ dan past natija (§9.2); ishlangan misollar bilan (D-27 — todo) | P19 |
+| REQ-SPM-028 | M8 (P19): standartsiz (P19 gacha saqlangan) hisob — avvalgi BETA yo'l bit darajasida o'zgarmagan; noma'lum standart — xato; BETA belgisi faqat shu yo'lda | P19 |
+| REQ-SPM-029 | M8 (P19): interfeys va hisobot — standart tanlovi, usul turi, s_R asosi, "< x_LOQ", e'tiborsiz hissalar, yaxlitlash bayonoti (§9.1; half_up, `up` — sozlama); matnlar uch tilda | P19 |
 
 ## LNT — Metrologik linter, asoslangan qabul (P05a)
 

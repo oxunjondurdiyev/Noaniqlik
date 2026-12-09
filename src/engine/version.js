@@ -109,4 +109,4 @@
            ref §5.3.3 formula (4) (`unverified: false`), X1 ref §8.3.1 belgisiz; yangi info `coomet_n_ge_10` (usul 3, n ≥ 10; egasi qarori 2026-12-09).
            SONLAR O'ZGARMAGAN — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.21.1';
+export const ENGINE_VERSION = '2.22.0';
