@@ -29,7 +29,8 @@ Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (
 - **UI va hisobot.** Top-down ustasida (faqat ISO 11352 rejimida) karta turi tanlovi va "O'tish nuqtasi" kartasi (`src/ui/topdown/`); hisobotda karta turi va c_T satri (`sections.js::tdTransition`, `[data-td-transition]`, `[data-td-chart]`) — yangi maydon bo'lmasa hech narsa chiqmaydi. Matnlar uch tilda (`i18n-topdown.js`, `i18n-linter.js`).
 - **Hisobot izlari:** `tests/report/point-mode.sha256.json` — 66 ko'rinish faqat versiya satri (isbot: `ENGINE_VERSION` vaqtincha 2.20.1 qilinganda 97 / 97 HEAD bilan mos). `templates/validation/builtin.json` — faqat `ENGINE_VERSION`.
 - **Hujjatlar:** REQ-TDN-036…038 (RTM), KL-061 (uz + ru), `docs/ENGINE_API.md` §8, `docs/PLAN.md`, `docs/RISKS.md` R-33, `tests/cases/DISCREPANCIES.md` D-26.
-- **Qilinmagan:** absolyut / nisbiy qismlarga ajratilgan U (Annex A ning to'liq qo'llanishi), "≥ 6 recovery" ogohlantirishi.
+- **Egasi qarorlari (2026-12-09, "tavsiya bo'yicha"):** D-26 — (a) todo qoladi; `recovery_n_lt_6` (warning, ISO 11352:2025 §8.3.4 — kamida 6 ta recovery tajribasi; faqat ISO 11352 rejimida; `ISO11352_MIN_RECOVERY` = 6 — `standards.js`) qo'shildi — mavjud misollarda chiqmaydi (92 / 92); `transition_scale_mismatch` — info darajasida qoladi.
+- **Qilinmagan:** absolyut / nisbiy qismlarga ajratilgan U (Annex A ning to'liq qo'llanishi).
 
 ## [2.20.1] — P30: bepul manbalar bilan solishtiruv — JCGM GUM-6:2020, Eurachem FfP 2025, Eurachem PT Guide 2021, NIST TN 1900 (2026-12-09)
 

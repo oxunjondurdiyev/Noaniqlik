@@ -234,7 +234,8 @@ Manba: ISO 11352:2025, C.5 (Table C.8). Fixture: `tests/fixtures/iso11352-2025/C
 
 - **Sabab (manbadan ko'rinadi):** manba 15 / 3,69 ni 4,1 ga yaxlitlab, u(R_w) = √(5² + 4,1²) = 6,466 → **6,5** ni oladi, so'ng u_c = √(6,5² + 4,97²) = 8,182 → 8,18; U = 2 · 8,18 = 16,36. Yaxlitlangan oraliq qiymatlar bilan bu sonlar aynan chiqadi — `tests/engine/topdown-iso11352.test.js` ("D-26 …" testi) shuni isbotlaydi.
 - **Qaror (CLAUDE.md — qiymat / tolerans "o'tsin" deb o'zgartirilmaydi; oraliq hisoblar yaxlitlanmaydi):** u(R_w), u_c, U qatorlari fixture'da `discrepancy: "D-26"` — **todo-test**; qolgan qatorlar (5; 4,1; b_RMS; u_b) — majburiy. Dvigatel o'zgartirilmaydi. C.4 (karbamazepin, Table C.7) — barcha qatorlar mos, majburiy.
-- **Egasiga savol:** (a) D-26 qatorlari todo bo'lib qoladi (tavsiya — D-23 bilan bir xil yondashuv) yoki (b) bu qatorlar uchun tolerans manbaning oraliq yaxlitlashi bilan asoslanib kengaytiriladi (masalan u_c uchun ±0,05).
+- **Egasi qarori (2026-12-09):** (a) — todo-test bo'lib qoladi (tavsiya qilingan variant).
+- **Avvalgi savol:** (a) D-26 qatorlari todo bo'lib qoladi (tavsiya — D-23 bilan bir xil yondashuv) yoki (b) bu qatorlar uchun tolerans manbaning oraliq yaxlitlashi bilan asoslanib kengaytiriladi (masalan u_c uchun ±0,05).
 
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 

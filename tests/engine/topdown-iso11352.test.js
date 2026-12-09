@@ -202,6 +202,22 @@ test('P27c: recovery — ISO rejimida §8.3.4 Formula (11)–(12) havolasi; NT r
   assert.equal(nt.bias.u, iso.bias.u);
 });
 
+test('P27c: recovery_n_lt_6 — ISO 11352:2025 §8.3.4: 5 ta recovery da warning, 6 tada yo\'q; NT rejimida yo\'q; son o\'zgarmaydi', () => {
+  const s = spec('ISO11352-C.4');
+  assert.ok(!codes(ev(s)).includes('recovery_n_lt_6'));
+  const r8 = ev(s);
+  s.bias.recoveries = s.bias.recoveries.slice(0, 6);
+  assert.ok(!codes(ev(s)).includes('recovery_n_lt_6'));
+  s.bias.recoveries = s.bias.recoveries.slice(0, 5);
+  const r5 = ev(s), w = r5.warnings.find(x => x.code === 'recovery_n_lt_6');
+  assert.ok(w); assert.equal(w.severity, 'warning'); assert.equal(w.value, '5');
+  assert.match(w.ref, /^ISO 11352:2025 §8\.3\.4/);
+  assert.equal(E.ISO11352_MIN_RECOVERY, 6);
+  s.standard = NT; delete s.rw.components[0].chart; s.rw.components[0].sigmas = Math.sqrt(3);
+  assert.ok(!codes(ev(s)).includes('recovery_n_lt_6'));
+  assert.ok(r8.U > 0);
+});
+
 test('P27c: transition (Annex A) — faqat ma\'lumot: u_c, U o\'zgarmaydi; standartga bog\'liq; birlik va shkala', () => {
   const base = spec('ISO11352-C.4'), r0 = ev(base);
   const s = spec('ISO11352-C.4');

@@ -2323,8 +2323,8 @@
   ],
   "status": "verified-discrepancy",
   "evidence": "`C.4.json` — barcha qatorlar oxirgi xonaning ½ birligida; `C.5.json` — b_RMS, u_b mos, u(R_w), u_c, U — D-26 (todo)",
-  "note": "D-26: manba 15 / 3,69 ni 4,1 ga va u(R_w) ni 6,5 ga yaxlitlagan; yaxlitlangan oraliq qiymatlar bilan manba sonlari aynan chiqadi (alohida test); egasi javobini kutadi",
-  "codeNote": "`bias.js` (recovery, ISO rejimi havolasi)"
+  "note": "D-26: manba 15 / 3,69 ni 4,1 ga va u(R_w) ni 6,5 ga yaxlitlagan; yaxlitlangan oraliq qiymatlar bilan manba sonlari aynan chiqadi (alohida test); egasi qarori (2026-12-09) — todo qoladi",
+  "codeNote": "`bias.js` (recovery, ISO rejimi havolasi); `index.js` — `recovery_n_lt_6` (§8.3.4)"
  },
  "REQ-TDN-038": {
   "code": [
