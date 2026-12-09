@@ -502,7 +502,8 @@ async function run(name, playwright, server) {
           const chip = (k, v) => box.querySelector(`[data-tpl-filter="${k}"][data-value="${v}"]`);
           for (const b of box.querySelectorAll('[data-tpl-filter]')) { if (shown(b) && b.getBoundingClientRect().height < 43.5) bad.push('filtr tugmasi < 44 px: ' + b.textContent.trim()); }
           if (!chip('status', 'APPROVED').disabled || !shown(chip('status', 'APPROVED'))) bad.push('soni 0 qiymat: ko\'rinadi va disabled bo\'lishi kerak');
-          if (!chip('mode', 'MICROBIOLOGY').querySelector('[data-tpl-beta]') || !chip('mode', 'MICROBIOLOGY').title) bad.push('mikrobiologiya: BETA belgisi / izoh yo\'q');
+          // P19 (ISO 19036:2019): mikrobiologiya BETA emas — filtrda BETA belgisi bo'lmasligi kerak
+          if (chip('mode', 'MICROBIOLOGY').querySelector('[data-tpl-beta]')) bad.push('mikrobiologiya: P19 dan keyin BETA belgisi qolgan');
           const n = Number(chip('mode', 'TOP_DOWN').querySelector('.tpl-chip-n').textContent);
           chip('mode', 'TOP_DOWN').click(); await wait(60);
           if (cards().length !== n || n !== 4) bad.push(`Top-down filtri: ${cards().length} karta (soni ${n})`);

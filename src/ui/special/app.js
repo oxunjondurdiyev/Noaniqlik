@@ -7,7 +7,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import { evaluate } from '../../engine/index.js';
 import * as Interp from '../../templates/interpreter.js';
-import { defaults, buildSpec, MODES, MODE_OF } from './build.js';
+import { defaults, buildSpec, MODES, MODE_OF, migrateState } from './build.js';
 import { modesHTML, formHTML, countHTML } from './view.js';
 
 const STORE_KEY = 'uc_special_v1'; // faqat o'lchash / validatsiya ma'lumoti (shaxsiy ma'lumot yo'q)
@@ -24,7 +24,7 @@ const lastSpec = {}; // rejim → dvigatelga berilgan kirish (P05b: JSON eksport
 function load() {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
-    if (raw) state = { ...defaults(), ...JSON.parse(raw) };
+    if (raw) state = { ...defaults(), ...migrateState(JSON.parse(raw)) };
     if (!MODES.includes(state.mode)) state.mode = 'sampling';
   } catch (e) { state = defaults(); }
 }
@@ -94,13 +94,17 @@ function calculate() {
   return result;
 }
 
+/** P19: shakl tuzilmasini o'zgartiradigan maydonlar — o'zgarganda shakl qayta chiziladi */
+const RERENDER = new Set(['miStd', 'miMethod', 'miBasis', 'miCorr']);
+
 function onInput(e) {
   const el = e.target, d = el.dataset || {};
-  if (d.spFlag) { state[d.spFlag] = !!el.checked; save(); return; }
+  if (d.spFlag) { state[d.spFlag] = !!el.checked; save(); if (RERENDER.has(d.spFlag)) render(); return; }
   const key = d.spField;
   if (!key) return;
   state[key] = el.value;
   save();
+  if (RERENDER.has(key) && e.type === 'change') { render(); return; }
   const wrap = el.closest && el.closest('.td-paste');
   const cnt = wrap && wrap.querySelector('[data-sp-count-wrap]');
   if (cnt) cnt.innerHTML = countHTML(state, key, ctx());
@@ -151,7 +155,7 @@ window.UCSpecial = Object.freeze({
   current: () => last[state.mode] || null,
   currentSpec: () => (last[state.mode] ? lastSpec[state.mode] || null : null),
   getState: () => JSON.parse(JSON.stringify(state)),
-  setState: s => { state = { ...defaults(), ...s }; save(); render(); },
+  setState: s => { state = { ...defaults(), ...migrateState(s) }; save(); render(); },
   isDefault: () => JSON.stringify(state) === JSON.stringify(defaults()),   // P26: muharrir bo'shmi (saqlanmagan o'zgarish tekshiruvi)
   loadTemplate,
   calculate,

@@ -65,6 +65,7 @@ export {
   evaluateQualitative, wilsonInterval, clopperPearsonInterval, posterior, QUALITATIVE_FORMAT, QUALITATIVE_WARNINGS, QUALITATIVE_ERRORS, SMALL_N, CI_METHODS, DEFAULT_CI_METHOD,
 } from './qualitative/index.js';
 export { evaluateMicro, logDuplicateSd, MICRO_FORMAT, MICRO_WARNINGS, MICRO_ERRORS, LOG10_E, LOW_COUNT_DEFAULT } from './micro/index.js';
+export { evaluateMicroIso, uPoisson, uConfirmation, mpnEstimate, uMpn, STD_ISO_19036, ISO19036_WARNINGS, ISO19036_MIN_DATA_COUNT, ISO19036_MIN_SAMPLES, ISO19036_MATRIX_EXTRA_PORTIONS, ISO19036_NEGLIGIBLE_RATIO, ISO19036_K } from './micro/iso19036.js';
 export { evaluateMedical, MEDICAL_FORMAT, MEDICAL_SOURCE, MEDICAL_WARNINGS, MEDICAL_ERRORS, FEW_IQC, UNBALANCED_RATIO, BIAS_SIGNIFICANCE_FACTOR, MEDICAL_SCALES, MEDICAL_PRECISION, MEDICAL_POOL, MEDICAL_ALLOWABLE } from './medical/index.js';
 // P05a: metrologik linter (docs/LINTER_RULES.md) — evaluate() natijasiga result.findings ni yozadi
 export {

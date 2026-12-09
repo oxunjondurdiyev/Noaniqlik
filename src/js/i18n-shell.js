@@ -238,7 +238,7 @@
       aud_i_medical: "Tibbiy laboratoriya: ichki sifat nazorati (IQC), {std}",
       aud_i_sampling: "Namuna olish noaniqligi: dublikat usuli, {std}",
       aud_i_qualitative: "Sifatli tahlil: ha / yo'q natijalar, {std}",
-      aud_i_micro: "Mikrobiologiya: mikrob sanog'i",
+      aud_i_micro: "Mikrobiologiya: mikrob sanog'i (koloniya, MPN), {std}",
       aud_unverified: "(tekshirilmagan)",
     },
     ru: {
@@ -472,7 +472,7 @@
       aud_i_medical: "Медицинская лаборатория: внутренний контроль качества (IQC), {std}",
       aud_i_sampling: "Неопределённость отбора проб: метод дубликатов, {std}",
       aud_i_qualitative: "Качественный анализ: результаты да / нет, {std}",
-      aud_i_micro: "Микробиология: подсчёт микроорганизмов",
+      aud_i_micro: "Микробиология: подсчёт микроорганизмов (колонии, НВЧ), {std}",
       aud_unverified: "(не проверено)",
     },
     en: {
@@ -706,7 +706,7 @@
       aud_i_medical: "Medical laboratory: internal quality control (IQC), {std}",
       aud_i_sampling: "Sampling uncertainty: duplicate method, {std}",
       aud_i_qualitative: "Qualitative analysis: yes / no results, {std}",
-      aud_i_micro: "Microbiology: microbial counts",
+      aud_i_micro: "Microbiology: microbial counts (colonies, MPN), {std}",
       aud_unverified: "(not verified)",
     },
   };

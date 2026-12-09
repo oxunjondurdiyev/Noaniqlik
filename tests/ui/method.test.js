@@ -37,7 +37,7 @@ test('METHODS: faqat mavjud usullar (Kragten yo\'q); har biri mavjud yorliq / ic
   // standart ISO 21748:2017 (P23: ustaning `srStandard` maydoni → spec.standard)
   assert.deepEqual(M.methodOf('INTERLAB').open, { tab: 'topdown', topdown: 'sR', srStandard: 'ISO 21748:2017' });
   assert.match(TdBuild, /if \(st\.basis === 'sR'\) \{\s*spec\.approach = 'REPRODUCIBILITY';\s*if \(st\.srStandard === SR_STANDARD\) \{/);
-  assert.deepEqual(M.METHODS.filter(m => m.beta).map(m => m.key), ['MICRO'], 'faqat mikrobiologiya BETA (P19)');
+  assert.deepEqual(M.METHODS.filter(m => m.beta).map(m => m.key), [], 'P19 dan BETA usul yo\'q (mikrobiologiya — ISO 19036:2019)');
   // "Ma'lumot turi" tugmalari — dvigatel DATA_KINDS bilan bir xil
   assert.deepEqual(M.DATA_KIND_OPTIONS.map(o => o.key), [...E.DATA_KINDS]);
   // matn kalitlari — uch tilda (usul nomi, izoh, ma'lumot turi, sabablar)
@@ -161,17 +161,11 @@ test('AVTOMATIK REJIM O\'ZI YORLIQ ALMASHTIRMAYDI: ma\'lumot turi → faqat tavs
     assert.deepEqual(calls, [tab], kind);
     assert.equal('method' in w.appState.get('settings'), false, '"O\'tish" tanlovni o\'zgartirmaydi');
   }
-  // manbasi repoda yo'q usullarda "(unverified)" havolasi ko'rinadi; mikrobiologiya — BETA belgisi bilan
-  assert.match($('#method-row').textContent, /ISO 19036 \(unverified\)/);
-  assert.ok($('[data-method-beta]'));
-  // BETA izohi (egasi qarori 2026-11-27): ko'rinadigan matn + belgining title atributi, uch tilda
-  const TRn = { uz: /ISO 19036 bo'yicha tekshiruv yakunlanmagan \(P19\); rasmiy hisobotda ishlatmang/, ru: /проверка по ISO 19036 не завершена \(P19\); не используйте в официальном отчёте/, en: /verification against ISO 19036 is not complete \(P19\); do not use in an official report/ };
-  for (const lang of LANGS) {
-    w.i18n.lang = lang; doc.dispatchEvent(new w.Event('langchange'));
-    assert.match($('[data-method-beta-note]').textContent, TRn[lang], lang);
-    assert.match($('[data-method-beta]').getAttribute('title'), TRn[lang], lang);
-  }
-  w.i18n.lang = 'uz'; doc.dispatchEvent(new w.Event('langchange'));
+  // P19: mikrobiologiya ISO 19036:2019 bilan tekshirilgan — "(unverified)" havolasi va BETA belgisi yo'q
+  assert.match($('#method-row').textContent, /ISO 19036:2019/);
+  assert.doesNotMatch($('#method-row').textContent, /\(unverified\)/);
+  assert.equal($('[data-method-beta]'), null);
+  assert.equal($('[data-method-beta-note]'), null);
   // ichki rejimlar oldindan tanlandi (mavjud API orqali)
   assert.equal(special.mode, 'micro');
   assert.equal(topdown.basis, 'sR');

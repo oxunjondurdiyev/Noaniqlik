@@ -156,6 +156,13 @@ function qualitativeItems(r, spec, t) {
   return [...out, ...findingItems(r, spec, t)];
 }
 function microItems(r, spec, t) {
+  // P19: ISO 19036:2019 yo'li — BETA emas; avvalgi (standartsiz) hisob — BETA belgisi qoladi
+  if (r.standard) {
+    const rows = (Array.isArray(r.budget) ? r.budget : []).filter(b => b && !b.neglected && num(b.share));
+    const top = rows.length ? rows.reduce((a, b) => (b.share > a.share ? b : a)) : null;
+    return [...(top ? [{ code: 'budget_dominant', level: 'info', text: put(t('ex_dominant'), { s: t('sp_mi_u_' + top.id), v: pct1(top.share) }) }] : []),
+      ...modeK(r, t), ...findingItems(r, spec, t)];
+  }
   return [{ code: 'beta', level: 'warning', text: t('mt_beta_note') }, ...modeK(r, t), ...findingItems(r, spec, t)];
 }
 const ME_NAME = { uRw: 'u(Rw)', uCal: 'u(cal)', uBias: 'u(bias)' };

@@ -23,7 +23,7 @@ export const METHODS = Object.freeze([
   { key: 'INTERLAB', mode: 'TOP_DOWN', labelKey: 'mt_interlab', hintKey: 'mt_h_interlab', open: { tab: 'topdown', topdown: 'sR', srStandard: STD_ISO_21748 } },
   { key: 'SAMPLING', mode: 'SAMPLING', labelKey: 'mt_sampling', hintKey: 'mt_h_sampling', open: { tab: 'special', special: 'sampling' } },
   { key: 'QUALITATIVE', mode: 'QUALITATIVE', labelKey: 'mt_qualitative', hintKey: 'mt_h_qualitative', open: { tab: 'special', special: 'qualitative' } },
-  { key: 'MICRO', mode: 'MICRO', labelKey: 'mt_micro', hintKey: 'mt_h_micro', open: { tab: 'special', special: 'micro' }, beta: true },
+  { key: 'MICRO', mode: 'MICRO', labelKey: 'mt_micro', hintKey: 'mt_h_micro', open: { tab: 'special', special: 'micro' } },   // P19: ISO 19036:2019 — BETA emas
   { key: 'MEDICAL', mode: 'MEDICAL', labelKey: 'mt_medical', hintKey: 'mt_h_medical', open: { tab: 'special', special: 'medical' } },
 ]);
 

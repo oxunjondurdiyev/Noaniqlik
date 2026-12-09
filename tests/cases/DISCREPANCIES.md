@@ -218,7 +218,7 @@ Manba: EURACHEM/CITAC QUAM:2012, Example A2, Table A2.3 (bosma 49-bet, PDF 55). 
 - **Table A3.3 sahifasi:** topshiriqda "56 / 62-bet" deyilgan; jadvalning o'zi bosma **57**-betda (PDF **63**) — fixture'da manbadagi sahifa yozilgan (56-betda A3.5 matni boshlanadi). Qiymatlarga ta'siri yo'q.
 - **Egasiga savol yo'q** — ma'lumot uchun; agar C13…G13 ni ham majburiy qilish kerak bo'lsa (tolerans sababi bilan), egasi aytadi.
 
-### D-26 — ISO 11352:2025 Annex C.5 (Table C.8, kumush): u(R_w), u_c, U — manba oraliq qiymatlarni yaxlitlagan (P27c, 2026-12-09) — **egasiga savol**
+### D-26 — ISO 11352:2025 Annex C.5 (Table C.8, kumush): u(R_w), u_c, U — manba oraliq qiymatlarni yaxlitlagan (P27c, 2026-12-09) — **egasi qarori (2026-12-09): todo qoladi**
 
 Manba: ISO 11352:2025, C.5 (Table C.8). Fixture: `tests/fixtures/iso11352-2025/C.5.json` (sonlar egasi bergan litsenziyalangan nusxadan; matn repoda yo'q).
 
@@ -236,6 +236,24 @@ Manba: ISO 11352:2025, C.5 (Table C.8). Fixture: `tests/fixtures/iso11352-2025/C
 - **Qaror (CLAUDE.md — qiymat / tolerans "o'tsin" deb o'zgartirilmaydi; oraliq hisoblar yaxlitlanmaydi):** u(R_w), u_c, U qatorlari fixture'da `discrepancy: "D-26"` — **todo-test**; qolgan qatorlar (5; 4,1; b_RMS; u_b) — majburiy. Dvigatel o'zgartirilmaydi. C.4 (karbamazepin, Table C.7) — barcha qatorlar mos, majburiy.
 - **Egasi qarori (2026-12-09):** (a) — todo-test bo'lib qoladi (tavsiya qilingan variant).
 - **Avvalgi savol:** (a) D-26 qatorlari todo bo'lib qoladi (tavsiya — D-23 bilan bir xil yondashuv) yoki (b) bu qatorlar uchun tolerans manbaning oraliq yaxlitlashi bilan asoslanib kengaytiriladi (masalan u_c uchun ±0,05).
+
+### D-27 — ISO 19036:2019 §9.2 (aniqlash chegarasidagi natija): y_LOQ − U va 10^(y_LOQ + U) — manbadagi yaxlitlash va arifmetik siljish (P19, 2026-12-09) — **egasi qarori (2026-12-09): todo qoladi**
+
+Manba: ISO 19036:2019, §9.2 misoli (ΣC = 0, x_LOQ = 10 / 1,1). Fixture: `tests/fixtures/iso19036-2019/9.2.json` (sonlar egasi bergan litsenziyalangan nusxadan; matn repoda yo'q).
+
+| Kattalik | Manba | Dvigatel (yaxlitlanmagan) | Oxirgi xonaning ½ birligida mosmi |
+|---|---|---|---|
+| u_c | 0,470 | 0,4697 | ha |
+| U (k = 2) | 0,940 | 0,9394 | ha |
+| x_LOQ | 9,091 | 9,0909 | ha |
+| y_LOQ = log₁₀ x_LOQ | 0,959 | 0,9586 | ha |
+| y_LOQ + U | 1,899 | 1,8980 | ha |
+| y_LOQ − U | 0,019 | 0,0182 | **yo'q** |
+| 10^(y_LOQ + U) | 79,16 | 79,26 | **yo'q** |
+
+- **Sabab:** (1) manba y_LOQ − U ni yaxlitlangan 0,959 − 0,940 = 0,019 dan oladi; aniq qiymat 0,018 2. (2) manbada "10^1,899 = 79,16" yozilgan, lekin 10^1,899 = 79,25 (10^1,898 0 = 79,26) — manbadagi arifmetik siljish; yakuniy ko'rinish "[0,0; 79,2]" ga ta'sir qilmaydi.
+- **Qaror (CLAUDE.md — qiymat / tolerans "o'tsin" deb o'zgartirilmaydi; oraliq hisoblar yaxlitlanmaydi):** ikki qator fixture'da `discrepancy: "D-27"` — **todo-test**; qolgan 5 qator majburiy. Dvigatel o'zgartirilmaydi.
+- **Egasiga savol:** (a) ikki qator todo bo'lib qoladi (tavsiya — D-23, D-26 bilan bir xil yondashuv) yoki (b) bu ikki qator uchun manbaning yaxlitlashi bilan asoslangan kengroq tolerans.
 
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 

@@ -1197,7 +1197,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       ${spWarnings(r, opt)}
       ${inner}
       <p class="rg-line" data-sp-approach="${escHtml(r.approach)}"><strong>${i18n.t('td_col_approach')}:</strong> ${i18n.t('sp_approach_' + r.approach)} <span class="text-xs text-muted">[${escHtml(r.approachRef)}]</span></p>
-      <p class="rg-line" data-sp-limits="1"><strong>${i18n.t('sp_limits')}:</strong> ${i18n.t('sp_limits_' + r.mode)}</p>
+      <p class="rg-line" data-sp-limits="1"><strong>${i18n.t('sp_limits')}:</strong> ${i18n.t('sp_limits_' + r.mode + (r.mode === 'MICROBIOLOGY' && r.standard ? '_ISO' : ''))}</p>
       <p class="rg-line text-muted text-xs">${i18n.t('rg_engine')}: ${escHtml(r.engineVersion)}</p>
     </div>`;
   }
@@ -1248,8 +1248,39 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         : (r.studyPrevalence !== null ? `<p class="rg-line text-muted">${i18n.t('sp_ql_study_prev')}: ${spPct(r.studyPrevalence)} %</p>` : '')}`);
   }
 
+  /* P19 — M8, ISO 19036:2019. Yaxlitlash faqat shu yerda: U — 2 qiymatli raqam (§9.1; `up` — sozlama), y — U xonasigacha.
+     LOQ dan past natija (§9.2) — "< x_LOQ", interval [0; 10^(y_LOQ + U)]. */
+  function microIsoSection(r, opt) {
+    const cls = opt.print ? 'print-table' : 'data-table math-head';
+    const unit = rgUnit(r.unit);
+    const t = k => i18n.t(k);
+    const below = r.y === null;
+    const rr = Calc.roundResult(below ? r.loq.y : r.y, r.U, r.roundUp);
+    const yCell = below ? '&lt; ' + nf(rr.yround.toFixed(rr.digits)) : nf(rr.yround.toFixed(rr.digits));
+    const valCell = below ? '&lt; ' + tdNum(r.loq.x, 3) : tdNum(r.value, 3);
+    const ivLow = below ? nf('0') : tdNum(r.interval.low, 2);
+    const extra = [];
+    if (r.sumCounts !== null && r.sumCounts !== undefined) extra.push('ΣC = ' + escHtml(nfs(r.sumCounts)));
+    if (r.confirmation) extra.push(`nc / np = ${escHtml(nfs(r.confirmation.nc))} / ${escHtml(nfs(r.confirmation.np))}`);
+    return spHead(r, opt, `
+      <p class="rg-line" data-sp-standard="${escHtml(r.standard)}"><strong>${t('sp_mi_r_std')}:</strong> ${escHtml(r.standard)} <span class="text-xs text-muted">[${r.standardRefs.map(escHtml).join(LS + ' ')}]</span></p>
+      <table class="${cls} td-result" data-sp-result="1"><thead><tr><th>${t('sp_mi_value')}</th><th>log₁₀ y</th><th>U (log₁₀)</th><th>k</th><th>${t('sp_mi_interval')}</th></tr></thead>
+        <tbody><tr><td class="num">${valCell}${unit}</td><td class="num" data-sp-y="1">${yCell}</td><td class="num" data-sp-u="1"><strong>${nf(rr.Uround.toFixed(rr.digits))}</strong></td><td class="num">${escHtml(nfs(r.k))}</td>
+          <td class="num" data-sp-interval="1">[${ivLow}; ${tdNum(r.interval.high, 2)}]${unit}</td></tr></tbody></table>
+      ${below ? `<p class="rg-line" data-sp-below-loq="1">${escHtml(t('sp_mi_r_below_loq').replace('{v}', nfs(r.loq.x)))}${unit}</p>` : ''}
+      ${r.confirmation && r.presumptive !== r.value ? `<p class="rg-line" data-sp-presumptive="1">${t('sp_mi_r_presumptive')}: ${tdNum(r.presumptive, 3)}${unit}</p>` : ''}
+      <p class="rg-line"><strong>${t('td_statement')}:</strong> log₁₀ = ${below ? '&lt; ' : ''}${nf(rr.resultText)}; ${t('sp_mi_interval')} [${below ? '0' : '10<sup>y−U</sup>'}; 10<sup>y+U</sup>]; k = ${escHtml(nfs(r.k))}${extra.length ? LS + ' ' + extra.join(LS + ' ') : ''}</p>
+      ${r.basis === 'sR' ? `<p class="rg-line" data-sp-basis="sR">${t('sp_mi_r_basis_sR')}</p>` : ''}
+      <p class="rg-line" data-sp-rounding="${escHtml(r.rounding)}">${t('sp_mi_r_round_' + r.rounding)}</p>
+      <h4 class="rg-h">${t('td_budget')}</h4>
+      <table class="${cls}" data-sp-budget="1"><thead><tr><th>${t('td_col_component')}</th><th>u (log₁₀)</th><th>${t('td_col_share')}</th></tr></thead>
+        <tbody>${r.budget.map(b => `<tr data-sp-row="${escHtml(b.id)}"${b.neglected ? ' data-sp-neglected="1"' : ''}><td>${t('sp_mi_u_' + b.id)}${b.neglected ? ` <span class="text-xs text-muted">(${t('sp_mi_r_neglected')})</span>` : ''}</td><td class="num">${tdNum(b.u)}</td><td class="num">${b.neglected ? '—' : nf(b.share.toFixed(1))}</td></tr>`).join('')}
+          <tr class="td-total"><td><strong>u_c</strong></td><td class="num"><strong>${tdNum(r.uc)}</strong></td><td class="num">${nf('100.0')}</td></tr></tbody></table>`);
+  }
+
   function microSection(r, opt) {
     const cls = opt.print ? 'print-table' : 'data-table math-head';
+    if (r.standard) return microIsoSection(r, opt);
     const rr = Calc.roundResult(r.y, r.U, r.roundUp);
     const unit = rgUnit(r.unit);
     return spHead(r, opt, `

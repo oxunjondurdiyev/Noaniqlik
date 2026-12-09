@@ -235,7 +235,7 @@ Bog'liqlik yo'nalishi: `ui → report → engine`, `ui → templates → engine`
 | Bosqich | Mazmun | Holat |
 |---|---|---|
 | **P18** | M9 — tibbiy laboratoriya: ISO/TS 20914:2019 bo'yicha validatsiya va kengaytirish (pastda) | **bajarildi (2026-11-23, ENGINE 2.12.0)** |
-| **P19** | M8 — mikrobiologiya, ISO 19036 (loyiha hujjatidagi "P17" prompti); hozirgi holat — BETA, KL-079 | rejalashtirilgan |
+| **P19** | M8 — mikrobiologiya, ISO 19036 (loyiha hujjatidagi "P17" prompti) | **bajarildi (2026-12-09, ENGINE 2.22.0)** — `standard: 'ISO 19036:2019'` (§5–§9, Annex A, C, D) ishlangan misollar bilan; BETA olib tashlandi (standartsiz eski hisob — o'zgarmagan); D-27 — todo; KL-079 yopildi |
 | **P20** | Audit (21.11.2026) bo'yicha P0 tuzatishlar — pastda | **bajarildi (2026-11-21)** |
 | **P21** | Kragten usuli (QUAM:2012 Appendix E.2) — avvalgi "P17" | **bajarildi (2026-12-07, ENGINE 2.16.0)** — LPU bilan solishtirish ko'rinishi; Table A1.3, A2.3, A3.3 bilan verified |
 | **P24** | Fizik chegara (`physicalBounds`) kiritish maydoni; ko'p chiqishli va oshkormas modelda MCM qarori (KL-187) | **bajarildi (2026-12-07, ENGINE 2.18.0)** — natija ekranidagi maydonlar, vektor hisobda avtomatik MCM va QORALAMA sharti, oshkormas modelda `mcm_unsupported`; shablonda ixtiyoriy chegara; `docs/RISKS.md` R-30 |

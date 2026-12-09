@@ -65,10 +65,10 @@ test('nashr yili: egasi bermagan joyda "egasi kiritadi" — paket nashr yilini o
   if (!records['MV-01']) assert.match(files['MV-01.md'], /REVIEWED ga tayyor:\*\* ha/);
 });
 
-test('BETA (mikrobiologiya) — "APPROVED mumkin emas (P19)"; MPE: kalibrlashda uutInput so\'raladi, sinovda — C1.8', () => {
-  assert.match(files['SP-03.md'], /BETA: \*\*APPROVED mumkin emas \(P19\)\*\*/);
-  assert.match(files['SP-03.md'], /APPROVED ga tayyor:\*\* yo'q — .*BETA rejim — APPROVED mumkin emas \(P19\)/);
-  assert.equal(templates.filter(x => /BETA: \*\*APPROVED mumkin emas/.test(files[x.tpl.id + '.md'])).length, 1);
+test('BETA: P19 dan hech bir rejim BETA emas (mikrobiologiya — ISO 19036:2019); MPE: kalibrlashda uutInput so\'raladi, sinovda — C1.8', () => {
+  assert.match(files['SP-03.md'], /BETA rejim[^\n]*BETA emas/);
+  assert.doesNotMatch(files['SP-03.md'], /BETA rejim — APPROVED mumkin emas/);
+  assert.equal(templates.filter(x => /BETA: \*\*APPROVED mumkin emas/.test(files[x.tpl.id + '.md'])).length, 0);
   assert.match(files['legacy-density.md'], /MPE tekshiruvi[^\n]*\*\*o'tmadi\*\*[^\n]*uutInput/);
   assert.match(files['legacy-density.md'], /"uutInput": ""/);
   assert.match(files['T-02.md'], /MPE tekshiruvi[^\n]*avtomatik — o'tdi[^\n]*C1\.8/);
