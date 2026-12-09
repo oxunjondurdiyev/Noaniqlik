@@ -10,7 +10,7 @@ import { openTableFile, LIMITS } from '../../io/import.js';
 import { loadXlsx } from '../../io/vendor.js';
 import { toCsv, csvDialect } from '../../io/csv.js';
 import { ptRoundsFromGrid, ptSeriesToRows, buildQualityDoc, serializeQualityDoc, parseQualityDoc, MAX_QUALITY_BYTES } from '../../io/quality.js';
-import { roundOf, analysePT, testOf, formOf, analyseValidation, validationSpecOf, nextTestId, ptRowsText } from './quality-model.js';
+import { roundOf, newPtSeries, analysePT, testOf, formOf, analyseValidation, validationSpecOf, nextTestId, ptRowsText } from './quality-model.js';
 import { ptHTML, validationHTML } from './quality-view.js';
 
 const emptyEntry = date => ({ id: '', date, scheme: '', x: '', xpt: '', sigmaPt: '', ux: '', uxpt: '', Ux: '', Uxpt: '', primary: '' });
@@ -211,7 +211,7 @@ export function createQuality(d) {
   }
   async function handleClick(b) {
     const pa = b.dataset.ptAct, va = b.dataset.vlAct, i = +(b.dataset.ptIndex ?? b.dataset.vlIndex);
-    if (pa === 'new') { const rec = await save('pt', { id: Store.newQualityId('pt'), name: t('pt_new_name'), rounds: [] }, 'pt_create'); if (rec) { await reload(); await openPt(rec.id); } }
+    if (pa === 'new') { const rec = await save('pt', newPtSeries(Store.newQualityId('pt'), t('pt_new_name')), 'pt_create'); if (rec) { await reload(); await openPt(rec.id); } }
     else if (pa === 'save') { if (await savePt()) toast(t('lb_saved'), 'success'); }
     else if (pa === 'delete') {
       if (window.confirm(t('lb_confirm_delete'))) {

@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 456 |
-| Kamida bitta testga bog'langan | 442 |
-| ✅ verified | 384 |
+| Talablar | 458 |
+| Kamida bitta testga bog'langan | 444 |
+| ✅ verified | 386 |
 | ⚠️ verified (farq bilan) | 9 |
 | ❔ unverified | 25 |
 | ⏳ pending | 32 |
@@ -309,6 +309,7 @@
 | REQ-RIO-016 | Vendor: aniq versiya, LICENSE, SHA-256; npm `xlsx` yo'q; faqat dinamik import; CSP o'zgarmagan; `src/io/` da tarmoq chaqiruvi yo'q | `vendor/`; `src/io/vendor.js` | `tests/security/vendor.test.js`; `tests/io/import.test.js` | ✅ verified | — |
 | REQ-RIO-017 | Shaxsiy rekvizitlar Firebase'ga yozilmaydi (faqat `sessionStorage`) | `src/ui/report/app.js`; `src/report/requisites.js::splitRequisites` | `tests/report/forms.test.js` | ✅ verified | — |
 | REQ-RIO-018 | Mavjud natijalar o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
+| REQ-RIO-019 | ISO/IEC 17025:2017 §7.8.2.1 l) — sertifikat ilovasi, sinov protokoli va muvofiqlik bayonotida "natijalar faqat sinalgan / kalibrlangan obyektga tegishli" bayonoti; §7.8.2.1 k), n), p), §7.8.4.1 d) — ixtiyoriy rekvizit maydonlari (majburiy ro'yxat va QORALAMA sabablari o'zgarmagan) | `src/report/requisites.js::REPORT_FIELDS`; `src/report/forms.js::scopeHTML` | `tests/report/forms.test.js` | ✅ verified | egasi qarori 2026-12-09; ISO/IEC 17025 matni repoda yo'q — qaydnoma docs/references/ISO_IEC_17025_2017-NOTES.md |
 
 ## TPL — Metodika shablonlari (P04)
 
@@ -413,6 +414,7 @@
 | REQ-PTV-023 | ν(s_I) — Welch–Satterthwaite (JCGM 100 G.4.1): NIST §7.4.3 misolida ν = 3,903; s_b² < 0 → N − k | `src/engine/validation/anova.js::oneWayAnova` | `tests/engine/validation.test.js`; `tests/templates/validation-draft.test.js` | ✅ verified | formula (nazorat qiymati ≈ 3,90 — egasi bergan); loyiha qarori R-26 #7 |
 | REQ-PTV-024 | Linter L3: oxirgi PT raundi qoniqarsiz → info (GUM, TOP_DOWN); ijobiy va salbiy holatlar | `src/engine/linter/rules/l03-pt-last-round.js` | `tests/engine/linter-l3.test.js`; `tests/ui/quality.test.js` | ✅ verified | daraja — egasi qarori R-26 #6 |
 | REQ-PTV-025 | LOD / LOQ kalibrlash grafigidan: 3,3·s_y/x / b, 10·s_y/x / b (ICH Q2 — repoda yo'q; FfP 2025 bu usulni bermaydi) | `src/engine/validation/lod.js::lodFromCalibration` | `tests/engine/validation.test.js` | ❔ unverified | ICH Q2(R1) — repoda yo'q (P30: FfP 2025 bu usulni bermaydi) |
+| REQ-PTV-026 | E_n bahosi (D-28): `enRule: 'ISO 13528:2022'` — \|E_n\| ≥ 1 qoniqarsiz (ISO 13528:2022 §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e)); yangi PT seriyalari shu qoida bilan; `enRule` yo'q — avvalgi qoida (R-26 #1), natija o'zgarmagan | `src/engine/pt/index.js::verdictOf`; `src/ui/lab/quality-model.js::newPtSeries`; `src/storage/quality.js::cleanPtSeries` | `tests/engine/pt-iso13528.test.js`; `tests/ui/quality.test.js` | ✅ verified | D-28 — egasi qarori (b), 2026-12-09 |
 
 ## UIX — Interfeys 2.0 (P16)
 

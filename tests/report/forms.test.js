@@ -201,7 +201,8 @@ test('§7.8.2.1: rekvizitlar to\'ldirilmagan bo\'lsa hisobotda ogohlantirish (ma
     assert.deepEqual(keys, RQ.REQUIRED.calibration_certificate.filter(k => k !== 'labName'));
     for (const k of keys) assert.ok(m.textContent.includes(DICT[lang]['rq_' + k]), `${lang}.rq_${k}`);
     assert.ok(m.textContent.includes(DICT[lang].rf_missing));
-    assert.match(m.textContent, /ISO\/IEC 17025:2017 §7\.8\.2\.1.*\(unverified\)/);       // standart matni repoda yo'q
+    assert.match(m.textContent, /ISO\/IEC 17025:2017 §7\.8\.2\.1/);
+    assert.doesNotMatch(m.textContent, /unverified/);   // egasi nusxasi bilan solishtirilgan (2026-12-09)
   }
   // shaklga qarab majburiy maydonlar har xil
   assert.ok(RQ.missingRequisites({}, 'budget').length < RQ.missingRequisites({}, 'test_report').length);
@@ -209,6 +210,28 @@ test('§7.8.2.1: rekvizitlar to\'ldirilmagan bo\'lsa hisobotda ogohlantirish (ma
   assert.deepEqual(RQ.missingRequisites(REQ, 'calibration_certificate'), []);
   // bosma CSS: ogohlantirish yashirilmaydi
   assert.match(read('src/css/components.css'), /@media print \{[\s\S]*\.report-missing, \.report-refs, \.report-foot, \.report-sign \{ display: block !important/);
+});
+
+test('ISO/IEC 17025 §7.8.2.1 l) bayonoti va ixtiyoriy k), n), p), §7.8.4.1 d) rekvizitlari (egasi qarori 2026-12-09)', () => {
+  const spec = caseSpec('excel-gas-p2'), r = E.evaluate(spec);
+  for (const lang of LANGS) {
+    for (const form of RQ.REPORT_FORMS) {
+      const d = frag(report(lang, { result: r, snapshot: spec.state, form }));
+      const sc = d.querySelector('[data-report-scope]');
+      if (RQ.SCOPE_STATEMENT_FORMS.includes(form)) assert.equal(sc.textContent, DICT[lang].rf_scope_statement, `${lang}/${form}`);
+      else assert.equal(sc, null, form);
+    }
+  }
+  assert.deepEqual(RQ.SCOPE_STATEMENT_FORMS, ['calibration_certificate', 'test_report', 'conformity']);
+  const opt = ['samplingRef', 'deviations', 'externalResults', 'adjustment'];
+  for (const k of opt) {
+    assert.ok(RQ.REPORT_FIELDS.some(f => f.key === k && !f.personal), k);
+    for (const f of RQ.REPORT_FORMS) assert.ok(!RQ.REQUIRED[f].includes(k), `${f}: ${k} ixtiyoriy`);
+  }
+  const d = frag(report('uz', { result: r, snapshot: spec.state, requisites: { deviations: '<b>x</b>', adjustment: 'oldin 1; keyin 2' } }));
+  assert.equal(d.querySelector('[data-report-req="deviations"] td').textContent, '<b>x</b>');   // escape qilingan
+  assert.ok(d.querySelector('[data-report-req="adjustment"]'));
+  assert.equal(d.querySelector('[data-report-req="samplingRef"]'), null);                         // bo'sh — chiqmaydi
 });
 
 test('rekvizitlar: sarlavhada laboratoriya nomi, manzili, logotip; matn escape qilinadi; logotip faqat PNG / JPEG data-URL', () => {

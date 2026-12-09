@@ -9,7 +9,9 @@
         talqin chegaralari), §7.2.6 (u(x_pt) < 0,3·σ_pt — e'tiborsiz); PDF repoda yo'q (mualliflik huquqi), qaydnoma —
         docs/references/Eurachem_PT_Guide_2021-NOTES.md. ISO 13528:2022 §9.4.1 (14), §9.5.1 (15), §9.6.1 (19), §9.7.1 (20) —
         Annex E.4 (Table E.6 / E.7) bilan verified (tests/fixtures/iso13528-2022/E.4.json; standart matni repoda yo'q).
-        Talqin §9.4.2, §9.6.2 bilan mos; E_n chegarasi — R-26 #1, ISO 13528 §9.7.2 bilan farq (D-28, egasi qarorini kutadi).
+        Talqin §9.4.2, §9.6.2 bilan mos. E_n chegarasi — D-28 (egasi qarori 2026-12-09, variant (b)): spec.enRule =
+        'ISO 13528:2022' — §9.7.2 / ISO/IEC 17043:2023 B.4.1.3 e) (|E_n| ≥ 1 qoniqarsiz; yangi seriyalar); maydon yo'q —
+        avvalgi qoida R-26 #1 (|E_n| = 1 qoniqarli; eski saqlangan seriyalar — P23 "legacy" qoidasi, natija bit darajasida).
    Baholash chegaralari — R-26 #1 (egasi tasdiqlagan 2026-11-19), Eurachem PT Guide §7.2.4 bilan mos: PT_LIMITS (yagona joy).
    Ball avtomatik almashtirilmaydi: u(x_pt) > 0,3·σ_pt bo'lsa faqat topilma `pt_uxpt_large` (z′ tavsiya qilinadi).
    Sof: soat o'qilmaydi (raund sanasi tashqaridan).
@@ -21,13 +23,21 @@ import { parseUnit, convert } from '../units.js';
 export const PT_FORMAT = 'uc-pt/1';
 export const PT_SCORES = Object.freeze(['z', 'zPrime', 'zeta', 'En']);
 /** Baholash chegaralari — R-26 #1; Ref: Eurachem PT Guide (2021) §7.2.4; ISO 13528:2022 §9.4.2, §9.6.2 (z, z′, ζ — mos).
-    E_n: ISO 13528 §9.7.2 va ISO/IEC 17043:2023 B.4.1.3 e) — |E_n| ≥ 1,0 harakat signali; bu yerda |E_n| = 1 qoniqarli (D-28).
-    |z|, |z′|, |ζ| ≤ 2 — qoniqarli; 2 < |·| < 3 — shubhali; ≥ 3 — qoniqarsiz. |E_n| ≤ 1 — qoniqarli; > 1 — qoniqarsiz.
-    Chegaradagi qiymat (|z| = 2,0; |E_n| = 1,0) — qoniqarli. */
+    |z|, |z′|, |ζ| ≤ 2 — qoniqarli; 2 < |·| < 3 — shubhali; ≥ 3 — qoniqarsiz (chegaradagi |z| = 2,0 — qoniqarli).
+    E_n (D-28, egasi qarori 2026-12-09): enRule = 'ISO 13528:2022' — |E_n| < 1 qoniqarli, ≥ 1 qoniqarsiz (ISO 13528:2022 §9.7.2;
+    ISO/IEC 17043:2023 B.4.1.3 e)); enRule yo'q (avvalgi seriyalar) — |E_n| ≤ 1 qoniqarli, > 1 qoniqarsiz (R-26 #1). */
 export const PT_LIMITS = Object.freeze({ warn: 2, action: 3, en: 1 });
 /** Chegara bilan solishtirish toleransi (nisbiy) — ikkilik yaxlitlash xatosi chegarani o'zgartirmasligi uchun (R-26 #1). */
 export const PT_BOUNDARY_TOL = 1e-12;
+/** Avvalgi (legacy) qoida havolasi — enRule yo'q seriyalar uchun; matni O'ZGARMAYDI (eski natijalar bit darajasida). */
 export const PT_LIMITS_REF = 'ISO 13528:2022 §9.4.2, §9.6.2; Eurachem PT Guide, 3rd ed. (2021) §7.2.4; E_n = 1 chegarasi — R-26 #1 (unverified: ISO 13528 §9.7.2 bilan farq, D-28)';
+/** E_n qoidalari (D-28). Yangi seriyalar — 'ISO 13528:2022'; '' — avvalgi qoida (R-26 #1). */
+export const PT_EN_RULES = Object.freeze(['ISO 13528:2022']);
+export const PT_EN_RULE_DEFAULT = 'ISO 13528:2022';
+/** Ref: ISO 13528:2022 §9.4.2, §9.6.2, §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e); Eurachem PT Guide (2021) §7.2.4 (z, z′, ζ). */
+export const PT_LIMITS_REF_ISO = 'ISO 13528:2022 §9.4.2, §9.6.2, §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e); Eurachem PT Guide, 3rd ed. (2021) §7.2.4';
+/** Qoida → havola. */
+export const ptLimitsRefOf = enRule => (enRule === 'ISO 13528:2022' ? PT_LIMITS_REF_ISO : PT_LIMITS_REF);
 /** u(x_pt) > 0,3·σ_pt → z′ tavsiyasi. Ref: ISO 13528:2022 §9.2.1, Formula (10); Eurachem PT Guide (2021) §7.2.6. */
 export const PT_UXPT_RATIO = 0.3;
 export const PT_VERDICTS = Object.freeze(['satisfactory', 'questionable', 'unsatisfactory']);
@@ -63,12 +73,15 @@ function inUnit(v, unit, where, difference) {
 }
 
 /** Ball → baho. */
-export function verdictOf(score, kind) {
+export function verdictOf(score, kind, enRule) {
   if (score === null || !Number.isFinite(score)) return null;
   const a = Math.abs(score);
   // Ref: R-26 #1 (loyiha standarti) — chegaradagi qiymat qoniqarli. Chegara bilan solishtirish 10⁻¹² nisbiy tolerans bilan
   // (PT_BOUNDARY_TOL): (10,4 − 10)/0,2 = 2,0000000000000018 ikkilik arifmetikada — matematik jihatdan aynan 2 (R-26 #1).
   const le = (v, lim) => v <= lim * (1 + PT_BOUNDARY_TOL);
+  // Ref: ISO 13528:2022 §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e) — |E_n| ≥ 1,0 harakat signali (D-28, egasi qarori 2026-12-09).
+  // Chegara 10⁻¹² nisbiy tolerans bilan: ikkilik arifmetikada 0,9999999999999998 ham "aynan 1" deb olinadi.
+  if (kind === 'En' && enRule === 'ISO 13528:2022') return a < PT_LIMITS.en * (1 - PT_BOUNDARY_TOL) ? 'satisfactory' : 'unsatisfactory';
   if (kind === 'En') return le(a, PT_LIMITS.en) ? 'satisfactory' : 'unsatisfactory';
   return le(a, PT_LIMITS.warn) ? 'satisfactory' : !le(PT_LIMITS.action, a) ? 'questionable' : 'unsatisfactory';
 }
@@ -78,7 +91,7 @@ export function verdictOf(score, kind) {
  * @param {{x, xpt, sigmaPt?, ux?, uxpt?, Ux?, Uxpt?, unit?}} r  qiymatlar son yoki {value, unit}
  * @returns {{x, xpt, d, unit, sigmaPt, ux, uxpt, Ux, Uxpt, scores:{z,zPrime,zeta,En}, reasons:{…}, verdicts:{…}, uxptRatio}}
  */
-export function ptScores(r) {
+export function ptScores(r, enRule) {
   if (!r || typeof r !== 'object') fail('pt_bad_spec');
   const unit = has(r.unit) ? String(r.unit) : '';
   const x = inUnit(r.x, unit, 'x', false), xpt = inUnit(r.xpt, unit, 'xpt', false);
@@ -106,7 +119,7 @@ export function ptScores(r) {
   if (Ux === null) reasons.En = 'pt_need_U';
   else if (Uxpt === null) reasons.En = 'pt_need_Uxpt';
   else scores.En = d / Math.sqrt(Ux * Ux + Uxpt * Uxpt);
-  const verdicts = Object.fromEntries(PT_SCORES.map(k => [k, verdictOf(scores[k], k)]));
+  const verdicts = Object.fromEntries(PT_SCORES.map(k => [k, verdictOf(scores[k], k, enRule)]));
   return { x, xpt, d, unit, sigmaPt, ux, uxpt, Ux, Uxpt, scores, reasons, verdicts, uxptRatio: sigmaPt !== null && uxpt !== null ? uxpt / sigmaPt : null };
 }
 
@@ -124,16 +137,21 @@ export function primaryScore(s, wanted) {
 export function evaluatePT(spec) {
   try {
     if (!spec || !Array.isArray(spec.rounds) || !spec.rounds.length) fail('pt_bad_spec', 'rounds');
+    // D-28: enRule yo'q / '' — avvalgi qoida (R-26 #1); boshqa noma'lum qiymat — xato (jimgina almashtirilmaydi)
+    const enRule = has(spec.enRule) ? String(spec.enRule) : '';
+    if (enRule && !PT_EN_RULES.includes(enRule)) fail('pt_bad_spec', `enRule: ${enRule}`);
+    const limitsRef = ptLimitsRefOf(enRule);
     const findings = [];
     const add = (code, extra = {}) => {
       const m = PT_FINDINGS[code];
+      const ref = enRule && (code === 'pt_unsatisfactory' || code === 'pt_questionable') ? limitsRef : m.ref;
       const id = `PT/${code}${extra.key ? ':' + extra.key : ''}`;
       if (findings.some(f => f.id === id)) return;
-      findings.push({ id, rule: 'PT', code, severity: m.severity, ref: m.ref, mode: 'PT', ...(extra.value !== undefined ? { value: String(extra.value) } : {}), ...(m.unverified ? { unverified: true } : {}) });
+      findings.push({ id, rule: 'PT', code, severity: m.severity, ref, mode: 'PT', ...(extra.value !== undefined ? { value: String(extra.value) } : {}), ...(m.unverified ? { unverified: true } : {}) });
     };
     const rounds = spec.rounds.map((r, i) => {
       let s;
-      try { s = ptScores(r); } catch (e) { if (e instanceof PtError) { e.detail = `rounds[${i}] ${e.detail}`.trim(); } throw e; }
+      try { s = ptScores(r, enRule); } catch (e) { if (e instanceof PtError) { e.detail = `rounds[${i}] ${e.detail}`.trim(); } throw e; }
       const primary = primaryScore(s, r.primary);
       if (!primary) fail('pt_no_score', `rounds[${i}]`);
       const id = has(r.id) ? String(r.id) : `R${i + 1}`;
@@ -152,7 +170,7 @@ export function evaluatePT(spec) {
       quantity: spec.quantity || '', method: spec.method || '', matrix: spec.matrix || '',
       rounds, n: rounds.length, mixedUnits: units.size > 1,
       counts: Object.fromEntries(PT_VERDICTS.map(v => [v, rounds.filter(r => r.verdict === v).length])),
-      limits: { ...PT_LIMITS }, limitsRef: PT_LIMITS_REF, uxptRatioLimit: PT_UXPT_RATIO,
+      limits: { ...PT_LIMITS }, limitsRef, uxptRatioLimit: PT_UXPT_RATIO, ...(enRule ? { enRule } : {}),
       findings,
     };
   } catch (e) {

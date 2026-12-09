@@ -12,6 +12,7 @@
    `cleanValidationSet` noma'lum maydonlarni tashlaydi.
 ═══════════════════════════════════════════════════════════════ */
 import { cleanRole } from './acceptance.js';
+import { PT_EN_RULES } from '../engine/pt/index.js';
 
 export const PT_STORE = 'pt';
 export const VALIDATION_STORE = 'validation';
@@ -41,12 +42,14 @@ const val = v => (v === undefined || v === null || v === '' ? '' : (typeof v ===
 // Raund maydonlari (obyekt kalitlari — foydalanuvchi matni emas)
 const ROUND_FIELDS = Object.keys({ id: 0, date: 0, scheme: 0, x: 0, xpt: 0, sigmaPt: 0, ux: 0, uxpt: 0, Ux: 0, Uxpt: 0, primary: 0, note: 0 });
 
-/** PT seriyasi: { id, kind:'pt', name, quantity, method, matrix, unit, provider (TASHKILOT), rounds[] } — boshqa maydon tashlanadi. */
+/** PT seriyasi: { id, kind:'pt', name, quantity, method, matrix, unit, provider (TASHKILOT), enRule?, rounds[] } — boshqa maydon tashlanadi.
+    enRule (D-28): faqat PT_EN_RULES qiymati saqlanadi; yo'q — avvalgi qoida (eski seriyalar o'zgarmaydi). */
 export function cleanPtSeries(s) {
   const o = s || {};
   return {
     id: str(o.id), kind: 'pt', name: str(o.name), quantity: str(o.quantity), method: str(o.method), matrix: str(o.matrix), unit: str(o.unit),
     provider: str(o.provider), templateId: str(o.templateId),
+    ...(PT_EN_RULES.includes(o.enRule) ? { enRule: o.enRule } : {}),
     rounds: (Array.isArray(o.rounds) ? o.rounds : []).slice(0, 1000).map(r => Object.fromEntries(ROUND_FIELDS.map(k => [k, ['id', 'date', 'scheme', 'primary', 'note'].includes(k) ? str((r || {})[k]) : val((r || {})[k])]))),
   };
 }

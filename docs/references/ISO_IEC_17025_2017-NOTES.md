@@ -26,7 +26,7 @@ nusxani egasidan oladi. Ruscha ekvivalent — ГОСТ ISO/IEC 17025-2019, o'zbe
 
 Barcha band raqamlari standart mazmuniga mos keladi; noto'g'ri band topilmadi.
 
-## 2. `requisites.js::REQUIRED` va §7.8.2.1 a)–p), §7.8.4.1 — farqlar (egasiga savol, kod O'ZGARTIRILMAGAN)
+## 2. `requisites.js::REQUIRED` va §7.8.2.1 a)–p), §7.8.4.1 — farqlar (egasi qarori 2026-12-09 — pastda)
 
 Dasturda maydon yoki doimiy matn yo'q bandlar (standartda "asosli sabab bo'lmasa" sharti bor):
 
@@ -41,3 +41,8 @@ muvofiqlik bayonotida majburiy emas; §7.8.3.1 a) sharoit — sinov protokolida 
 
 Qo'shish hisobot HTML ini (va `point-mode.sha256.json`) hamda QORALAMA sabablarini o'zgartiradi — shuning uchun egasi
 qarorisiz qilinmadi. `REQUISITES_REF` dagi "(unverified)" belgisi shu savol hal bo'lguncha qoladi.
+
+**Egasi qarori (2026-12-09, tavsiya bo'yicha; ENGINE 2.24.0):** l) — sertifikat ilovasi, sinov protokoli va muvofiqlik
+bayonotida doimiy bayonot (`rf_scope_statement`, `[data-report-scope]`); k) `samplingRef`, n) `deviations`, p) `externalResults`,
+§7.8.4.1 d) `adjustment` — ixtiyoriy rekvizit maydonlari (`REQUIRED` va QORALAMA sabablari o'zgarmagan). `REQUISITES_REF` dagi
+"(unverified)" olib tashlandi.
