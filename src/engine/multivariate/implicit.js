@@ -25,8 +25,12 @@
    Annex B dagi U_y dan olinadi; bitta chiqishda u_c — byudjet yig'indisi (JCGM 100 §5), Annex B qiymati
    `implicit.Uy` da (ikkalasi yaxlitlash xatosi aniqligida teng — test bilan tekshiriladi).
    cond₁(C_y) = ‖C_y‖₁·‖C_y⁻¹‖₁ natijada (`implicit.cond`) va hisobotda ko'rsatiladi (egasi qarori, 2-band).
-   Cheklovlar: 2-tartibli hadlar diagnostikasi va o'lchamlik tahlili bajarilmaydi; Monte-Karlo (har bir sinovda
-   Nyuton yechimi) qo'llab-quvvatlanmaydi — `implicit_mc_unsupported`.
+   Cheklovlar: 2-tartibli hadlar diagnostikasi va o'lchamlik tahlili bajarilmaydi.
+   Monte-Karlo (P27b, 2.20.0): har bir sinovda h(Y, x_r) = 0 SHU yechuvchi (solveImplicit — Nyuton + qoldiq tekshiruvi,
+   o'sha tol / maxIter / residualTol) bilan yechiladi, boshlang'ich nuqta — LPU bahosi y (implicitTrial; egasi qarori
+   Q-27e). Birorta sinov yaqinlashmasa natija berilmaydi — `implicit_mc_nonconvergence` (Q-27d). Bajaruvchilar —
+   ../montecarlo.js (bitta noma'lum) va ./montecarlo.js (bir nechta noma'lum). `implicit_mc_unsupported` — ESKIRGAN kod
+   (2.19.0 gacha; endi qaytarilmaydi, matni eski yozuvlar uchun saqlangan).
 
    EGASI QARORLARI (2026-11-19): Nyuton mezoni (IMPLICIT_DEFAULTS) va singularlik chegarasi (SINGULAR_PIVOT) —
    tasdiqlandi; y⁽⁰⁾ majburiy (shablon standart qiymat bera oladi). LOYIHA QARORI (tasdiq kutadi): qoldiq chegarasi
@@ -48,7 +52,7 @@ export const IMPLICIT_DEFAULTS = Object.freeze({ tol: 1e-12, maxIter: 50, stagna
 /** LU da bosh element shu nisbatdan (matritsaning eng katta elementiga) kichik bo'lsa — singular deb hisoblanadi. */
 export const SINGULAR_PIVOT = 1e-13;
 export const IMPLICIT_ERRORS = Object.freeze(['implicit_bad_spec', 'implicit_bad_equation', 'implicit_bad_start', 'implicit_name_clash',
-  'implicit_no_convergence', 'implicit_singular', 'implicit_mc_unsupported']);
+  'implicit_no_convergence', 'implicit_singular', 'implicit_mc_nonconvergence', 'implicit_mc_unsupported']);
 
 export const isImplicit = state => !!state && !!state.implicit && typeof state.implicit === 'object'
   && Array.isArray(state.implicit.equations) && state.implicit.equations.length > 0;
@@ -197,11 +201,12 @@ export function newtonSolve(sys, env, names, start, opts = {}) {
 const lit = v => `(${String(v)})`;
 
 /**
- * @param {object} state        normallashtirilgan holat (calc-state/v2 + implicit)
- * @param {(state:object)=>object} evalSingle  bir o'lchamli baholash (evaluate) — siklik importdan qochish uchun uzatiladi
- * @returns {object} natija: m = 1 — bir o'lchamli (GUM) natija; m > 1 — mode: 'MULTIVARIATE'; ikkalasida `implicit` maydoni
+ * Oshkormas model spetsifikatsiyasini tekshirish va kompilyatsiya qilish (tenglamalar, ∂h/∂Y, ∂h/∂X — simvolik).
+ * LPU (evaluateImplicit) va Monte-Karlo (implicitTrial) uchun YAGONA joy. Ref: JCGM 102:2011 §6.3.1.3
+ * @returns {{error:string, detail?:string}|{params:string[], names:string[], unknowns:object[], m:number, N:number, start:number[],
+ *            sys:{h:Function[], dY:Function[][]}, dX:Function[][], opts:{tol:number, maxIter:number, residualTol:number}}}
  */
-export function evaluateImplicit(state, evalSingle) {
+export function compileImplicit(state) {
   const params = state.params || [];
   const imp = state.implicit;
   const unknowns = Array.isArray(imp.unknowns) ? imp.unknowns : [];
@@ -226,6 +231,84 @@ export function evaluateImplicit(state, evalSingle) {
     sys = { h: asts.map(compileAst), dY: asts.map(a => names.map(n => compileAst(derivative(a, n)))) };
     dX = asts.map(a => params.map(p => compileAst(derivative(a, p))));
   } catch (err) { return { error: 'implicit_bad_equation', detail: String(err.message || '') }; }
+  // Nyuton sozlamalari: newtonSolve ga xom qiymat (Number(imp.tol) …) beriladi — standartga o'tishni o'zi bajaradi
+  const opts = { tol: Number(imp.tol), maxIter: Number(imp.maxIter),
+                 residualTol: Number(imp.residualTol) > 0 ? Number(imp.residualTol) : IMPLICIT_DEFAULTS.residualTol };
+  return { params, names, unknowns, m, N, start, sys, dX, opts };
+}
+
+/**
+ * h(Y, x) = 0 ni berilgan x (env) da yechish: Nyuton (newtonSolve) → C_y, C_x yechimda → qoldiq tekshiruvi.
+ * LPU va Monte-Karloning har bir sinovi AYNAN shu funksiyadan o'tadi (bir xil mezon va chegaralar — yangi chegara yo'q).
+ * Qoldiq tekshiruvi (egasi qarori 2026-11-19): |h_ℓ| ≤ residualTol·(Σ_j |∂h_ℓ/∂Y_j|·s_j + Σ_i |∂h_ℓ/∂X_i|·|x_i|),
+ * s_j = max(|y_j|, |y_j⁽⁰⁾|) — masshtab h_ℓ ning 1-tartibli "kattaligi" (LOYIHA QARORI). Bajarilmasa yechim topilmagan.
+ * @param {object} c        compileImplicit() natijasi
+ * @param {object} env      { X_i: x_i }
+ * @param {number[]} start  y⁽⁰⁾
+ * @returns {{error:string, detail?:string}|{sol:object, at:object, Cy:number[][], Cx:number[][], residualRel:number, residualTol:number}}
+ */
+export function solveImplicit(c, env, start) {
+  const { sys, dX, names, params, m, N } = c;
+  const sol = newtonSolve(sys, env, names, start, { tol: c.opts.tol, maxIter: c.opts.maxIter });
+  if (sol.error) return sol;
+  const at = { ...env };
+  names.forEach((n, j) => { at[n] = sol.y[j]; });
+  const Cy = sys.dY.map(row => row.map(f => f(at)));
+  const Cx = dX.map(row => row.map(f => f(at)));
+  if (![...Cy, ...Cx].every(row => row.every(isFinite))) return { error: 'implicit_bad_equation', detail: 'derivative' };
+  const residualTol = c.opts.residualTol;
+  const hAt = sys.h.map(f => f(at));
+  let residualRel = 0;
+  for (let l = 0; l < m; l++) {
+    let scale = 0;
+    for (let j = 0; j < m; j++) scale += Math.abs(Cy[l][j]) * Math.max(Math.abs(sol.y[j]), Math.abs(start[j]));
+    for (let i = 0; i < N; i++) scale += Math.abs(Cx[l][i]) * Math.abs(env[params[i]]);
+    const a = Math.abs(hAt[l]);
+    residualRel = Math.max(residualRel, a === 0 ? 0 : (scale > 0 ? a / scale : Infinity));
+  }
+  if (!(residualRel <= residualTol)) return { error: 'implicit_no_convergence', detail: 'residual' };
+  return { sol, at, Cy, Cx, residualRel, residualTol };
+}
+
+/**
+ * Monte-Karlo uchun sinov modeli (P27b): har bir sinovda h(Y, x_r) = 0 solveImplicit bilan yechiladi.
+ * Ref: JCGM 101:2008 §7.4 (y_r = f(x_r) — model har bir sinovda baholanadi); JCGM 102:2011 §7.4 (vektor chiqish),
+ *      §6.3.1.2 (oshkormas modelni sonli yechish — Eq. (7)). JCGM 102 §7 da oshkormas model uchun alohida band YO'Q:
+ *      "har bir sinovda tenglamani yechish" — §7.4 ning to'g'ridan-to'g'ri qo'llanishi (alohida band — tekshirilmagan).
+ * Boshlang'ich nuqta — HAR sinovda LPU bahosi y (egasi qarori Q-27e): natija sinovlar tartibiga va bloklarga bog'liq emas.
+ * Yaqinlashmagan sinov TASHLAB YUBORILMAYDI (taqsimotni siljitadi): sanaladi, bajaruvchi natija o'rniga
+ * `implicit_mc_nonconvergence` qaytaradi (egasi qarori Q-27d (a)).
+ * @param {object} state  normallashtirilgan holat
+ * @param {number[]} y0   LPU bahosi (result.implicit.y)
+ * @returns {{error:string}|{m:number, names:string[], solve:(env:object)=>number[]|null, stats:()=>{trials:number, failed:number, iterationsMean:number, iterationsMax:number, firstError:string|null}}}
+ */
+export function implicitTrial(state, y0) {
+  const c = compileImplicit(state);
+  if (c.error) return c;
+  const start = y0.slice();
+  let trials = 0, failed = 0, iterSum = 0, iterMax = 0, firstError = null;
+  function solve(env) {
+    trials++;
+    const s = solveImplicit(c, env, start);
+    if (s.error) { failed++; if (!firstError) firstError = s.detail ? `${s.error}:${s.detail}` : s.error; return null; }
+    iterSum += s.sol.iterations;
+    if (s.sol.iterations > iterMax) iterMax = s.sol.iterations;
+    return s.sol.y;
+  }
+  const stats = () => ({ trials, failed, iterationsMean: trials > failed ? iterSum / (trials - failed) : null, iterationsMax: iterMax, firstError });
+  return { m: c.m, names: c.names, solve, stats };
+}
+
+/**
+ * @param {object} state        normallashtirilgan holat (calc-state/v2 + implicit)
+ * @param {(state:object)=>object} evalSingle  bir o'lchamli baholash (evaluate) — siklik importdan qochish uchun uzatiladi
+ * @returns {object} natija: m = 1 — bir o'lchamli (GUM) natija; m > 1 — mode: 'MULTIVARIATE'; ikkalasida `implicit` maydoni
+ */
+export function evaluateImplicit(state, evalSingle) {
+  const comp = compileImplicit(state);
+  if (comp.error) return comp;
+  const { params, names, unknowns, m, N, start } = comp;
+  const imp = state.implicit;
 
   // Kirish baholari x_i, u(x_i), u(x_i, x_j) — mavjud bir o'lchamli yo'ldan (A / B tur, korrelyatsiya o'zgarmagan)
   const clean = { ...state };
@@ -237,26 +320,9 @@ export function evaluateImplicit(state, evalSingle) {
   const env = {};
   base.inputs.forEach(i => { env[i.name] = i.mean; });
 
-  const sol = newtonSolve(sys, env, names, start, { tol: Number(imp.tol), maxIter: Number(imp.maxIter) });
-  if (sol.error) return sol;
-  const at = { ...env };
-  names.forEach((n, j) => { at[n] = sol.y[j]; });
-  const Cy = sys.dY.map(row => row.map(f => f(at)));
-  const Cx = dX.map(row => row.map(f => f(at)));
-  if (![...Cy, ...Cx].every(row => row.every(isFinite))) return { error: 'implicit_bad_equation', detail: 'derivative' };
-  // Qoldiq tekshiruvi (egasi qarori 2026-11-19): |h_ℓ| ≤ residualTol·(Σ_j |∂h_ℓ/∂Y_j|·s_j + Σ_i |∂h_ℓ/∂X_i|·|x_i|) —
-  // masshtab h_ℓ ning 1-tartibli "kattaligi" (LOYIHA QARORI). Bajarilmasa yechim topilmagan deb hisoblanadi.
-  const residualTol = Number(imp.residualTol) > 0 ? Number(imp.residualTol) : IMPLICIT_DEFAULTS.residualTol;
-  const hAt = sys.h.map(f => f(at));
-  let residualRel = 0;
-  for (let l = 0; l < m; l++) {
-    let scale = 0;
-    for (let j = 0; j < m; j++) scale += Math.abs(Cy[l][j]) * Math.max(Math.abs(sol.y[j]), Math.abs(start[j]));
-    for (let i = 0; i < N; i++) scale += Math.abs(Cx[l][i]) * Math.abs(env[params[i]]);
-    const a = Math.abs(hAt[l]);
-    residualRel = Math.max(residualRel, a === 0 ? 0 : (scale > 0 ? a / scale : Infinity));
-  }
-  if (!(residualRel <= residualTol)) return { error: 'implicit_no_convergence', detail: 'residual' };
+  const solved = solveImplicit(comp, env, start);
+  if (solved.error) return solved;
+  const { sol, Cy, Cx, residualRel, residualTol } = solved;
 
   // U_x — bir o'lchamli yo'ldagi kirish baholaridan (JCGM 100:2008 §5.2.2), lpu.js dagidek
   const Ux = zeros(N, N);

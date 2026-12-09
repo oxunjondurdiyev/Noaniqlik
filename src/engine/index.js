@@ -16,7 +16,7 @@ export {
 export { monteCarloLegacy } from './mc/legacy.js';
 // P07: vektor chiqish (JCGM 102:2011) — LPU, qamrov sohasi, ko'p o'lchovli Monte-Karlo
 export { evaluateMultivariate, isMultiOutput, singleState, MULTIVARIATE_MODE, OUTPUT_SETTINGS, OUTPUT_CMC_SETTINGS, outputSettingsIn } from './multivariate/lpu.js';
-export { evaluateImplicit, isImplicit, newtonSolve, luSolve, annexB, IMPLICIT_DEFAULTS, IMPLICIT_ERRORS, SINGULAR_PIVOT } from './multivariate/implicit.js';
+export { evaluateImplicit, isImplicit, newtonSolve, luSolve, annexB, compileImplicit, solveImplicit, implicitTrial, IMPLICIT_DEFAULTS, IMPLICIT_ERRORS, SINGULAR_PIVOT } from './multivariate/implicit.js';
 export { gaussianRegion, ellipsoidFactor, rectangleFactor, ellipseOf, smallestRegion, SINGULAR_RATIO, SMALLEST_MESH } from './multivariate/region.js';
 export { createMultivariateMonteCarlo, MIN_BLOCKS as MC_MIN_BLOCKS, maxTrialsFor } from './multivariate/montecarlo.js';
 export { matMul, transpose, sandwich, choleskyLower, solveLower, symEigen, correlationMatrix, luFactor, qrHouseholder, norm1 } from './multivariate/linalg.js';
@@ -43,7 +43,7 @@ export {
   UNCERTAINTY_METHODS, DEFAULT_UNCERTAINTY_METHOD, UNCERTAINTY_METHOD_REF,
   chi2Cdf, chi2Quantile, gammaP,
   // P27a: x₀ ± u(x₀) ni GUM kirishiga uzatish va bitta egri chiziqdan olingan ikki x₀ ning kovariatsiyasi (loyiha hosilasi — unverified)
-  x0Link, x0Covariance, X0_LINK_REF, X0_COVARIANCE_REF, X0_LINK_ERRORS,
+  x0Link, x0Covariance, X0_LINK_REF, X0_COVARIANCE_REF, X0_LINK_ERRORS, X0_R_EPS,
 } from './regression/index.js';
 // P09: top-down va empirik kattaliklar (format 'uc-topdown/1')
 export {

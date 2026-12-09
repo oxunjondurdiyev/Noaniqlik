@@ -8,7 +8,7 @@
 import { prepareModel } from '../evaluate.js';
 import { createRng, RNG_LEGACY } from '../mc/rng.js';
 import { lint } from '../linter/index.js';
-import { mcOptions, createSampler, numericalTolerance, coverageIntervals, MC_LIMITS, VALIDATION_TOL_DIVISOR } from '../montecarlo.js';
+import { mcOptions, createSampler, numericalTolerance, coverageIntervals, implicitInfo, implicitFailure, MC_LIMITS, VALIDATION_TOL_DIVISOR } from '../montecarlo.js';
 import { singleState } from './lpu.js';
 import { choleskyLower, solveLower, symEigen, correlationMatrix, zeros } from './linalg.js';
 import { rectangleFactor, smallestRegion, SINGULAR_RATIO, SMALLEST_MESH } from './region.js';
@@ -99,8 +99,10 @@ function sOfMean(arr) {
  * @param {object} state  normallashtirilgan holat (outputs[] bilan)
  * @param {object|number} opts  montecarlo.js::mcOptions
  * @param {(spec:object)=>object} evaluate  LPU baholash (siklik importdan qochish uchun uzatiladi)
+ * @param {Function} [implicitTrial]  P27b: oshkormas model (bir nechta noma'lum) — implicit.js::implicitTrial; berilsa
+ *        y_r = f(x_r) o'rniga har sinovda h(Y, x_r) = 0 yechiladi (tanlovchi, bloklar, §7.7 / §7.8 / §8 — o'zgarmagan)
  */
-export function createMultivariateMonteCarlo(spec, state, opts, evaluate) {
+export function createMultivariateMonteCarlo(spec, state, opts, evaluate, implicitTrial) {
   const o = mcOptions(state.settings, opts);
   if (o.error) return o;
   if (o.rng === RNG_LEGACY) return { error: 'mc_bad_option', detail: 'rng' };   // eski generator faqat bitta chiqishli eski hisoblar uchun
@@ -114,10 +116,12 @@ export function createMultivariateMonteCarlo(spec, state, opts, evaluate) {
   const m = lpu.m;
   const rng = createRng(o.rng, o.seed);
   if (!rng) return { error: 'mc_bad_option', detail: 'seed' };
-  const st0 = singleState(state, 0);
+  const imp = implicitTrial ? implicitTrial(state, lpu.implicit.y) : null;
+  if (imp && imp.error) return imp;
+  const st0 = imp ? state : singleState(state, 0);
   const smp = createSampler(spec, st0, lpu.results[0], o, rng);
   if (smp.error) return smp;
-  const fs = state.outputs.map((_, j) => prepareModel(singleState(state, j)).f);
+  const fs = imp ? null : state.outputs.map((_, j) => prepareModel(singleState(state, j)).f);
   const env = smp.env, draw = smp.draw;
   const uDefined = smp.heavy.length === 0;
 
@@ -130,7 +134,7 @@ export function createMultivariateMonteCarlo(spec, state, opts, evaluate) {
   const hardCap = Math.max(2 * blockSize, maxTrialsFor(m));
   const target = Math.min(adaptive ? o.maxM : o.M, hardCap);
   let cap = Math.min(target, adaptive ? 16 * blockSize : target);
-  let Y = fs.map(() => new Float64Array(cap));
+  let Y = Array.from({ length: m }, () => new Float64Array(cap));
   const dist = new Float64Array(blockSize);
   const work = { b: new Float64Array(m), z: new Float64Array(m) };
   let n = 0, nonFinite = 0, finished = false, converged = false, reachedMax = false, cancelled = false;
@@ -158,6 +162,12 @@ export function createMultivariateMonteCarlo(spec, state, opts, evaluate) {
     for (let t = 0; t < size; t++) {
       draw();
       // Ref: JCGM 102:2011 §7.4 — y_r = f(x_r)
+      if (imp) {
+        // P27b — y_r: h(Y, x_r) = 0 ning yechimi (LPU dagi yechuvchi, boshlang'ich nuqta LPU bahosi); yechilmasa — sanaladi
+        const yr = imp.solve(env);
+        for (let j = 0; j < m; j++) { const v = yr ? yr[j] : NaN; if (!isFinite(v)) nonFinite++; Y[j][n + t] = v; }
+        continue;
+      }
       for (let j = 0; j < m; j++) { const v = fs[j](env); if (!isFinite(v)) nonFinite++; Y[j][n + t] = v; }
     }
     if (nonFinite) return;
@@ -215,6 +225,7 @@ export function createMultivariateMonteCarlo(spec, state, opts, evaluate) {
   function result() {
     while (!finished) step(1);
     if (cancelled) return { error: 'mc_cancelled', mode: 'MC', M: n };
+    if (imp && imp.stats().failed) return implicitFailure(imp);   // egasi qarori Q-27d (a): sinovlar tashlab yuborilmaydi
     if (nonFinite) return { error: 'mc_nonfinite', mode: 'MC', detail: String(nonFinite), M: n + Math.min(blockSize, target - n) };
     const all = pooled();
     const fin = factors(Y, 0, n, P, all.y, all.U, new Float64Array(n), work);
@@ -268,6 +279,7 @@ export function createMultivariateMonteCarlo(spec, state, opts, evaluate) {
       validation: val, comparison, validated,
       correlated: smp.correlated, correlation_inputs: { handled: true, groups: smp.groupsInfo },
       varianceUndefined: smp.heavy,
+      ...(imp ? { implicit: implicitInfo(imp) } : {}),
     };
     // linter (rejim MC): M2–M4 shu maydonlardan foydalanadi
     const forLint = { ...out, correlation: out.correlation_inputs };

@@ -149,10 +149,12 @@ export function mcmList(result) {
 /** MCM talab qilinadimi — vektor natijada BIROR chiqishda talab qilinsa (ko'p o'lchovli MCM barcha chiqishlar uchun bitta). */
 export function mcmRequired(result) { return mcmList(result).some(x => x.mcm && x.mcm.required); }
 /**
- * MCM talab qilinadi, lekin dastur uni bu model uchun bajara olmaydi: oshkormas model (JCGM 102:2011 §6.3) —
- * monteCarlo() `implicit_mc_unsupported` qaytaradi. Hisobot — "QORALAMA", sabab `mcm_unsupported` (egasi qarori 2026-12-07).
+ * ESKIRGAN (P27b, 2.20.0): 2.18.0–2.19.0 da oshkormas model (JCGM 102:2011 §6.3) uchun MCM yo'q edi — bu funksiya `true`,
+ * mcmState() esa 'unsupported' qaytarar edi (hisobot "QORALAMA", sabab `mcm_unsupported`). Endi oshkormas modelda ham
+ * MCM bajariladi (har sinovda tenglama yechiladi — multivariate/implicit.js::implicitTrial), shuning uchun dasturda
+ * "qo'llab-quvvatlanmaydigan" model YO'Q: har doim `false`. Funksiya va 'unsupported' holati nomi moslik uchun qoldirilgan.
  */
-export function mcmUnsupported(result) { return !!(result && result.implicit) && mcmRequired(result); }
+export function mcmUnsupported(result) { void result; return false; }
 
 /** MCM tekshiruvi holatlari (hisobot va UI uchun). 'running' — faqat UI holati (bu yerda qaytarilmaydi). */
 export const MCM_STATES = Object.freeze(['not_required', 'pending', 'failed', 'not_converged', 'validated', 'rejected', 'performed', 'unsupported']);
@@ -165,14 +167,13 @@ export const MCM_STATES = Object.freeze(['not_required', 'pending', 'failed', 'n
  *   not_converged — bajarildi, lekin talab qilingan sonli toleransga erishilmadi (JCGM 101:2008 §7.9.4, §8.2);
  *   validated / rejected — JCGM 101:2008 §8.1.3 xulosasi (LPU tasdiqlandi / tasdiqlanmadi);
  *   performed     — MCM bajarildi, §8 tekshiruvi so'ralmagan (validation: false);
- *   unsupported   — talab qilinadi, lekin oshkormas model uchun dasturda MCM yo'q (P24; mc e'tiborga olinmaydi).
+ *   unsupported   — ESKIRGAN (2.18.0–2.19.0: oshkormas modelda MCM yo'q edi); 2.20.0 dan qaytarilmaydi.
  * Vektor natijada (mode: 'MULTIVARIATE') — biror chiqishda talab qilinsa; mc — ko'p o'lchovli MCM natijasi (JCGM 102:2011 §7–8).
  * @param {object} result  evaluate() natijasi (result.mcm yoki results[j].mcm bilan)
  * @param {object|null} mc monteCarlo() natijasi yoki null
  */
 export function mcmState(result, mc) {
   if (!mcmRequired(result)) return 'not_required';
-  if (mcmUnsupported(result)) return 'unsupported';
   if (!mc) return 'pending';
   if (mc.error) return 'failed';
   const a = mc.adaptive || {}, v = mc.validation || {};
@@ -183,7 +184,8 @@ export function mcmState(result, mc) {
   return 'performed';
 }
 
-/** Talab qilingan MCM bajarilmaganmi (hisobot "QORALAMA" bo'ladi, sabab `mcm`)? `unsupported` — alohida sabab (mcmUnsupported). */
+/** Talab qilingan MCM bajarilmaganmi (hisobot "QORALAMA" bo'ladi, sabab `mcm`)? Oshkormas modelda ham (P27b): MCM xatosi —
+ *  jumladan `implicit_mc_nonconvergence` (biror sinovda tenglama yechilmadi) — 'failed', ya'ni bajarilmagan. */
 export function mcmMissing(result, mc) {
   const s = mcmState(result, mc);
   return s === 'pending' || s === 'failed';
