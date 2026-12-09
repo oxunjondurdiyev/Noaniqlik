@@ -121,7 +121,7 @@
 
 | ID | Cheklov | Turi | Manba | Foydalanuvchiga ta'siri |
 |---|---|---|---|---|
-| KL-090 | ISO 13528 (ball formulalari, u(x_pt) > 0,3·σ_pt), ISO/IEC 17043 — solishtirilmagan | unverified | `CLAUDE.md` (P12); RISKS R-26 | — |
+| KL-090 | PT: |E_n| = 1 chegarasi — loyiha qoidasi (≤ 1 qoniqarli) ISO 13528:2022 §9.7.2 / ISO/IEC 17043:2023 B.4.1.3 e) dan farq qiladi (D-28); ball formulalari va z / ζ chegaralari ISO 13528 E.4 bilan tekshirilgan | unverified | `CLAUDE.md` (P12, ISO 13528 bandi); RISKS R-26; D-28 | egasi qarori |
 | KL-091 | PT baholash chegaralari (2 / 3; E_n 1), chegaradagi qiymat qoniqarli, 10⁻¹² tolerans | tasdiq kutadi (loyiha standarti) | `CLAUDE.md` (P12); RISKS R-26 #1 | tasdiqlanmaguncha hisobotda "loyiha standarti" deb yoziladi |
 | KL-092 | ANOVA da s_b² < 0 → s_b = 0 + info | tasdiq kutadi | RISKS R-26 #2 | — |
 | KL-093 | Grubbs: α = 0,05 standart; faqat bitta chetga chiquvchi; avtomatik chiqarish yo'q; generalized ESD yo'q | tasdiq kutadi / qilinmagan | RISKS R-26 #3 | chiqarish — foydalanuvchi qarori |

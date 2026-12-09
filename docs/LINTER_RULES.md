@@ -127,7 +127,7 @@ L1 faqat reestrdan tanlangan manbalar uchun ishlaydi (`typeB[].registry` nusxasi
 | | `cmc_x_missing` | warning | shu | CMC kattaligi tanlangan, X ko'rsatilmagan | "X (CMC uchun)" ni to'ldirish |
 | | `cmc_unauthenticated` | info | loyiha qoidasi (§4 #29) | CMC jadvali tizimga kirmasdan (rol `guest`) kiritilgan | Admin tizimga kirib, jadvalni qayta saqlaydi |
 
-| **L3** (P12) | `pt_last_unsatisfactory` | info | ISO 13528:2022 §9 (unverified); §4 #30 (loyiha qoidasi) | Hisob bog'langan PT seriyasining oxirgi raundi qoniqarsiz (baho nusxadan, qayta hisoblanmaydi) | Sabab va tuzatuvchi harakatni tekshirish, kerak bo'lsa hisobot izohida yozish |
+| **L3** (P12) | `pt_last_unsatisfactory` | info | ISO 13528:2022 §9.4.2; §4 #30 (loyiha qoidasi) | Hisob bog'langan PT seriyasining oxirgi raundi qoniqarsiz (baho nusxadan, qayta hisoblanmaydi) | Sabab va tuzatuvchi harakatni tekshirish, kerak bo'lsa hisobot izohida yozish |
 
 U < CMC(X) — mavjud **X8 `below_cmc`** (error): CMC endi jadvaldan avtomatik topilishi mumkin (`settings.cmcRows` + `cmcX`), xatti-harakat o'zgarmagan.
 

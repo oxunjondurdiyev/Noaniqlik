@@ -10,9 +10,9 @@
 |---|---|
 | Talablar | 455 |
 | Kamida bitta testga bog'langan | 441 |
-| ✅ verified | 383 |
+| ✅ verified | 384 |
 | ⚠️ verified (farq bilan) | 8 |
-| ❔ unverified | 26 |
+| ❔ unverified | 25 |
 | ⏳ pending | 32 |
 | ✋ manual | 6 |
 | Testsiz (faqat aniq belgi bilan: unverified / pending / manual) | 14 |
@@ -400,9 +400,9 @@
 | REQ-PTV-011 | Recovery t-testi — P09 funksiyasi chaqiriladi | `src/engine/topdown/recovery.js::evaluateRecovery` | `tests/engine/validation.test.js` | ✅ verified | (QUAM A4 — P09 da verified) |
 | REQ-PTV-012 | Chiziqlilik — P08 regressiyasi chaqiriladi | `src/engine/regression/index.js::evaluateRegression` | `tests/engine/validation.test.js` | ✅ verified | (P08) |
 | REQ-PTV-013 | LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10); s′₀ — o'rtachalash va blank tuzatmasi (Eurachem FfP 2025 §5.3, Misol 4) | `src/engine/validation/lod.js::lodFromBlank` | `tests/engine/validation.test.js` | ✅ verified | Eurachem FfP 3rd ed. (2025) §5.3 (P30; qaydnoma) |
-| REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | `src/engine/pt/index.js::ptScores`; `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ❔ unverified | mustaqil qo'lda hisob; formulalar Eurachem PT Guide 2021 §7.2.4 bilan mos (P30), sonli misol yo'q; ISO 13528 — unverified |
-| REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | `src/engine/pt/index.js::PT_LIMITS`; `src/engine/pt/index.js::verdictOf`; `src/report/pt-chart.js::scoreText` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | egasi tasdiqladi (R-26 #1); Eurachem PT Guide 2021 §7.2.4 bilan mos (P30); ISO 13528 — unverified |
-| REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ✅ verified | Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528 — unverified |
+| REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | `src/engine/pt/index.js::ptScores`; `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js`; `tests/engine/pt-iso13528.test.js` | ✅ verified | ISO 13528:2022 §9.4.1–§9.7.1 Formula (14), (15), (19), (20) — Annex E.4 (84 ball) bilan mos; Eurachem PT Guide 2021 §7.2.4 bilan mos (P30) |
+| REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | `src/engine/pt/index.js::PT_LIMITS`; `src/engine/pt/index.js::verdictOf`; `src/report/pt-chart.js::scoreText` | `tests/engine/pt.test.js`; `tests/engine/pt-iso13528.test.js`; `tests/ui/quality.test.js` | ✅ verified | egasi tasdiqladi (R-26 #1); z / ζ chegaralari ISO 13528:2022 §9.4.2, §9.6.2 bilan mos; \|E_n\| = 1 — ISO 13528 §9.7.2 bilan farq (D-28, todo-test, egasi qarori kutilmoqda) |
+| REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ✅ verified | Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528:2022 §9.2.1 Formula (10) bilan mos |
 | REQ-PTV-017 | PT tarixi → top-down u(bias) (Nordtest TR 537 §6.2) — mavjud dvigatel | `src/engine/pt/index.js::ptToTopDownBias`; `src/engine/topdown/bias.js::evaluateBias` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | (P09 da verified) |
 | REQ-PTV-018 | Top-down qoralama: DRAFT, RFC 8785 xesh, sana; builtin da raqam yo'q | `src/engine/validation/draft.js::topDownDraft`; `src/engine/validation/draft.js::checkTemplate` | `tests/templates/validation-draft.test.js`; `tests/ui/quality.test.js` | ✅ verified | — |
 | REQ-PTV-019 | Saqlash: `pt`, `validation` omborlari, audit, rol, IndexedDB 1 → 2 (eski ma'lumot saqlanadi) | `src/storage/quality.js` | `tests/storage/quality.test.js` | ✅ verified | — |

@@ -149,7 +149,7 @@ export function methodCatalog(methods = METHODS, suggest = suggestMethod) {
    `std` — LANDING_STD kalitlari; `stat` — landingStats maydoni; `form` — hisobot shakli nomi kaliti (i18n-report.js).
    Usul bo'lmagan imkoniyatlarda `verified`: true — manba bilan solishtirilgan (CMC — ILAC P14 §4.1–4.3, §5.5; qaror
    qoidasi — JCGM 106 §7–8, ILAC G8: P11, P05b); false — solishtirilmagan; null — me'yoriy da'vo yo'q (loyiha
-   imkoniyati). Malaka sinovlari: holat dvigateldagi PT_LIMITS_REF dan olinadi (ISO 13528 — hozir "unverified").
+   imkoniyati). Malaka sinovlari: holat dvigateldagi PT_LIMITS_REF dan olinadi (|E_n| = 1 chegarasi D-28 hal bo'lguncha "unverified").
    "Usul validatsiyasi" bandida faqat manbali testi bor qismlar sanaladi (Grubbs, ANOVA, t / F — NIST e-Handbook, P12). */
 /* P21: "Kragten jadvali bilan solishtirish" bandining holati — maslahatchining GUM sababidan (`kragten_check`; manba —
    QUAM:2012 Table A1.3, A2.3, A3.3 fixture'lari). Sabab topilmasa — false (holat o'ylab topilmaydi). */

@@ -461,7 +461,7 @@ There are two kinds of Shewhart chart: **Individuals (I–MR)** and **Subgroups 
 
 Rounds are added to a PT series (**Add a round** or **Import from file**): result x, assigned value x_pt, σ_pt, uncertainties. The program calculates the z, z′, ζ and E_n scores. A score that cannot be calculated is left empty and the reason is shown; a score is not replaced by another one automatically. PT rounds can be passed to the top-down wizard as a bias source.
 
-The score formulas and the evaluation limits (|z| ≤ 2, |z| ≥ 3, |E_n| ≤ 1) rely on ISO 13528 — the standard is not in the repository, so they are **unverified**; the result always carries an info finding about this. There is no verified source example for PT yet, so no numerical example is given here.
+The score formulas follow ISO 13528:2022 (§9.4–§9.7) and are checked against the Annex E.4 example; the limits for z, z′ and ζ (|z| ≤ 2 satisfactory, |z| ≥ 3 unsatisfactory) agree with §9.4.2 and §9.6.2. |E_n| ≤ 1 is satisfactory under a project rule (Eurachem PT Guide 2021); ISO 13528 §9.7.2 treats |E_n| = 1 itself as an action signal — the difference awaits the owner's decision. The example figures come from a licensed standard and are not reproduced here.
 
 ### 9.5. Method validation
 
@@ -583,7 +583,7 @@ The most important limitations (the full list is in the [known limitations](../v
 
 - **ISO/IEC 17025:2017** — the text is not in the repository; references to it and the list of report details are unverified.
 - **BETA mode:** microbiology (ISO 19036) — not confirmed against a source example. In the medical laboratory mode the parts without a source example (proportional bias correction, weighted pooling, counting) are flagged in the result.
-- **Unverified methods:** GLS, the previous WTLS approximation and polynomial in regression (full covariance of x and y — ISO 28037:2026 Clause 9 — is not available); the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; PT score formulas and limits (ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
+- **Unverified methods:** GLS, the previous WTLS approximation and polynomial in regression (full covariance of x and y — ISO 28037:2026 Clause 9 — is not available); the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; the |E_n| = 1 boundary in PT (differs from ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
 - **Implicit model:** no entry form on the main screen; Monte Carlo is slower (the equation is solved in every trial) and the source gives no values to compare with.
 - **Smallest coverage region** — for two outputs only.
 - **Monte Carlo:** bit-level reproducibility only within the same JS engine version; with n_dig = 2 and δ/5 a calculation often reaches the M limit (with a warning).

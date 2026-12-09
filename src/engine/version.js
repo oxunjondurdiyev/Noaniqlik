@@ -108,5 +108,7 @@
    2.21.1 — COOMET R/GM/32:2017 (egasi bergan nusxa bilan solishtiruv): faqat havola matnlari — `coomet_small`
            ref §5.3.3 formula (4) (`unverified: false`), X1 ref §8.3.1 belgisiz; yangi info `coomet_n_ge_10` (usul 3, n ≥ 10; egasi qarori 2026-12-09).
            SONLAR O'ZGARMAGAN — CHANGELOG.
+   2.22.1 — ISO 13528:2022 bilan solishtiruv (Annex E.4, 84 ball mos): PT havola matnlari (`PT_LIMITS_REF`, `pt_uxpt_large`,
+           L3) — sonlar va baholar O'ZGARMAGAN; E_n = 1 chegarasi — D-28 (egasi qarorini kutadi) — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.22.0';
+export const ENGINE_VERSION = '2.22.1';
