@@ -110,5 +110,8 @@
            SONLAR O'ZGARMAGAN — CHANGELOG.
    2.22.1 — ISO 13528:2022 bilan solishtiruv (Annex E.4, 84 ball mos): PT havola matnlari (`PT_LIMITS_REF`, `pt_uxpt_large`,
            L3) — sonlar va baholar O'ZGARMAGAN; E_n = 1 chegarasi — D-28 (egasi qarorini kutadi) — CHANGELOG.
+   2.23.0 — ISO 28037:2026 9-band (x va y ning to'liq kovariatsiyasi, GGMR): `uc-regression/1` da ixtiyoriy `covX`, `covY`
+           (faqat WTLS + `uncertaintyMethod: 'gum-consistent'`; `regression/ggmr.js::fitGgmr`, §9.2.1.1, §9.2.1.2, §9.3);
+           E.5.2 bilan verified (u(y₀) — D-29). Matritsasiz hisoblar 2.22.1 bilan bit darajasida bir xil — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.22.1';
+export const ENGINE_VERSION = '2.23.0';

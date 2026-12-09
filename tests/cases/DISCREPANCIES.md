@@ -263,6 +263,14 @@ Manba: ISO 13528:2022 §9.7.2; ISO/IEC 17043:2023 B.4.1.3 e) (egasi bergan litse
 - **Farq faqat E_n = 1,0 nuqtasida** (E.4 da bunday qiymat yo'q — misol natijalari o'zgarmaydi). Dvigatel o'zgartirilmagan; todo-test `tests/engine/pt-iso13528.test.js`.
 - **Egasiga savol:** (a) R-26 #1 qoladi (Eurachem), hisobotda manba "Eurachem PT Guide" deb ko'rsatiladi; (b) ISO 13528 / ISO/IEC 17043 ga o'tish — yangi hisoblar uchun |E_n| ≥ 1 qoniqarsiz, eski saqlangan raundlar avvalgi bahoda (P23 "legacy" qoidasi bo'yicha) — **tavsiya (b)**: akkreditatsiya baholovchisi ISO/IEC 17043 ga tayanadi.
 
+### D-29 — ISO 28037:2026 E.5.2: V_x / V_y tuzilmasi talqini va u(y₀) = 0,059 (2026-12-09) — **egasiga savol**
+
+Manba: ISO 28037:2026 E.5.2 (Table E.4; E.5.2.2–E.5.2.5) — egasi bergan litsenziyalangan nusxa, matn repoda yo'q. Fixture `tests/fixtures/iso28037-2026/E.5.2.json`.
+
+- **(1) Kovariatsiya tuzilmasi.** Misol matnini so'zma-so'z o'qilsa V_y ning diagonali ham, diagonaldan tashqari elementlari ham 0,006² kPa² — matritsa **singular** (§9.2.1 musbat aniqlanganlikni talab qiladi). Fixture'da manba havola qilgan maqola (Palenčár va b., Meas. Sci. Rev. 22 (2022) 293, eq. (22)) tuzilmasi ishlatilgan: V_x = 0,0038²·I + 0,0014²·11ᵀ, V_y = 0,006²·I + 0,006²·11ᵀ (keyin E.5.2.2 dagidek × 1,44). Shu talqinda a, b, u(a), u(b), u(a, b), χ² (oshirilgan va asl 25,785) manba bilan oxirgi xonagacha mos. **Bu talqin — loyiha tanlovi; dvigatel har qanday musbat aniqlangan V ni qabul qiladi, talqin faqat testga tegishli.**
+- **(2) u(y₀).** E.5.2.4 da u(x₀) = 0,016 mA bilan u(y₀) = 0,059 kPa berilgan; dvigatel 0,016 bilan 0,0611 beradi. 0,059 ga yaxlitlanmagan u(x₀) = 0,0155 mA (0,0592) mos keladi — manba oraliq qiymatni yaxlitlab yozgan. y₀ = 13,083 mos. **Todo-test** (`evaluation.u`); qiymat / tolerans o'zgartirilmadi.
+- **Egasiga savol:** (a) (1) talqinini tasdiqlash; (b) (2) — D-23 / D-26 / D-27 kabi todo qoladi (tavsiya) yoki fixture'ga u(x₀) = 0,0155 bilan qo'shimcha qator.
+
 ### Ilova (A10): koddagi Cochran va Grubbs kritik qiymatlari — egasi ISO 5725-2:2025 Table 5, Table 6 bilan solishtiradi
 
 Manba belgisi: **bu qiymatlar standart jadvalidan ko'chirilmagan** — `src/engine/validation/cochran.js::cochranCritical` va `grubbs.js::grubbsCriticalValue` formulalaridan hisoblangan (ENGINE 2.13.0, `node tests/tools/critical-values.js`), 3 o'nlik xonagacha yaxlitlab ko'rsatilgan (kodda yaxlitlanmaydi). p — laboratoriyalar soni, n — har bir laboratoriyadagi natijalar soni. Farq topilsa — qiymat o'zgartirilmaydi, shu faylga yoziladi.

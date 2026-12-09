@@ -1862,6 +1862,19 @@
   "evidence": "ijobiy va salbiy holatlar: u = 0 (har ikki nusxa), |r| > 1 (nomuvofiq nusxa), ε ichidagi yaxlitlash xatosi, ε dan tashqari; oynada `role=\"alert\"` matni uch tilda, tugma o'chiq",
   "note": "ε = X0_R_EPS = 10⁻¹² — loyiha tanlovi (suzuvchi nuqta zaxirasi), egasi tasdig'ini kutadi"
  },
+ "REQ-REG-025": {
+  "code": [
+   "src/engine/regression/ggmr.js::fitGgmr",
+   "src/engine/regression/index.js::FULL_COVARIANCE_REF"
+  ],
+  "tests": [
+   "tests/engine/regression-iso28037.test.js",
+   "tests/engine/regression-iso28037-clause9.test.js"
+  ],
+  "status": "verified-discrepancy",
+  "evidence": "ISO 28037:2026 E.5.2 (`tests/fixtures/iso28037-2026/E.5.2.json`) — a, b, u(a), u(b), u(a, b), χ², y₀ mos; diagonal V — §7 GDR (E.3.2) bilan 10⁻⁹ gacha",
+  "note": "D-29: V tuzilmasi talqini (egasi tasdiqlaydi) va u(y₀) = 0,059 (manba yaxlitlangan u(x₀)) — todo-test; UI da kiritish yo'q"
+ },
  "REQ-TDN-001": {
   "code": [
    "src/engine/topdown/rw.js::evaluateRw"

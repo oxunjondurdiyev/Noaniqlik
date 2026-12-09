@@ -583,7 +583,7 @@ The most important limitations (the full list is in the [known limitations](../v
 
 - **ISO/IEC 17025:2017** — the text is not in the repository; references to it and the list of report details are unverified.
 - **BETA mode:** microbiology (ISO 19036) — not confirmed against a source example. In the medical laboratory mode the parts without a source example (proportional bias correction, weighted pooling, counting) are flagged in the result.
-- **Unverified methods:** GLS, the previous WTLS approximation and polynomial in regression (full covariance of x and y — ISO 28037:2026 Clause 9 — is not available); the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; the |E_n| = 1 boundary in PT (differs from ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
+- **Unverified methods:** GLS, the previous WTLS approximation and polynomial in regression (full covariance of x and y — ISO 28037:2026 Clause 9 — only in the JSON calculation document, with no input on screen); the parts of ISO 21748:2017 without an example (u(δ̂), n_r > 1) and the laboratory s_r check in top-down; the log-normal distribution; the |E_n| = 1 boundary in PT (differs from ISO 13528); the Cochran test; LOD / LOQ; the calibration interval formula.
 - **Implicit model:** no entry form on the main screen; Monte Carlo is slower (the equation is solved in every trial) and the source gives no values to compare with.
 - **Smallest coverage region** — for two outputs only.
 - **Monte Carlo:** bit-level reproducibility only within the same JS engine version; with n_dig = 2 and δ/5 a calculation often reaches the M limit (with a warning).
