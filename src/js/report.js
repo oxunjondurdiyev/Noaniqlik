@@ -459,6 +459,9 @@ const Results = (() => {
     bindBounds(el);
     bindMcmRun(el);
     bindUnitNote(el);
+    // P25 Q-U4 (tavsiya): ν_eff = ∞ — "ν qoidasi" belgisi faqat EKRANDA yashiriladi (k ga ta'sir qilmaydi);
+    // hisobot quruvchisi (src/report/) va bosma hisobotdagi bayonot o'zgarmagan
+    if (!Number.isFinite(r.nuEff)) el.querySelectorAll('[data-hero] .hero-rule').forEach(n => { n.hidden = true; });
   }
   /* P25 U-05: natija birligi bo'sh — kartadan keyin kichik izoh va Model qadamidagi maydonga o'tish (fokus bilan).
      Birlik TAXMIN QILINMAYDI (manbalar birligidan ham); natija, xesh, eksport o'zgarmaydi. Shablonda birlik qulflangan

@@ -93,6 +93,8 @@ function open(method) {
   window.switchTab('model');
   if (o.reveal) {
     const el = document.querySelector('#model-box ' + o.reveal);
+    const more = el && el.querySelector('[data-model-more]');
+    if (more) more.open = true;   // P25 Q-U2: "Qo'shimcha imkoniyatlar" ichida
     const add = el && el.querySelector('[data-out-add]');
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
     if (add) add.focus();

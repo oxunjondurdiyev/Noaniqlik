@@ -231,3 +231,5 @@
 .mcm-status-info { border-style: dashed; }
 .unit-missing { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }   /* P25 U-05 */
 .report-req-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: var(--s-2) 0; }   /* P25 U-07 */
+/* P25 Q-U4: ν_eff = ∞ — "ν qoidasi" belgisi ekranda yashirin */
+.hero-meta .hero-rule[hidden] { display: none; }

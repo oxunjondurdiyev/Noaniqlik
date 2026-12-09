@@ -407,3 +407,15 @@ test('P25 U-05: natija birligi bo\'sh — kartadan keyin izoh va Model qadamiga 
   w.switchTab('results');
   assert.equal(root().querySelector('[data-unit-missing]'), null);
 });
+
+test('P25 Q-U4 (tavsiya): ν_eff = ∞ — natija kartasida "ν qoidasi" belgisi ekranda yashirin; chekli ν_eff da ko\'rinadi', () => {
+  const inf = setCalc({ params: ['X'], n: 1, measurements: { X: [10.02] }, model: { formula: '' }, directions: [], covB: {}, settings: { modelKind: 'value', autoMcm: false }, typeB: [{ name: 'Harorat', param: 'X', halfWidth: 0.002, distribution: 'rect' }] });
+  assert.equal(inf.nuEff, Infinity);
+  w.switchTab('results');
+  const rule = root().querySelector('[data-hero] .hero-rule');
+  assert.ok(rule && rule.hidden, 'ν = ∞ — yashirin');
+  const fin = setCalc(densityState());
+  assert.ok(Number.isFinite(fin.nuEff));
+  w.switchTab('results');
+  assert.equal(root().querySelector('[data-hero] .hero-rule').hidden, false, 'chekli ν — ko\'rinadi');
+});

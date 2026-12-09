@@ -547,3 +547,7 @@ button.topbar-brand:focus-visible { outline: 2px solid var(--c-blue); outline-of
 }
 .method-src > summary::before { content: '▸'; margin-right: var(--s-2); }
 .method-src[open] > summary::before { content: '▾'; }
+/* P25 Q-U2: Model qadamidagi "Qo'shimcha imkoniyatlar" */
+.model-more > summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--c-text-2); }
+.model-more[open] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.model-more[open] > summary { flex-basis: 100%; }
