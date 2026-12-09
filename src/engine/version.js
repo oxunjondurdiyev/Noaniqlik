@@ -119,5 +119,7 @@
            (§9.7.2; ISO/IEC 17043:2023 B.4.1.3 e)); yangi PT seriyalari shu qoida bilan. Maydon yo'q — avvalgi qoida
            (R-26 #1), natija bit darajasida o'zgarmagan (P23 "legacy" qoidasi). Hisobotda ISO/IEC 17025 §7.8.2.1 l) bayonoti
            va ixtiyoriy rekvizitlar (k, n, p; §7.8.4.1 d) — hisobot markup'i — CHANGELOG.
+   2.24.1 — ГОСТ 34100.3-2017 ≡ JCGM 100:2008 (ISO/IEC Guide 98-3:2008, IDT): rus tilidagi hisobotning normativ
+           havolalarida "JCGM 100:2008 (GUM; ГОСТ 34100.3-2017)" (`normative.js`). SONLAR O'ZGARMAGAN — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.24.0';
+export const ENGINE_VERSION = '2.24.1';

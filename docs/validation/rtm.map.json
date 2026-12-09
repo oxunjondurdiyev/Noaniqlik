@@ -2957,7 +2957,7 @@
   ],
   "status": "verified",
   "evidence": "`forms.test.js`",
-  "note": "(GOST 34100.3 — qo'shilmagan, R-22; ГОСТ 34100.3.1-2017 ≡ JCGM 101 — IDT, faqat ru)",
+  "note": "(ГОСТ 34100.3-2017 ≡ JCGM 100 va ГОСТ 34100.3.1-2017 ≡ JCGM 101 — IDT, faqat ru; R-22)",
   "codeNote": "`normative.js`"
  },
  "REQ-RIO-011": {

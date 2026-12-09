@@ -4,6 +4,14 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [2.24.1] — ГОСТ 34100.3-2017 ≡ JCGM 100:2008 (normativ ekvivalent, 2026-12-09)
+
+**Hisob o'zgarmagan, faqat rus tilidagi hisobot ko'rinishi.** `ENGINE_VERSION` 2.24.0 → **2.24.1** (patch). `node scripts/cases-snapshot.js --compare` (2.24.0 ↔ yangi holat), **`--ignore` siz**: 92 / 92.
+
+- Egasi ГОСТ 34100.3-2017 nusxasini berdi (2026-12-09; PDF / matn repoga qo'yilmadi — qaydnoma `docs/references/GOST_34100-NOTES.md`). "Предисловие" 5-band: ISO/IEC Guide 98-3:2008 (≡ JCGM 100:2008) bilan **IDT**; band raqamlari GUM bilan bir xil (4.2.8, 5.1.2, 5.2.2, 6.2.1, G.4.1, G.6.4 tanlab tekshirildi); Table G.2 ning 26 ta sonli qatori `tests/engine/fixtures/gum-table-g2.json` bilan aynan mos. Milliy qo'shimcha — faqat ma'lumot uchun "Приложение ДА" (sharh; GUM qoidalarini o'zgartirmaydi).
+- `src/report/normative.js::EQUIVALENTS.ru.jcgm100` = `ГОСТ 34100.3-2017` — rus tilidagi hisobotda "JCGM 100:2008 (GUM; ГОСТ 34100.3-2017)" (GUM, regressiya, ko'p chiqishli rejimlar). Nomida qavs bor hujjat uchun ekvivalent o'sha qavs ichiga yoziladi (ikki qavs ketma-ket chiqmaydi). uz / en — o'zgarmagan. `point-mode.sha256.json` qayta yozildi (`report-snapshot --write`): 97 ko'rinishdan farq — faqat shu havola satri va versiya qatori (ikkalasi normallashtirilganda xesh 2.24.0 bilan aynan bir xil).
+- KL-008 yopildi; R-22 dagi GOST bandi yopildi. ГОСТ 34100.3.2-2017 (≡ JCGM 102) — nusxa yo'q, qo'shilmagan.
+
 ## [2.24.0] — D-28: E_n chegarasi ISO 13528:2022 §9.7.2 bo'yicha; ISO/IEC 17025 §7.8.2.1 l) bayonoti va ixtiyoriy rekvizitlar (2026-12-09)
 
 **Mavjud natijalar O'ZGARMAGAN; yangi PT seriyalarida |E_n| = 1 bahosi o'zgaradi.** `ENGINE_VERSION` 2.23.1 → **2.24.0** (minor: yangi ixtiyoriy maydon `enRule`; P23 "legacy" qoidasi — major kerak emas). `node scripts/cases-snapshot.js --compare` (2.23.1 ↔ yangi holat), **`--ignore` siz**: 92 / 92.

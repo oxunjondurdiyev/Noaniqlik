@@ -3,9 +3,8 @@
    Qoida (CLAUDE.md): nashrlar aniq ko'rsatiladi; boshqa belgilanishga (milliy / davlatlararo ekvivalent) havola faqat
    docs/references/ dan tekshirilgan bo'lsa.
    • JCGM 106:2012 = ISO/IEC Guide 98-4:2012 — ILAC G8:09/2019 §9 [2] da yozilgan ("also available as") → verified.
-   • "ГОСТ 34100.3-2017 (ISO/IEC Guide 98-3:2008)" — JCGM 100:2008 bilan ekvivalentligi docs/references/ dagi
-     hujjatlarning hech birida tasdiqlanmagan (GOST matni pullik, repoda yo'q) → rus tilida ham FAQAT JCGM havolasi.
-     Egasi tasdiqlasa, EQUIVALENTS.ru ga qo'shiladi (docs/RISKS.md R-22).
+   • JCGM 100:2008 = ГОСТ 34100.3-2017 (ISO/IEC Guide 98-3:2008, IDT) — GOST "Предисловие" 5-band bilan
+     tekshirilgan (egasi nusxasi 2026-12-09; band raqamlari va Table G.2 mos — docs/references/GOST_34100-NOTES.md) → faqat rus tilida.
    • JCGM 101:2008 = ГОСТ 34100.3.1-2017 (ISO/IEC Guide 98-3/Suppl 1:2008, IDT) — GOST "Предисловие" 5-band bilan
      tekshirilgan (egasi nusxasi 2026-12-09; qaydnoma docs/references/GOST_34100-NOTES.md) → faqat rus tilida.
 ═══════════════════════════════════════════════════════════════ */
@@ -13,7 +12,7 @@
 /** Tilga xos qo'shimcha belgilanishlar: { hujjat kaliti: "qavs ichidagi matn" }. Hozir — faqat tekshirilganlari. */
 export const EQUIVALENTS = Object.freeze({
   uz: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012' }),
-  ru: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012', jcgm101: 'ГОСТ 34100.3.1-2017' }),
+  ru: Object.freeze({ jcgm100: 'ГОСТ 34100.3-2017', jcgm106: 'ISO/IEC Guide 98-4:2012', jcgm101: 'ГОСТ 34100.3.1-2017' }),
   en: Object.freeze({ jcgm106: 'ISO/IEC Guide 98-4:2012' }),
 });
 
@@ -56,5 +55,9 @@ export function normativeRefs(lang, o) {
   if (opt.monteCarlo) keys.push('jcgm101');
   if (opt.decision || opt.form === 'conformity') keys.push('jcgm106', 'ilacG8');
   const eq = EQUIVALENTS[lang] || EQUIVALENTS.en;
-  return [...new Set(keys)].map(k => (eq[k] ? `${DOCS[k]} (${eq[k]})` : DOCS[k]));
+  // Nomida qavs bo'lsa ("JCGM 100:2008 (GUM)") — ekvivalent o'sha qavs ichiga: "JCGM 100:2008 (GUM; ГОСТ 34100.3-2017)"
+  return [...new Set(keys)].map(k => {
+    if (!eq[k]) return DOCS[k];
+    return DOCS[k].endsWith(')') ? `${DOCS[k].slice(0, -1)}; ${eq[k]})` : `${DOCS[k]} (${eq[k]})`;
+  });
 }
