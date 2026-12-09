@@ -230,7 +230,8 @@ test('PT tarixi va validatsiya — kartalar: baho / holat nishonlari dvigatel na
     assert.deepEqual(vc.map(c => [c.dataset.vlCard, c.dataset.vlCardState]), [['T1', 'flagged'], ['T2', 'done'], ['T3', 'done'], ['T4', 'error']]);
     assert.ok(vc[0].textContent.includes(ctx.t('vl_flagged')));
     assert.ok(vc[0].textContent.includes(String(Number(vr.tests[0].G.toPrecision(4)))));
-    assert.ok(vc[2].querySelector('[data-vl-card-unverified]'));             // LOD/LOQ — unverified belgisi kartada ham
+    // P30: LOD blank usuli — Eurachem FfP 2025 §5.3 bilan tekshirilgan, kartada unverified belgisi yo'q
+    assert.equal(vc[2].querySelector('[data-vl-card-unverified]'), null);
     assert.equal(vc[1].querySelector('[data-vl-card-unverified]'), null);
     assert.equal(vc[3].querySelector('.badge-red').textContent, ctx.t('vl_err_' + vr.tests[3].error));
     assert.equal(vl.querySelectorAll('div.vl-test').length, 4);

@@ -96,5 +96,9 @@
            korrelyatsiyalangan — Welch–Satterthwaite (JCGM 100:2008 G.4.1) mustaqil hissalar uchun; ν_eff, k O'ZGARMAGAN.
            SONLAR O'ZGARMAGAN: 91 ta misolda y, u_c, ν_eff, k, U 2.19.0 bilan bit darajasida teng; farq faqat `findings`
            (A5 — 6 ta misol: excel-density, jcgm100-h2-R / -X / -Z / -vector, jcgm102-9-4-guf) — CHANGELOG.
+   2.20.1 — P30 (bepul manbalar: JCGM GUM-6:2020, Eurachem FfP 2025, Eurachem PT Guide 2021, NIST TN 1900): faqat
+           havola matnlari va "tekshirilmagan" belgilari — X6 ref (GUM-6 §11 → §5.5), LOD blank usuli (FfP 2025 §5.3:
+           `lod_unverified` chiqmaydi, `unverified: false`), PT (Eurachem PT Guide §7.2.4, §7.2.6: `pt_limits_unverified`
+           chiqmaydi, `pt_unsatisfactory` / `pt_questionable` / `pt_uxpt_large` belgisiz). SONLAR O'ZGARMAGAN — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.20.0';
+export const ENGINE_VERSION = '2.20.1';

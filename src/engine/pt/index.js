@@ -5,9 +5,11 @@
      z′  = (x − x_pt) / √(σ_pt² + u²(x_pt))
      ζ   = (x − x_pt) / √(u²(x) + u²(x_pt))
      E_n = (x − x_pt) / √(U²(x) + U²(x_pt))
-   Ref: ISO 13528:2022 §9.4–9.7 (unverified — pullik, repoda yo'q); Eurachem "Selection, Use and Interpretation of PT
-        Schemes", 3rd ed. (2021) — egasi qo'shadi (docs/references/Eurachem_PT_Guide_2021.pdf), qo'shilguncha (unverified).
-   Baholash chegaralari — LOYIHA STANDARTI (R-26 #1, egasi tasdig'ini kutadi): PT_LIMITS (yagona joy).
+   Ref: Eurachem "Selection, Use and Interpretation of PT Schemes", 3rd ed. (2021) §7.2.4 (z, z′, ζ, E_n formulalari va
+        talqin chegaralari), §7.2.6 (u(x_pt) < 0,3·σ_pt — e'tiborsiz); PDF repoda yo'q (mualliflik huquqi), qaydnoma —
+        docs/references/Eurachem_PT_Guide_2021-NOTES.md. ISO 13528:2022 §9.4–9.7 (unverified — pullik, repoda yo'q).
+        Guide da sonli misol yo'q — ballar testi mustaqil qo'lda hisob.
+   Baholash chegaralari — R-26 #1 (egasi tasdiqlagan 2026-11-19), Eurachem PT Guide §7.2.4 bilan mos: PT_LIMITS (yagona joy).
    Ball avtomatik almashtirilmaydi: u(x_pt) > 0,3·σ_pt bo'lsa faqat topilma `pt_uxpt_large` (z′ tavsiya qilinadi).
    Sof: soat o'qilmaydi (raund sanasi tashqaridan).
 ═══════════════════════════════════════════════════════════════ */
@@ -17,24 +19,25 @@ import { parseUnit, convert } from '../units.js';
 
 export const PT_FORMAT = 'uc-pt/1';
 export const PT_SCORES = Object.freeze(['z', 'zPrime', 'zeta', 'En']);
-/** Baholash chegaralari — LOYIHA STANDARTI (R-26 #1; ISO 13528 / Eurachem PT Guide bilan solishtirilmagan — unverified).
+/** Baholash chegaralari — R-26 #1; Ref: Eurachem PT Guide (2021) §7.2.4 (ISO 13528 — unverified).
     |z|, |z′|, |ζ| ≤ 2 — qoniqarli; 2 < |·| < 3 — shubhali; ≥ 3 — qoniqarsiz. |E_n| ≤ 1 — qoniqarli; > 1 — qoniqarsiz.
     Chegaradagi qiymat (|z| = 2,0; |E_n| = 1,0) — qoniqarli. */
 export const PT_LIMITS = Object.freeze({ warn: 2, action: 3, en: 1 });
 /** Chegara bilan solishtirish toleransi (nisbiy) — ikkilik yaxlitlash xatosi chegarani o'zgartirmasligi uchun (R-26 #1). */
 export const PT_BOUNDARY_TOL = 1e-12;
-export const PT_LIMITS_REF = 'ISO 13528:2022 §9.4–9.7; Eurachem PT Guide (2021) (unverified) — R-26';
-/** u(x_pt) > 0,3·σ_pt → z′ tavsiyasi. Ref: ISO 13528:2022 §9.2.1 (unverified). */
+export const PT_LIMITS_REF = 'Eurachem PT Guide, 3rd ed. (2021) §7.2.4; ISO 13528:2022 §9.4–9.7 (unverified) — R-26';
+/** u(x_pt) > 0,3·σ_pt → z′ tavsiyasi. Ref: Eurachem PT Guide (2021) §7.2.6; ISO 13528:2022 §9.2.1 (unverified). */
 export const PT_UXPT_RATIO = 0.3;
 export const PT_VERDICTS = Object.freeze(['satisfactory', 'questionable', 'unsatisfactory']);
 export const PT_ERRORS = Object.freeze(['pt_bad_spec', 'pt_bad_data', 'pt_sigma_nonpositive', 'pt_u_nonpositive', 'pt_unit_mismatch', 'pt_unit_unknown', 'pt_no_score']);
 export const PT_NULL_REASONS = Object.freeze(['pt_need_sigma', 'pt_need_ux', 'pt_need_uxpt', 'pt_need_U', 'pt_need_Uxpt']);
 
 export const PT_FINDINGS = Object.freeze({
-  pt_uxpt_large: { severity: 'info', ref: 'ISO 13528:2022 §9.2.1 (unverified): u(x_pt) > 0,3·σ_pt — z′ tavsiya qilinadi', unverified: true },
-  pt_limits_unverified: { severity: 'info', ref: PT_LIMITS_REF, unverified: true },
-  pt_unsatisfactory: { severity: 'warning', ref: PT_LIMITS_REF, unverified: true },
-  pt_questionable: { severity: 'info', ref: PT_LIMITS_REF, unverified: true },
+  pt_uxpt_large: { severity: 'info', ref: 'Eurachem PT Guide (2021) §7.2.6; ISO 13528:2022 §9.2.1 (unverified): u(x_pt) > 0,3·σ_pt — z′ tavsiya qilinadi' },
+  // Eski yozuvlar uchun saqlanadi; 2.20.1 dan chiqmaydi (chegaralar Eurachem PT Guide §7.2.4 bilan tekshirilgan)
+  pt_limits_unverified: { severity: 'info', ref: 'ISO 13528:2022 §9.4–9.7; Eurachem PT Guide (2021) (unverified) — R-26', unverified: true },
+  pt_unsatisfactory: { severity: 'warning', ref: PT_LIMITS_REF },
+  pt_questionable: { severity: 'info', ref: PT_LIMITS_REF },
   pt_unauthenticated: { severity: 'info', ref: 'CLAUDE.md (P11 qarori): mehmon (guest) kiritgan yozuv' },
 });
 
@@ -87,17 +90,17 @@ export function ptScores(r) {
   if (uxpt !== null && !(uxpt >= 0)) fail('pt_u_nonpositive', `uxpt = ${uxpt}`);
   const d = x - xpt;
   const scores = { z: null, zPrime: null, zeta: null, En: null }, reasons = {};
-  // Ref: ISO 13528:2022 §9.4 (unverified) — z = (x − x_pt)/σ_pt
+  // Ref: Eurachem PT Guide (2021) §7.2.4 a); ISO 13528:2022 §9.4 (unverified) — z = (x − x_pt)/σ_pt
   if (sigmaPt !== null) scores.z = d / sigmaPt; else reasons.z = 'pt_need_sigma';
-  // Ref: ISO 13528:2022 §9.5 (unverified) — z′ = (x − x_pt)/√(σ_pt² + u²(x_pt))
+  // Ref: Eurachem PT Guide (2021) §7.2.4 b); ISO 13528:2022 §9.5 (unverified) — z′ = (x − x_pt)/√(σ_pt² + u²(x_pt))
   if (sigmaPt === null) reasons.zPrime = 'pt_need_sigma';
   else if (uxpt === null) reasons.zPrime = 'pt_need_uxpt';
   else scores.zPrime = d / Math.sqrt(sigmaPt * sigmaPt + uxpt * uxpt);
-  // Ref: ISO 13528:2022 §9.6 (unverified) — ζ = (x − x_pt)/√(u²(x) + u²(x_pt))
+  // Ref: Eurachem PT Guide (2021) §7.2.4 c); ISO 13528:2022 §9.6 (unverified) — ζ = (x − x_pt)/√(u²(x) + u²(x_pt))
   if (ux === null) reasons.zeta = 'pt_need_ux';
   else if (uxpt === null) reasons.zeta = 'pt_need_uxpt';
   else scores.zeta = d / Math.sqrt(ux * ux + uxpt * uxpt);
-  // Ref: ISO 13528:2022 §9.7 (unverified) — E_n = (x − x_pt)/√(U²(x) + U²(x_pt))
+  // Ref: Eurachem PT Guide (2021) §7.2.4 d); ISO 13528:2022 §9.7 (unverified) — E_n = (x − x_pt)/√(U²(x) + U²(x_pt))
   if (Ux === null) reasons.En = 'pt_need_U';
   else if (Uxpt === null) reasons.En = 'pt_need_Uxpt';
   else scores.En = d / Math.sqrt(Ux * Ux + Uxpt * Uxpt);
@@ -139,7 +142,6 @@ export function evaluatePT(spec) {
       return { id, date: has(r.date) ? String(r.date) : '', scheme: has(r.scheme) ? String(r.scheme) : '', provider: has(r.provider) ? String(r.provider) : '', ...s, primary, score: s.scores[primary], verdict };
     });
     const units = new Set(rounds.map(r => r.unit));
-    add('pt_limits_unverified');
     if (spec.savedBy === 'guest') add('pt_unauthenticated');
     const order = { error: 0, warning: 1, info: 2 };
     findings.sort((a, b) => order[a.severity] - order[b.severity]);

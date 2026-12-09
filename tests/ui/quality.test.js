@@ -85,10 +85,11 @@ test('ko\'rinish va hisobot uch tilda: barcha kalitlar lug\'atda; SVG skriptsiz;
     // R-26 #1: ball 2 o'nlik xonada, qoida va tolerans izohda
     assert.equal(rp.querySelector('[data-pt-round="R1"] [data-pt-primary]').textContent.trim(), '2.40');
     assert.ok(rp.querySelector('[data-pt-score-rule]').textContent.includes('10⁻¹²'));
-    // R-26 #4, #5: Cochran va LOD — (unverified) belgisi bosma hisobotda ham
+    // R-26 #4, #5: Cochran va LOD (kalibrlash usuli) — (unverified) belgisi bosma hisobotda ham;
+    // P30: LOD blank usuli (T8) — Eurachem FfP 2025 §5.3 bilan tekshirilgan, belgi yo'q
     const vp = frag(validationSectionHTML(c, vr, { print: true }));
-    for (const id of ['T3', 'T8', 'T9']) assert.ok(vp.querySelector(`[data-vl-test="${id}"] [data-vl-unverified-title]`), id);
-    assert.ok(!vp.querySelector('[data-vl-test="T1"] [data-vl-unverified-title]'));
+    for (const id of ['T3', 'T9']) assert.ok(vp.querySelector(`[data-vl-test="${id}"] [data-vl-unverified-title]`), id);
+    for (const id of ['T1', 'T8']) assert.ok(!vp.querySelector(`[data-vl-test="${id}"] [data-vl-unverified-title]`), id);
     assert.ok(rp.querySelector('[data-pt-limits]').textContent.includes('R-26'));
     frag(validationSectionHTML(c, vr, { print: true }));
     frag(ptSectionHTML(c, E.evaluate({ format: 'uc-pt/1', rounds: [] })));

@@ -1,6 +1,6 @@
 /* Birliklar va o'lchamlik tahlili (src/engine/units.js) — PLAN P03 4-band (docs/prompts P03 A).
-   Ref: JCGM GUM-6:2020 §11 — PDF hali docs/references da yo'q: bu testlar mustaqil qo'lda hisob
-   (SI Brochure ta'riflari) asosida, manba qo'shilgach qayta tekshiriladi. */
+   Ref: JCGM GUM-6:2020 §5.5 (kattaliklar hisobi; qaydnoma — docs/references/JCGM_GUM-6_2020-NOTES.md). GUM-6 da
+   o'lchamlik tahlilining sonli misoli yo'q — bu testlar mustaqil qo'lda hisob (SI Brochure ta'riflari) asosida. */
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

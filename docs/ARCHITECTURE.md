@@ -257,7 +257,7 @@
 | `src/css/*.css` | 2592 | — | theme / layout / components / auth | — |
 | `tests/verify-excel.js` | 26 | — | Etalon Excel natijalariga solishtirish (§8) | yo'q |
 | `tests/excel-cases.js` | 46 | — | Gaz analizatori va termometr kirish ma'lumotlari | yo'q |
-| `docs/references/*.pdf` | — | — | JCGM 100, JCGM 101, EA-4/02 M:2022, EURACHEM QUAM 2012, Nordtest TR 537 ed.4 | — |
+| `docs/references/*.pdf`, `*-NOTES.md` | — | — | JCGM 100 / 101 / 102 / 106 (P30 dan — faqat qaydnoma), EA-4/02 M:2022, EURACHEM QUAM 2012, Nordtest TR 537 ed.4 | — |
 | `docs/audit/gemini-audit-2026-11.md` | 508 | — | Tashqi (Gemini) audit hisoboti — **tekshirilmagan manba** | — |
 
 ### Skript yuklanish tartibi (`index.html`)

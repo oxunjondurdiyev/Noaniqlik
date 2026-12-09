@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
    UNITS.JS — birliklar va o'lchamlik tahlili.
    O'lchamlik vektori: [L, M, T, I, Θ, N, J] (SI asosiy kattaliklari).
-   Ref: JCGM GUM-6:2020 §11 (docs/references da hali yo'q — tekshirilmagan);
+   Ref: JCGM GUM-6:2020 §5.5 — model kattaliklar hisobi qoidalariga bo'ysunadi ([20] = SI Brochure 2019); o'lchamlik
+        tahlili algoritmi GUM-6 da yo'q (qaydnoma — docs/references/JCGM_GUM-6_2020-NOTES.md; avvalgi "§11" havolasi xato edi);
         SI Brochure, 9th ed. (2019) §2.3.3 (o'lchamlik), §3 (prefikslar), §5.4.7 (birligi bir bo'lgan kattaliklar).
    Birlik ko'rsatilmagan kattaliklar uchun tekshiruv o'tkazib yuboriladi (eski hisoblar avvalgidek).
 ═══════════════════════════════════════════════════════════════ */

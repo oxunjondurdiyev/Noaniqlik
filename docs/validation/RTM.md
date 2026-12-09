@@ -8,11 +8,11 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 445 |
-| Kamida bitta testga bog'langan | 431 |
-| ✅ verified | 374 |
+| Talablar | 447 |
+| Kamida bitta testga bog'langan | 433 |
+| ✅ verified | 377 |
 | ⚠️ verified (farq bilan) | 6 |
-| ❔ unverified | 27 |
+| ❔ unverified | 26 |
 | ⏳ pending | 32 |
 | ✋ manual | 6 |
 | Testsiz (faqat aniq belgi bilan: unverified / pending / manual) | 14 |
@@ -60,7 +60,7 @@
 | REQ-GUM-018 | U = k·u_c (§6.2.1) | `src/engine/evaluate.js::evaluate` | `tests/run-cases.test.js` | ✅ verified | D-01, D-02 — (D-01/D-02 dagi k orqali) |
 | REQ-GUM-019 | Ikkinchi tartibli hadlar (§5.1.2 Note) — diagnostika, standartda o'chiq | `src/engine/sensitivity.js::higherDerivatives`; `src/engine/sensitivity.js::secondOrderTerms` | `tests/engine/second-order.test.js`; misollar: `jcgm100-h1-2nd` | ✅ verified | — |
 | REQ-GUM-020 | Manfiy dispersiya,\|r\|> 1 → xato (C.3.6; PLAN P03 6-band) | `src/engine/evaluate.js` | `tests/engine/api.test.js` | ✅ verified | — |
-| REQ-GUM-021 | Birliklar va o'lchamlik tahlili (GUM-6 §11 — PDF yo'q) | `src/engine/units.js::parseUnit`; `src/engine/units.js::analyzeDimensions`; `src/engine/units.js::convert` | `tests/engine/units.test.js` | ❔ unverified | manba PDF kerak (unverified) |
+| REQ-GUM-021 | Birliklar va o'lchamlik tahlili (GUM-6 §5.5 — kattaliklar hisobi; algoritm uchun manba misoli yo'q) | `src/engine/units.js::parseUnit`; `src/engine/units.js::analyzeDimensions`; `src/engine/units.js::convert` | `tests/engine/units.test.js` | ❔ unverified | GUM-6 §5.5 — tamoyil (qaydnoma); algoritmga manba misoli yo'q — mustaqil qo'lda hisob (unverified) |
 | REQ-GUM-022 | U = 0 → ogohlantirish (CLAUDE.md) | `src/engine/evaluate.js::evaluate` | misollar: `jcgm101-9-4-x0-r0-guf1` | ⏳ pending | (ogohlantirish); hisobotda bloklash ⏳ P05 |
 | REQ-GUM-023 | Regressiya / kalibrlash egri chizig'i (H.3) | `src/engine/regression/index.js::evaluateRegression` | misollar: `jcgm100-h3` | ✅ verified | (P08, §7) |
 | REQ-GUM-024 | Kragten usuli (P21): `kragten(spec, result)` — har bir kirish kattaligi o'z u(xᵢ) ga oshiriladi (faqat musbat tomonga), u(y, xᵢ) = f(… xᵢ + u(xᵢ) …) − f(x), u(y)² = Σ u(y, xᵢ)² + korrelyatsiya hadlari (E.2.7); LPU o'rnini bosmaydi — `evaluate()` natijasi o'zgarmaydi; qo'llanmasa — `kragten_unsupported` (+ sabab), `kragten_undefined_at_shift`, `negative_variance`; xulosa va yangi chegara yo'q | `src/engine/kragten.js::kragten` | `tests/engine/kragten.test.js`; `tests/fixture-refs.test.js` | ✅ verified | — |
@@ -262,7 +262,7 @@
 | REQ-LNT-002 | Noaniqlik nol bo'la olmaydi (JCGM 100:2008 3.3.1, F.2.2.1) | `src/engine/linter/rules/x08-zero-uncertainty.js` | `tests/engine/linter-fixtures.test.js`; `tests/engine/linter.test.js` | ✅ verified | — |
 | REQ-LNT-003 | U ≥ CMC (ILAC P14:09/2020 §5.5) | `src/engine/linter/rules/x08-zero-uncertainty.js` | `tests/engine/linter.test.js` | ✅ verified | (havola P05b da PDF bilan solishtirildi) |
 | REQ-LNT-004 | Sertifikat U / k (4.3.3); ikki marta hisoblamaslik (4.3.10); korrelyatsiya (5.2.2–5.2.5); rezolyutsiya δ/(2√3) (F.2.2.1) | `src/engine/linter/rules/x02-certificate-divisor.js`; `src/engine/linter/rules/x03-hysteresis-double.js`; `src/engine/linter/rules/x04-correlation.js`; `src/engine/linter/rules/x05-resolution-divisor.js` | `tests/engine/linter.test.js` | ✅ verified | — |
-| REQ-LNT-005 | Birliklar (5.1.3; GUM-6 — repoda yo'q) | `src/engine/linter/rules/x06-units.js` | `tests/engine/linter.test.js` | ❔ unverified | / ❔ |
+| REQ-LNT-005 | Birliklar (JCGM 100 5.1.3; GUM-6 §5.5 — qaydnoma) | `src/engine/linter/rules/x06-units.js` | `tests/engine/linter.test.js` | ❔ unverified | GUM-6 §5.5 (P30: avvalgi §11 havolasi xato edi) |
 | REQ-LNT-006 | k = 2 ning ishonchliligi (EA-4/02 M:2022 §5.1–5.5; JCGM 100 G.6.6) | `src/engine/linter/rules/x07-k2-reliability.js` | `tests/engine/linter.test.js` | ✅ verified | (chegaralar — loyiha qarori) |
 | REQ-LNT-007 | U ≤ 2 qiymatli raqam, y — U xonasigacha (JCGM 100 7.2.6) | `src/engine/linter/index.js::lintReported`; `src/engine/linter/rules/x09-reported-digits.js` | `tests/engine/linter.test.js` | ✅ verified | — |
 | REQ-LNT-008 | Etalon drifti (EA-4/02 M:2022 App. C, S2.4) | `src/engine/linter/rules/x10-no-drift.js` | `tests/engine/linter.test.js` | ✅ verified | — |
@@ -391,10 +391,10 @@
 | REQ-PTV-010 | Cochran C va kritik qiymat | `src/engine/validation/cochran.js::cochranTest`; `src/engine/validation/cochran.js::cochranCritical` | `tests/engine/validation.test.js` | ❔ unverified | unverified (ISO 5725-2) |
 | REQ-PTV-011 | Recovery t-testi — P09 funksiyasi chaqiriladi | `src/engine/topdown/recovery.js::evaluateRecovery` | `tests/engine/validation.test.js` | ✅ verified | (QUAM A4 — P09 da verified) |
 | REQ-PTV-012 | Chiziqlilik — P08 regressiyasi chaqiriladi | `src/engine/regression/index.js::evaluateRegression` | `tests/engine/validation.test.js` | ✅ verified | (P08) |
-| REQ-PTV-013 | LOD = 3·s′₀, LOQ = k_Q·s′₀; kalibrlash 3,3 / 10 | `src/engine/validation/lod.js::lodFromBlank`; `src/engine/validation/lod.js::lodFromCalibration` | `tests/engine/validation.test.js` | ❔ unverified | unverified (Eurachem FfP 2014 / ICH Q2) |
-| REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | `src/engine/pt/index.js::ptScores`; `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ❔ unverified | mustaqil qo'lda hisob; formula — ❔ ISO 13528 unverified |
-| REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | `src/engine/pt/index.js::PT_LIMITS`; `src/engine/pt/index.js::verdictOf`; `src/report/pt-chart.js::scoreText` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | egasi tasdiqladi (R-26 #1); manba bilan ❔ (ISO 13528) |
-| REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ❔ unverified | ISO 13528 unverified |
+| REQ-PTV-013 | LOD = 3·s′₀, LOQ = k_Q·s′₀ (k_Q = 10); s′₀ — o'rtachalash va blank tuzatmasi (Eurachem FfP 2025 §5.3, Misol 4) | `src/engine/validation/lod.js::lodFromBlank` | `tests/engine/validation.test.js` | ✅ verified | Eurachem FfP 3rd ed. (2025) §5.3 (P30; qaydnoma) |
+| REQ-PTV-014 | PT ballari z, z′, ζ, E_n; null + sabab; xatolar (σ_pt ≤ 0, U ≤ 0, birlik) | `src/engine/pt/index.js::ptScores`; `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ❔ unverified | mustaqil qo'lda hisob; formulalar Eurachem PT Guide 2021 §7.2.4 bilan mos (P30), sonli misol yo'q; ISO 13528 — unverified |
+| REQ-PTV-015 | PT chegaralari 2 / 3, E_n 1; chegaradagi qiymat qoniqarli; 10⁻¹² tolerans; hisobotda ball 2 xona, baho yaxlitlanmagan qiymatdan | `src/engine/pt/index.js::PT_LIMITS`; `src/engine/pt/index.js::verdictOf`; `src/report/pt-chart.js::scoreText` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | egasi tasdiqladi (R-26 #1); Eurachem PT Guide 2021 §7.2.4 bilan mos (P30); ISO 13528 — unverified |
+| REQ-PTV-016 | u(x_pt) > 0,3·σ_pt → info, avtomatik almashtirish yo'q | `src/engine/pt/index.js::evaluatePT` | `tests/engine/pt.test.js` | ✅ verified | Eurachem PT Guide 2021 §7.2.6 (P30); ISO 13528 — unverified |
 | REQ-PTV-017 | PT tarixi → top-down u(bias) (Nordtest TR 537 §6.2) — mavjud dvigatel | `src/engine/pt/index.js::ptToTopDownBias`; `src/engine/topdown/bias.js::evaluateBias` | `tests/engine/pt.test.js`; `tests/ui/quality.test.js` | ✅ verified | (P09 da verified) |
 | REQ-PTV-018 | Top-down qoralama: DRAFT, RFC 8785 xesh, sana; builtin da raqam yo'q | `src/engine/validation/draft.js::topDownDraft`; `src/engine/validation/draft.js::checkTemplate` | `tests/templates/validation-draft.test.js`; `tests/ui/quality.test.js` | ✅ verified | — |
 | REQ-PTV-019 | Saqlash: `pt`, `validation` omborlari, audit, rol, IndexedDB 1 → 2 (eski ma'lumot saqlanadi) | `src/storage/quality.js` | `tests/storage/quality.test.js` | ✅ verified | — |
@@ -403,6 +403,7 @@
 | REQ-PTV-022 | Mavjud natijalar o'zgarmagan | `src/engine/evaluate.js::evaluate` | `tests/excel.test.js`; `tests/run-cases.test.js` | ✅ verified | Bosqich yakunida bir martalik bit darajasidagi solishtiruv (nazorat skripti); doimiy himoya — 9 etalon nuqta va manba misollari. P13 dan: scripts/cases-snapshot.js (REQ-VAL-001). |
 | REQ-PTV-023 | ν(s_I) — Welch–Satterthwaite (JCGM 100 G.4.1): NIST §7.4.3 misolida ν = 3,903; s_b² < 0 → N − k | `src/engine/validation/anova.js::oneWayAnova` | `tests/engine/validation.test.js`; `tests/templates/validation-draft.test.js` | ✅ verified | formula (nazorat qiymati ≈ 3,90 — egasi bergan); loyiha qarori R-26 #7 |
 | REQ-PTV-024 | Linter L3: oxirgi PT raundi qoniqarsiz → info (GUM, TOP_DOWN); ijobiy va salbiy holatlar | `src/engine/linter/rules/l03-pt-last-round.js` | `tests/engine/linter-l3.test.js`; `tests/ui/quality.test.js` | ✅ verified | daraja — egasi qarori R-26 #6 |
+| REQ-PTV-025 | LOD / LOQ kalibrlash grafigidan: 3,3·s_y/x / b, 10·s_y/x / b (ICH Q2 — repoda yo'q; FfP 2025 bu usulni bermaydi) | `src/engine/validation/lod.js::lodFromCalibration` | `tests/engine/validation.test.js` | ❔ unverified | ICH Q2(R1) — repoda yo'q (P30: FfP 2025 bu usulni bermaydi) |
 
 ## UIX — Interfeys 2.0 (P16)
 
@@ -445,9 +446,10 @@
 | REQ-SRC-011 | EURACHEM/CITAC UfS:2019 A1, A2 (dublikat usuli, ANOVA, ᶠU) | — | misollar: `ufs-a1-nitrate-classical`, `ufs-a1-nitrate-robust`, `ufs-a2-lead-classical`, `ufs-a2-lead-robust` | ✅ verified | D-16 — (P10, §9; robust — D-16) |
 | REQ-SRC-012 | EURACHEM/CITAC AQA:2021 E3, 7.6 (posterior ehtimol, Wilson CI) | — | misollar: `aqa-e3-emit-opiates`, `aqa-e3-emit-methadone`, `aqa-e3-emit-cocaine`, `aqa-e6-sarscov2` | ✅ verified | D-15, D-17 — (P10, §9; D-15, D-17) |
 | REQ-SRC-013 | ISO 19036 (mikrobiologiya), ISO/TS 20914 (tibbiy laboratoriya) — pullik | — | `tests/engine/special-modes.test.js` | ❔ unverified | BETA / unverified — manba kerak (egasi qo'shadi) |
-| REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | — | misollar: `nist-um-ratio` | ❔ unverified | PDF yo'q |
+| REQ-SRC-014 | NIST Uncertainty Machine qo'llanmasi | — | misollar: `nist-um-ratio` | ❔ unverified | PDF yo'q (P30: NIST TN 1900 — bu qo'llanma emas, REQ-SRC-017) |
 | REQ-SRC-015 | ISO 28037:2026 (litsenziyalangan nusxa egasida, repoda yo'q) — misollar E.2.2, E.3.2 (`tests/fixtures/iso28037-2026/`); ISO/TS 28038 — yo'q | — | `tests/engine/regression-iso28037.test.js`; `tests/engine/regression-iso28037-clause7.test.js`; `tests/engine/regression-x0.test.js` | ✅ verified | ISO/TS 28038 (polinom) — manba yo'q; 9-band — dasturda yo'q |
-| REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | — | — | ❔ unverified | PDF `docs/references/` da yo'q (egasi qo'shadi). JCGM 102, JCGM 106, ILAC P14, ILAC G8 — qo'shilgan (P05b, P07). |
+| REQ-SRC-016 | JCGM GUM-6:2020, COOMET R/GM/32:2017 | — | — | ❔ unverified | JCGM GUM-6:2020 — qaydnoma `docs/references/JCGM_GUM-6_2020-NOTES.md` (P30; BIPM shartlari — PDF repoga qo'yilmaydi); COOMET R/GM/32 — hamon yo'q (unverified). |
+| REQ-SRC-017 | NIST TN 1900 (2015) E2 — A tur, m = 22, ν = 21, k = 2,08 (P = 95 %) | — | misollar: `nist-tn1900-e2` | ✅ verified | qaydnoma `docs/references/NIST_TN1900-NOTES.md` (P30) |
 
 ## INF — Test infratuzilmasi
 
