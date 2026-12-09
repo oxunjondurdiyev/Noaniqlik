@@ -182,7 +182,19 @@ const TypeB = (() => {
       el.insertAdjacentHTML('beforeend', `<div class="sheet-backdrop" data-tb-close="1"${openId ? '' : ' hidden'}></div>`);
       el.querySelectorAll('[data-tb-edit]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openSheet(b.dataset.tbEdit); }));
       el.querySelectorAll('[data-tb-close]').forEach(b => b.addEventListener('click', closeSheet));
-      el.querySelectorAll('[data-tb-dist]').forEach(b => b.addEventListener('click', () => setField(b.dataset.id, 'distribution', b.dataset.tbDist)));
+      /* P25 U-03: maydonga yozib (Tab siz) taqsimot tugmasi bosilsa — `change` bosishdan OLDIN kelib varaqni qayta chizar
+         va bosish yo'qolardi. Bosishda fokus maydonda qoladi (pointerdown / mousedown — preventDefault), so'ng tahrir
+         qilingan maydon avval saqlanadi, keyin taqsimot. Qiymat yo'li — o'sha setField (formula takrorlanmaydi). */
+      el.querySelectorAll('[data-tb-dist]').forEach(b => {
+        ['pointerdown', 'mousedown'].forEach(ev => b.addEventListener(ev, e => e.preventDefault()));
+        b.addEventListener('click', () => {
+          const id = b.dataset.id, dist = b.dataset.tbDist;
+          flushPendingField(id);
+          setField(id, 'distribution', dist);
+          const nb = el.querySelector('[data-tb-dist="' + dist + '"][data-id="' + id + '"]');
+          if (nb) nb.focus();
+        });
+      });
       el.querySelectorAll('[data-tb-registry]').forEach(b => b.addEventListener('click', () => { closeSheet(); const r = document.getElementById('btn-typeb-registry'); if (r) r.click(); }));
       const open = el.querySelector('.typeb-card.is-open');
       if (open) {
@@ -684,6 +696,14 @@ const TypeB = (() => {
     el.querySelector('#sel-coverage-p').addEventListener('change', e => {
       appState.set({ settings: { ...(appState.get('settings') || {}), P: Number(e.target.value) }, combined: null });
     });
+  }
+
+  /* P25 U-03: shu manba varag'idagi fokusdagi maydon tahrirlangan, lekin `change` hali kelmagan bo'lsa — saqlash */
+  function flushPendingField(id) {
+    const inp = document.activeElement;
+    if (!inp || !inp.matches || !inp.matches('input[data-field]') || inp.dataset.id !== id) return;
+    if (inp.value === inp.defaultValue) return;
+    setField(id, inp.dataset.field, inp.value);
   }
 
   function onFieldChange(e) {
