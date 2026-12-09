@@ -6,7 +6,8 @@
    Nisbiy qiymatlar UI da har doim foizda (relativeUnit: '%').
 ═══════════════════════════════════════════════════════════════ */
 import { parseNumber, parseGrid, parseList } from '../regression/parse.js';
-import { TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_ISO_21748 } from '../../engine/topdown/standards.js';
+import { TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_ISO_21748, ISO11352_CHART_TYPES } from '../../engine/topdown/standards.js';
+import { TRANSITION_METHODS } from '../../engine/topdown/transition.js';
 
 /** P23: standart tanlovi. '' — eski saqlangan hisob (maydon yo'q): spetsifikatsiyaga `standard` yozilmaydi, natija o'zgarmaydi. */
 export const WITHIN_STANDARDS = TOPDOWN_STANDARDS.NORDTEST;          // ISO 11352:2025 | NT TR 537 ed.4
@@ -20,6 +21,10 @@ export function migrateState(saved) {
 }
 
 export const BASES = ['within', 'sR', 'level'];
+/** P27c: nazorat kartasi turi — '' (chegara / s soni, Nordtest) yoki ISO 11352:2025 §8.2.1 kartalari (faqat ISO rejimida). */
+export const LIMIT_CHARTS = ['', ...ISO11352_CHART_TYPES];
+/** P27c: o'tish nuqtasi usuli — '' (yo'q) yoki ISO 11352:2025 Annex A (faqat ISO rejimida). */
+export const TRANSITION_CHOICES = ['', ...TRANSITION_METHODS];
 export const RW_SOURCES = ['control_series', 'duplicates', 'control_limits', 'stated'];
 export const BIAS_SOURCES = ['none', 'crm', 'pt', 'recovery', 'recovery_quam'];
 export const REFERENCE_CHOICES = ['same', 'other'];
@@ -41,6 +46,7 @@ export function defaults() {
     sR: '', sr: '', labS: '', labN: '', labAdjust: false,
     // P23: YANGI hisoblar — ISO 11352:2025 (M5) va ISO 21748:2017 (M6); eski saqlangan holat — migrateState ('')
     standard: DEFAULT_TOPDOWN_STANDARD, rwPreliminary: false,
+    limitChart: '', trMethod: '', trAbs: '', trRel: '',          // P27c (ISO 11352:2025 §8.2.1, Annex A)
     srStandard: STD_ISO_21748, nR: '', biasCorrected: false, pLabs: '', nStudy: '', uMu: '',
     s0: '', s1: '',
     additional: [],     // [{name, category, u}]
@@ -119,7 +125,11 @@ export function buildSpec(st) {
       if (g.rows.some(r => r.length < 2 || r[0] === null || r[1] === null)) bad.push('dupPairs');
       comps.push({ type: 'duplicates', id: 'duplicates', pairs: g.rows.map(r => [r[0], r[1]]), unit: dataUnit, relativeMethod: st.dupMethod || 'per_pair' });
     }
-    if (src.includes('control_limits')) comps.push(q(st, { limit: one(st.limit, 'limit'), sigmas: one(st.sigmas, 'sigmas') }, { type: 'control_limits', id: 'control_limits' }));
+    if (src.includes('control_limits')) {
+      // P27c: ISO rejimida karta turi tanlangan bo'lsa — §8.2.1 bo'luvchisi (sigmas yuborilmaydi)
+      const chart = iso && ISO11352_CHART_TYPES.includes(st.limitChart) ? st.limitChart : '';
+      comps.push(q(st, chart ? { limit: one(st.limit, 'limit'), chart } : { limit: one(st.limit, 'limit'), sigmas: one(st.sigmas, 'sigmas') }, { type: 'control_limits', id: 'control_limits' }));
+    }
     if (src.includes('stated')) comps.push(q(st, { s: one(st.statedS, 'statedS'), n: one(st.statedN, 'statedN'), nu: one(st.statedNu, 'statedNu') }, { type: 'stated', id: 'stated' }));
     spec.rw = { components: comps, covers: [...(st.covers || [])], ...(iso && st.rwPreliminary ? { preliminary: true } : {}) };
 
@@ -144,6 +154,10 @@ export function buildSpec(st) {
       spec.recovery = vals.length
         ? { values: vals, correction: st.quamCorrection }
         : { mean: one(st.quamMean, 'quamMean'), s: one(st.quamS, 'quamS'), n: one(st.quamN, 'quamN'), correction: st.quamCorrection };
+    }
+    // P27c: o'tish nuqtasi (ISO 11352:2025 Annex A) — faqat ISO rejimida; mutlaq qism — ma'lumot birligida, nisbiy — %
+    if (iso && TRANSITION_METHODS.includes(st.trMethod)) {
+      spec.transition = { method: st.trMethod, abs: one(st.trAbs, 'trAbs'), rel: one(st.trRel, 'trRel'), relUnit: '%', unit: dataUnit };
     }
     // Empirik kattalik: "tayanch qiymat qaysi usul bilan olingan" savoliga javob (bo'sh — javob yo'q: dvigatel hissani qo'shadi va X12 beradi)
     if (st.empirical && REFERENCE_CHOICES.includes(st.refMethod)) {

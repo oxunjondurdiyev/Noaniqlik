@@ -2277,6 +2277,44 @@
   "note": "unverified — formula standartdan (egasi ko'chirgan), lekin manbada raqamli misol yo'q; natijada `topdown_no_source_example`",
   "codeNote": "`iso21748.js` (Formula (15))"
  },
+ "REQ-TDN-036": {
+  "code": [
+   "src/engine/topdown/rw.js::evaluateRw"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js",
+   "tests/ui/topdown.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso11352-2025/C.4.json` (qabul kartasi), `C.5.json` (o'rtacha va oraliq karta: 5; 4,1)",
+  "codeNote": "`rw.js` (`chart`), bo'luvchilar — `standards.js::ISO11352_CHART_DIVISORS`"
+ },
+ "REQ-TDN-037": {
+  "code": [
+   "src/engine/topdown/bias.js::evaluateBias"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js"
+  ],
+  "status": "verified-discrepancy",
+  "evidence": "`C.4.json` — barcha qatorlar oxirgi xonaning ½ birligida; `C.5.json` — b_RMS, u_b mos, u(R_w), u_c, U — D-26 (todo)",
+  "note": "D-26: manba 15 / 3,69 ni 4,1 ga va u(R_w) ni 6,5 ga yaxlitlagan; yaxlitlangan oraliq qiymatlar bilan manba sonlari aynan chiqadi (alohida test); egasi javobini kutadi",
+  "codeNote": "`bias.js` (recovery, ISO rejimi havolasi)"
+ },
+ "REQ-TDN-038": {
+  "code": [
+   "src/engine/topdown/transition.js::transitionPoint",
+   "src/engine/topdown/transition.js::concentrationSd"
+  ],
+  "tests": [
+   "tests/engine/topdown-iso11352.test.js",
+   "tests/ui/topdown.test.js"
+  ],
+  "status": "verified",
+  "evidence": "`tests/fixtures/iso11352-2025/A.3.json` (0,50 µg/l; ≈ 0,7 µg/l; 0,5 mg/l)",
+  "note": "`transition_scale_mismatch` (info) — loyiha talqini (Figure A.2)",
+  "codeNote": "`transition.js`; `topdown/index.js` (`spec.transition`)"
+ },
  "REQ-SPM-001": {
   "code": [
    "src/engine/sampling/index.js::classicalAnova"

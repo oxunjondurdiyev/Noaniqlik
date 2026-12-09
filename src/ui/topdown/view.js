@@ -3,7 +3,7 @@
    Sof modul: DOM'ga tegmaydi, Node'da test qilinadi. Har qanday qiymat ctx.esc (escHtml) orqali.
    ctx = { t(key), esc(value) }. Hodisalar — app.js da (data-td-* atributlari; inline handler yo'q).
 ═══════════════════════════════════════════════════════════════ */
-import { RW_SOURCES, BIAS_SOURCES, BASES, REFERENCE_CHOICES, UI_CATEGORIES, COVER_CATEGORIES, WITHIN_STANDARDS, SR_STANDARD, numericRows, numericList } from './build.js';
+import { RW_SOURCES, BIAS_SOURCES, BASES, REFERENCE_CHOICES, UI_CATEGORIES, COVER_CATEGORIES, WITHIN_STANDARDS, SR_STANDARD, LIMIT_CHARTS, TRANSITION_CHOICES, numericRows, numericList } from './build.js';
 
 /** P23: standart nomi → i18n kaliti qo'shimchasi ('ISO 11352:2025' → 'ISO_11352_2025'). */
 export const stdKey = s => String(s).replace(/[^A-Za-z0-9]+/g, '_').replace(/_$/, '');
@@ -105,7 +105,8 @@ export function step2HTML(st, ctx) {
       ${pasteField(ctx, st, 'dupPairs', 'td_dup_pairs', 'td_dup_pairs_hint', 7)}
       ${rel ? `<div class="settings-grid">${field(ctx, 'td-dupMethod', 'td_dup_method', `<select id="td-dupMethod" data-td-field="dupMethod">${['per_pair', 'pooled_over_mean'].map(m => opt(ctx, m, ctx.t('td_dup_' + m), st.dupMethod)).join('')}</select>`)}</div>` : ''}</div>`;
     if (src.includes('control_limits')) body += `<div class="card rg-card" data-td-input="control_limits"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_src_control_limits'))}</h3>
-      <div class="settings-grid">${lab('td-limit', 'td_limit', text(ctx, st, 'limit'))}${field(ctx, 'td-sigmas', 'td_sigmas', text(ctx, st, 'sigmas'), 'td_sigmas_hint')}</div></div>`;
+      <div class="settings-grid">${iso ? field(ctx, 'td-limitChart', 'td_limit_chart', `<select id="td-limitChart" data-td-field="limitChart">${LIMIT_CHARTS.map(c => opt(ctx, c, ctx.t('td_chart_' + (c || 'sigmas')), st.limitChart || '')).join('')}</select>`, 'td_limit_chart_d') : ''}
+        ${lab('td-limit', iso && st.limitChart ? 'td_limit_action' : 'td_limit', text(ctx, st, 'limit'))}${iso && st.limitChart ? '' : field(ctx, 'td-sigmas', 'td_sigmas', text(ctx, st, 'sigmas'), 'td_sigmas_hint')}</div></div>`;
     if (src.includes('stated')) body += `<div class="card rg-card" data-td-input="stated"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_src_stated'))}</h3>
       <div class="settings-grid">${lab('td-statedS', 'td_stated_s', text(ctx, st, 'statedS'))}${field(ctx, 'td-statedN', 'td_stated_n', text(ctx, st, 'statedN'))}${field(ctx, 'td-statedNu', 'td_stated_nu', text(ctx, st, 'statedNu'))}</div></div>`;
     if (st.bias === 'crm') body += `<div class="card rg-card" data-td-input="crm"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_bias_crm'))}</h3>
@@ -123,6 +124,11 @@ export function step2HTML(st, ctx) {
       ${pasteField(ctx, st, 'quamValues', 'td_quam_values', 'td_quam_values_hint', 4)}
       <div class="settings-grid">${field(ctx, 'td-quamMean', 'td_quam_mean', text(ctx, st, 'quamMean'))}${field(ctx, 'td-quamS', 'td_quam_s', text(ctx, st, 'quamS'))}${field(ctx, 'td-quamN', 'td_quam_n', text(ctx, st, 'quamN'))}
         ${field(ctx, 'td-quamCorrection', 'td_rec_correction', `<select id="td-quamCorrection" data-td-field="quamCorrection">${['not_applied', 'applied'].map(c => opt(ctx, c, ctx.t('td_corr_' + c), st.quamCorrection)).join('')}</select>`)}</div></div>`;
+    // P27c: o'tish nuqtasi (ISO 11352:2025 Annex A) — ixtiyoriy, faqat ma'lumot (hisobga ta'sir qilmaydi)
+    if (iso) body += `<div class="card rg-card" data-td-input="transition"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_tr_title'))}</h3>
+      <p class="text-muted text-sm">${ctx.esc(ctx.t('td_tr_hint'))}</p>
+      <div class="settings-grid">${field(ctx, 'td-trMethod', 'td_tr_method', `<select id="td-trMethod" data-td-field="trMethod">${TRANSITION_CHOICES.map(m => opt(ctx, m, ctx.t('td_tr_' + (m || 'none')), st.trMethod || '')).join('')}</select>`)}
+        ${st.trMethod ? `${lab('td-trAbs', 'td_tr_abs_' + st.trMethod, text(ctx, st, 'trAbs'), null, st.unit || '—')}${field(ctx, 'td-trRel', 'td_tr_rel_' + st.trMethod, text(ctx, st, 'trRel'))}` : ''}</div></div>`;
   } else if (st.basis === 'sR') {
     const iso21748 = st.srStandard === SR_STANDARD;
     body += `<div class="card rg-card" data-td-input="sR"><h3 class="rg-card-title">${ctx.esc(ctx.t('td_basis_sR'))}</h3>

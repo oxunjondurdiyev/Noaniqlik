@@ -1086,7 +1086,8 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     if (!r.rw) return '';
     return `<h4 class="rg-h">${i18n.t('td_rw_title')}</h4>
       <table class="${cls}" data-td-rw="1"><thead><tr><th>${i18n.t('td_col_source')}</th><th>n</th><th>${i18n.t('td_col_mean')}</th><th>s</th><th>u${tdScaleUnit(r)}</th></tr></thead>
-        <tbody>${r.rw.components.map(c => `<tr><td>${i18n.t('td_src_' + c.type)}${c.relativeMethod ? ` <span class="text-xs text-muted">(${i18n.t('td_dup_' + c.relativeMethod)})</span>` : ''}</td>
+        <tbody>${r.rw.components.map(c => `<tr><td>${i18n.t('td_src_' + c.type)}${c.relativeMethod ? ` <span class="text-xs text-muted">(${i18n.t('td_dup_' + c.relativeMethod)})</span>` : ''}${
+          c.chart ? ` <span class="text-xs text-muted" data-td-chart="${escHtml(c.chart)}">(${i18n.t('td_chart_' + c.chart)}; ${escHtml(c.ref)})</span>` : ''}</td>
           <td class="num">${c.n === null || c.n === undefined ? '—' : escHtml(nfs(c.n))}</td><td class="num">${tdNum(c.mean)}</td><td class="num">${tdNum(c.s)}</td><td class="num">${tdNum(c.u)}</td></tr>`).join('')}
           <tr class="td-total"><td><strong>u(R_w)</strong></td><td></td><td></td><td></td><td class="num"><strong>${tdNum(r.rw.u)}</strong></td></tr></tbody></table>`;
   }
@@ -1100,6 +1101,14 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
       <p class="rg-line">${single ? `bias = ${tdNum(b.rms)}; s_bias/√n = ${tdNum(b.sMean)}` : `RMS_bias = ${tdNum(b.rms)} (N = ${b.n})`}; u(C_ref) = ${tdNum(b.uRef)};
         <strong>u(bias) = ${tdNum(b.u)}${tdScaleUnit(r)}</strong> — <span class="mono">${single ? '√(bias² + (s_bias/√n)² + u(C_ref)²)' : '√(RMS_bias² + u(C_ref)²)'}</span></p>
       ${b.refs && b.refs.length ? `<p class="rg-line text-xs text-muted" data-td-bias-refs="1">${escHtml(b.refs.join('; '))}${b.type === 'pt' ? ' — ' + i18n.t('td_pt_iso_factor') : ''}</p>` : ''}`;
+  }
+  // P27c: o'tish nuqtasi (ISO 11352:2025 Annex A) — faqat ma'lumot; yo'q bo'lsa hech narsa chiqmaydi (avvalgi hisobotlar bayt darajasida)
+  function tdTransition(r) {
+    const t = r.transition;
+    if (!t) return '';
+    return `<p class="rg-line" data-td-transition="${escHtml(t.method)}"><strong>${i18n.t('td_r_transition')}</strong> (${i18n.t(t.preliminary ? 'td_r_transition_prelim' : 'td_r_transition_final')}):
+      c_T = ${tdNum(t.abs)} / ${tdNum(t.rel)} = <strong>${tdNum(t.cT)}${rgUnit(t.unit)}</strong>${t.yRange ? ` — y: ${t.yRange === 'low' ? '&lt;' : '≥'} c_T` : ''}
+      <span class="text-xs text-muted">${escHtml(t.ref)}</span></p>`;
   }
   function tdRecovery(r) {
     const c = r.recovery;
@@ -1169,7 +1178,7 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
         r.standardRefs && r.standardRefs.length ? `; ${i18n.t('td_formulas')}: ${escHtml(r.standardRefs.join('; '))}` : ''}</p>` : ''}
       ${r.isEmpiricalMeasurand ? `<p class="rg-line" data-td-empirical="1">ⓘ ${i18n.t('td_empirical_note')}</p>` : ''}
       ${tdBudget(r, cls)}
-      ${tdRw(r, cls)}${tdBias(r, cls)}${tdRecovery(r)}${tdRepro(r)}${tdLevel(r)}
+      ${tdRw(r, cls)}${tdBias(r, cls)}${tdTransition(r)}${tdRecovery(r)}${tdRepro(r)}${tdLevel(r)}
       <p class="rg-line text-muted text-xs">${i18n.t('rg_ref_line')}: ${i18n.t('td_ref_text')}. ${i18n.t('rg_engine')}: ${escHtml(r.engineVersion)}</p>
     </div>`;
   }

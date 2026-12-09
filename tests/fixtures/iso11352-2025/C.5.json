@@ -1,0 +1,111 @@
+{
+ "id": "ISO11352-C.5",
+ "source": "ISO 11352:2025",
+ "clause": "C.5",
+ "formula": "§8.2.1 (maqsadli kartalar: o'rtacha — chegara/3, oraliq — chegara/3,69); §8.2.3, Formula (2); §8.3.4, Formula (11)–(12); Formula (18); Formula (C.39)–(C.45)",
+ "table": "Table C.8",
+ "title": "Maqsadli o'rtacha va oraliq kartalar (±15 %) + recovery (10 ta)",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "Manba oraliq natijalarni yaxlitlagan: u_r,range,rel = 4,1 % va u_Rw,rel = 6,5 % keyingi formulalarga yaxlitlangan holda kiritilgan; dvigatel yaxlitlamaydi (CLAUDE.md) → u_Rw,rel = 6,444 %, u_c,rel = 8,138 %, U_rel = 16,28 % — D-26. Yaxlitlangan oraliq qiymatlar bilan manba sonlari qayta hosil bo'lishi alohida testda.",
+ "runs": {
+  "main": {
+   "format": "uc-topdown/1",
+   "approach": "NORDTEST",
+   "standard": "ISO 11352:2025",
+   "scale": {
+    "relative": true
+   },
+   "relativeUnit": "%",
+   "rw": {
+    "components": [
+     {
+      "type": "control_limits",
+      "id": "mean_chart",
+      "chart": "mean",
+      "limit": 15,
+      "relative": true
+     },
+     {
+      "type": "control_limits",
+      "id": "range_chart",
+      "chart": "range",
+      "limit": 15,
+      "relative": true
+     }
+    ]
+   },
+   "bias": {
+    "type": "recovery",
+    "relative": true,
+    "recoveries": [
+     97.0,
+     101.0,
+     92.8,
+     96.6,
+     97.4,
+     93.5,
+     98.7,
+     96.2,
+     96.2,
+     98.0
+    ],
+    "uRef": 3
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "main",
+   "path": "rw.components.0.u",
+   "value": 5,
+   "tol": 0.5,
+   "reason": "manbada \"5 %\" — butun son, 1/2 birlik"
+  },
+  {
+   "run": "main",
+   "path": "rw.components.1.u",
+   "value": 4.1,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "bias.rms",
+   "value": 3.96,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "bias.u",
+   "value": 4.97,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "rw.u",
+   "value": 6.5,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-26"
+  },
+  {
+   "run": "main",
+   "path": "uc",
+   "value": 8.18,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-26"
+  },
+  {
+   "run": "main",
+   "path": "U",
+   "value": 16.36,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-26"
+  }
+ ]
+}

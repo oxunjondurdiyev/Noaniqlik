@@ -13,8 +13,11 @@ const fixtures = F.loadDir(path.join(__dirname, '../fixtures/iso11352-2025'), IS
 const byId = Object.fromEntries(fixtures.map(f => [f.id, f]));
 const ev = spec => E.evaluate(spec);
 
-test('fixture\'lar: C.1 va C.2', () => assert.deepEqual(Object.keys(byId).sort(), ['ISO11352-C.1', 'ISO11352-C.2']));
-for (const fx of fixtures) F.register(test, fx, ev);
+test('fixture\'lar: A.3, C.1, C.2, C.4, C.5', () => assert.deepEqual(Object.keys(byId).sort(),
+  ['ISO11352-A.3', 'ISO11352-C.1', 'ISO11352-C.2', 'ISO11352-C.4', 'ISO11352-C.5']));
+// A.3 — o'tish nuqtasi (Annex A): runs — `transition` obyektlari, dvigatelning transitionPoint() bilan
+const evTransition = t => { try { return E.transitionPoint(t); } catch (e) { return { error: e.code, detail: e.detail }; } };
+for (const fx of fixtures) F.register(test, fx, fx.id === 'ISO11352-A.3' ? evTransition : ev);
 
 const c2 = name => JSON.parse(JSON.stringify(byId['ISO11352-C.2'].runs[name]));
 const c1 = () => JSON.parse(JSON.stringify(byId['ISO11352-C.1'].input));
@@ -143,4 +146,103 @@ test('linter: yangi ogohlantirishlar topilma sifatida chiqadi (W2)', () => {
   const s = c2('iso'); s.bias.rounds.pop(); s.rw.components[0].n = 12;
   const f = ev(s).findings.map(x => x.code);
   assert.ok(f.includes('pt_samples_lt_6') && f.includes('rw_n_lt_20'), f.join(','));
+});
+
+
+/* ── P27c: ISO 11352:2025 Annex A va maqsadli / qabul nazorat kartalari ── */
+const spec = id => JSON.parse(JSON.stringify(byId[id].runs.main));
+
+test('P27c D-26: C.5 manba sonlari oraliq yaxlitlash bilan qayta hosil bo\'ladi (4,1 % → 6,5 % → 8,18 % → 16,36 %)', () => {
+  // Manbaning o'zi: u_r,range,rel = 15/3,69 = 4,065 → "4,1" (C.40); √(5² + 4,1²) = 6,466 → "6,5" (C.41);
+  // √(6,5² + 4,97²) = 8,18 (C.44). Dvigatel yaxlitlamaydi (CLAUDE.md) — farq faqat shundan.
+  const r = ev(spec('ISO11352-C.5'));
+  const uRange = Math.round(r.rw.components[1].u * 10) / 10;
+  assert.equal(uRange, 4.1);
+  const uRw = Math.round(Math.sqrt(5 ** 2 + uRange ** 2) * 10) / 10;
+  assert.equal(uRw, 6.5);
+  const ub = Math.round(r.bias.u * 100) / 100;
+  assert.equal(ub, 4.97);
+  const uc = Math.sqrt(uRw ** 2 + ub ** 2);
+  assert.ok(Math.abs(uc - 8.18) <= 0.005 && Math.abs(2 * Math.round(uc * 100) / 100 - 16.36) < 1e-9);
+  // yaxlitlanmagan dvigatel natijasi
+  assert.ok(Math.abs(r.rw.u - 6.444) < 5e-4 && Math.abs(r.uc - 8.138) < 5e-4);
+});
+
+test('P27c: control_limits.chart — bo\'luvchilar 3 / 3,69 / √3 (§8.2.1); sigmas bilan birga — xato; noma\'lum chart — xato', () => {
+  assert.deepEqual({ ...E.ISO11352_CHART_DIVISORS }, { mean: 3, range: 3.69, acceptance: Math.sqrt(3) });
+  const s = spec('ISO11352-C.4');
+  for (const [chart, d] of [['mean', 3], ['range', 3.69], ['acceptance', Math.sqrt(3)]]) {
+    s.rw.components[0].chart = chart;
+    const r = ev(s);
+    assert.equal(r.rw.components[0].u, 20 / d);
+    assert.equal(r.rw.components[0].divisor, d);
+    assert.ok(r.standardRefs.includes('ISO 11352:2025 §8.2.1'));
+  }
+  s.rw.components[0].sigmas = 2;
+  assert.equal(ev(s).error, 'topdown_bad_spec');
+  delete s.rw.components[0].sigmas; s.rw.components[0].chart = 'cusum';
+  assert.equal(ev(s).error, 'topdown_bad_spec');
+});
+
+test('P27c: chart yo\'q — avvalgi yo\'l (limit / sigmas, Nordtest §3.2) bit darajasida', () => {
+  const s = spec('ISO11352-C.4');
+  delete s.rw.components[0].chart; s.rw.components[0].sigmas = 2;
+  const r = ev(s);
+  assert.equal(r.rw.components[0].u, 10);
+  assert.equal(r.rw.components[0].chart, undefined);
+  assert.ok(!r.standardRefs.includes('ISO 11352:2025 §8.2.1'));
+});
+
+test('P27c: recovery — ISO rejimida §8.3.4 Formula (11)–(12) havolasi; NT rejimida yo\'q; son o\'zgarmaydi', () => {
+  const s = spec('ISO11352-C.4'), iso = ev(s);
+  assert.deepEqual(iso.bias.refs, ['ISO 11352:2025 §8.3.4, Formula (11)–(12)']);
+  s.standard = NT; delete s.rw.components[0].chart; s.rw.components[0].sigmas = Math.sqrt(3);
+  const nt = ev(s);
+  assert.equal(nt.bias.refs, undefined);
+  assert.equal(nt.bias.u, iso.bias.u);
+});
+
+test('P27c: transition (Annex A) — faqat ma\'lumot: u_c, U o\'zgarmaydi; standartga bog\'liq; birlik va shkala', () => {
+  const base = spec('ISO11352-C.4'), r0 = ev(base);
+  const s = spec('ISO11352-C.4');
+  s.transition = { method: 'final', abs: 0.05, rel: 25, relUnit: '%', unit: 'ng/l' };
+  let r = ev(s);
+  assert.equal(r.uc, r0.uc); assert.equal(r.U, r0.U);
+  assert.equal(r.transition.cT, 0.2); assert.equal(r.transition.preliminary, false);
+  assert.ok(r.standardRefs.includes('ISO 11352:2025 A.4, Formula (A.7)'));
+  assert.equal(r0.transition, undefined);
+  // y o'tish nuqtasidan past, nisbiy shkala — info (hisob o'zgarmaydi)
+  s.measurement = { value: 0.1, unit: 'ng/l' };
+  r = ev(s);
+  assert.equal(r.transition.yRange, 'low');
+  assert.ok(codes(r).includes('transition_scale_mismatch'));
+  assert.equal(r.warnings.find(w => w.code === 'transition_scale_mismatch').severity, 'info');
+  s.measurement.value = 200;
+  r = ev(s);
+  assert.equal(r.transition.yRange, 'high');
+  assert.ok(!codes(r).includes('transition_scale_mismatch'));
+  s.measurement.unit = 'µg/l';
+  assert.equal(ev(s).error, 'topdown_unit_mismatch');
+  // NT rejimi yoki standart yo'q — transition qabul qilinmaydi
+  const n = spec('ISO11352-C.4'); n.transition = { method: 'sd', abs: 1, rel: 0.1, unit: 'mg/l' };
+  delete n.standard;
+  assert.equal(ev(n).error, 'topdown_bad_spec');
+  for (const bad of [{ method: 'x', abs: 1, rel: 1, unit: 'a' }, { method: 'sd', abs: 0, rel: 1, unit: 'a' },
+    { method: 'sd', abs: 1, rel: -1, unit: 'a' }, { method: 'sd', abs: 1, rel: 1 }, { method: 'sd', abs: 1, rel: 1, relUnit: 'ppm', unit: 'a' }]) {
+    const b = spec('ISO11352-C.4'); b.transition = bad;
+    assert.ok(ev(b).error, JSON.stringify(bad));
+  }
+});
+
+test('P27c: Formula (A.4), (A.5) — mustaqil qo\'lda hisob (manbada sonli misol yo\'q, faqat Figure A.3)', () => {
+  const { concentrationSd, transitionPoint } = E;
+  const sAbs = 0.0135, sRel = 0.027, cT = transitionPoint({ method: 'sd', abs: sAbs, rel: sRel, unit: 'µg/l' }).cT;
+  // c = c_T da ikki hissa teng: s_c = √2·s_Rw
+  assert.ok(Math.abs(concentrationSd(cT, sAbs, sRel).s - Math.SQRT2 * sAbs) < 1e-15);
+  // c → 0: s_c → s_Rw; katta c: s_c,rel → s_Rw,rel
+  assert.equal(concentrationSd(0, sAbs, sRel).s, sAbs);
+  assert.equal(concentrationSd(0, sAbs, sRel).sRel, null);
+  assert.ok(Math.abs(concentrationSd(1e6, sAbs, sRel).sRel - sRel) < 1e-9);
+  // 20 µg/l: √(0,0135² + (0,027·20)²) = 0,540169
+  assert.ok(Math.abs(concentrationSd(20, sAbs, sRel).s - Math.sqrt(0.0135 ** 2 + 0.54 ** 2)) < 1e-15);
 });

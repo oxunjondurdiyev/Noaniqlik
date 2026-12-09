@@ -100,5 +100,10 @@
            havola matnlari va "tekshirilmagan" belgilari — X6 ref (GUM-6 §11 → §5.5), LOD blank usuli (FfP 2025 §5.3:
            `lod_unverified` chiqmaydi, `unverified: false`), PT (Eurachem PT Guide §7.2.4, §7.2.6: `pt_limits_unverified`
            chiqmaydi, `pt_unsatisfactory` / `pt_questionable` / `pt_uxpt_large` belgisiz). SONLAR O'ZGARMAGAN — CHANGELOG.
+   2.21.0 — P27c (ISO 11352:2025 §8.2.1 va Annex A): YANGI IMKONIYAT — `control_limits` komponentida `chart`
+           (mean ÷ 3, range ÷ 3,69, acceptance ÷ √3; faqat `standard: 'ISO 11352:2025'`), `spec.transition`
+           (o'tish nuqtasi c_T = abs / rel, A.1–A.3, A.7 — faqat ma'lumot, u_c / U ga ta'sir qilmaydi; linter info
+           `transition_scale_mismatch`), ISO rejimida recovery havolasi §8.3.4 Formula (11)–(12). Yangi maydonlarsiz
+           hisoblar 2.20.1 bilan bit darajasida bir xil (92 / 92) — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.20.1';
+export const ENGINE_VERSION = '2.21.0';

@@ -1,0 +1,85 @@
+{
+ "id": "ISO11352-C.4",
+ "source": "ISO 11352:2025",
+ "clause": "C.4",
+ "formula": "§8.2.1 (qabul kartasi: chegara/√3); §8.3.4, Formula (11)–(12); Formula (18); Formula (C.34)–(C.38)",
+ "table": "Table C.7",
+ "title": "Qabul nazorat kartasi (±20 %) + recovery (8 ta): u_Rw,rel = 20 %/√3; u_b,rel = √(b_rms² + u_add²); U_rel = 2·u_c,rel",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "Recovery — Table C.7 (8 ta qiymat, %). u_add = 3 % (manba: tajribadan). k = 2.",
+ "runs": {
+  "main": {
+   "format": "uc-topdown/1",
+   "approach": "NORDTEST",
+   "standard": "ISO 11352:2025",
+   "scale": {
+    "relative": true
+   },
+   "relativeUnit": "%",
+   "rw": {
+    "components": [
+     {
+      "type": "control_limits",
+      "id": "acceptance",
+      "chart": "acceptance",
+      "limit": 20,
+      "relative": true
+     }
+    ]
+   },
+   "bias": {
+    "type": "recovery",
+    "relative": true,
+    "recoveries": [
+     102.0,
+     102.15,
+     98.9,
+     101.3,
+     101.8,
+     95.35,
+     105.45,
+     105.9
+    ],
+    "uRef": 3
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "main",
+   "path": "rw.u",
+   "value": 11.55,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "bias.rms",
+   "value": 3.55,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "bias.u",
+   "value": 4.65,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "uc",
+   "value": 12.45,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "main",
+   "path": "U",
+   "value": 24.9,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  }
+ ]
+}

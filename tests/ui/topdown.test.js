@@ -165,7 +165,7 @@ test('2-qadam: tanlangan ma\'lumot turiga mos maydonlar; qator sanog\'i; gibrid 
   const d = frag(w, V.step2HTML(st({ rwSources: ['control_series', 'duplicates'], bias: 'pt', dupPairs: '1\t2\nx\ty\n3\t4',
     additional: [{ name: 'Namuna olish', category: 'sampling', u: '1,5' }] }), ctx));
   // P23: ISO 11352:2025 (yangi hisob) — nazorat qatori uchun "dastlabki baho" belgisi; PT da 1,25 izohi (robust belgisi o'rniga)
-  assert.deepEqual([...d.querySelectorAll('[data-td-input]')].map(e => e.dataset.tdInput), ['preliminary', 'control_series', 'duplicates', 'pt', 'additional', 'measurement']);
+  assert.deepEqual([...d.querySelectorAll('[data-td-input]')].map(e => e.dataset.tdInput), ['preliminary', 'control_series', 'duplicates', 'pt', 'transition', 'additional', 'measurement']);   // P27c: + o'tish nuqtasi (faqat ISO 11352)
   assert.ok(d.querySelector('[data-td-pt-factor]') && !d.querySelector('[data-td-flag="ptRobust"]'));
   assert.match(d.querySelector('[data-td-count="dupPairs"]').textContent, /2/);
   assert.equal(d.querySelectorAll('[data-td-additional] tbody tr').length, 1);
@@ -457,4 +457,46 @@ test('P23: ustada standart tanlovi va ISO 21748 maydonlari ko\'rinadi; hisobotda
   assert.ok(!m5.textContent.includes('undefined') && !rep.textContent.includes('undefined'));
   // maydon yo'q (eski hisob) — standart qatori chiqmaydi
   assert.equal(frag(w, w.Results.topdownSection(E.evaluate(NH4.modelSpec))).querySelector('[data-td-standard]'), null);
+});
+
+/* ── P27c: ISO 11352:2025 §8.2.1 karta turi va Annex A o'tish nuqtasi ── */
+test('P27c: karta turi va o\'tish nuqtasi — usta → spec, NT rejimida e\'tiborsiz; ko\'rinish va hisobot', () => {
+  const base = { rwSources: ['control_limits'], limit: '15', sigmas: '2', unit: 'µg/L', bias: 'none' };
+  // ISO rejimi: karta tanlansa — chart, sigmas yuborilmaydi
+  const iso = B.buildSpec(st({ ...base, limitChart: 'range' })).spec;
+  assert.deepEqual(iso.rw.components[0].chart, 'range');
+  assert.equal(iso.rw.components[0].sigmas, undefined);
+  const r = E.evaluate(iso);
+  assert.ok(Math.abs(r.rw.components[0].u - 15 / 3.69) < 1e-12);
+  // karta tanlanmasa — avvalgi yo'l (limit / sigmas)
+  assert.equal(B.buildSpec(st(base)).spec.rw.components[0].sigmas, 2);
+  // NT TR 537: karta va o'tish nuqtasi e'tiborsiz
+  const nt = B.buildSpec(st({ ...base, standard: 'NT TR 537 ed.4', limitChart: 'mean', trMethod: 'sd', trAbs: '1', trRel: '10' })).spec;
+  assert.equal(nt.rw.components[0].chart, undefined);
+  assert.equal(nt.transition, undefined);
+  // o'tish nuqtasi (A.3.1 sonlari): faqat ma'lumot — u_c o'zgarmaydi
+  const tr = B.buildSpec(st({ ...base, trMethod: 'sd', trAbs: '0,0135', trRel: '2,7' }));
+  assert.deepEqual(tr.bad, []);
+  assert.deepEqual(tr.spec.transition, { method: 'sd', abs: 0.0135, rel: 2.7, relUnit: '%', unit: 'µg/L' });
+  const rt = E.evaluate(tr.spec);
+  assert.ok(Math.abs(rt.transition.cT - 0.5) < 1e-12);
+  assert.equal(rt.uc, E.evaluate(B.buildSpec(st(base)).spec).uc);
+  const badTr = B.buildSpec(st({ ...base, trMethod: 'pt', trAbs: 'x', trRel: '' }));
+  assert.deepEqual(badTr.bad, ['trAbs']);                                      // bo'sh maydon — "noto'g'ri" emas, dvigatel xatosi
+  assert.ok(E.evaluate(B.buildSpec(st({ ...base, trMethod: 'pt', trAbs: '0,1', trRel: '' })).spec).error);
+  // ko'rinish
+  const w = loadReport('uz'), ctx = ctxOf(w);
+  const s2 = frag(w, V.step2HTML(st({ ...base, limitChart: 'mean', trMethod: 'final' }), ctx));
+  assert.deepEqual([...s2.querySelectorAll('#td-limitChart option')].map(o => o.value), ['', 'mean', 'range', 'acceptance']);
+  assert.ok(s2.querySelector('[data-td-input="transition"] #td-trMethod'));
+  assert.ok(s2.querySelector('#td-trAbs') && s2.querySelector('#td-trRel'));
+  const s2nt = frag(w, V.step2HTML(st({ ...base, standard: 'NT TR 537 ed.4' }), ctx));
+  assert.equal(s2nt.querySelector('#td-limitChart'), null);
+  assert.equal(s2nt.querySelector('[data-td-input="transition"]'), null);
+  // hisobot: karta turi va o'tish nuqtasi satri; yangi maydonsiz — satr yo'q
+  const rep = frag(w, w.Results.topdownSection(rt));
+  assert.ok(rep.querySelector('[data-td-transition="sd"]'));
+  assert.match(rep.querySelector('[data-td-transition]').textContent, /ISO 11352:2025 A\.2\.1/);
+  assert.ok(frag(w, w.Results.topdownSection(r)).querySelector('[data-td-chart="range"]'));
+  assert.equal(frag(w, w.Results.topdownSection(E.evaluate(B.buildSpec(st(base)).spec))).querySelector('[data-td-transition],[data-td-chart]'), null);
 });
