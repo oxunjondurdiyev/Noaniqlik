@@ -22,7 +22,7 @@ import { evaluateBias, MIN_PT_ROUNDS } from './bias.js';
 import { evaluateRecovery } from './recovery.js';
 import { evaluateReproducibility } from './reproducibility.js';
 import { evaluateIso21748, ISO21748_REFS } from './iso21748.js';
-import { TOPDOWN_STANDARDS, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES } from './standards.js';
+import { TOPDOWN_STANDARDS, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES, ISO11352_MIN_RECOVERY } from './standards.js';
 import { levelUncertainty, fitLevelModel } from './level.js';
 import { transitionPoint } from './transition.js';
 import { coverage } from '../coverage.js';
@@ -90,6 +90,7 @@ export const TOPDOWN_WARNINGS = {
   rw_n_lt_20_preliminary: { severity: 'info', ref: 'ISO 11352:2025 §8.2 (va Foreword): 20 tadan kam o\'lchash — faqat dastlabki baho' },
   crm_runs_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.2: CRM — kamida 6 ta seriya' },
   pt_samples_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.3: PT — kamida 6 ta namuna' },
+  recovery_n_lt_6: { severity: 'warning', ref: 'ISO 11352:2025 §8.3.4: recovery — kamida 6 ta tajriba' },
   // P23 — ISO 21748:2017: formula standartdan, lekin manbada raqamli misoli yo'q qismlar (u(δ̂), n_r > 1, qo'shimcha hadlar)
   topdown_no_source_example: { severity: 'info', ref: 'ISO 21748:2017 §10, Formula (14)–(15); 11-band, Table 1 — manba misolisiz (tests/fixtures/iso21748-2017: faqat C.1)' },
   // P27c — ISO 11352:2025 Annex A (informative)
@@ -193,6 +194,8 @@ function evaluateCore(spec) {
         if (spec.bias.type === 'pt' && out.bias.n < ISO11352_MIN_PT_SAMPLES) warn('pt_samples_lt_6', { value: String(out.bias.n) });
         const runs = spec.bias.type === 'crm' ? out.bias.items.filter(it => it.n !== null).map(it => it.n) : [];
         if (runs.length && Math.min(...runs) < ISO11352_MIN_CRM_RUNS) warn('crm_runs_lt_6', { value: String(Math.min(...runs)) });
+        // P27c — Ref: ISO 11352:2025 §8.3.4: recovery — kamida 6 ta tajriba (egasi qarori 2026-12-09)
+        if (spec.bias.type === 'recovery' && out.bias.n < ISO11352_MIN_RECOVERY) warn('recovery_n_lt_6', { value: String(out.bias.n) });
       } else if (spec.bias.type === 'pt' && out.bias.n < MIN_PT_ROUNDS) warn('topdown_few_pt_rounds', { value: String(out.bias.n) });
     } else if (!empirical) warn('topdown_no_bias');
   }
@@ -380,6 +383,6 @@ export { levelUncertainty, fitLevelModel } from './level.js';
 export { transitionPoint, concentrationSd, TRANSITION_METHODS } from './transition.js';
 export { evaluateIso21748, ISO21748_REFS } from './iso21748.js';
 export { TOPDOWN_STANDARDS, DEFAULT_TOPDOWN_STANDARD, STD_ISO_11352, STD_NORDTEST, STD_ISO_21748,
-  ISO11352_PT_FACTOR, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES,
+  ISO11352_PT_FACTOR, ISO11352_MIN_RW_N, ISO11352_MIN_CRM_RUNS, ISO11352_MIN_PT_SAMPLES, ISO11352_MIN_RECOVERY,
   ISO11352_CHART_DIVISORS, ISO11352_CHART_TYPES } from './standards.js';
 export { makeContext, TopDownError } from './scale.js';
