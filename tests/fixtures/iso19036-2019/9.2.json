@@ -1,0 +1,71 @@
+{
+ "id": "ISO19036-9.2",
+ "source": "ISO 19036:2019",
+ "clause": "9.2",
+ "formula": "Formula (2), (5)",
+ "title": "Aniqlash chegarasidagi natija: ΣC = 0, x_LOQ = 10/1,1",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "10^(y_LOQ + U): manbada \"10^1,899 = 79,16\" — 10^1,899 = 79,25 (manbadagi arifmetik siljish, D-27); log chegaralar va yakuniy \"[0,0; 79,2]\" ko'rinishi alohida. y_LOQ − U: manba yaxlitlangan 0,959 − 0,940 = 0,019 dan; aniq qiymat 0,018 2 (D-27).",
+ "input": {
+  "format": "uc-micro/1",
+  "standard": "ISO 19036:2019",
+  "technical": {
+   "s": 0.15
+  },
+  "matrix": {
+   "u": 0.1
+  },
+  "result": {
+   "value": 0,
+   "sumCounts": 0,
+   "loq": 9.09090909090909
+  }
+ },
+ "expected": [
+  {
+   "path": "uc",
+   "value": 0.47,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "U",
+   "value": 0.94,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "loq.x",
+   "value": 9.091,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "loq.y",
+   "value": 0.959,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "intervalLog.high",
+   "value": 1.899,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "intervalLog.low",
+   "value": 0.019,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-27"
+  },
+  {
+   "path": "interval.high",
+   "value": 79.16,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi",
+   "discrepancy": "D-27"
+  }
+ ]
+}
