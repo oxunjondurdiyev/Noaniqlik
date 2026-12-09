@@ -50,7 +50,7 @@ export function step1HTML(st, ctx) {
     <h3 class="rg-card-title">${ctx.esc(ctx.t('td_scale_title'))}</h3>
     <p class="text-muted text-sm">${ctx.esc(ctx.t('td_scale_hint'))}</p>
     <div class="td-choices${st.basis === 'level' ? ' hidden' : ''}">${['relative', 'absolute'].map(s => radio(ctx, 'scale', s, st.scale, 'td_scale_' + s, 'td_scale_' + s + '_d')).join('')}</div>
-    <div class="settings-grid">${field(ctx, 'td-unit', unitLabel, `<input type="text" id="td-unit" data-td-field="unit" value="${ctx.esc(st.unit)}" placeholder="mg/L" autocomplete="off" />`)}</div>
+    <div class="settings-grid">${field(ctx, 'td-unit', unitLabel, `<input type="text" id="td-unit" data-td-field="unit" value="${ctx.esc(st.unit)}" placeholder="${ctx.esc(ctx.t('p25_ph_eg').replace('{v}', 'mg/L'))}" autocomplete="off" />`)}</div>
     <div class="td-choices">
       ${check(ctx, 'data-td-flag', 'empirical', st.empirical, 'td_empirical', 'td_empirical_d')}
     </div>

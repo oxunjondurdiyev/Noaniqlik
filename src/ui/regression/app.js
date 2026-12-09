@@ -150,8 +150,8 @@ function render() {
         ${field('rg-degree', 'rg_degree', `<select id="rg-degree" data-rg-field="degree">${[1, 2, 3].map(d => option(d, t('rg_deg_' + d), state.degree)).join('')}</select>`)}
         ${field('rg-sigma', 'rg_sigma', `<select id="rg-sigma" data-rg-field="sigma">${['auto', 'prior', 'posterior'].map(s => option(s, t('rg_sigma_' + s), state.sigma)).join('')}</select>`)}
         ${field('rg-xref', 'rg_xref', textInput('rg-xref', 'xRef'))}
-        ${field('rg-unit-x', 'rg_unit_x', textInput('rg-unit-x', 'unitX'))}
-        ${field('rg-unit-y', 'rg_unit_y', textInput('rg-unit-y', 'unitY'))}
+        ${field('rg-unit-x', 'rg_unit_x', textInput('rg-unit-x', 'unitX', t('p25_ph_eg').replace('{v}', 'mA')))}
+        ${field('rg-unit-y', 'rg_unit_y', textInput('rg-unit-y', 'unitY', t('p25_ph_eg').replace('{v}', 'kPa')))}
         ${state.method === 'WTLS' ? field('rg-um', 'rg_um', `<select id="rg-um" data-rg-field="uncertaintyMethod">${UNCERTAINTY_METHODS.map(m => option(m, t('rg_um_' + m.replace(/-.*/, '')), state.uncertaintyMethod || 'ts2010-approx')).join('')}</select>`) : ''}
       </div>
       ${state.method === 'WTLS' ? `<p class="text-muted text-sm" data-rg-um-hint="1">${esc(t('rg_um_hint'))}</p>` : ''}

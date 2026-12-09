@@ -292,7 +292,7 @@ const TypeB = (() => {
         <div class="form-group">
           <label for="tb-unit-${escHtml(comp.id)}">${i18n.t('label_unit')}</label>
           <input type="text" id="tb-unit-${escHtml(comp.id)}" value="${escHtml(comp.unit || '')}"
-            data-id="${escHtml(comp.id)}" data-field="unit" placeholder="${escHtml(paramUnit(comp, state) || 'g, mL, V…')}" autocomplete="off" />
+            data-id="${escHtml(comp.id)}" data-field="unit" placeholder="${escHtml(i18n.tf('p25_ph_eg', { v: paramUnit(comp, state) || 'g, mL, V' }))}" autocomplete="off" />
         </div>
         ${comp.share === 'common' ? `
         <div class="form-group">

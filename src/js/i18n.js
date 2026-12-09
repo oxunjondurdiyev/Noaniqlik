@@ -203,6 +203,7 @@ const TRANSLATIONS = {
     preset_length:          'Length',
     preset_area:            'Area  A = L\u00d7W',
     preset_temperature:     'Temperature',
+    p25_ph_eg: "e.g. {v}",
   },
 
   /* ═══════════════  RUSSIAN  ═══════════════════════════════ */
@@ -394,6 +395,7 @@ const TRANSLATIONS = {
     preset_length:          'Длина',
     preset_area:            'Площадь  A = L\u00d7W',
     preset_temperature:     'Температура',
+    p25_ph_eg: "например: {v}",
   },
 
   /* ═══════════════  UZBEK  ══════════════════════════════════ */
@@ -585,6 +587,7 @@ const TRANSLATIONS = {
     preset_length:          'Uzunlik',
     preset_area:            'Yuza  A = L\u00d7W',
     preset_temperature:     'Harorat',
+    p25_ph_eg: "masalan: {v}",
   }
 };
 

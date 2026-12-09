@@ -91,3 +91,15 @@ test('U-03: maydon o\'zgarmagan bo\'lsa — faqat taqsimot o\'zgaradi (ortiqcha 
   assert.equal(comp().distribution, 'rect');
   assert.equal(comp().name, 'Harorat');
 });
+
+test('U-06: birlik maydonlari placeholder\'i "masalan: …" ko\'rinishida (Model, Ma\'lumotlar, B tur, Top-down, Regressiya); rang — umumiy placeholder tokeni', () => {
+  const files = { 'src/js/table.js': 2, 'src/js/typeB.js': 1, 'src/ui/topdown/view.js': 1, 'src/ui/regression/app.js': 2 };
+  for (const [f, n] of Object.entries(files)) assert.equal((read(f).match(/p25_ph_eg/g) || []).length, n, f);
+  assert.ok(!/placeholder="(g\/cm³|mg\/L)"/.test(read('src/js/table.js') + read('src/ui/topdown/view.js')), 'qiymatga o\'xshash placeholder qolmadi');
+  const { w } = typeB();
+  const ph = l => { w.i18n.lang = l; return w.i18n.tf('p25_ph_eg', { v: 'g/cm³' }); };
+  assert.deepEqual(['uz', 'ru', 'en'].map(ph), ['masalan: g/cm³', 'например: g/cm³', 'e.g. g/cm³']);
+  assert.match(read('src/css/shell.css'), /input::placeholder[^{]*\{\s*color: var\(--c-text-3\)/, 'kontrast testidagi token');
+  const card = (() => { const d = typeB(); d.w.i18n.lang = 'uz'; d.doc.querySelector('tr[data-tb-row="b1"]').dispatchEvent(new d.w.MouseEvent('click', { bubbles: true })); return d.doc; })();
+  assert.equal(card.querySelector('.typeb-card.is-open input[data-field="unit"]').placeholder, 'masalan: g');
+});

@@ -122,7 +122,7 @@ const Table = (() => {
           </div>
           <div class="form-group model-unit-group">
             <label>${i18n.t('model_unit')}</label>
-            <input type="text" id="model-unit" value="${escHtml(model.unit || '')}" placeholder="g/cm³" autocomplete="off"${ro} />
+            <input type="text" id="model-unit" value="${escHtml(model.unit || '')}" placeholder="${escHtml(i18n.tf('p25_ph_eg', { v: 'g/cm³' }))}" autocomplete="off"${ro} />
           </div>
         </div>
         <div class="model-outputs" data-model-outputs="1">
@@ -153,7 +153,7 @@ const Table = (() => {
         <div class="model-units">
           <span class="text-xs text-muted">${i18n.t('unit_row')}:</span>
           ${state.params.map(p => `<label class="unit-field"><span class="mono">${escHtml(p)}</span>
-            <input type="text" data-unit-param="${escHtml(p)}" value="${escHtml(((state.units || {})[p]) || '')}" placeholder="${escHtml(i18n.t('unit_ph'))}" autocomplete="off" /></label>`).join('')}
+            <input type="text" data-unit-param="${escHtml(p)}" value="${escHtml(((state.units || {})[p]) || '')}" placeholder="${escHtml(i18n.tf('p25_ph_eg', { v: 'g, mL, V' }))}" autocomplete="off" /></label>`).join('')}
         </div>
         <div id="model-units-status" class="model-status"></div>
         <div id="model-unused" class="model-unused"></div>
