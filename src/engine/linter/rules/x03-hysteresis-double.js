@@ -2,13 +2,13 @@
    (i)  ↑/↓ o'qishlar bor, lekin A tur BARCHA o'qishlardan (yo'nalishlarga ajratmasdan) hisoblangan — yo'nalishlar
         orasidagi farq allaqachon s ichida — va histerezis yana alohida B tur manba sifatida qo'shilgan;
    (ii) ↑/↓ rejimi yoqilgan (dvigatel histerezisni o'zi qo'shadi: h/2, to'g'ri burchakli) va qo'lda yana histerezis manbasi bor.
-   Ref: JCGM 100:2008 4.3.10 — "It is important not to double-count uncertainty components". */
+   Ref: JCGM 100:2008 §4.3.10 — "It is important not to double-count uncertainty components". */
 import { finding, gumState, typeBOf, isHysteresisLike, isBlank } from '../util.js';
 
 const rule = {
   id: 'X3',
   severity: 'warning',
-  ref: 'JCGM 100:2008 4.3.10, F.2.2.2',
+  ref: 'JCGM 100:2008 §4.3.10, F.2.2.2',
   modes: ['GUM'],
   codes: { x3_hysteresis_double: {} },
   check(spec, result) {

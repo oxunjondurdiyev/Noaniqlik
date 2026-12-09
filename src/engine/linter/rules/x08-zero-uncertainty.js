@@ -1,6 +1,6 @@
 /* X8 — nol yoki CMC dan kichik noaniqlik.
    zero_u    (error)  U = 0 yoki u_c = 0: noaniqlik nolga teng bo'la olmaydi — kamida rezolyutsiya va etalon hissasi bor
-                      (JCGM 100:2008 3.3.1, F.2.2.1: "even if the repeated indications were all identical, the
+                      (JCGM 100:2008 §3.3.1, F.2.2.1: "even if the repeated indications were all identical, the
                       uncertainty … would not be zero"). Barcha rejimlarda.
    below_cmc (error)  U < CMC: sertifikatdagi noaniqlik akkreditatsiya sohasidagi CMC dan kichik bo'lmasligi kerak
                       (ILAC P14:09/2020 §5.5: "shall not report a smaller measurement uncertainty than the uncertainty
@@ -13,7 +13,7 @@ import { finding, gumState, typeBOf, isResolutionLike, modeOf, short } from '../
 const rule = {
   id: 'X8',
   severity: 'error',
-  ref: 'JCGM 100:2008 3.3.1, F.2.2.1',
+  ref: 'JCGM 100:2008 §3.3.1, F.2.2.1',
   modes: ['GUM', 'TOP_DOWN', 'SAMPLING', 'MICRO', 'MEDICAL'],
   codes: {
     zero_u: {},

@@ -583,7 +583,7 @@ const TypeB = (() => {
           <input type="checkbox" id="chk-second-order" ${settings.secondOrder === true ? 'checked' : ''} />
           <span>${i18n.t('set_second_order')} ⓘ</span>
         </label>
-        <div class="model-card-title u-mt">${i18n.t('conf_title')} <span class="text-muted text-xs">ISO/IEC 17025 7.8.6 · JCGM 106 · ILAC G8</span></div>${outPick}
+        <div class="model-card-title u-mt">${i18n.t('conf_title')} <span class="text-muted text-xs">ISO/IEC 17025 §7.8.6 · JCGM 106 · ILAC G8</span></div>${outPick}
         <div class="settings-grid">
           <div class="form-group">
             <label title="${escHtml(i18n.t('mk_hint'))}">${i18n.t('mk_label')} ⓘ</label>

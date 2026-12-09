@@ -58,7 +58,7 @@ test('reestrdan B tur manbasi: U, k, ν, tuzatma, sertifikat raqami va sana tort
   assert.deepEqual([component.distribution, component.halfWidth, component.k, component.nu, component.kind, component.param, component.unit], ['normal', 0.020, 2, 50, 'certificate', 't', '°C']);
   assert.deepEqual([snapshot.id, snapshot.version, snapshot.certificate, snapshot.date, snapshot.validUntil, snapshot.calibrator, snapshot.accreditation, snapshot.correction],
     ['std:pt100-1', 3, 'C-2025', '2025-11-01', '2026-11-01', 'Milliy metrologiya instituti', 'UZ.CAL.001', 0.030]);
-  // hisob: u = U/k = 0,010 (JCGM 100:2008 4.3.3); byudjet qatorida sertifikat nusxasi
+  // hisob: u = U/k = 0,010 (JCGM 100:2008 §4.3.3); byudjet qatorida sertifikat nusxasi
   const r = E.evaluate(gum([component], { measurementDate: '2026-03-01' }));
   const row = r.budget.find(b => b.kind === 'B');
   near(row.u, 0.010, 1e-15);

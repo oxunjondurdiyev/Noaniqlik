@@ -1,5 +1,5 @@
 /* X2 — sertifikatdan olingan kengaytirilgan noaniqlik noto'g'ri bo'luvchi bilan kiritilgan.
-   Sertifikat U ni qamrov koeffitsiyenti k bilan beradi: u = U / k (JCGM 100:2008 4.3.3). Normal taqsimot tanlanib
+   Sertifikat U ni qamrov koeffitsiyenti k bilan beradi: u = U / k (JCGM 100:2008 §4.3.3). Normal taqsimot tanlanib
    k = 1 (U standart noaniqlik deb olingan) yoki k = √3 qo'yilgan bo'lsa — ehtimol xato.
    To'g'ri burchakli taqsimot (a/√3) faqat sertifikat chegaralarni bergan holda o'rinli (4.3.7) — info. */
 import { finding, gumState, typeBOf, isCertificateLike, toNum, short } from '../util.js';
@@ -7,9 +7,9 @@ import { finding, gumState, typeBOf, isCertificateLike, toNum, short } from '../
 const rule = {
   id: 'X2',
   severity: 'warning',
-  ref: 'JCGM 100:2008 4.3.3, 4.3.4; EA-4/02 M:2022 §3.3.2 (a)',
+  ref: 'JCGM 100:2008 §4.3.3, §4.3.4; EA-4/02 M:2022 §3.3.2 (a)',
   modes: ['GUM'],
-  codes: { x2_certificate_divisor: {}, x2_certificate_rect: { severity: 'info', ref: 'JCGM 100:2008 4.3.3, 4.3.7' } },
+  codes: { x2_certificate_divisor: {}, x2_certificate_rect: { severity: 'info', ref: 'JCGM 100:2008 §4.3.3, §4.3.7' } },
   check(spec) {
     const state = gumState(spec);
     if (!state) return [];

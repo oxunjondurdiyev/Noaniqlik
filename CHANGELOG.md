@@ -4,6 +4,14 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [2.23.1] — P29b: band yozuvi "§" bilan bir xillashtirildi (2026-12-09)
+
+**Sonlar O'ZGARMAGAN.** `ENGINE_VERSION` 2.23.0 → **2.23.1** (patch: faqat topilma `ref` matnlari). `node scripts/cases-snapshot.js --compare` (2.23.0 ↔ yangi holat): `--ignore '(^|\.)(findings|outputFindings)(\.|\[|$)'` bilan **92 / 92**; `--ignore` siz 70 / 92 — qolgan 22 misolda 68 ta farq, hammasi `findings[].ref` matni va "§" olib tashlansa aynan bir xil (masalan "JCGM 100:2008 5.1.2 Note" → "JCGM 100:2008 §5.1.2 Note").
+
+- **Qoida (egasi qarori 2026-12-08):** standart shifridan keyingi raqamli band — "§" bilan ("JCGM 101:2008 §5.7, §5.8, §8.1", "ILAC P14 §5.5", "ISO/IEC 17025:2017 §7.1.3"). Ilova bandlari (F.2.2.1, G.4.1) va so'z bilan yozilgan shakllar ("5.1.2-band izohi", "5-bo'lim") — o'zgarmagan.
+- **Qamrov:** `src/` — linter qoidalari va dvigatel izohlari, lug'atlar (`i18n-ext.js`, `i18n-report.js`, `i18n-linter.js`, `i18n-p20.js` — P20 `mcm_note` ham, `i18n-templates.js`), `typeB.js`, `sections.js` izohi; testlardagi kutilgan `ref` naqshlari (`linter.test.js`, `findings.test.js`). 90 qator.
+- **Hisobot izlari:** `tests/report/point-mode.sha256.json` — 20 ko'rinish o'zgardi; isbot: barcha 97 ko'rinish HTML'idan "§" va versiya satri olib tashlansa xeshlar 2.23.0 bilan aynan bir xil (skript sessiya papkasida, natija PR tavsifida). `templates/validation/builtin.json` — faqat `ENGINE_VERSION`.
+
 ## [2.23.0] — ISO 28037:2026 9-band: x va y ning to'liq kovariatsiyasi (GGMR) — dvigatel API (2026-12-09)
 
 **Mavjud natijalar O'ZGARMAGAN.** `ENGINE_VERSION` 2.22.1 → **2.23.0** (minor: yangi ixtiyoriy maydonlar `covX`, `covY`). Matritsasiz hisoblar bit darajasida bir xil: `node scripts/cases-snapshot.js --compare` (2.22.1 ↔ yangi holat), **`--ignore` siz**: 92 / 92.

@@ -22,7 +22,7 @@ export function nums(values, where) {
 }
 
 export const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
-/** Tanlanma dispersiyasi (n − 1). Ref: JCGM 100:2008 4.2.2 Eq. (4); NIST/SEMATECH e-Handbook §7.4.3.1 */
+/** Tanlanma dispersiyasi (n − 1). Ref: JCGM 100:2008 §4.2.2 Eq. (4); NIST/SEMATECH e-Handbook §7.4.3.1 */
 export function variance(a) {
   const m = mean(a);
   return a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1);
