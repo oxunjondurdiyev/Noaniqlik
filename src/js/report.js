@@ -964,7 +964,7 @@ const Results = (() => {
       </div>
       <div class="panel-actions">
         <button type="button" class="btn btn-outline" data-report-print="pdf" ${has ? '' : 'disabled'}>${escHtml(i18n.t('rp2_pdf'))}</button>
-        <button type="button" class="btn btn-primary" data-report-print="print" ${has ? '' : 'disabled'}>${escHtml(i18n.t('rp2_print'))}</button>
+        <button type="button" class="btn btn-outline" data-report-print="print" ${has ? '' : 'disabled'}>${escHtml(i18n.t('rp2_print'))}</button>
       </div></div>
       <div class="report-tools">
         <div class="seg report-form-seg" role="group" aria-label="${escHtml(i18n.t('rp_form_label'))}">

@@ -123,10 +123,11 @@
     if (ab && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(e.key === 'ArrowUp' ? 'last' : 'first', ab.closest('[data-more-menu]')); }
   }
 
-  /* Natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (joyi saqlanadi) */
+  /* Natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (joyi saqlanadi); P25 U-04: Hisobot qadamida ham
+     (u yerda asosiy tugma — pastki panel "Chop etish"); boshqa qadamlarda — ikkinchi darajali uslub (index.html). */
   function syncTopbar(tab) {
     const top = $('btn-print');
-    if (top) top.classList.toggle('is-step-dup', tab === 'results');
+    if (top) top.classList.toggle('is-step-dup', tab === 'results' || tab === 'report');
   }
 
   function init() {

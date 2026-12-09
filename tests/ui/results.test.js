@@ -263,12 +263,17 @@ test('menyu bandlari: "Hisob sozlamalari" → B tur qadami; "Hisobot shakli va r
   assert.equal(dlg.hidden, true);
 });
 
-test('natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (boshqa qadamlarda ko\'rinadi)', () => {
+test('natija qadamida yuqori paneldagi "Hisobot" takrorlanmaydi (boshqa qadamlarda ko\'rinadi)', async () => {
   const top = doc.getElementById('btn-print');
   w.switchTab('results');
   assert.equal(top.classList.contains('is-step-dup'), true);
   w.switchTab('data');
   assert.equal(top.classList.contains('is-step-dup'), false);
+  // P25 U-04: Hisobot qadamida ham yashirin; hech bir qadamda ko'k (btn-primary) emas
+  w.switchTab('report');
+  assert.equal(top.classList.contains('is-step-dup'), true);
+  assert.equal(top.classList.contains('btn-primary'), false);
+  await w.Results.renderReportTab();   // tabchange boshlagan ko'rinish tugashini kutish (keyingi testdagi chop etish band bo'lmasin)
   w.switchTab('results');
 });
 
