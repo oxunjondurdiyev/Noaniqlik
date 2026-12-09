@@ -113,5 +113,7 @@
    2.23.0 — ISO 28037:2026 9-band (x va y ning to'liq kovariatsiyasi, GGMR): `uc-regression/1` da ixtiyoriy `covX`, `covY`
            (faqat WTLS + `uncertaintyMethod: 'gum-consistent'`; `regression/ggmr.js::fitGgmr`, §9.2.1.1, §9.2.1.2, §9.3);
            E.5.2 bilan verified (u(y₀) — D-29). Matritsasiz hisoblar 2.22.1 bilan bit darajasida bir xil — CHANGELOG.
+   2.23.1 — P29b: band yozuvi "§" bilan bir xillashtirildi (linter / dvigatel topilmalari `ref` matnlari, masalan
+           "JCGM 100:2008 §4.3.3"); ilova raqamlari (F.2.2.1, G.4.1) — avvalgidek. SONLAR O'ZGARMAGAN — CHANGELOG.
 */
-export const ENGINE_VERSION = '2.23.0';
+export const ENGINE_VERSION = '2.23.1';

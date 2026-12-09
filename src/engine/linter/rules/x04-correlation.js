@@ -1,6 +1,6 @@
 /* X4 — korrelyatsiya hisobga olinmagan.
    (i)  Juftlangan kuzatuvlar qatorida |r| chegaradan katta, lekin "juftlangan" sozlamasi o'chirilgan —
-        kovariatsiya hadi 2·c_i·c_j·u(x_i, x_j) tushib qolgan (JCGM 100:2008 5.2.2 Eq. 13, 5.2.3 Eq. 17, F.1.2.2).
+        kovariatsiya hadi 2·c_i·c_j·u(x_i, x_j) tushib qolgan (JCGM 100:2008 §5.2.2 Eq. 13, §5.2.3 Eq. 17, F.1.2.2).
    (ii) Ikki kirish kattalik bitta etalon / sertifikat manbasidan foydalanadi (bir xil nomli manba), lekin
         kovariatsiya 0 (5.2.4, F.1.2.3).
    Chegara |r| > 0,5 — loyiha qarori (THRESHOLDS.correlationAbs); manbada son yo'q: 5.2.5 — "cannot be ignored if
@@ -22,9 +22,9 @@ export function correlationSignificant(r, n, alpha) {
 const rule = {
   id: 'X4',
   severity: 'warning',
-  ref: 'JCGM 100:2008 5.2.2, 5.2.3, 5.2.5, F.1.2.2',
+  ref: 'JCGM 100:2008 §5.2.2, §5.2.3, §5.2.5, F.1.2.2',
   modes: ['GUM'],
-  codes: { x4_correlation_ignored: {}, x4_shared_reference: { ref: 'JCGM 100:2008 5.2.4, F.1.2.3; EA-4/02 M:2022 Appendix D (D4)' } },
+  codes: { x4_correlation_ignored: {}, x4_shared_reference: { ref: 'JCGM 100:2008 §5.2.4, F.1.2.3; EA-4/02 M:2022 Appendix D (D4)' } },
   check(spec, result) {
     const state = gumState(spec);
     if (!state) return [];

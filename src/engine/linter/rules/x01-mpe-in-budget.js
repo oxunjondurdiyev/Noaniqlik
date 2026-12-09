@@ -1,5 +1,5 @@
 /* X1 — kalibrlanayotgan asbobning ruxsat etilgan xatosi (MPE) noaniqlik byudjetida turibdi.
-   Kalibrlashda aniqlanayotgan kattalik — asbobning ko'rsatish xatosining o'zi (JCGM 100:2008 3.4.5);
+   Kalibrlashda aniqlanayotgan kattalik — asbobning ko'rsatish xatosining o'zi (JCGM 100:2008 §3.4.5);
    MPE — asbobga qo'yilgan talab, u bilan natija SOLISHTIRILADI (muvofiqlik). MPE faqat asbob o'lchash VOSITASI
    sifatida ishlatilganda noaniqlik manbai bo'ladi (F.2.4.2 — "verified instruments").
    CLAUDE.md: "Kalibrlanayotgan asbobning MPE'si hech qachon avtomatik ravishda noaniqlik manbai bo'lmaydi."
@@ -15,10 +15,10 @@ const norm = s => String(s).replace(/\s+/g, '').toLowerCase();
 const rule = {
   id: 'X1',
   severity: 'error',
-  // Ref: JCGM 100:2008 3.4.5, F.2.4.2; ILAC P14:09/2020 §5.4 ("contributions that can reasonably be attributed to the
+  // Ref: JCGM 100:2008 §3.4.5, F.2.4.2; ILAC P14:09/2020 §5.4 ("contributions that can reasonably be attributed to the
   //      customer's device" — qisqa muddatli hissalar, MPE emas); JCGM 106:2012 §7.6.5 (MPE — talab, tolerantlik T = 2·E_max);
   //      COOMET R/GM/32:2017 §8.3.1 — manbalar ro'yxatida kalibrlanayotgan vosita MPE si yo'q (qaydnoma)
-  ref: 'JCGM 100:2008 3.4.5, F.2.4.2; ILAC P14:09/2020 §5.4; JCGM 106:2012 §7.6.5; COOMET R/GM/32:2017 §8.3.1',
+  ref: 'JCGM 100:2008 §3.4.5, F.2.4.2; ILAC P14:09/2020 §5.4; JCGM 106:2012 §7.6.5; COOMET R/GM/32:2017 §8.3.1',
   modes: ['GUM'],
   codes: { x1_mpe_in_budget: {} },
   check(spec, result) {

@@ -104,7 +104,7 @@ test('X1 (error): kalibrlanayotgan asbobning MPE si byudjetda — nom bo\'yicha 
   const f = find(named, 'x1_mpe_in_budget');
   assert.ok(f);
   assert.deepEqual([f.severity, f.rule, f.param, f.source], ['error', 'X1', 'X', 'Asbobning ruxsat etilgan xatosi']);
-  assert.match(f.ref, /JCGM 100:2008 3\.4\.5, F\.2\.4\.2/);
+  assert.match(f.ref, /JCGM 100:2008 §3\.4\.5, F\.2\.4\.2/);
   for (const name of ['MPE (DUT)', 'Предел допускаемой погрешности прибора', 'Maximum permissible error']) {
     assert.ok(has(run({ typeB: [...gum().typeB, { name, param: 'X', halfWidth: 0.05, distribution: 'rect' }] }), 'x1_mpe_in_budget'), name);
   }
@@ -131,7 +131,7 @@ test('X2: sertifikat manbasi normal taqsimotda k = 1 yoki √3 bilan (warning); 
     const f = find(run({ typeB: tb(k) }), 'x2_certificate_divisor');
     assert.ok(f, 'k = ' + k);
     assert.equal(f.severity, 'warning');
-    assert.match(f.ref, /JCGM 100:2008 4\.3\.3/);
+    assert.match(f.ref, /JCGM 100:2008 §4\.3\.3/);
   }
   const rect = find(run({ typeB: [{ name: 'Kalibrlash sertifikati', param: 'Xref', halfWidth: 0.004, distribution: 'rect' }, gum().typeB[1], gum().typeB[2]] }), 'x2_certificate_rect');
   assert.equal(rect.severity, 'info');
@@ -149,7 +149,7 @@ test('X3: histerezis ikki marta — (i) ↑/↓ o\'qishlar umumiy s da + qo\'lda
   const hyst = { name: 'Gisterezis', param: 'X', halfWidth: 0.005, distribution: 'rect' };
   const a = run({ directions: dirs, typeB: [...gum().typeB, hyst] });
   assert.equal(find(a, 'x3_hysteresis_double').value, 'A');
-  assert.match(find(a, 'x3_hysteresis_double').ref, /JCGM 100:2008 4\.3\.10/);
+  assert.match(find(a, 'x3_hysteresis_double').ref, /JCGM 100:2008 §4\.3\.10/);
   const b = run({ directions: dirs, typeB: [...gum().typeB, hyst], settings: { typeA: { X: { method: 1, directional: true } } } });
   assert.equal(find(b, 'x3_hysteresis_double').value, 'auto');
   // salbiy: ↑/↓ rejimi qo'lda manbasiz; yo'nalishsiz o'qishlarda qo'lda histerezis; bitta yo'nalish
@@ -168,7 +168,7 @@ test('X4: juftlangan qatorlarda ahamiyatli |r| > 0,5, korrelyatsiya o\'chiq → 
   const f = find(off, 'x4_correlation_ignored');
   assert.ok(f);
   assert.match(f.value, /^r = 0\.99\d* \(n = 8\)$/);
-  assert.match(f.ref, /JCGM 100:2008 5\.2\.2, 5\.2\.3, 5\.2\.5/);
+  assert.match(f.ref, /JCGM 100:2008 §5\.2\.2, §5\.2\.3, §5\.2\.5/);
   assert.ok(!has(E.evaluate(spec(true)), 'x4_correlation_ignored'));
   // |r| > 0,5, lekin statistik ahamiyatsiz (n = 5): t = |r|·√((n − 2)/(1 − r²)) < t_0,975(3) = 3,18
   const weak = E.evaluate({ ...spec(false), measurements: { A: [1, 2, 3, 4, 5], B: [2.0, 1.0, 4.0, 3.0, 5.0] } });
@@ -185,7 +185,7 @@ test('X4: ikki kirishda bir xil etalon manbasi, kovariatsiya 0 → x4_shared_ref
   const f = find(E.evaluate(spec({})), 'x4_shared_reference');
   assert.ok(f);
   assert.equal(f.source, 'Tarozi sertifikati (U, k = 2)');
-  assert.match(f.ref, /JCGM 100:2008 5\.2\.4, F\.1\.2\.3/);
+  assert.match(f.ref, /JCGM 100:2008 §5\.2\.4, F\.1\.2\.3/);
   assert.ok(!has(E.evaluate(spec({ 'm1|m2': 0.000025 })), 'x4_shared_reference'));
   // bir xil nomli REZOLYUTSIYA manbasi korrelyatsiya emas
   assert.equal((E.evaluate(spec({})).findings || []).filter(x => x.code === 'x4_shared_reference').length, 1);
@@ -279,7 +279,7 @@ test('X8: U = 0 → zero_u (error); manbalar bor bo\'lsa — yo\'q', () => {
   assert.equal(r.U, 0);
   const f = find(r, 'zero_u');
   assert.deepEqual([f.rule, f.severity], ['X8', 'error']);
-  assert.match(f.ref, /JCGM 100:2008 3\.3\.1, F\.2\.2\.1/);
+  assert.match(f.ref, /JCGM 100:2008 §3\.3\.1, F\.2\.2\.1/);
   assert.ok(!has(run(), 'zero_u'));
 });
 
@@ -309,7 +309,7 @@ test('X9 (hisobot qatlami): U ikki qiymatli raqamdan ko\'p yoki y va U xonalari 
   assert.deepEqual(c({ y: '1.2', U: '0.10' }), ['x9_decimals_mismatch']);
   assert.deepEqual(c({ y: '10.0183', U: '0.0208' }), ['x9_too_many_digits']);
   for (const ok of [{ y: '1.24', U: '0.10' }, { y: '0.018', U: '0.021' }, { y: '-0.13', U: '0.25' }, { y: '1230', U: '120' }, { y: '5', U: '2' }, { y: '0,018', U: '0,021' }]) assert.deepEqual(c(ok), [], JSON.stringify(ok));
-  assert.match(E.lintReported({ y: '1.2', U: '0.100' })[0].ref, /JCGM 100:2008 7\.2\.6/);
+  assert.match(E.lintReported({ y: '1.2', U: '0.100' })[0].ref, /JCGM 100:2008 §7\.2\.6/);
   assert.deepEqual([E.significantDigits('0.10'), E.significantDigits('0.100'), E.significantDigits('12'), E.significantDigits('120'), E.significantDigits('0.0062'), E.significantDigits('1.2e-3')], [2, 3, 2, 2, 2, 2]);
   assert.deepEqual([E.decimalPlaces('0.10'), E.decimalPlaces('12'), E.decimalPlaces('1,235')], [2, 0, 3]);
   // hisobot qatlamining o'z yaxlitlashi (src/report/rounding.js) har doim qoidadan o'tadi
@@ -513,7 +513,7 @@ test('M1 / R-07: model turi ko\'rsatilmagan + MPE → bayonot berilmaydi (conf.p
 test('W1: GUM yo\'lining boshqa ogohlantirishlari — daraja va manba bilan (c_zero, nonlinear, nu_lt1 …); c_nan — error', () => {
   const sq = E.evaluate({ params: ['x'], measurements: { x: [0.001, -0.001, 0.002, -0.002, 0] }, model: { formula: 'y = x^2' }, settings: {}, typeB: [] });
   assert.deepEqual([find(sq, 'c_zero').rule, find(sq, 'c_zero').severity], ['W1', 'warning']);
-  assert.match(find(sq, 'nonlinear').ref, /JCGM 100:2008 5\.1\.2 Note/);
+  assert.match(find(sq, 'nonlinear').ref, /JCGM 100:2008 §5\.1\.2 Note/);
   assert.equal(E.FINDING_CODES.c_nan.severity, 'error');
   assert.equal(E.FINDING_CODES.c_numeric.severity, 'info');
   // W1 jadvalidagi har bir kod dvigatelda haqiqatan ishlatiladi; boshqa qoidalarga tegishli kodlar takrorlanmaydi

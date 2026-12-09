@@ -120,7 +120,7 @@ export function pointAt(calibration, xIn) {
  * Reestr yozuvidan B tur manbasi (dastur holatidagi typeB[] elementi) + hisobda saqlanadigan nusxa (snapshot).
  * Hisob reestr yozuvining ID va VERSIYASINI hamda sertifikat ma'lumotining NUSXASINI saqlaydi: reestr keyin
  * o'zgarsa ham eski hisob o'zgarmaydi (dvigatel faqat shu nusxadan o'qiydi, reestrga murojaat qilmaydi).
- * Manba: normal taqsimot, yarim kenglik = sertifikatdagi U, bo'luvchi = k. Ref: JCGM 100:2008 4.3.3, 4.3.4.
+ * Manba: normal taqsimot, yarim kenglik = sertifikatdagi U, bo'luvchi = k. Ref: JCGM 100:2008 §4.3.3, §4.3.4.
  * k sertifikatda yo'q bo'lsa — k bo'sh qoladi va `kRequired` (foydalanuvchi kiritadi; 2 deb FARAZ QILINMAYDI).
  * Tuzatma modelga avtomatik qo'shilmaydi — nusxada saqlanadi va hisobotda ko'rsatiladi.
  * @param {object} std  reestr kartochkasi

@@ -9,7 +9,7 @@
      env.canAccept()        — qabul qilish tugmalari ko'rsatilsinmi (ekranda);
      env.lab()              — laboratoriya sozlamalari (criticalMode, cmcMode …) yoki null;
      env.mc(result)         — shu natija uchun Monte-Karlo natijasi yoki null (P20: MCM talab qilingan hisob — M5, "QORALAMA").
-   Yaxlitlash faqat shu qatlamda: roundResult (U ≤ 2 qiymatli raqam — ILAC P14:09/2020 §5.3; JCGM 100:2008 7.2.6).
+   Yaxlitlash faqat shu qatlamda: roundResult (U ≤ 2 qiymatli raqam — ILAC P14:09/2020 §5.3; JCGM 100:2008 §7.2.6).
    Bo'limlar mazmuni P05a dagi bilan AYNAN bir xil (funksiya tanalari o'zgarmagan) — tests/ui/*.test.js.
 ═══════════════════════════════════════════════════════════════ */
 import { lint, lintReported, lintMcm, mcmState, mcmRequired, mcmList, KRAGTEN_REF, KRAGTEN_NOTE_REF } from '../engine/index.js';

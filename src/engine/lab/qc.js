@@ -39,7 +39,7 @@ export const QC_TYPES = Object.freeze(['imr', 'xbar']);
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 const finite = a => (a || []).map(Number).filter(Number.isFinite);
 
-/** Tajriba standart og'ishi (n − 1). Ref: JCGM 100:2008 4.2.2 (Eq. 4) */
+/** Tajriba standart og'ishi (n − 1). Ref: JCGM 100:2008 §4.2.2 (Eq. 4) */
 export function sampleSd(values) {
   const v = finite(values);
   if (v.length < 2) return null;

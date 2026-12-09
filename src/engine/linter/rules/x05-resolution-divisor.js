@@ -23,13 +23,13 @@ const near = (a, b) => Math.abs(a - b) <= 0.01 * Math.abs(b);
 const rule = {
   id: 'X5',
   severity: 'warning',
-  ref: 'JCGM 100:2008 F.2.2.1, 4.3.7',
+  ref: 'JCGM 100:2008 F.2.2.1, §4.3.7',
   modes: ['GUM'],
   codes: {
     x5_resolution_divisor: {},
     x5_resolution_distribution: {},
     x5_resolution_rect: { severity: 'info' },
-    x5_unusual_divisor: { ref: 'JCGM 100:2008 4.3.3, 4.3.4' },
+    x5_unusual_divisor: { ref: 'JCGM 100:2008 §4.3.3, §4.3.4' },
   },
   check(spec, result) {
     const state = gumState(spec);
