@@ -22,6 +22,7 @@ Test misollarining kutilgan qiymatlari faqat shu papkadagi asl manbalardan olina
 | `JCGM_GUM-6_2020-NOTES.md` | JCGM GUM-6:2020 — Developing and using measurement models. **Faqat qaydnoma** (© JCGM/BIPM: ommaga onlayn tarqatish yozma ruxsatsiz taqiqlangan) | 2020 |
 | `Eurachem_FfP_2025-NOTES.md` | Eurachem — The Fitness for Purpose of Analytical Methods (LOD / LOQ, §5.3). **Faqat qaydnoma** (© mualliflar; qayta nashr — Eurachem kotibiyati ruxsati bilan) | 3rd ed., 2025 |
 | `COOMET_R_GM_32_2017-NOTES.md` | COOMET R/GM/32:2017 — Calibration of measuring instruments. Algorithms of processing measurement results and uncertainty evaluation (§5.3.3 formula (4), §5.7.3, §8.3.1). **Faqat qaydnoma** (egasi bergan, 2026-12-09; qayta tarqatish shartlari aniqlanmagan) | 2017 |
+| `GOST_34100-NOTES.md` | ГОСТ 34100.3.1-2017 (≡ JCGM 101:2008, IDT) va ГОСТ 34100.1-2017 (≡ JCGM 104:2009, IDT) — faqat identifikatsiya (shifr, IDT, qabul rekvizitlari). **PDF repoda yo'q** (GOST — pullik) | 2017 |
 | `Eurachem_PT_Guide_2021-NOTES.md` | Eurachem — Selection, Use and Interpretation of PT Schemes (z, z′, ζ, E_n, §7.2.4, §7.2.6). **Faqat qaydnoma** (shartlar — yuqoridagidek) | 3rd ed., 2021 |
 | `NIST_TN1900-NOTES.md` | NIST TN 1900 — Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results (Example E2). Qaydnoma (egasi matn nusxasini bergan; AQSh davlat ishi) | 2015 |
 
