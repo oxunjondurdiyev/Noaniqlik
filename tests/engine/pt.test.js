@@ -1,5 +1,6 @@
-/* P12: PT ballari (src/engine/pt/) — mustaqil qo'lda hisob (formulalar sodda; ISO 13528 / Eurachem PT Guide repoda yo'q —
-   Eurachem PT Guide 2021 qo'shilgach undagi misollar majburiy test bo'ladi). Chegaralar — loyiha standarti (R-26 #1).
+/* P12: PT ballari (src/engine/pt/) — mustaqil qo'lda hisob. Formulalar va chegaralar — Eurachem PT Guide, 3rd ed. (2021)
+   §7.2.4, §7.2.6 (qaydnoma docs/references/Eurachem_PT_Guide_2021-NOTES.md); Guide da sonli misol yo'q. ISO 13528 — unverified.
+   Chegaralar — R-26 #1 (egasi tasdiqlagan), Guide bilan mos.
    PT tarixi → top-down: mavjud P09 dvigateli (Nordtest TR 537 §6.2) chaqiriladi, formula qayta yozilmagan. */
 'use strict';
 const { test } = require('node:test');
@@ -69,7 +70,11 @@ test('u(x_pt) > 0,3·σ_pt — info pt_uxpt_large (z′ tavsiya), asosiy ball o\
   assert.deepEqual(r.rounds.map(x => x.verdict), ['satisfactory', 'questionable', 'satisfactory']);
   assert.deepEqual(r.counts, { satisfactory: 2, questionable: 1, unsatisfactory: 0 });
   const codes = r.findings.map(f => f.code);
-  for (const c of ['pt_uxpt_large', 'pt_questionable', 'pt_limits_unverified', 'pt_unauthenticated']) assert.ok(codes.includes(c), c);
+  for (const c of ['pt_uxpt_large', 'pt_questionable', 'pt_unauthenticated']) assert.ok(codes.includes(c), c);
+  // P30 (2.20.1): chegaralar Eurachem PT Guide (2021) §7.2.4 bilan mos — pt_limits_unverified endi chiqmaydi (kod eski yozuvlar uchun)
+  assert.ok(!codes.includes('pt_limits_unverified'));
+  assert.ok(!r.findings.some(f => f.code === 'pt_questionable' && f.unverified));
+  assert.match(E.PT_LIMITS_REF, /Eurachem PT Guide, 3rd ed\. \(2021\) §7\.2\.4/);
   assert.ok(r.findings.every(f => ['error', 'warning', 'info'].includes(f.severity)));
   // primary: 'zPrime' tanlansa — ishlatiladi; mavjud bo'lmasa — xato
   const p = E.evaluate({ format: 'uc-pt/1', rounds: [{ x: 10.5, xpt: 10, sigmaPt: 0.5, uxpt: 0.2, primary: 'zPrime' }] });

@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    PT.JS (report) — P12: malaka sinovi (PT) natijalari bo'limi. Sof modul (DOM yo'q): HTML satrlari.
    Har bir raund: x, x_pt, σ_pt yoki U, ball(lar), baho, chegara manbasi; tarix grafigi (SVG, skriptsiz).
-   Chegaralar va formulalar — unverified belgi bilan (ISO 13528 / Eurachem PT Guide repoda yo'q, R-26).
+   Chegaralar va formulalar — Eurachem PT Guide (2021) §7.2.4 (qaydnoma docs/references/); ISO 13528 — unverified (R-26).
    Matnlar env.t (src/js/i18n-pt.js), qiymatlar env.esc orqali. Natija yaxlitlanmaydi — faqat ko'rsatish (6 qiymatli raqam,
    ball — 3 qiymatli raqam; ISO 13528 — unverified).
 ═══════════════════════════════════════════════════════════════ */
