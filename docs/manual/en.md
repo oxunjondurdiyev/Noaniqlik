@@ -41,8 +41,8 @@ It follows that calculations are lost if the browser data is cleared or you move
 
 ## 2. Quick start
 
-1. **Choose the language.** The **UZ / RU / EN** buttons are at the top of the home page. The choice is saved in the browser.
-2. **Open the calculator.** Press **Open Calculator** — the **Home** page opens. Without registering you can run 7 free calculations; the number left is shown on the Home page. After that you need to **Register** or **Sign in**.
+1. **Choose the language.** The **UZ / RU / EN** buttons are at the top of the home page. On first opening the language is taken from the browser language; your choice is saved in the browser.
+2. **Open the calculator.** Press **Open Calculator** — the **Home** page opens. The platform currently runs in test mode: you do not need to register or sign in to calculate.
 3. **Start a new calculation.** On the Home page press **New calculation** — step 1 (**Model**) opens directly; there is no need to set the number of observations or parameters in advance. To start from a ready-made sample press **Examples**; for a methodology template press **Start from a template**.
 4. **Write the model formula.** Type a formula such as `ρ = m / V` into the **Formula y = f(x₁…xₙ)** field — the parameters (`m`, `V`) are taken from the formula automatically. Give the **Result unit**. For a direct measurement leave the formula empty (y = x). A parameter removed from the formula that still has data is not deleted: the program shows it and asks whether to move the data to a new name or remove it. Then press **Next: Data →**.
 5. **Enter the observations.** Type the measured values into the table: it always ends with one empty row, and a new row is added as soon as you enter a value. You can paste from Excel (Ctrl+V) or use **Import from file (.xlsx, .csv)**. Type A uncertainty is evaluated automatically whenever the data change, without a separate button (below the table). Then press **Next: Type B →**.
@@ -425,9 +425,9 @@ Sensitivity, specificity, the likelihood ratio (LR) and the posterior probabilit
 
 Example. Source: EURACHEM/CITAC AQA:2021, Example E3 (Table E3.1, Eq. E3.1), §4.3 Eq. (6); pp. 17 and 28. Test case: `aqa-e3-emit-cocaine` (verified). Inputs: false positive rate FP = 0.009, false negative rate FN = 0.056, prevalence P(+) = 0.2. Result in the source: posterior probability of a positive result PP = 0.963.
 
-### 8.3. Microbiology — BETA
+### 8.3. Microbiology (ISO 19036:2019)
 
-BETA, unverified: the text of ISO 19036 is not in the repository and the calculation has not been confirmed against a source example. The result always carries a warning; a template in this mode cannot become `APPROVED`. No example numbers are given. Compare the result with the standard before using it in an official report.
+A new calculation follows ISO 19036:2019: the technical uncertainty, the matrix contribution and the Poisson and confirmation contributions are combined, k = 2. If the result is below the limit of quantification (LOQ), an interval is given instead of a number. U is rounded in the usual way to 2 significant digits (§9.1); rounding up as in ILAC P14 is a setting, and the method used is stated in the report. The calculation is checked against the standard's worked examples. An old saved calculation without a standard opens with the earlier (unverified) method and shows a warning.
 
 ### 8.4. Medical laboratory (ISO/TS 20914:2019)
 

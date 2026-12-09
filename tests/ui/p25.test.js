@@ -151,3 +151,15 @@ test('U-11: B tur — ≥ 720 px da u_B(…) chiplari yashirin (jadvalda u(xᵢ)
   assert.match(css, /@media \(min-width: 720px\) \{ \.typeb-summary \{ display: none; \} \}/);
   assert.match(read('src/js/typeB.js'), /720 px/, 'jadval / ro\'yxat chegarasi bilan bir xil');
 });
+
+test('U-13: qo\'llanma §2 — "bepul" yo\'q, open-test rejimi oddiy tilda; P19 dan keyin §8.3 BETA emas; P26 "Saqlangan hisoblar" tilga olingan', () => {
+  for (const lang of ['uz', 'ru', 'en']) {
+    const md = read(`docs/manual/${lang}.md`);
+    const s2 = md.slice(md.indexOf('## 2.'), md.indexOf('## 3.'));
+    assert.ok(!/bepul|бесплатн|\bfree\b/i.test(s2), lang + ': §2 da "bepul" yo\'q');
+    assert.ok(!/\b7\b/.test(s2.split('\n').find(l => /^2\. /.test(l)) || ''), lang + ': "7 ta hisoblash" yo\'q');
+    assert.match(md, /^### 8\.3\. .*\(ISO 19036:2019\)$/m, lang + ': §8.3');
+    assert.ok(!/^### 8\.3\..*BETA/m.test(md));
+    assert.match(md, /^### 11\.6\. /m, lang + ': saqlangan hisoblar bo\'limi');
+  }
+});
