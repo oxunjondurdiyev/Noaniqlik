@@ -1,0 +1,164 @@
+{
+ "id": "ISO19036-A.1",
+ "source": "ISO 19036:2019",
+ "clause": "Annex A",
+ "formula": "Formula (A.1)",
+ "table": "Table A.1, Table A.2",
+ "title": "Texnik noaniqlik — har namunada 2–4 portsiya (birlashtirilgan guruh ichidagi standart og'ish)",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "x = ΣC·10^d1/1,1. Manba: SS = 0,985 44, erkinlik darajasi 16, s_IR = 0,248 17 (ANOVA guruh ichidagi o'rtacha kvadrat 0,061 59).",
+ "input": {
+  "format": "uc-micro/1",
+  "standard": "ISO 19036:2019",
+  "technical": {
+   "groups": [
+    [
+     {
+      "x": 99999.99999999999,
+      "sumCounts": 110
+     },
+     {
+      "x": 57272.727272727265,
+      "sumCounts": 63
+     },
+     {
+      "x": 249999.99999999997,
+      "sumCounts": 275
+     }
+    ],
+    [
+     {
+      "x": 6090909.090909091,
+      "sumCounts": 67
+     },
+     {
+      "x": 6727272.727272727,
+      "sumCounts": 74
+     }
+    ],
+    [
+     {
+      "x": 1690909.0909090908,
+      "sumCounts": 186
+     },
+     {
+      "x": 845454.5454545454,
+      "sumCounts": 93
+     },
+     {
+      "x": 972727.2727272727,
+      "sumCounts": 107
+     },
+     {
+      "x": 2154545.4545454546,
+      "sumCounts": 237
+     }
+    ],
+    [
+     {
+      "x": 26454545.454545453,
+      "sumCounts": 291
+     },
+     {
+      "x": 14181818.18181818,
+      "sumCounts": 156
+     }
+    ],
+    [
+     {
+      "x": 45454545.45454545,
+      "sumCounts": 50
+     },
+     {
+      "x": 13090909.09090909,
+      "sumCounts": 144
+     }
+    ],
+    [
+     {
+      "x": 1281818.1818181816,
+      "sumCounts": 141
+     },
+     {
+      "x": 1154545.4545454544,
+      "sumCounts": 127
+     }
+    ],
+    [
+     {
+      "x": 9090.90909090909,
+      "sumCounts": 100
+     },
+     {
+      "x": 13090.90909090909,
+      "sumCounts": 144
+     },
+     {
+      "x": 14909.090909090908,
+      "sumCounts": 164
+     }
+    ],
+    [
+     {
+      "x": 138181.81818181818,
+      "sumCounts": 152
+     },
+     {
+      "x": 143636.36363636362,
+      "sumCounts": 158
+     }
+    ],
+    [
+     {
+      "x": 490.9090909090909,
+      "sumCounts": 54
+     },
+     {
+      "x": 1290.9090909090908,
+      "sumCounts": 142
+     },
+     {
+      "x": 863.6363636363635,
+      "sumCounts": 95
+     },
+     {
+      "x": 1536.3636363636363,
+      "sumCounts": 169
+     }
+    ],
+    [
+     {
+      "x": 1409090.909090909,
+      "sumCounts": 155
+     },
+     {
+      "x": 229999.99999999997,
+      "sumCounts": 253
+     }
+    ]
+   ]
+  },
+  "matrix": {
+   "u": 0.1
+  },
+  "result": {
+   "value": 100000,
+   "sumCounts": 110
+  }
+ },
+ "expected": [
+  {
+   "path": "technical.s",
+   "value": 0.24817,
+   "tol": 5e-06,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "technical.df",
+   "value": 16,
+   "tol": 0,
+   "reason": "butun son"
+  }
+ ]
+}

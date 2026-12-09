@@ -3,7 +3,8 @@
    Sof modul: DOM'ga tegmaydi. Har qanday qiymat ctx.esc (escHtml) orqali. ctx = { t(key), esc(value) }.
    Hodisalar — app.js da (data-sp-* atributlari; inline handler yo'q).
 ═══════════════════════════════════════════════════════════════ */
-import { MODES, samplingRows, levelRows, groupRows } from './build.js';
+import { MODES, samplingRows, levelRows, groupRows, MICRO_STANDARDS } from './build.js';
+import { STD_ISO_19036 } from '../../engine/micro/iso19036.js';
 import { numericRows } from '../topdown/build.js';
 
 const opt = (ctx, value, label, cur) => `<option value="${ctx.esc(value)}"${String(cur) === String(value) ? ' selected' : ''}>${ctx.esc(label)}</option>`;
@@ -35,12 +36,12 @@ const area = (ctx, st, key, labelKey, hintKey, rows) =>
 export function modesHTML(st, ctx) {
   return `<div class="sp-modes" role="tablist" data-sp-modes="1">${MODES.map(m =>
     `<button type="button" role="tab" class="sp-mode${st.mode === m ? ' active' : ''}" data-sp-mode="${m}" aria-selected="${st.mode === m}">${ctx.esc(ctx.t('sp_mode_' + m))}${
-      m === 'micro' ? ' <span class="badge badge-orange">BETA</span>' : ''}</button>`).join('')}</div>`;
+      m === 'micro' && st.miStd !== STD_ISO_19036 ? ' <span class="badge badge-orange">BETA</span>' : ''}</button>`).join('')}</div>`;
 }
 
 export function formHTML(st, ctx) {
   const intro = `<p class="text-muted text-sm" data-sp-intro="${st.mode}">${ctx.esc(ctx.t('sp_intro_' + st.mode))}</p>`;
-  const beta = st.mode === 'micro' ? `<div class="warn-box" data-sp-beta="1">⚠ ${ctx.esc(ctx.t('sp_beta_' + st.mode))}</div>` : '';
+  const beta = st.mode === 'micro' && st.miStd !== STD_ISO_19036 ? `<div class="warn-box" data-sp-beta="1">⚠ ${ctx.esc(ctx.t('sp_beta_' + st.mode))}</div>` : '';
   let body;
   if (st.mode === 'sampling') {
     body = `${area(ctx, st, 'saTargets', 'sp_sa_targets', 'sp_sa_targets_hint', 10)}
@@ -55,8 +56,23 @@ export function formHTML(st, ctx) {
         <tr><th>${ctx.esc(ctx.t('sp_ql_res_neg'))}</th>${['qlFn', 'qlTn'].map(k => `<td><input type="text" inputmode="numeric" id="sp-${k}" data-sp-field="${k}" value="${ctx.esc(st[k] ?? '')}" placeholder="${k === 'qlFn' ? 'fn' : 'tn'}" autocomplete="off" /></td>`).join('')}</tr>
       </tbody></table>
       <div class="settings-grid">${text(ctx, st, 'qlPrev', 'sp_ql_prev', 'sp_ql_prev_hint')}</div>`;
+  } else if (st.mode === 'micro' && st.miStd === STD_ISO_19036) {
+    // P19 — ISO 19036:2019 (§5–§9, Annex A, C, D)
+    const std = field(ctx, 'miStd', 'sp_mi_std', `<select id="sp-miStd" data-sp-field="miStd">${MICRO_STANDARDS.map(v => opt(ctx, v, v || ctx.t('sp_mi_std_legacy'), st.miStd)).join('')}</select>`, 'sp_mi_std_hint');
+    const m = st.miMethod;
+    body = `<div class="settings-grid">${std}${sel(ctx, st, 'miMethod', 'sp_mi_method', ['colony', 'mpn', 'instrumental'], 'sp_mi_method_', 'sp_mi_method_hint')}
+        ${sel(ctx, st, 'miBasis', 'sp_mi_basis', ['components', 'sR'], 'sp_mi_basis_', 'sp_mi_basis_hint')}</div>
+      <div class="settings-grid">${text(ctx, st, 'miValue', 'sp_mi_value', m === 'mpn' ? 'sp_mi_value_mpn_hint' : 'sp_mi_value_iso_hint')}${m === 'colony' ? text(ctx, st, 'miSum', 'sp_mi_sum', 'sp_mi_sum_hint') : ''}
+        ${text(ctx, st, 'miUnit', 'sp_unit')}${text(ctx, st, 'miLoq', 'sp_mi_loq', 'sp_mi_loq_hint')}</div>
+      ${area(ctx, st, 'miPairs', 'sp_mi_groups', st.miCorr ? 'sp_mi_groups_corr_hint' : 'sp_mi_groups_hint', 6)}
+      <div class="settings-grid">${text(ctx, st, 'miTechS', 'sp_mi_tech_s', 'sp_mi_tech_s_hint')}${st.miBasis === 'sR' ? '' : text(ctx, st, 'miMatrix', 'sp_mi_matrix', 'sp_mi_matrix_iso_hint')}</div>
+      <div class="td-choices">${st.miBasis === 'sR' ? '' : check(ctx, st, 'miCorr', 'sp_mi_corr', 'sp_mi_corr_hint')}${check(ctx, st, 'miNeglect', 'sp_mi_neglect', 'sp_mi_neglect_hint')}</div>
+      ${m === 'colony' ? `<div class="settings-grid">${text(ctx, st, 'miConfNp', 'sp_mi_conf_np', 'sp_mi_conf_hint')}${text(ctx, st, 'miConfNc', 'sp_mi_conf_nc')}</div>` : ''}
+      ${m === 'mpn' ? `${area(ctx, st, 'miTubes', 'sp_mi_tubes', 'sp_mi_tubes_hint', 4)}<div class="settings-grid">${text(ctx, st, 'miMpnValue', 'sp_mi_mpn_value', 'sp_mi_mpn_value_hint')}</div>` : ''}
+      <div class="settings-grid">${sel(ctx, st, 'miRound', 'sp_me_round', ['half_up', 'up'], 'sp_me_round_', 'sp_mi_round_hint')}</div>`;
   } else if (st.mode === 'micro') {
-    body = `<div class="settings-grid">${text(ctx, st, 'miValue', 'sp_mi_value', 'sp_mi_value_hint')}${text(ctx, st, 'miSum', 'sp_mi_sum', 'sp_mi_sum_hint')}${text(ctx, st, 'miUnit', 'sp_unit')}</div>
+    const std = field(ctx, 'miStd', 'sp_mi_std', `<select id="sp-miStd" data-sp-field="miStd">${MICRO_STANDARDS.map(v => opt(ctx, v, v || ctx.t('sp_mi_std_legacy'), st.miStd)).join('')}</select>`, 'sp_mi_std_hint');
+    body = `<div class="settings-grid">${std}</div><div class="settings-grid">${text(ctx, st, 'miValue', 'sp_mi_value', 'sp_mi_value_hint')}${text(ctx, st, 'miSum', 'sp_mi_sum', 'sp_mi_sum_hint')}${text(ctx, st, 'miUnit', 'sp_unit')}</div>
       ${area(ctx, st, 'miPairs', 'sp_mi_pairs', 'sp_mi_pairs_hint', 6)}
       <div class="settings-grid">${text(ctx, st, 'miTechS', 'sp_mi_tech_s', 'sp_mi_tech_s_hint')}${text(ctx, st, 'miMatrix', 'sp_mi_matrix', 'sp_mi_matrix_hint')}${text(ctx, st, 'miK', 'td_k', 'td_k_hint', '2')}</div>`;
   } else {

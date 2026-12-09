@@ -1,0 +1,190 @@
+{
+ "id": "ISO19036-8.3",
+ "source": "ISO 19036:2019",
+ "clause": "8.3.1–8.3.4",
+ "formula": "Formula (2), (3), (C.1); 8.1.2; Formula (5)",
+ "title": "Ishlangan misollar 1–4: texnik, matritsa, Poisson, tasdiqlash va MPN tarkibiy qismlari",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "Example 2: u_Poisson ≤ 1/5 u_tech — 8.1.2 NOTE bo'yicha e'tiborga olinmaydi (settings.neglectSmall). Example 3: Table 4 — taxminiy son 100 000 × 4/5. Example 4: MPN va u_MPN manbada Ref. [19] jadvalidan (MPN 260/ml, log10 2,42); dasturda ML bahosi va Formula (C.1).",
+ "runs": {
+  "ex1": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0.15
+   },
+   "matrix": {
+    "u": 0.1
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   }
+  },
+  "ex2": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0.25
+   },
+   "matrix": {
+    "u": 0.1
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   },
+   "settings": {
+    "neglectSmall": true
+   }
+  },
+  "ex3": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0.15
+   },
+   "matrix": {
+    "u": 0.1
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   },
+   "confirmation": {
+    "np": 5,
+    "nc": 4
+   }
+  },
+  "ex4": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "s": 0.49
+   },
+   "matrix": {
+    "u": 0.1
+   },
+   "mpn": {
+    "tubes": [
+     {
+      "m": 0.01,
+      "n": 5,
+      "x": 4
+     },
+     {
+      "m": 0.001,
+      "n": 5,
+      "x": 2
+     },
+     {
+      "m": 0.0001,
+      "n": 5,
+      "x": 1
+     }
+    ]
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "ex1",
+   "path": "uPoisson",
+   "value": 0.0414,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex1",
+   "path": "uc",
+   "value": 0.185,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex1",
+   "path": "U",
+   "value": 0.37,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (2 qiymatli raqam)"
+  },
+  {
+   "run": "ex1",
+   "path": "y",
+   "value": 5,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex2",
+   "path": "uc",
+   "value": 0.269,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex2",
+   "path": "U",
+   "value": 0.54,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex3",
+   "path": "confirmation.u",
+   "value": 0.0888,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex3",
+   "path": "uc",
+   "value": 0.205,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex3",
+   "path": "U",
+   "value": 0.41,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex3",
+   "path": "y",
+   "value": 4.903,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex4",
+   "path": "y",
+   "value": 2.42,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex4",
+   "path": "mpn.u",
+   "value": 0.19,
+   "tol": 0.005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex4",
+   "path": "uc",
+   "value": 0.535,
+   "tol": 0.0005,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "ex4",
+   "path": "U",
+   "value": 1.1,
+   "tol": 0.05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  }
+ ]
+}

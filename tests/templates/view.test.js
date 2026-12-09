@@ -141,8 +141,7 @@ test('P22-5 karta: ko\'rinadigan qism — ID, holat, nom, formula, standartlar, 
     assert.equal(mode.length, 1);
     assert.equal(mode[0].dataset.tplMode, F.modeOf(tpl));
     assert.ok(mode[0].textContent.startsWith(TR[lang]['tpl_mode_' + F.modeOf(tpl)]), tpl.id);
-    assert.equal(!!mode[0].querySelector('[data-tpl-beta]'), tpl.evaluationMode === 'MICROBIOLOGY');
-    if (tpl.evaluationMode === 'MICROBIOLOGY') assert.equal(mode[0].title, TR[lang].mt_beta_note);
+    assert.equal(mode[0].querySelector('[data-tpl-beta]'), null, tpl.id);     // P19: BETA rejim yo'q (BETA_MODES bo'sh)
     // tugmalar: "Hisoblash" — yagona asosiy; "Muharrir" (avvalgidek)
     assert.deepEqual(outside('.tpl-card-actions button').map(b => [b.textContent, b.classList.contains('btn-primary')]), [[TR[lang].tpl_btn_use, true], [TR[lang].tpl_btn_edit, false]]);
     assert.equal(c.querySelectorAll('.btn-primary').length, 1);
@@ -232,11 +231,11 @@ test('P22-5 filtrlar paneli: <fieldset> + <legend>, aria-pressed, har qiymat yon
     const st = v => p.querySelector(`[data-tpl-filter="status"][data-value="${v}"]`);
     assert.deepEqual([st('APPROVED').disabled, st('REVIEWED').disabled, st('DRAFT').disabled, st('EXAMPLE').disabled], [!has('APPROVED'), !has('REVIEWED'), !has('DRAFT'), false]);
     assert.equal(st('EXAMPLE').querySelector('.tpl-chip-label').textContent, TR[lang].tpl_fst_EXAMPLE);
-    // mikrobiologiya — BETA belgisi; tooltip — mavjud mt_beta_note
+    // P19: mikrobiologiya — BETA emas (ISO 19036:2019); BETA belgisi hech bir filtrda yo'q
     const micro = p.querySelector('[data-tpl-filter="mode"][data-value="MICROBIOLOGY"]');
-    assert.equal(micro.querySelector('[data-tpl-beta]').textContent, TR[lang].mt_beta);
-    assert.equal(micro.title, TR[lang].mt_beta_note);
-    assert.equal(p.querySelectorAll('[data-tpl-beta]').length, 1);
+    assert.ok(micro);
+    assert.equal(micro.title, '');
+    assert.equal(p.querySelectorAll('[data-tpl-beta]').length, 0);
     // "Filtrlarni tozalash" faqat biror filtr tanlanganda
     assert.equal(p.querySelector('[data-tpl-filter-clear]'), null);
     const on = frag(V.filtersHTML(entries, { ...F.emptyFilters(), mode: 'TOP_DOWN', domain: 'TESTING' }, '', c));

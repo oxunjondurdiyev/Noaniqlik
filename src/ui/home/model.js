@@ -8,6 +8,7 @@ import { listCalcSeries } from '../../storage/calculations.js';
 import { METHODS, methodForSuggestion } from '../method/model.js';
 import { suggestMethod, DATA_KINDS } from '../../engine/method-advisor.js';
 import { STD_ISO_11352, STD_NORDTEST, STD_ISO_21748 } from '../../engine/topdown/standards.js';
+import { STD_ISO_19036 } from '../../engine/micro/iso19036.js';
 import { PT_LIMITS_REF } from '../../engine/pt/index.js';
 
 /** Ro'yxatda ko'rsatiladigan eng ko'p yozuv */
@@ -116,6 +117,7 @@ export const LANDING_STD = Object.freeze({
   ISO_11352: STD_ISO_11352,
   NORDTEST: STD_NORDTEST,
   ISO_21748: STD_ISO_21748,
+  ISO_19036: STD_ISO_19036,
 });
 
 /* Maslahatchiga beriladigan sinov holatlari: har biri bitta usulni qaytaradi (hisob bajarilmaydi — suggestMethod
@@ -182,7 +184,7 @@ const AUDIENCE = Object.freeze([
     { key: 'medical', method: 'MEDICAL', std: ['ISO_TS_20914'] },
     { key: 'qc', verified: null },                                  // egasi qarori 2026-12-03: Westgard — medical blokida HAM
     { key: 'qualitative', method: 'QUALITATIVE', std: ['AQA'] },
-    { key: 'micro', method: 'MICRO', note: 'mt_beta_note' },
+    { key: 'micro', method: 'MICRO', std: ['ISO_19036'] },          // P19: ISO 19036:2019 — BETA emas
   ] },
 ]);
 

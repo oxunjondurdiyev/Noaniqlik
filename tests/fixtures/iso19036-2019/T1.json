@@ -1,0 +1,276 @@
+{
+ "id": "ISO19036-T1",
+ "source": "ISO 19036:2019",
+ "clause": "5.2.2.3.2, Annex D",
+ "formula": "Formula (1); Formula (D.1)",
+ "table": "Table 1, Table D.1",
+ "title": "Texnik noaniqlik s_IR juftliklardan (10 namuna × 2 portsiya) va Annex D tuzatishi",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "x = ΣC·10^d1/1,1 (Table 1 izohidagi hisob; d1 — birinchi suyultirish darajasi). result — faqat hisobni yakunlash uchun (Example 1 qiymatlari); tekshiriladigan qiymatlar texnik qismda. Table D.1 da u²_matrix = 0,01 har natija uchun, u²_conf = 0.",
+ "runs": {
+  "pairs": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "pairs": [
+     [
+      {
+       "x": 99999.99999999999,
+       "sumCounts": 110
+      },
+      {
+       "x": 57272.727272727265,
+       "sumCounts": 63
+      }
+     ],
+     [
+      {
+       "x": 6090909.090909091,
+       "sumCounts": 67
+      },
+      {
+       "x": 6727272.727272727,
+       "sumCounts": 74
+      }
+     ],
+     [
+      {
+       "x": 1690909.0909090908,
+       "sumCounts": 186
+      },
+      {
+       "x": 845454.5454545454,
+       "sumCounts": 93
+      }
+     ],
+     [
+      {
+       "x": 26454545.454545453,
+       "sumCounts": 291
+      },
+      {
+       "x": 14181818.18181818,
+       "sumCounts": 156
+      }
+     ],
+     [
+      {
+       "x": 45454545.45454545,
+       "sumCounts": 50
+      },
+      {
+       "x": 13090909.09090909,
+       "sumCounts": 144
+      }
+     ],
+     [
+      {
+       "x": 1281818.1818181816,
+       "sumCounts": 141
+      },
+      {
+       "x": 1154545.4545454544,
+       "sumCounts": 127
+      }
+     ],
+     [
+      {
+       "x": 9090.90909090909,
+       "sumCounts": 100
+      },
+      {
+       "x": 13090.90909090909,
+       "sumCounts": 144
+      }
+     ],
+     [
+      {
+       "x": 138181.81818181818,
+       "sumCounts": 152
+      },
+      {
+       "x": 143636.36363636362,
+       "sumCounts": 158
+      }
+     ],
+     [
+      {
+       "x": 490.9090909090909,
+       "sumCounts": 54
+      },
+      {
+       "x": 1290.9090909090908,
+       "sumCounts": 142
+      }
+     ],
+     [
+      {
+       "x": 1409090.909090909,
+       "sumCounts": 155
+      },
+      {
+       "x": 229999.99999999997,
+       "sumCounts": 253
+      }
+     ]
+    ]
+   },
+   "matrix": {
+    "u": 0.1
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   }
+  },
+  "corr": {
+   "format": "uc-micro/1",
+   "standard": "ISO 19036:2019",
+   "technical": {
+    "pairs": [
+     [
+      {
+       "x": 99999.99999999999,
+       "sumCounts": 110
+      },
+      {
+       "x": 57272.727272727265,
+       "sumCounts": 63
+      }
+     ],
+     [
+      {
+       "x": 6090909.090909091,
+       "sumCounts": 67
+      },
+      {
+       "x": 6727272.727272727,
+       "sumCounts": 74
+      }
+     ],
+     [
+      {
+       "x": 1690909.0909090908,
+       "sumCounts": 186
+      },
+      {
+       "x": 845454.5454545454,
+       "sumCounts": 93
+      }
+     ],
+     [
+      {
+       "x": 26454545.454545453,
+       "sumCounts": 291
+      },
+      {
+       "x": 14181818.18181818,
+       "sumCounts": 156
+      }
+     ],
+     [
+      {
+       "x": 45454545.45454545,
+       "sumCounts": 50
+      },
+      {
+       "x": 13090909.09090909,
+       "sumCounts": 144
+      }
+     ],
+     [
+      {
+       "x": 1281818.1818181816,
+       "sumCounts": 141
+      },
+      {
+       "x": 1154545.4545454544,
+       "sumCounts": 127
+      }
+     ],
+     [
+      {
+       "x": 9090.90909090909,
+       "sumCounts": 100
+      },
+      {
+       "x": 13090.90909090909,
+       "sumCounts": 144
+      }
+     ],
+     [
+      {
+       "x": 138181.81818181818,
+       "sumCounts": 152
+      },
+      {
+       "x": 143636.36363636362,
+       "sumCounts": 158
+      }
+     ],
+     [
+      {
+       "x": 490.9090909090909,
+       "sumCounts": 54
+      },
+      {
+       "x": 1290.9090909090908,
+       "sumCounts": 142
+      }
+     ],
+     [
+      {
+       "x": 1409090.909090909,
+       "sumCounts": 155
+      },
+      {
+       "x": 229999.99999999997,
+       "sumCounts": 253
+      }
+     ]
+    ],
+    "correct": {
+     "matrixU": 0.1
+    }
+   },
+   "matrix": {
+    "u": 0.1
+   },
+   "result": {
+    "value": 100000,
+    "sumCounts": 110
+   }
+  }
+ },
+ "expected": [
+  {
+   "run": "pairs",
+   "path": "technical.s",
+   "value": 0.2589,
+   "tol": 5e-05,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "run": "pairs",
+   "path": "technical.nSamples",
+   "value": 10,
+   "tol": 0,
+   "reason": "butun son"
+  },
+  {
+   "run": "corr",
+   "path": "technical.unwanted2",
+   "value": 0.01176,
+   "tol": 5e-06,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi (u²_unwanted = S_unwanted/N, N = 20)"
+  },
+  {
+   "run": "corr",
+   "path": "technical.sCorr",
+   "value": 0.23503,
+   "tol": 5e-06,
+   "reason": "manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  }
+ ]
+}

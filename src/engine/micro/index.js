@@ -10,6 +10,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import { ENGINE_VERSION } from '../version.js';
 import { isBlank, toNum } from '../util.js';
+import { evaluateMicroIso, STD_ISO_19036 } from './iso19036.js';
 
 export const MICRO_FORMAT = 'uc-micro/1';
 /** 1/ln(10) — log₁₀ shkalaga o'tkazish (Puasson: u(ln C) ≈ 1/√ΣC). Ref: JCGM 100:2008 §5.1.2 (tarqalish qonuni, y = log₁₀ C). */
@@ -23,7 +24,9 @@ export const MICRO_WARNINGS = {
   micro_no_technical: { severity: 'warning', ref: 'ISO 19036 (repoda yo\'q — tekshirilmagan): texnik noaniqlik (laboratoriya ichidagi takrorlanuvchanlik) kiritilmagan' },
   micro_few_pairs: { severity: 'info', ref: 'ISO 19036 (repoda yo\'q — tekshirilmagan): dublikat juftliklari soni kam' },
 };
-export const MICRO_ERRORS = ['micro_bad_spec', 'micro_bad_data', 'micro_zero_count', 'micro_need_result'];
+export const MICRO_ERRORS = ['micro_bad_spec', 'micro_bad_data', 'micro_zero_count', 'micro_need_result',
+  // P19 — ISO 19036:2019 yo'li
+  'micro_need_technical', 'micro_need_counts', 'micro_need_loq', 'micro_mpn_all_positive'];
 
 /** Dublikatlarning log₁₀ farqlaridan standart og'ish: s = √(Σd²/(2n)), d = log₁₀x₁ − log₁₀x₂. */
 export function logDuplicateSd(pairs) {
@@ -38,6 +41,9 @@ export function logDuplicateSd(pairs) {
  */
 export function evaluateMicro(spec) {
   if (!spec || typeof spec !== 'object') return { error: 'micro_bad_spec' };
+  // P19: `standard: 'ISO 19036:2019'` — yangi yo'l (iso19036.js); maydon yo'q — quyidagi avvalgi (BETA) hisob bit darajasida o'zgarmagan
+  if (spec.standard === STD_ISO_19036) return evaluateMicroIso(spec);
+  if (!isBlank(spec.standard)) return { error: 'micro_bad_spec', detail: 'standard' };
   const settings = spec.settings || {};
   const k = isBlank(settings.k) ? 2 : toNum(settings.k);
   if (!(k > 0)) return { error: 'micro_bad_data', detail: 'settings.k' };

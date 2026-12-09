@@ -103,16 +103,17 @@ test('3-qoida: settings.dataKind → usul; manba bilan solishtirilmagan havolala
     assert.deepEqual(s.alternatives, ['GUM']);
     for (const r of s.reasons) assert.equal(/\(unverified\)/.test(r.ref), r.verified === false, r.ref);
   }
-  // P23 / P23b dan keyin: ISO 28037:2026, ISO 11352:2025, ISO 21748:2017 — verified (misollar fixture'larda); yagona
-  // unverified — ISO 19036 (mikrobiologiya, P19)
+  // P23 / P23b dan keyin: ISO 28037:2026, ISO 11352:2025, ISO 21748:2017 — verified (misollar fixture'larda);
+  // P19 dan ISO 19036:2019 ham verified (tests/fixtures/iso19036-2019) — unverified havola qolmadi
   const all = Object.keys(expect).flatMap(k => E.suggestMethod({ settings: { dataKind: k } }).reasons);
-  assert.deepEqual(all.filter(r => !r.verified).map(r => r.ref), ['ISO 19036 (unverified)']);
+  assert.deepEqual(all.filter(r => !r.verified).map(r => r.ref), []);
+  assert.equal(all.find(r => r.code === 'micro_count').ref, 'ISO 19036:2019');
   const refOf = code => all.find(r => r.code === code);
   assert.deepEqual(refOf('calibration_curve_iso'), { code: 'calibration_curve_iso', ref: 'ISO 28037:2026 §6, §7, §10 (E.2.2, E.3.2)', verified: true });
   assert.deepEqual(refOf('qc_crm_pt_iso'), { code: 'qc_crm_pt_iso', ref: 'ISO 11352:2025 §8 (C.1, C.2)', verified: true });
   assert.deepEqual(refOf('interlab_precision'), { code: 'interlab_precision', ref: 'ISO 21748:2017 §10, Formula (14) (C.1)', verified: true });
   // havola qilingan misollar haqiqatan fixture sifatida mavjud (manba — egasidagi litsenziyalangan nusxa)
-  for (const f of ['iso28037-2026/E.2.2.json', 'iso28037-2026/E.3.2.json', 'iso11352-2025/C.1.json', 'iso11352-2025/C.2.json', 'iso21748-2017/C.1.json']) {
+  for (const f of ['iso28037-2026/E.2.2.json', 'iso28037-2026/E.3.2.json', 'iso11352-2025/C.1.json', 'iso11352-2025/C.2.json', 'iso21748-2017/C.1.json', 'iso19036-2019/8.3.json']) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'fixtures', f)), f);
   }
   // salbiy: 'model', noma'lum qiymat, prototip kaliti, son — 4-qoida
