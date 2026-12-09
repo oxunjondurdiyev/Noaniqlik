@@ -1,0 +1,755 @@
+{
+ "id": "ISO13528-E.4",
+ "source": "ISO 13528:2022",
+ "clause": "E.4",
+ "formula": "§9.4.1 Formula (14); §9.5.1 Formula (15); §9.6.1 Formula (19); §9.7.1 Formula (20)",
+ "table": "Table E.6, Table E.7",
+ "title": "Simob (yem), IMEP 111: 21 ishtirokchi uchun z, z′, ζ, E_n",
+ "status": "verified",
+ "transcribed": "claude (egasi nusxasidan), 2026-12-09",
+ "note": "x_pt = 0,044 mg/kg; U(x_pt) = 0,0082 mg/kg; σ_pt = 0,0066 mg/kg (§E.4). u(x_pt) = U(x_pt)/2 = 0,0041 — manbada k yozilmagan, Table E.7 dagi z′ va ζ shu qiymat bilan mos (talqin). u(x) = U_lab/k yaxlitlanmagan (§E.4: L23 uchun k = 1,732). '<' natijalar (L17, L13, L14) — ballsiz, fixture'ga kirmagan. D% va PA ustunlari — dvigatelda yo'q.",
+ "runs": {
+  "main": {
+   "format": "uc-pt/1",
+   "rounds": [
+    {
+     "id": "L04",
+     "x": 0.013,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0015,
+     "Ux": 0.003,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L05",
+     "x": 0.013,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0035,
+     "Ux": 0.007,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L23",
+     "x": 0.0135,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0006235565819861432,
+     "Ux": 0.00108,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L02",
+     "x": 0.014,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.002,
+     "Ux": 0.004,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L15",
+     "x": 0.014,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.00025,
+     "Ux": 0.0005,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L06",
+     "x": 0.016,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0015,
+     "Ux": 0.003,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L09",
+     "x": 0.017,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.004,
+     "Ux": 0.008,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L26",
+     "x": 0.019,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0015,
+     "Ux": 0.003,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L12",
+     "x": 0.0239,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0018,
+     "Ux": 0.0036,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L03",
+     "x": 0.037,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0065,
+     "Ux": 0.013,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L29",
+     "x": 0.039,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0035,
+     "Ux": 0.007,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L07",
+     "x": 0.04,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.004,
+     "Ux": 0.008,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L21",
+     "x": 0.04,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.015,
+     "Ux": 0.03,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L25",
+     "x": 0.04,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.005,
+     "Ux": 0.01,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L16",
+     "x": 0.0424,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.004,
+     "Ux": 0.008,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L08",
+     "x": 0.044,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0035,
+     "Ux": 0.007,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L10",
+     "x": 0.045,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0035,
+     "Ux": 0.007,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L24",
+     "x": 0.045,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0025,
+     "Ux": 0.005,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L18",
+     "x": 0.046,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0035,
+     "Ux": 0.007,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L28",
+     "x": 0.049,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0036,
+     "Ux": 0.0072,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    },
+    {
+     "id": "L01",
+     "x": 0.053,
+     "xpt": 0.044,
+     "sigmaPt": 0.0066,
+     "uxpt": 0.0041,
+     "ux": 0.0035,
+     "Ux": 0.007,
+     "Uxpt": 0.0082,
+     "unit": "mg/kg"
+    }
+   ]
+  }
+ },
+ "expected": [
+  {
+   "path": "rounds.0.scores.z",
+   "value": -4.7,
+   "tol": 0.005,
+   "reason": "L04; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.0.scores.zPrime",
+   "value": -3.99,
+   "tol": 0.005,
+   "reason": "L04; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.0.scores.zeta",
+   "value": -7.1,
+   "tol": 0.005,
+   "reason": "L04; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.0.scores.En",
+   "value": -3.55,
+   "tol": 0.005,
+   "reason": "L04; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.1.scores.z",
+   "value": -4.7,
+   "tol": 0.005,
+   "reason": "L05; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.1.scores.zPrime",
+   "value": -3.99,
+   "tol": 0.005,
+   "reason": "L05; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.1.scores.zeta",
+   "value": -5.75,
+   "tol": 0.005,
+   "reason": "L05; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.1.scores.En",
+   "value": -2.88,
+   "tol": 0.005,
+   "reason": "L05; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.2.scores.z",
+   "value": -4.62,
+   "tol": 0.005,
+   "reason": "L23; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.2.scores.zPrime",
+   "value": -3.93,
+   "tol": 0.005,
+   "reason": "L23; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.2.scores.zeta",
+   "value": -7.35,
+   "tol": 0.005,
+   "reason": "L23; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.2.scores.En",
+   "value": -3.69,
+   "tol": 0.005,
+   "reason": "L23; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.3.scores.z",
+   "value": -4.55,
+   "tol": 0.005,
+   "reason": "L02; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.3.scores.zPrime",
+   "value": -3.86,
+   "tol": 0.005,
+   "reason": "L02; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.3.scores.zeta",
+   "value": -6.58,
+   "tol": 0.005,
+   "reason": "L02; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.3.scores.En",
+   "value": -3.29,
+   "tol": 0.005,
+   "reason": "L02; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.4.scores.z",
+   "value": -4.55,
+   "tol": 0.005,
+   "reason": "L15; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.4.scores.zPrime",
+   "value": -3.86,
+   "tol": 0.005,
+   "reason": "L15; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.4.scores.zeta",
+   "value": -7.3,
+   "tol": 0.005,
+   "reason": "L15; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.4.scores.En",
+   "value": -3.65,
+   "tol": 0.005,
+   "reason": "L15; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.5.scores.z",
+   "value": -4.24,
+   "tol": 0.005,
+   "reason": "L06; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.5.scores.zPrime",
+   "value": -3.6,
+   "tol": 0.005,
+   "reason": "L06; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.5.scores.zeta",
+   "value": -6.41,
+   "tol": 0.005,
+   "reason": "L06; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.5.scores.En",
+   "value": -3.21,
+   "tol": 0.005,
+   "reason": "L06; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.6.scores.z",
+   "value": -4.09,
+   "tol": 0.005,
+   "reason": "L09; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.6.scores.zPrime",
+   "value": -3.47,
+   "tol": 0.005,
+   "reason": "L09; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.6.scores.zeta",
+   "value": -4.71,
+   "tol": 0.005,
+   "reason": "L09; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.6.scores.En",
+   "value": -2.36,
+   "tol": 0.005,
+   "reason": "L09; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.7.scores.z",
+   "value": -3.79,
+   "tol": 0.005,
+   "reason": "L26; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.7.scores.zPrime",
+   "value": -3.22,
+   "tol": 0.005,
+   "reason": "L26; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.7.scores.zeta",
+   "value": -5.73,
+   "tol": 0.005,
+   "reason": "L26; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.7.scores.En",
+   "value": -2.86,
+   "tol": 0.005,
+   "reason": "L26; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.8.scores.z",
+   "value": -3.05,
+   "tol": 0.005,
+   "reason": "L12; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.8.scores.zPrime",
+   "value": -2.59,
+   "tol": 0.005,
+   "reason": "L12; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.8.scores.zeta",
+   "value": -4.49,
+   "tol": 0.005,
+   "reason": "L12; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.8.scores.En",
+   "value": -2.24,
+   "tol": 0.005,
+   "reason": "L12; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.9.scores.z",
+   "value": -1.06,
+   "tol": 0.005,
+   "reason": "L03; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.9.scores.zPrime",
+   "value": -0.9,
+   "tol": 0.005,
+   "reason": "L03; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.9.scores.zeta",
+   "value": -0.91,
+   "tol": 0.005,
+   "reason": "L03; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.9.scores.En",
+   "value": -0.46,
+   "tol": 0.005,
+   "reason": "L03; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.10.scores.z",
+   "value": -0.76,
+   "tol": 0.005,
+   "reason": "L29; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.10.scores.zPrime",
+   "value": -0.64,
+   "tol": 0.005,
+   "reason": "L29; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.10.scores.zeta",
+   "value": -0.93,
+   "tol": 0.005,
+   "reason": "L29; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.10.scores.En",
+   "value": -0.46,
+   "tol": 0.005,
+   "reason": "L29; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.11.scores.z",
+   "value": -0.61,
+   "tol": 0.005,
+   "reason": "L07; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.11.scores.zPrime",
+   "value": -0.51,
+   "tol": 0.005,
+   "reason": "L07; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.11.scores.zeta",
+   "value": -0.7,
+   "tol": 0.005,
+   "reason": "L07; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.11.scores.En",
+   "value": -0.35,
+   "tol": 0.005,
+   "reason": "L07; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.12.scores.z",
+   "value": -0.61,
+   "tol": 0.005,
+   "reason": "L21; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.12.scores.zPrime",
+   "value": -0.51,
+   "tol": 0.005,
+   "reason": "L21; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.12.scores.zeta",
+   "value": -0.26,
+   "tol": 0.005,
+   "reason": "L21; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.12.scores.En",
+   "value": -0.13,
+   "tol": 0.005,
+   "reason": "L21; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.13.scores.z",
+   "value": -0.61,
+   "tol": 0.005,
+   "reason": "L25; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.13.scores.zPrime",
+   "value": -0.51,
+   "tol": 0.005,
+   "reason": "L25; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.13.scores.zeta",
+   "value": -0.62,
+   "tol": 0.005,
+   "reason": "L25; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.13.scores.En",
+   "value": -0.31,
+   "tol": 0.005,
+   "reason": "L25; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.14.scores.z",
+   "value": -0.24,
+   "tol": 0.005,
+   "reason": "L16; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.14.scores.zPrime",
+   "value": -0.21,
+   "tol": 0.005,
+   "reason": "L16; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.14.scores.zeta",
+   "value": -0.28,
+   "tol": 0.005,
+   "reason": "L16; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.14.scores.En",
+   "value": -0.14,
+   "tol": 0.005,
+   "reason": "L16; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.15.scores.z",
+   "value": 0,
+   "tol": 0.005,
+   "reason": "L08; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.15.scores.zPrime",
+   "value": 0,
+   "tol": 0.005,
+   "reason": "L08; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.15.scores.zeta",
+   "value": 0,
+   "tol": 0.005,
+   "reason": "L08; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.15.scores.En",
+   "value": 0,
+   "tol": 0.005,
+   "reason": "L08; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.16.scores.z",
+   "value": 0.15,
+   "tol": 0.005,
+   "reason": "L10; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.16.scores.zPrime",
+   "value": 0.13,
+   "tol": 0.005,
+   "reason": "L10; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.16.scores.zeta",
+   "value": 0.19,
+   "tol": 0.005,
+   "reason": "L10; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.16.scores.En",
+   "value": 0.09,
+   "tol": 0.005,
+   "reason": "L10; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.17.scores.z",
+   "value": 0.15,
+   "tol": 0.005,
+   "reason": "L24; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.17.scores.zPrime",
+   "value": 0.13,
+   "tol": 0.005,
+   "reason": "L24; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.17.scores.zeta",
+   "value": 0.21,
+   "tol": 0.005,
+   "reason": "L24; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.17.scores.En",
+   "value": 0.1,
+   "tol": 0.005,
+   "reason": "L24; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.18.scores.z",
+   "value": 0.3,
+   "tol": 0.005,
+   "reason": "L18; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.18.scores.zPrime",
+   "value": 0.26,
+   "tol": 0.005,
+   "reason": "L18; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.18.scores.zeta",
+   "value": 0.37,
+   "tol": 0.005,
+   "reason": "L18; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.18.scores.En",
+   "value": 0.19,
+   "tol": 0.005,
+   "reason": "L18; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.19.scores.z",
+   "value": 0.76,
+   "tol": 0.005,
+   "reason": "L28; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.19.scores.zPrime",
+   "value": 0.64,
+   "tol": 0.005,
+   "reason": "L28; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.19.scores.zeta",
+   "value": 0.92,
+   "tol": 0.005,
+   "reason": "L28; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.19.scores.En",
+   "value": 0.46,
+   "tol": 0.005,
+   "reason": "L28; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.20.scores.z",
+   "value": 1.36,
+   "tol": 0.005,
+   "reason": "L01; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.20.scores.zPrime",
+   "value": 1.16,
+   "tol": 0.005,
+   "reason": "L01; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.20.scores.zeta",
+   "value": 1.67,
+   "tol": 0.005,
+   "reason": "L01; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  },
+  {
+   "path": "rounds.20.scores.En",
+   "value": 0.83,
+   "tol": 0.005,
+   "reason": "L01; manbada ko'rsatilgan oxirgi xonaning 1/2 birligi"
+  }
+ ]
+}
