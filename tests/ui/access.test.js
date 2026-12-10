@@ -66,9 +66,11 @@ test('index.html: access-mode.js app.js va index-auth.js dan oldin; ro\'yxatdan 
   for (const n of notes) {
     assert.ok(n.hidden, 'standart holatda yashirin — JS rejimga qarab ochadi');
     assert.equal(n.getAttribute('style'), null, 'inline uslub yo\'q');
-    const a = n.querySelector('a');
-    assert.equal(a.getAttribute('href'), 'https://t.me/oxunjon_durdiyev');
-    assert.equal(a.getAttribute('rel'), 'noopener');
+    // "Fikr bildirish" — oyna ochuvchi tugma (src/ui/feedback/); Telegram havolasi oyna ichida (tests/ui/feedback.test.js)
+    const b = n.querySelector('button');
+    assert.equal(b.getAttribute('type'), 'button');
+    assert.equal(b.dataset.feedbackOpen, '1');
+    assert.equal(b.getAttribute('aria-controls'), 'feedback');
     assert.deepEqual([...n.querySelectorAll('[data-i18n]')].map(e => e.dataset.i18n), ['acc_test_note', 'acc_test_feedback']);
   }
 });
@@ -100,7 +102,7 @@ test('index-auth.js (jsdom): ochiq test rejimi — ro\'yxatdan o\'tish yashirin,
   const w = bootAuth();
   const doc = w.document;
   for (const el of doc.querySelectorAll('[data-reg-only]')) assert.ok(el.hidden, el.outerHTML.slice(0, 60));
-  for (const n of doc.querySelectorAll('[data-access-note]')) assert.equal(n.hidden, false);
+  for (const n of doc.querySelectorAll('[data-access-note], [data-access-note-chip]')) assert.equal(n.hidden, false);
   w.UCAuthScreen.show('register');
   assert.equal(doc.getElementById('auth-screen').hidden, false);
   assert.ok(doc.getElementById('auth-panel-login').classList.contains('active'));
@@ -112,5 +114,5 @@ test('index-auth.js (jsdom): ochiq test rejimi — ro\'yxatdan o\'tish yashirin,
 test('index-auth.js (jsdom): obuna rejimi — ro\'yxatdan o\'tish tugmalari ko\'rinadi, test belgisi yashirin', () => {
   const doc = bootAuth('subscription').document;
   for (const el of doc.querySelectorAll('[data-reg-only]')) assert.equal(el.hidden, false);
-  for (const n of doc.querySelectorAll('[data-access-note]')) assert.ok(n.hidden);
+  for (const n of doc.querySelectorAll('[data-access-note], [data-access-note-chip]')) assert.ok(n.hidden);
 });

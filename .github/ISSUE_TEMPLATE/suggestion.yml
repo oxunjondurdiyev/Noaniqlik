@@ -1,0 +1,32 @@
+name: "Taklif / Предложение / Suggestion"
+description: "UncertaintyCalc ni yaxshilash bo'yicha taklif / Предложение по улучшению / Suggest an improvement"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Muhim / Важно / Important:** bu xabar hammaga ko'rinadi. O'lchash ma'lumotlari, mijoz ma'lumotlari, F.I.Sh., telefon, STIR yozmang.
+        Сообщение публичное: не указывайте данные измерений, данные заказчиков, Ф.И.О., телефон, ИНН.
+        This report is public: do not include measurement data, client data, names, phone numbers or tax IDs.
+  - type: textarea
+    id: description
+    attributes:
+      label: "Taklifingiz / Ваше предложение / Your suggestion"
+      description: "Nimani o'zgartirish yoki qo'shish kerak va nima uchun / Что изменить или добавить и зачем / What should be changed or added, and why"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Texnik ma'lumot / Техническая информация / Technical information"
+      description: "Saytdagi \"Fikr bildirish\" oynasi to'ldiradi (versiyalar, brauzer, bo'lim, til) / Заполняется окном «Оставить отзыв» / Filled in by the site's \"Send feedback\" window"
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: "Maxfiylik / Конфиденциальность / Privacy"
+      options:
+        - label: "Xabarda o'lchash ma'lumotlari va shaxsiy ma'lumotlar yo'q / В сообщении нет данных измерений и персональных данных / The report contains no measurement data and no personal data"
+          required: true

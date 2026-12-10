@@ -8,9 +8,9 @@
 
 | Ko'rsatkich | Soni |
 |---|---|
-| Talablar | 458 |
-| Kamida bitta testga bog'langan | 444 |
-| ✅ verified | 386 |
+| Talablar | 459 |
+| Kamida bitta testga bog'langan | 445 |
+| ✅ verified | 387 |
 | ⚠️ verified (farq bilan) | 9 |
 | ❔ unverified | 25 |
 | ⏳ pending | 32 |
@@ -439,6 +439,7 @@
 | REQ-UIX-016 | "Bosh sahifa": "Yangi hisob" va "Shablondan boshlash" kartalari; so'nggi sessiyalar (IndexedDB `calculations`: ochish / nusxalash / o'chirish — audit izi bilan; natija faqat aynan shu `ENGINE_VERSION` da hisoblangan bo'lsa tiklanadi); tezkor havolalar; pastda `ENGINE_VERSION` va validatsiya xulosasi (builtin.json bo'yicha); chap menyuda "Bosh sahifa", "Shablonlar katalogi", "Laboratoriya sozlamalari", "Ma'lumotlar"; bir xil toast takrorlanmaydi | `src/ui/home/model.js::recentSessions`; `src/ui/home/model.js::sessionPatch`; `src/ui/home/app.js`; `src/ui/toast.js` | `tests/ui/home.test.js`; `tests/ui/shell.test.js` | ✅ verified | ochish / nusxalash / o'chirish IndexedDB bilan Chromium da tekshirildi (jsdom testida faqat sof model) |
 | REQ-UIX-017 | Ochilish ekrani: URL hash bor bo'lsa — hash ustun (`#home`, `#app`, `#lab`); kirgan foydalanuvchi (admin / xodim) — doim Bosh sahifa; kirmagan va bu brauzerda hech qachon hisob boshlamagan (saqlangan holat ham, `uc_seen_dash` belgisi ham yo'q) — tanishtiruv sahifasi; qolgan hollarda — Bosh sahifa (saqlangan holatda ham ish maydoni emas). "Kalkulyatorni ochish" `uc_seen_dash` ni yozadi. Saqlangan (tugallanmagan) hisob birinchi kartada "Davom ettirish: <model>, <sana>" va "O'chirish" (tasdiq bilan); qobiqdagi logotip Bosh sahifaga olib boradi | `src/js/app.js`; `src/ui/home/model.js::resumeInfo`; `src/ui/home/app.js` | `tests/ui/home.test.js` | ✅ verified | to'liq oqim (qayta ochish, davom ettirish, o'chirish, hash, logotip) Chromium da qo'lda tekshirildi; npm run test:screens yangi ochilish oqimi bilan o'tadi |
 | REQ-UIX-018 | Kirish rejimi yagona joyda (`src/js/access-mode.js`, `ACCESS_MODE`): `open-test` — ro'yxatdan o'tish va kirish talab qilinmaydi, sinov hisoblagichi va to'lov oynasi o'chiq, "Ro'yxatdan o'tish" tugmalari yashirin, test belgisi (uch tilda, fikr-mulohaza havolasi bilan) ko'rinadi; mavjud hisoblar "Kirish" orqali kiradi; `subscription` — 7 ta sinov hisobi → ro'yxatdan o'tish → to'lov (avvalgi xatti-harakat); rejim faqat egasi qarori bilan almashtiriladi | `src/js/access-mode.js::canStartSession`; `src/js/access-mode.js::countsTrial`; `src/js/app.js`; `src/ui/index-auth.js` | `tests/ui/access.test.js` | ✅ verified | siyosat — sof test; index-auth.js — jsdom; app.js oqimi (beginSession) — brauzerda tekshirildi |
+| REQ-UIX-020 | Sinovchilardan fikr yig'ish (ochiq test rejimi): "Fikr bildirish" oynasi (test belgilari, yuqori paneldagi "TEST" belgisi, profil menyusi) — xato / taklif, foydalanuvchining o'z matni va ixtiyoriy texnik ma'lumot (ruxsat ro'yxati: dastur va dvigatel versiyasi, brauzerning qisqa nomi, bo'lim, til, oyna o'lchami); hech narsa avtomatik yuborilmaydi va saqlanmaydi (yangi server / tarmoq chaqiruvi yo'q) — foydalanuvchi oldindan to'ldirilgan GitHub Issue sahifasini o'zi ochadi (`.github/ISSUE_TEMPLATE/`), o'z pochta dasturida xat ochadi (mailto: — egasi manzili) yoki matnni nusxalab Telegram kanali orqali yuboradi; e-pochta / telefon / STIR ga o'xshash qator bo'lsa yuborish to'xtaydi; test belgisida "natijalar rasmiy hisobot va sertifikatlar uchun emas" bayonoti; uch tilda | `src/ui/feedback/model.js::issueUrl`; `src/ui/feedback/model.js::mailtoUrl`; `src/ui/feedback/model.js::privacyFlags`; `src/ui/feedback/model.js::cleanInfo`; `src/ui/feedback/app.js`; `src/ui/index-auth.js` | `tests/ui/feedback.test.js`; `tests/ui/access.test.js` | ✅ verified | sof model — Node; oyna markup'i, issue shablonlari — statik; haqiqiy brauzerda (dialog, bufer) — qo'lda ko'rilmagan |
 
 ## SRC — Manba misollari qamrovi
 

@@ -5856,5 +5856,21 @@
   ],
   "status": "verified",
   "note": "SP-04 P1 — javobni egasi yozadi (G1 fixture ↔ standart matni)"
+ },
+ "REQ-UIX-020": {
+  "code": [
+   "src/ui/feedback/model.js::issueUrl",
+   "src/ui/feedback/model.js::mailtoUrl",
+   "src/ui/feedback/model.js::privacyFlags",
+   "src/ui/feedback/model.js::cleanInfo",
+   "src/ui/feedback/app.js",
+   "src/ui/index-auth.js"
+  ],
+  "tests": [
+   "tests/ui/feedback.test.js",
+   "tests/ui/access.test.js"
+  ],
+  "status": "verified",
+  "note": "sof model — Node; oyna markup'i, issue shablonlari — statik; haqiqiy brauzerda (dialog, bufer) — qo'lda ko'rilmagan"
  }
 }

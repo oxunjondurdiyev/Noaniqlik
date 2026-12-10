@@ -311,7 +311,8 @@ label { color: var(--c-text-2); }
   :root { --topbar-h: 56px; }
   .shell-body { display: block; }
   .side-nav { display: none; }
-  .topbar { padding: 0 var(--s-3); gap: var(--s-2); }
+  /* backdrop-filter `position: fixed` profil menyusi uchun o'rab oluvchi blok yaratadi (menyu ekran tepasidan chiqib ketardi) — telefonda o'chiq, fon shaffof emas */
+  .topbar { padding: 0 var(--s-3); gap: var(--s-2); -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--c-bg); }
   .topbar-brand-name, .crumbs, .cmdk-trigger-text, .cmdk-kbd, .btn-report span { display: none; }
   .cmdk-trigger { flex: 0 0 var(--tap); justify-content: center; padding: 0; margin-left: auto; background: transparent; border-color: transparent; color: var(--c-text-2); }
   .btn-report { padding: 0; min-width: var(--tap); justify-content: center; }

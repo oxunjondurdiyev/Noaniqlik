@@ -4,6 +4,17 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Sinovchilardan fikr yig'ish va "Test versiyasi" belgisi (2026-12-10)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
+
+- **Egasi qarori (2026-12-10):** domen / hosting olishdan oldin sayt test rejimida GitHub Pages havolasi orqali tarqatiladi — sinovchi xato yoki taklifni oson yuborishi kerak.
+- **"Fikr bildirish" oynasi** (`<dialog id="feedback">`, `src/ui/feedback/` — `model.js` sof, `app.js` ko'prik; uslub `src/css/feedback.css`; matnlar `i18n-access.js`, `fb_*`): turi (xato / taklif), qisqa sarlavha, matn, ixtiyoriy texnik ma'lumot. **Yangi server yo'q, hech narsa avtomatik yuborilmaydi va saqlanmaydi:** "GitHub'da ochish" — oldindan to'ldirilgan Issue sahifasi (`.github/ISSUE_TEMPLATE/bug.yml`, `suggestion.yml`, `config.yml`; maydon ID lari modeldagi bilan bir xil — test); "E-pochta orqali" — o'z pochta dasturida xat (`mailtoUrl`, egasi manzili, mavzu va matn oldindan to'ldirilgan); "Matnni nusxalash" + Telegram kanali (@kiberintellekt) — GitHub hisobi bo'lmaganlar uchun.
+- **Maxfiylik:** texnik ma'lumot — faqat ruxsat ro'yxati (`INFO_KEYS`: dastur build SHA, dvigatel versiyasi, brauzerning qisqa nomi — `src/io/env.js`, bo'lim, til, oyna o'lchami), oynada aynan yuboriladigan ko'rinishda; o'lchash ma'lumotlari, hisob, to'liq userAgent, URL — kirmaydi. Matn yoki sarlavhada e-pochta / telefon / STIR (JShShIR) ga o'xshash qator bo'lsa — yuborish tugmalari o'chadi (`privacyFlags`). Issue shablonlarida maxfiylik belgisi majburiy.
+- **Test belgisi:** kirish sahifasi va Bosh sahifadagi bayonot — "natijalar rasmiy hisobot va sertifikatlarda ishlatish uchun emas"; "Fikr bildirish" — havola o'rniga oyna ochuvchi tugma (Telegram havolasi oyna ichida). Ilova qobig'ining yuqori panelida (≥ 720 px) "TEST" belgisi — oynani ochadi; telefonda — profil menyusidagi "Fikr bildirish". Ikkalasi ham faqat `UCAccess.policy().testNotice` bo'lganda ko'rinadi. Chap menyu (9 band) o'zgarmagan; yangi `btn-primary` yo'q; inline uslub 0.
+- **Telefonda profil menyusi** (avvaldan bor xato): yuqori panelning `backdrop-filter` i `position: fixed` menyuni ekran tepasidan chiqarib yuborardi — < 720 px da panel fonidagi xiralashtirish o'chirildi (`shell.css`).
+- Talab REQ-UIX-020; testlar `tests/ui/feedback.test.js`, `tests/ui/access.test.js`, `tests/ui/tour.test.js` (sahifadagi dialoglar ro'yxati).
+
 ## [2.24.1] — ГОСТ 34100.3-2017 ≡ JCGM 100:2008 (normativ ekvivalent, 2026-12-09)
 
 **Hisob o'zgarmagan, faqat rus tilidagi hisobot ko'rinishi.** `ENGINE_VERSION` 2.24.0 → **2.24.1** (patch). `node scripts/cases-snapshot.js --compare` (2.24.0 ↔ yangi holat), **`--ignore` siz**: 92 / 92.
