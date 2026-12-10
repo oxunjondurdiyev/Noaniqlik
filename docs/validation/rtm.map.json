@@ -5875,7 +5875,10 @@
  },
  "REQ-UIX-021": {
   "code": [
+   "src/ui/visits/model.js::active",
    "src/ui/visits/model.js::countPlan",
+   "src/ui/visits/model.js::commitBody",
+   "src/ui/visits/model.js::fromRest",
    "src/ui/visits/model.js::sanitize",
    "src/ui/visits/model.js::shouldShow",
    "src/ui/visits/model.js::formatCount",

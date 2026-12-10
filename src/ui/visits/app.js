@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
    VISITS/APP.JS — tashrif hisoblagichi: Firestore `stats/site` ga +1 va Bosh sahifalarda ko'rsatish.
-   Sof qoidalar — ./model.js. Faqat ochiq test rejimida (src/js/access-mode.js `testNotice`) va faqat jonli saytda.
+   Firestore REST (v1, `fetch`) — SDK siz (WebChannel / cleardot.gif yo'q). Sof qoidalar — ./model.js. Faqat ochiq test rejimida (src/js/access-mode.js `testNotice`) va faqat jonli saytda.
    Xato bo'lsa (tarmoq yo'q, qoida joylanmagan, kvota) — jim: hisob-kitobga hech qanday ta'sir yo'q, son ko'rinmaydi.
    Son DOM ga faqat textContent orqali.
 ═══════════════════════════════════════════════════════════════ */
-import { STATS_COLLECTION, STATS_DOC_ID, SEEN_KEY, SESSION_KEY, countPlan, sanitize, shouldShow, formatCount } from './model.js';
+import { SEEN_KEY, SESSION_KEY, active, countPlan, shouldShow, formatCount, docUrl, commitUrl, commitBody, fromRest } from './model.js';
 
 const t = k => window.i18n.t(k);
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
@@ -36,29 +36,31 @@ function render() {
 }
 
 async function run() {
-  const db = window.firebaseDb;
-  const fb = window.firebase;
   const access = window.UCAccess && window.UCAccess.policy();
-  if (!db || !fb || !access) return;
-  const plan = countPlan({
+  const projectId = window.firebase && window.firebase.apps && window.firebase.apps[0] && window.firebase.apps[0].options.projectId;
+  if (!access || !projectId || typeof fetch !== 'function') return;
+  const ctx = {
     testMode: !!access.testNotice,
     host: window.location.hostname,
     webdriver: !!(window.navigator && window.navigator.webdriver),
     seen: flag('local', SEEN_KEY),
     session: flag('session', SESSION_KEY),
-  });
-  if (!plan && !access.testNotice) return;
-  const ref = db.collection(STATS_COLLECTION).doc(STATS_DOC_ID);
+  };
+  if (!active(ctx)) return;                          // lokal nusxa, testlar, obuna rejimi — tarmoq so'rovi yo'q
+  const plan = countPlan(ctx);
   try {
     if (plan) {
-      const inc = fb.firestore.FieldValue.increment(1);
-      const zero = fb.firestore.FieldValue.increment(0);
-      await ref.set({ visitors: plan.visitor ? inc : zero, views: inc }, { merge: true });
-      setFlag('session', SESSION_KEY);
-      if (plan.visitor) setFlag('local', SEEN_KEY);
+      const w = await fetch(commitUrl(projectId), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commitBody(projectId, plan)), credentials: 'omit', cache: 'no-store',
+      });
+      if (w.ok) {
+        setFlag('session', SESSION_KEY);
+        if (plan.visitor) setFlag('local', SEEN_KEY);
+      }
     }
-    const snap = await ref.get();
-    stats = snap.exists ? sanitize(snap.data()) : null;
+    const r = await fetch(docUrl(projectId), { credentials: 'omit', cache: 'no-store' });
+    stats = r.ok ? fromRest(await r.json()) : null;
   } catch (_) {
     stats = null;
   }

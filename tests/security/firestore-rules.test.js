@@ -226,6 +226,20 @@ describe('firestore.rules', { skip }, () => {
     await rut.assertFails(as(ORG_A).doc('stats/site').delete());
     await rut.assertSucceeds(superDb().doc('stats/site').delete());
   });
+  test('stats/site: src/ui/visits REST so\'rovi (documents:commit, increment) qoidadan o\'tadi; +2 rad etiladi', async () => {
+    const M = await import(path.join(__dirname, '..', '..', 'src/ui/visits/model.js'));
+    const base = `http://${EMU}`;
+    const url = u => u.replace(M.REST_ORIGIN, base);
+    const post = body => fetch(url(M.commitUrl('demo-noaniqlik')), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await post(M.commitBody('demo-noaniqlik', { visitor: true, view: true }))).status, 200);
+    assert.equal((await post(M.commitBody('demo-noaniqlik', { visitor: false, view: true }))).status, 200);
+    const bad = M.commitBody('demo-noaniqlik', { visitor: true, view: true });
+    bad.writes[0].transform.fieldTransforms[0].increment.integerValue = '2';
+    assert.equal((await post(bad)).status, 403);
+    const r = await fetch(url(M.docUrl('demo-noaniqlik')));
+    assert.equal(r.status, 200);
+    assert.deepEqual(M.fromRest(await r.json()), { visitors: 1, views: 2 });
+  });
   test('stats/site: yaratishda faqat 0 yoki 1', async () => {
     await rut.assertFails(anon().doc('stats/site').set({ visitors: 500, views: 900 }));
     await rut.assertFails(anon().doc('stats/site').set({ views: 1 }));

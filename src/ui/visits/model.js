@@ -6,6 +6,7 @@
    `visitors` (noyob: shu brauzerdan birinchi kirish) va `views` (ko'rishlar: har yangi brauzer sessiyasi).
    IP, F.I.Sh., userAgent, sahifa manzili va boshqa hech narsa YOZILMAYDI (CLAUDE.md "Shaxsiy ma'lumotlar").
    Qoida — firestore.rules `match /stats/{docId}`: faqat +1 (tests/security/firestore-rules.test.js).
+   Tarmoq — Firestore REST v1 (`fetch`, SDK siz), faqat `active()` bo'lganda.
    Belgilar: localStorage `uc_visit_seen` (sana yo'q, faqat '1'), sessionStorage `uc_visit_session`.
 ═══════════════════════════════════════════════════════════════ */
 
@@ -23,17 +24,21 @@ export const SHOW_MIN = 50;
 export const SEEN_KEY = 'uc_visit_seen';
 export const SESSION_KEY = 'uc_visit_session';
 
+/** Hisoblagich umuman ishlaydimi (o'qish ham): ochiq test rejimi, jonli xost, avtomat brauzer emas. */
+export function active(ctx) {
+  const c = ctx || {};
+  return !!c.testMode && !c.webdriver && COUNT_HOSTS.includes(String(c.host || '').toLowerCase());
+}
+
 /**
  * Nimani +1 qilish kerak.
  * @param {{host?:string, seen?:boolean, session?:boolean, webdriver?:boolean, testMode?:boolean}} ctx
  * @returns {{visitor:boolean, view:boolean}|null} null — hech narsa yozilmaydi
  */
 export function countPlan(ctx) {
-  const c = ctx || {};
-  if (!c.testMode || c.webdriver) return null;
-  if (!COUNT_HOSTS.includes(String(c.host || '').toLowerCase())) return null;
-  if (c.session) return null;                       // shu sessiyada allaqachon sanalgan (ichki sahifalar sanalmaydi)
-  return { visitor: !c.seen, view: true };
+  if (!active(ctx)) return null;
+  if (ctx.session) return null;                       // shu sessiyada allaqachon sanalgan (ichki sahifalar sanalmaydi)
+  return { visitor: !ctx.seen, view: true };
 }
 
 /** Firestore hujjatini tekshirish: ikkala maydon — manfiy bo'lmagan butun son; aks holda null. */
@@ -60,4 +65,42 @@ export function formatCount(n, lang) {
   const v = Math.max(0, Math.trunc(Number(n) || 0));
   if (lang === 'en') return v.toLocaleString(LOCALE.en);
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/* ── Firestore REST (v1) — SDK siz: WebChannel (Listen kanali, cleardot.gif — CSP img-src) ishlatilmaydi;
+   connect-src da firestore.googleapis.com allaqachon bor. Yozish — faqat fieldTransforms.increment (qoida tekshiradi). */
+export const REST_ORIGIN = 'https://firestore.googleapis.com';
+
+export function docName(projectId) {
+  return `projects/${projectId}/databases/(default)/documents/${STATS_COLLECTION}/${STATS_DOC_ID}`;
+}
+export function docUrl(projectId) {
+  return `${REST_ORIGIN}/v1/${docName(projectId)}`;
+}
+export function commitUrl(projectId) {
+  return `${REST_ORIGIN}/v1/projects/${projectId}/databases/(default)/documents:commit`;
+}
+
+/** documents:commit tanasi — bitta transform yozuvi; noyob bo'lmasa visitors +0 (hujjat yaratilganda maydon bo'lsin). */
+export function commitBody(projectId, plan) {
+  const inc = n => ({ integerValue: String(n) });
+  return {
+    writes: [{
+      transform: {
+        document: docName(projectId),
+        fieldTransforms: [
+          { fieldPath: 'visitors', increment: inc(plan && plan.visitor ? 1 : 0) },
+          { fieldPath: 'views', increment: inc(1) },
+        ],
+      },
+    }],
+  };
+}
+
+/** REST hujjatidan { visitors, views } (integerValue — satr); noto'g'ri bo'lsa null. */
+export function fromRest(json) {
+  const f = json && json.fields;
+  if (!f) return null;
+  const num = v => (v && typeof v.integerValue === 'string' && /^\d{1,15}$/.test(v.integerValue) ? Number(v.integerValue) : NaN);
+  return sanitize({ visitors: num(f.visitors), views: num(f.views) });
 }

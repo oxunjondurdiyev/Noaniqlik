@@ -33,6 +33,8 @@ test('countPlan: test rejimidan tashqari, lokal / boshqa xost va avtomat brauzer
   assert.equal(M.countPlan({ ...LIVE, webdriver: true }), null);
   assert.deepEqual(M.countPlan({ ...LIVE, host: 'OxunjonDurdiyev.github.io' }), { visitor: true, view: true });
   assert.equal(M.countPlan(undefined), null);
+  assert.equal(M.active({ ...LIVE, host: 'localhost' }), false);
+  assert.equal(M.active({ ...LIVE, session: true }), true);
 });
 
 test('sanitize / shouldShow / formatCount', async () => {
@@ -62,13 +64,24 @@ test('index.html: ikkala Bosh sahifada yashirin element, belgi va modul ulangan;
   assert.match(csp, /connect-src 'self' https:\/\/firestore\.googleapis\.com https:\/\/identitytoolkit\.googleapis\.com https:\/\/securetoken\.googleapis\.com;/);
 });
 
-test('app.js: faqat stats/site ga visitors / views yoziladi; son textContent orqali; innerHTML yo\'q', async () => {
+test('REST: faqat stats/site, faqat visitors / views increment (0 yoki 1); javob o\'qilishi', async () => {
   const M = await model();
-  assert.equal(M.STATS_COLLECTION + '/' + M.STATS_DOC_ID, 'stats/site');
-  assert.deepEqual([...M.FIELDS], ['visitors', 'views']);
+  assert.equal(M.docUrl('p1'), 'https://firestore.googleapis.com/v1/projects/p1/databases/(default)/documents/stats/site');
+  assert.equal(M.commitUrl('p1'), 'https://firestore.googleapis.com/v1/projects/p1/databases/(default)/documents:commit');
+  assert.deepEqual(M.commitBody('p1', { visitor: true, view: true }), { writes: [{ transform: {
+    document: 'projects/p1/databases/(default)/documents/stats/site',
+    fieldTransforms: [{ fieldPath: 'visitors', increment: { integerValue: '1' } }, { fieldPath: 'views', increment: { integerValue: '1' } }] } }] });
+  assert.equal(M.commitBody('p1', { visitor: false, view: true }).writes[0].transform.fieldTransforms[0].increment.integerValue, '0');
+  assert.deepEqual(M.fromRest({ fields: { visitors: { integerValue: '120' }, views: { integerValue: '340' } } }), { visitors: 120, views: 340 });
+  for (const bad of [null, {}, { fields: { visitors: { integerValue: '-1' }, views: { integerValue: '2' } } }, { fields: { visitors: { doubleValue: 1 }, views: { integerValue: '2' } } }]) assert.equal(M.fromRest(bad), null);
+});
+
+test('app.js: SDK siz (WebChannel yo\'q), faqat active() da tarmoq; son textContent orqali; innerHTML / shaxsiy maydon yo\'q', () => {
   const src = strip(read('src/ui/visits/app.js'));
-  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|userAgent|\.href\b|ip\b/);
-  assert.match(src, /\.set\(\{ visitors: [^}]+, views: inc \}, \{ merge: true \}\)/);
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|userAgent|firebaseDb|firestore\(\)|\.collection\(/);
+  assert.match(src, /if \(!active\(ctx\)\) return;/);
+  assert.ok(src.indexOf('if (!active(ctx)) return;') < src.indexOf('fetch('), 'fetch faqat active() tekshiruvidan keyin');
+  assert.match(src, /credentials: 'omit'/);
   assert.match(src, /\.textContent = /);
 });
 
