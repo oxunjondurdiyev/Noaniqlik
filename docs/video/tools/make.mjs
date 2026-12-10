@@ -7,12 +7,13 @@
    Misol — tests/cases/excel/excel-density.json; laboratoriya mijozi ma'lumoti ishlatilmaydi.
    Hisob va natija dvigatelda: bu skript hech narsani o'zgartirmaydi, faqat ko'rsatadi.
 
-     node docs/video/tools/make.mjs --lesson=01-kirish [--lang=uz,ru] [--tts=none|edge|elevenlabs] [--voice=…] [--no-burn]
+     node docs/video/tools/make.mjs --lesson=01-kirish [--lang=uz,ru] [--tts=none|edge|elevenlabs] [--voice=…] [--audio=<papka>] [--no-burn]
 
    TTS:
      none        — ovozsiz (subtitr bilan); qadam davomiyligi matn uzunligidan taxmin qilinadi.
      edge        — `edge-tts` CLI (pip install edge-tts; Microsoft neyron ovozlari, bepul; internet kerak).
      elevenlabs  — ElevenLabs API (ELEVENLABS_API_KEY muhit o'zgaruvchisi; pullik — kredit sarflaydi).
+     --audio     — tayyor ovoz fayllari papkasi (s01.mp3 … — qadamlar tartibida, bitta til uchun); keshga ko'chiriladi.
    Natija: docs/video/out/<til>/<dars>.mp4 va .srt (repoga qo'shilmaydi).                                     */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,11 +51,14 @@ const run = (cmd, args) => { const r = spawnSync(cmd, args, { encoding: 'utf8', 
 const duration = f => parseFloat(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
 
 /* ---------- 1. Ovoz ---------- */
-async function tts(text, lang) {
+async function tts(text, lang, i) {
   if (TTS === 'none') return { file: null, dur: Math.max(2.5, text.length / 15) };
   const voice = a.voice || VOICES[TTS][lang];
   const key = crypto.createHash('sha1').update([TTS, voice, TTS === 'elevenlabs' ? EL_MODEL : '', text].join('\n')).digest('hex').slice(0, 16);
   const file = path.join(CACHE, `${TTS}-${key}.mp3`);
+  // --audio=<papka>: boshqa joyda (masalan ElevenLabs konnektori orqali) yaratilgan s01.mp3, s02.mp3 … keshga olinadi.
+  const ext = a.audio && path.join(a.audio, `s${String(i + 1).padStart(2, '0')}.mp3`);
+  if (!fs.existsSync(file) && ext && fs.existsSync(ext)) fs.copyFileSync(ext, file);
   if (!fs.existsSync(file)) {
     if (TTS === 'edge') run('edge-tts', ['--voice', voice, '--text', text, '--write-media', file]);
     else if (TTS === 'elevenlabs') {
@@ -194,9 +198,9 @@ function mux(lang, plan, rec, outDir) {
 
 for (const lang of LANGS) {
   const plan = [];
-  for (const s of lesson.steps) {
+  for (const [i, s] of lesson.steps.entries()) {
     const say = s.say[lang];
-    const { file, dur } = await tts(say, lang);
+    const { file, dur } = await tts(say, lang, i);
     plan.push({ ...s, say, sub: (s.sub && s.sub[lang]) || say, file, dur });
   }
   const tmp = fs.mkdtempSync(path.join(CACHE, 'rec-'));
