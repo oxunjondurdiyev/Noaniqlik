@@ -38,11 +38,12 @@ const GAP = 0.6;                    // qadamlar orasidagi sukut, s
 const CASE = JSON.parse(fs.readFileSync(path.join(REPO, 'tests/cases/excel/excel-density.json'), 'utf8'));
 const VOICES = {
   edge: { uz: 'uz-UZ-SardorNeural', ru: 'ru-RU-DmitryNeural' },
-  elevenlabs: { uz: '9TwIsobDB8LwfbmaVTlt', ru: '9TwIsobDB8LwfbmaVTlt' }, // "Farruh" — o'zbek va rus tillarida
+  elevenlabs: { uz: 'agoC45V78njTIxYzwmSb', ru: '9TwIsobDB8LwfbmaVTlt' }, // uz — "Davronbek" (egasi tanlovi 2026-12-10), ru — "Farruh"
 };
 const EL_MODEL = a.model || 'eleven_v3';
 
 if (!a.lesson) { console.error('--lesson=<id> kerak (docs/video/lessons/ dagi fayl nomi)'); process.exit(2); }
+const { talaffuz } = await import(pathToFileURL(path.join(VIDEO, 'lessons', 'talaffuz.mjs')).href);
 const lesson = (await import(pathToFileURL(path.join(VIDEO, 'lessons', a.lesson + '.mjs')).href)).default;
 const CACHE = path.join(VIDEO, '.cache');
 fs.mkdirSync(CACHE, { recursive: true });
@@ -200,7 +201,7 @@ for (const lang of LANGS) {
   const plan = [];
   for (const [i, s] of lesson.steps.entries()) {
     const say = s.say[lang];
-    const { file, dur } = await tts(say, lang, i);
+    const { file, dur } = await tts(talaffuz(say, lang), lang, i);
     plan.push({ ...s, say, sub: (s.sub && s.sub[lang]) || say, file, dur });
   }
   const tmp = fs.mkdtempSync(path.join(CACHE, 'rec-'));
