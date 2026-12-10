@@ -4,6 +4,15 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Metodichka (uz, ru) va undagi ikki kuzatuv tuzatildi (2026-12-10)
+
+**Hisob o'zgarmagan, faqat ko'rinish** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` ga tegilmagan; `src/report/` — faqat topilma matni (`engine-hash --write`). Nuqta rejimidagi hisobot snapshoti bayt darajasida o'zgarmagan (97 / 97).
+
+- **Metodichka** — `docs/metodika/` (`uz.md`, `ru.md`, skrinshotlar `img/{uz,ru}/`, DOCX / PDF; qayta yaratish `tools/screens.mjs`, `tools/build.mjs`).
+- **M5 `mcm_required` maslahati:** MCM `mc_nonnormal_correlation` sababli natija bermagan holatda (R-23 (3)) "Monte-Karlo tekshiruvini ishga tushiring" o'rniga alohida matn `fix_mcm_required_nonnormal` (LPU natijasi amal qiladi, QORALAMA; asoslangan qabul). Tanlov — `sections.js::findingsOf` (`fixKey`; bosma hisobotda xato MCM null bo'lib kelgani uchun matn tanlovida `env.mc(r)` ham ko'riladi); `findings.js::findingText` `f.fixKey` ni qabul qiladi. QORALAMA sabablari va topilma darajasi o'zgarmagan.
+- **Topilma havolasidagi o'zbekcha iboralar** ("loyiha qarori", "loyiha qoidasi", "egasi qarori", "loyiha hosilasi", "loyiha parametri", "tekshirilmagan", "— chegara") ru / en hisobotda tarjima qilinadi — `findings.js::localizeRef` (kalitlar `fnd_ref_*`, `i18n-linter.js`); uz matni bayt darajasida avvalgidek. Erkin matnli boshqa izohlar (masalan, QUAM §7.9.2, NIST qaydlari) — hali o'zbekcha.
+- Test: `tests/report/draft.test.js` (oxirgi test).
+
 ## [ilova] — Sinovchilardan fikr yig'ish va "Test versiyasi" belgisi (2026-12-10)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.

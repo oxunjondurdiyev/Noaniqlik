@@ -231,3 +231,26 @@ test('bosma CSS: suv belgisi har sahifada (position: fixed), yashirilmaydi; ekra
   assert.match(css, /\.paper \{ position: relative; \}/);
   assert.ok(!/\.report-draft-(mark|banner)[^{}]*\{[^}]*display:\s*none(?! !important; \})/.test(css.replace(/span \+ span \{ display: none !important; \}/, '')));
 });
+
+test('metodichka kuzatuvi (2026-12-10): M5 — mc_nonnormal_correlation da "MCM ni ishga tushiring" emas, alohida tuzatish matni; ref tilga o\'giriladi', () => {
+  const FM2 = require('../../src/report/findings.js');
+  for (const lang of LANGS) {
+    // UI dagidek: bajarilmagan MCM natijasi env.mc (report.js::mcFor) orqali keladi
+    const env = { ...envOf(lang), mc: () => ({ mode: 'MC', error: 'mc_nonnormal_correlation' }) };
+    const d = frag(FM.buildReport({ form: 'calibration_certificate', lang, env, sections: createSections(env), requisites: REQ, mode: 'GUM', result: E.evaluate(DENS), snapshot: DENS.state, footer: FOOT }));
+    const f = d.querySelector('[data-finding="mcm_required"]');
+    assert.ok(f, lang);
+    assert.ok(f.textContent.includes(DICT[lang].fix_mcm_required_nonnormal), lang);
+    assert.ok(!f.textContent.includes(DICT[lang].fix_mcm_required), lang + ': umumiy maslahat chiqmaydi');
+    if (lang !== 'uz') assert.ok(!f.textContent.includes('loyiha qarori'), lang + ': ref tarjima qilingan');
+    // MCM hali bajarilmagan (null) — umumiy maslahat qoladi
+    const p = report(lang, DENS).querySelector('[data-finding="mcm_required"]');
+    assert.ok(p.textContent.includes(DICT[lang].fix_mcm_required), lang);
+  }
+  const t = lang => envOf(lang).t;
+  const ref = 'JCGM 101:2008 §5.7; loyiha qarori (2026-11-21) — chegara 0,50; ILAC P14 — tekshirilmagan';
+  assert.equal(FM2.localizeRef(ref, t('uz')), ref, 'uz — bayt darajasida o\'zgarmaydi');
+  assert.equal(FM2.localizeRef(ref, t('ru')), 'JCGM 101:2008 §5.7; решение проекта (2026-11-21) — порог 0,50; ILAC P14 — не проверено');
+  assert.equal(FM2.localizeRef(ref, t('en')), 'JCGM 101:2008 §5.7; project decision (2026-11-21) — threshold 0,50; ILAC P14 — unverified');
+  assert.equal(FM2.localizeRef(ref, k => k), ref, 'lug\'atsiz — o\'zgarmaydi');
+});
