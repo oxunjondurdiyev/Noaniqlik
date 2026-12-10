@@ -581,6 +581,9 @@ const ALLOW_LITERALS = new Set([
   'NIST/SEMATECH e-Handbook of Statistical Methods', // P12: normativ manba nomi (tarjima qilinmaydi — JCGM / ISO nomlari kabi)
   'ГОСТ 34100.3.1-2017',        // normativ hujjat shifri (tarjima qilinmaydi); faqat ru hisobotdagi ekvivalent — src/report/normative.js, docs/references/GOST_34100-NOTES.md
   'ГОСТ 34100.3-2017',          // normativ hujjat shifri (tarjima qilinmaydi); faqat ru hisobotdagi ekvivalent — src/report/normative.js, docs/references/GOST_34100-NOTES.md
+  // dvigateldagi ref matnida qidiriladigan o'zbekcha iboralar (ekranga shu holida chiqmaydi — t('fnd_ref_*') bilan almashtiriladi;
+  // src/report/findings.js::REF_PHRASES, metodichka kuzatuvi 2026-12-10)
+  'loyiha qarori', 'loyiha qoidasi', 'Loyiha qoidasi', 'egasi qarori', 'loyiha hosilasi', 'loyiha parametri', 'tekshirilmagan', '— chegara',
   'new version', 'lab settings', 'migration mark', // audit jurnaliga yoziladigan sabab kodlari (xesh zanjirida saqlanadigan ma'lumot; tilga bog'liq bo'lmasligi kerak)
 ]);
 

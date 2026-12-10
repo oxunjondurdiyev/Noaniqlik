@@ -30,15 +30,36 @@ function fill(text, f, sep) {
  * Kalitlar: w_<code> (nima), why_<code> (nima uchun — ixtiyoriy; bo'lmasa faqat manba bandi), fix_<code> (tuzatish).
  */
 export function findingText(f, t, sep) {
-  const get = key => { const v = t(key); return v === key ? '' : v; };
+  const get = key => { const v = key ? t(key) : ''; return v === key ? '' : v; };
   // {o} — sozlamalar ro'yxati (MV3: f.settings — kalitlar; yorliq `os_<kalit>`, bo'lmasa kalitning o'zi). Son emas — sep qo'llanmaydi.
   const names = Array.isArray(f.settings) ? f.settings.map(k => get('os_' + k) || k).join(', ') : '';
   const put = text => fill(text, f, sep).replace(/\{o\}/g, names);
   return {
     what: put(get('w_' + f.code) || f.code),
     why: put(get('why_' + f.code)),
-    fix: put(get('fix_' + f.code)),
+    // fixKey — hisobot qatlami bergan aniqroq tuzatish matni (masalan M5 + mc_nonnormal_correlation); bo'lmasa fix_<code>
+    fix: put(get(f.fixKey) || get('fix_' + f.code)),
   };
+}
+
+/* Manba bandidagi (ref) o'zbekcha loyiha iboralari — ko'rsatishda tilga o'giriladi. Dvigateldagi ref matni o'zgarmaydi;
+   uz da tarjima iboraning o'zi, shuning uchun o'zbekcha hisobot bayt darajasida avvalgidek. Uzunroq ibora oldin. */
+const REF_PHRASES = [
+  ['loyiha qarori', 'fnd_ref_project_decision'], ['loyiha qoidasi', 'fnd_ref_project_rule'],
+  ['Loyiha qoidasi', 'fnd_ref_project_rule_cap'], ['egasi qarori', 'fnd_ref_owner_decision'],
+  ['loyiha hosilasi', 'fnd_ref_project_derivation'], ['loyiha parametri', 'fnd_ref_project_parameter'],
+  ['tekshirilmagan', 'fnd_ref_unverified'], ['— chegara', 'fnd_ref_threshold'],
+];
+/** @param {string} ref @param {(k:string)=>string} t @returns {string} */
+export function localizeRef(ref, t) {
+  let out = String(ref);
+  for (const [uz, key] of REF_PHRASES) {
+    if (!out.includes(uz)) continue;
+    const v = t(key);
+    if (!v || v === key) continue;
+    out = out.split(uz).join(uz.startsWith('— ') ? '— ' + v : v);
+  }
+  return out;
 }
 
 /** Qabul qilishlarni topilmalarga biriktirish (dvigateldagi withAcceptances bilan bir xil qoida; qiymat o'zgarsa — bekor). */
@@ -69,7 +90,7 @@ function itemHTML(f, o) {
   const badge = showRule(f.rule) ? `<span class="badge finding-rule finding-rule-${esc(f.severity)}">${esc(f.rule)}</span> ` : '';
   const unver = f.unverified ? ` <span class="badge badge-orange finding-unverified">unverified</span>` : '';
   const whyLine = (tx.why || f.ref)
-    ? `<div class="finding-why"><span class="finding-label">${esc(t('fnd_why'))}:</span> ${tx.why ? esc(tx.why) + ' ' : ''}${f.ref ? `<span class="finding-ref">[${esc(f.ref)}]</span>` : ''}${unver}</div>` : '';
+    ? `<div class="finding-why"><span class="finding-label">${esc(t('fnd_why'))}:</span> ${tx.why ? esc(tx.why) + ' ' : ''}${f.ref ? `<span class="finding-ref">[${esc(localizeRef(f.ref, t))}]</span>` : ''}${unver}</div>` : '';
   const fixLine = tx.fix ? `<div class="finding-fix"><span class="finding-label">${esc(t('fnd_fix'))}:</span> ${esc(tx.fix)}</div>` : '';
   let accept = '';
   if (f.accepted) {

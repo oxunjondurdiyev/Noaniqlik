@@ -114,7 +114,13 @@ const DIST_KEYS = { rect: 'dist_rect', normal: 'dist_normal', triang: 'dist_tria
     // P24: vektor natijada ham (biror chiqishda talab qilinsa); P27b: oshkormas modelda ham oddiy mcm_required (MCM bajariladi)
     if ((!r.mode || r.mode === 'MULTIVARIATE') && Calc.mcmRequired(r)) {
       const order = { error: 0, warning: 1, info: 2 };
-      list = list.concat(Calc.lintMcm(r, mcOf(r, mc))).sort((a, b) => order[a.severity] - order[b.severity]);
+      const m = mcOf(r, mc);
+      // MCM normal bo'lmagan korrelyatsiyali kirish sababli natija bermagan (R-23 (3)) — "MCM ni ishga tushiring" maslahati chalg'itadi
+      // bosma hisobotga xato MCM null bo'lib keladi (forms.js) — maslahat matni uchungina env.mc(r) dagi joriy holat ham ko'riladi
+      const fm = m || env.mc(r);
+      const fixKey = fm && fm.error === 'mc_nonnormal_correlation' ? 'fix_mcm_required_nonnormal' : '';
+      list = list.concat(Calc.lintMcm(r, m).map(f => (fixKey && f.code === 'mcm_required' ? { ...f, fixKey } : f)))
+        .sort((a, b) => order[a.severity] - order[b.severity]);
     }
     // X9 — hisobot qatlamining o'z-o'zini tekshiruvi: chop etiladigan yaxlitlangan satrlar
     if (!r.mode && isFinite(r.y) && isFinite(r.U)) {
