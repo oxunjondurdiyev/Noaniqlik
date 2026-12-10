@@ -4,6 +4,13 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — "Video darslar va metodichka" sahifasi yangi ko'rinishda (2026-12-10)
+
+Hisob o'zgarmagan (ENGINE 2.24.1; `src/engine/`, `src/report/` ga tegilmagan). Egasi: avvalgi ko'rinish yoqmadi.
+- `qollanma/<til>.html` — platforma uslubida: `src/css/tokens.css` + yangi `src/css/qollanma.css` (qorong'i mavzu, Inter / Space Grotesk, kartalar), yuqori panel (logotip, qo'llanma, ilovani ochish, UZ / RU / EN), sarlavha bloki, metodichka kartasi (ochish + yuklab olish), video tili yorliqlari (CSS, skriptsiz), dars kartalari — muqova, raqam, davomiylik, mobil ko'rinish.
+- CSP: `style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'` — inline uslub yo'q (avval `'unsafe-inline'`).
+- Muqova va davomiylik — `docs/qollanma/tools/posters.mjs` (ffmpeg); `video/<til>/<id>.jpg` saytga ruxsat etilgan media ro'yxatida.
+
 ## [ilova] — Video darslar va metodichka saytda (2026-12-10)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.

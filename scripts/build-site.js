@@ -293,15 +293,11 @@ function buildSite(o) {
       fs.copyFileSync(path.join(root, src), path.join(out, dst));
     }
     for (const lang of qollanma.LANGS) {
-      const b = qollanma.bodyHtml(root, lang);
-      if (b.empty) continue;
+      const html = qollanma.pageHtml(root, lang, { sha, version: ENGINE_VERSION });
+      if (!html) continue;
       const dst = `${qollanma.OUT_DIR}/${lang}.html`;
       fs.mkdirSync(path.join(out, qollanma.OUT_DIR), { recursive: true });
-      fs.writeFileSync(path.join(out, dst), page({
-        lang, title: `${qollanma.T[lang].title} — UncertaintyCalc`, body: b.html, csp: qollanma.QOLLANMA_CSP, extraStyle: qollanma.STYLE,
-        nav: [{ href: '../index.html', text: 'UncertaintyCalc' }, { href: `../manual/${lang}.html`, text: qollanma.T[lang].manual }],
-        footer: `UncertaintyCalc ${ENGINE_VERSION} · build ${sha} · docs/qollanma`,
-      }));
+      fs.writeFileSync(path.join(out, dst), html);
       qPages.push(dst);
     }
   }
@@ -369,8 +365,13 @@ function verifySite(out, sha, o = {}) {
       const html = fs.readFileSync(path.join(out, f), 'utf8');
       if (scriptless) {
         if (/<script\b/i.test(html) || /\son[a-z]+\s*=/i.test(html) || /javascript:/i.test(html)) bad.push(`${f}: skriptsiz sahifada skript / hodisa atributi`);
-        // qollanma: video / subtitr / PDF havolalari — mavjud faylga (sahifa ichida, nisbiy)
-        if (f.startsWith('qollanma/')) for (const m of html.matchAll(/\s(?:src|href)="([^"#?:]+\.(?:mp4|vtt|pdf))"/g)) if (!set.has(resolveRef(f, m[1]))) bad.push(`${f}: "${m[1]}" — fayl yo'q`);
+        // qollanma: video / subtitr / muqova / PDF / uslub havolalari — mavjud faylga (sahifa ichida, nisbiy); uslub — versiyali
+        if (f.startsWith('qollanma/')) {
+          for (const m of html.matchAll(/\s(?:src|href|poster)="([^"#?:]+\.(?:mp4|vtt|jpg|pdf|css|html))(\?[^"]*)?"/g)) {
+            if (!set.has(resolveRef(f, m[1]))) bad.push(`${f}: "${m[1]}" — fayl yo'q`);
+            if (m[1].endsWith('.css') && !hasVersion(m[1] + (m[2] || ''), sha)) bad.push(`${f}: versiyasiz uslub havolasi "${m[1]}"`);
+          }
+        }
         continue;
       }
       for (const r of htmlRefs(html, f)) {
