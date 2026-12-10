@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.429 --> 00:02.385
+Beshinchi dars. Natija tayyor.
+
+00:02.385 --> 00:09.102
+Endi hisobni saqlaymiz, hisobot shaklini tanlaymiz, rekvizitlarni to'ldiramiz va hisobotni chop etamiz.
+
+00:09.330 --> 00:13.918
+«Ko'proq» menyusidan «Saqlash» ni tanlaymiz va hisobga tushunarli nom beramiz.
+
+00:13.918 --> 00:17.036
+Nomga shaxsiy ma'lumot — familiya, telefon — yozmang.
+
+00:17.637 --> 00:18.807
+«Saqlash» ni bosamiz.
+
+00:18.807 --> 00:23.765
+«Hisoblash» tugmasining o'zi hech narsani saqlamaydi — saqlash doim siz bosganda bo'ladi.
+
+00:23.765 --> 00:28.556
+Hisobni o'zgartirib yana saqlasangiz, yangi versiya yaratiladi, avvalgisi o'zgarmaydi.
+
+00:29.157 --> 00:30.809
+«Hisobot» qadamiga o'tamiz.
+
+00:30.809 --> 00:36.315
+Hisobot A4 qog'ozdagi ko'rinishda ochiladi — chop etiladigan hujjat aynan shunday chiqadi.
+
+00:36.916 --> 00:38.433
+Yuqorida hisobot shakli:
+
+00:38.433 --> 00:45.388
+kalibrlash sertifikati ilovasi, sinov protokoli bo'limi, noaniqlik byudjeti asosnomasi va muvofiqlik bayonoti.
+
+00:45.388 --> 00:50.003
+Muvofiqlik bayonoti faqat qaror qoidasi va chegaralar berilganda chiqadi.
+
+00:50.603 --> 00:59.634
+Hisobot tepasidagi yozuv nechta majburiy rekvizit to'ldirilmaganini ko'rsatadi (ISO/IEC 17025:2017 §7.8.2.1).
+
+00:59.634 --> 01:01.871
+«Rekvizitlarni to'ldirish»:
+
+01:01.871 --> 01:12.807
+laboratoriya nomi va manzili, hujjat raqami, sanalar, buyurtmachi, obyekt, usul, sharoit, kuzatuvchanlik, tasdiqlovchining lavozimi.
+
+01:13.409 --> 01:17.146
+«Saqlash» ni bosamiz — hisobot shapkasi va jadvali to'ladi.
+
+01:17.146 --> 01:23.925
+Laboratoriya nomi va manzili brauzerda eslab qolinadi, hujjat maydonlari esa faqat joriy seansda saqlanadi.
+
+01:23.925 --> 01:26.078
+Rekvizitlar serverga yuborilmaydi.
+
+01:26.680 --> 01:35.265
+QORALAMA belgisi rekvizit to'liq bo'lmaganda yoki talab qilingan Monte-Karlo tekshiruvi bajarilmaganda chiqadi — misolimizda ikkinchi sabab.
+
+01:35.265 --> 01:40.171
+«RASMIY EMAS» belgisi qabul qilinmagan xato darajasidagi topilma bo'lsa chiqadi.
+
+01:40.171 --> 01:42.562
+Topilmalarni yashiradigan sozlama yo'q.
+
+01:43.176 --> 01:52.107
+Har bir hisobot pastida dastur va dvigatel versiyasi, hisob identifikatori va sanasi, hisob ma'lumotlarining SHA-256 xeshi va QR kod chiqadi.
+
+01:52.107 --> 01:57.047
+Xesh bo'yicha hisobot qaysi ma'lumotlardan olinganini keyin tekshirish mumkin.
+
+01:57.656 --> 02:01.449
+Chop etish uchun «Chop etish» tugmasi yoki Ctrl+P.
+
+02:01.449 --> 02:08.732
+PDF fayl kerak bo'lsa, «PDF» ni bosing va chop etish oynasida «PDF sifatida saqlash» ni tanlang.
+
+02:09.731 --> 02:13.780
+Keyingi darsda saqlangan hisoblar va tayyor shablonlar bilan ishlashni ko'ramiz.

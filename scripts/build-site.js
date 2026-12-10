@@ -25,6 +25,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const acorn = require('acorn');
 const { renderMarkdown, page } = require('./lib/markdown.js');
+const qollanma = require('./lib/qollanma.js');
 
 const ROOT = path.join(__dirname, '..');
 const SHORT = 12;
@@ -41,6 +42,8 @@ const FORBIDDEN = [/^tests\//, /^docs\//, /^node_modules\//, /^scripts\//, /^\.g
 const MANUAL = { 'manual/uz.html': 'docs/manual/uz.md', 'manual/ru.html': 'docs/manual/ru.md', 'manual/en.html': 'docs/manual/en.md' };
 const VALIDATION_DOCS = ['VALIDATION_PLAN', 'REQUIREMENTS', 'RTM', 'CHANGE_CONTROL', 'KNOWN_LIMITATIONS', 'PQ_PROTOCOL_TEMPLATE', 'USER_REQUIREMENTS_TEMPLATE', 'ASSESSOR_FAQ', 'ASSESSOR_FAQ.ru', 'KNOWN_LIMITATIONS.ru'];
 const REPORT_FILES = ['validation-report.html', 'validation-report.json'];
+/* FORBIDDEN dan istisno — faqat "Video darslar va metodichka" media fayllari (aniq yo'llar; scripts/lib/qollanma.js::ALLOWED) */
+const isAllowedMedia = f => qollanma.ALLOWED.some(re => re.test(f));
 
 class BuildError extends Error {}
 const fail = (file, msg) => { throw new BuildError(`${file}: ${msg}`); };
@@ -282,13 +285,35 @@ function buildSite(o) {
   for (const [dst, src] of Object.entries(MANUAL)) if (fs.existsSync(path.join(root, src))) pages.set(src, dst);
   for (const name of VALIDATION_DOCS) if (fs.existsSync(path.join(root, `docs/validation/${name}.md`))) pages.set(`docs/validation/${name}.md`, `validation/docs/${name}.html`);
   const made = [];
+  // 3a. Video darslar va metodichka (egasi qarori 2026-12-10): media nusxasi + skriptsiz sahifa (qollanma/<til>.html)
+  const qPages = [];
+  if (fs.existsSync(path.join(root, 'docs/qollanma/lessons.json'))) {
+    for (const { src, dst } of qollanma.mediaFiles(root)) {
+      fs.mkdirSync(path.dirname(path.join(out, dst)), { recursive: true });
+      fs.copyFileSync(path.join(root, src), path.join(out, dst));
+    }
+    for (const lang of qollanma.LANGS) {
+      const b = qollanma.bodyHtml(root, lang);
+      if (b.empty) continue;
+      const dst = `${qollanma.OUT_DIR}/${lang}.html`;
+      fs.mkdirSync(path.join(out, qollanma.OUT_DIR), { recursive: true });
+      fs.writeFileSync(path.join(out, dst), page({
+        lang, title: `${qollanma.T[lang].title} — UncertaintyCalc`, body: b.html, csp: qollanma.QOLLANMA_CSP, extraStyle: qollanma.STYLE,
+        nav: [{ href: '../index.html', text: 'UncertaintyCalc' }, { href: `../manual/${lang}.html`, text: qollanma.T[lang].manual }],
+        footer: `UncertaintyCalc ${ENGINE_VERSION} · build ${sha} · docs/qollanma`,
+      }));
+      qPages.push(dst);
+    }
+  }
+  made.push(...qPages);
   for (const [src, dst] of pages) {
     const r = renderMarkdown(fs.readFileSync(path.join(root, src), 'utf8'), { link: mdLinker(src, dst, pages) });
     const up = path.posix.relative(path.posix.dirname(dst), '') || '.';
     const lang = (/manual\/(uz|ru|en)\.md$/.exec(src) || [])[1] || 'uz';
     const html = page({
       lang, title: `${r.title || path.basename(src, '.md')} — UncertaintyCalc`, body: r.html,
-      nav: [{ href: `${up}/index.html`, text: 'UncertaintyCalc' }, { href: `${up}/validation.html`, text: { uz: 'Validatsiya', ru: 'Валидация', en: 'Validation' }[lang] }],
+      nav: [{ href: `${up}/index.html`, text: 'UncertaintyCalc' }, { href: `${up}/validation.html`, text: { uz: 'Validatsiya', ru: 'Валидация', en: 'Validation' }[lang] },
+        ...(qPages.length ? [{ href: `${up}/qollanma/${lang}.html`, text: qollanma.T[lang].title }] : [])],
       footer: `UncertaintyCalc ${ENGINE_VERSION} · build ${sha} · ${src}`,
     });
     fs.mkdirSync(path.dirname(path.join(out, dst)), { recursive: true });
@@ -328,13 +353,13 @@ function verifySite(out, sha, o = {}) {
     const b = JSON.parse(fs.readFileSync(path.join(out, 'build.json'), 'utf8'));
     if (b.shortSha !== sha || !String(b.commit).startsWith(sha)) bad.push('build.json dagi shortSha havolalardagi versiyaga mos emas');
   }
-  for (const f of all) if (FORBIDDEN.some(re => re.test(f))) bad.push(`taqiqlangan fayl: ${f}`);
+  for (const f of all) if (FORBIDDEN.some(re => re.test(f)) && !isAllowedMedia(f)) bad.push(`taqiqlangan fayl: ${f}`);
   const resolveRef = (from, spec) => {
     const clean = stripQuery(spec);
     return clean.startsWith('/') ? clean.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(from), clean));
   };
   for (const f of all) {
-    const scriptless = /^(manual|validation)\//.test(f) && f.endsWith('.html');
+    const scriptless = /^(manual|validation|qollanma)\//.test(f) && f.endsWith('.html');
     if (f.endsWith('.js') && !f.startsWith('vendor/')) {
       for (const r of jsRefs(fs.readFileSync(path.join(out, f), 'utf8'), f).refs) {
         if (!hasVersion(r.value, sha)) bad.push(`${f}: versiyasiz havola "${r.value}" (${r.kind})`);
@@ -344,6 +369,8 @@ function verifySite(out, sha, o = {}) {
       const html = fs.readFileSync(path.join(out, f), 'utf8');
       if (scriptless) {
         if (/<script\b/i.test(html) || /\son[a-z]+\s*=/i.test(html) || /javascript:/i.test(html)) bad.push(`${f}: skriptsiz sahifada skript / hodisa atributi`);
+        // qollanma: video / subtitr / PDF havolalari — mavjud faylga (sahifa ichida, nisbiy)
+        if (f.startsWith('qollanma/')) for (const m of html.matchAll(/\s(?:src|href)="([^"#?:]+\.(?:mp4|vtt|pdf))"/g)) if (!set.has(resolveRef(f, m[1]))) bad.push(`${f}: "${m[1]}" — fayl yo'q`);
         continue;
       }
       for (const r of htmlRefs(html, f)) {
@@ -362,7 +389,7 @@ function verifySite(out, sha, o = {}) {
   return { files: all.length };
 }
 
-module.exports = { buildSite, verifySite, rewriteJs, rewriteHtml, jsRefs, htmlRefs, versioned, parseChangelog, WHITELIST, FORBIDDEN, BuildError, SHORT };
+module.exports = { buildSite, verifySite, isAllowedMedia, rewriteJs, rewriteHtml, jsRefs, htmlRefs, versioned, parseChangelog, WHITELIST, FORBIDDEN, BuildError, SHORT };
 
 if (require.main === module) {
   const a = Object.fromEntries(process.argv.slice(2).filter(s => s.startsWith('--')).map(s => { const [k, ...v] = s.slice(2).split('='); return [k, v.length ? v.join('=') : true]; }));

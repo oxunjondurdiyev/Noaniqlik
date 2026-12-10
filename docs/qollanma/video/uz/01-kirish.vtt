@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00.433 --> 00:04.859
+Assalomu alaykum! Bu — UncertaintyCalc platformasi bo'yicha birinchi dars.
+
+00:04.859 --> 00:09.524
+Unda saytni ochish, Bosh sahifa va o'lchash modelini yozishni ko'rib chiqamiz.
+
+00:09.763 --> 00:17.313
+UncertaintyCalc — o'lchash noaniqligini GUM va ISO/IEC 17025 talablari asosida baholaydigan brauzer platformasi.
+
+00:17.313 --> 00:20.212
+Hisoblar sizning brauzeringizda bajariladi.
+
+00:20.814 --> 00:26.429
+Yuqori o'ng burchakda interfeys tilini tanlash mumkin: o'zbek, rus yoki ingliz.
+
+00:26.429 --> 00:28.703
+Tanlov brauzerda eslab qolinadi.
+
+00:29.305 --> 00:32.691
+Bu belgi platforma hozir sinov rejimida ekanini bildiradi.
+
+00:32.691 --> 00:37.011
+Sinov davridagi natijalarni rasmiy sertifikat va protokollarda ishlatmang.
+
+00:37.612 --> 00:40.080
+«Kalkulyatorni ochish» tugmasini bosamiz.
+
+00:40.080 --> 00:46.520
+Birinchi kirishda to'rt qadamli qisqa yo'riqnoma chiqadi — uni o'qib chiqish yoki o'tkazib yuborish mumkin.
+
+00:47.126 --> 00:49.772
+Bosh sahifa — ishning boshlang'ich nuqtasi.
+
+00:49.772 --> 00:55.250
+Bu yerdan yangi hisob boshlanadi, tayyor shablon tanlanadi yoki saqlangan hisob ochiladi.
+
+00:55.854 --> 00:59.787
+«Yangi hisob» ni bosamiz. Yuqorida besh qadam ko'rinadi:
+
+00:59.787 --> 01:05.336
+model, ma'lumotlar, B tur, natija va hisobot. Birinchi qadam — o'lchash modeli.
+
+01:05.936 --> 01:12.317
+Misolimiz — suyuqlik zichligi: ρ = m / V. Formulani shu ko'rinishda yozamiz:
+
+01:12.317 --> 01:15.340
+chapda natija belgisi, o'ngda ifoda.
+
+01:15.940 --> 01:23.529
+Natija birligi — g/cm³. Dastur m va V parametrlarini formuladan o'zi ajratdi;
+
+01:23.529 --> 01:27.669
+ularning birliklarini kiritamiz: g va cm³.
+
+01:28.269 --> 01:32.895
+Yashil belgilar formula to'g'ri o'qilganini va o'lchamlik mos ekanini tasdiqlaydi.
+
+01:32.895 --> 01:36.393
+Pastdagi ko'k tugma keyingi qadamga — ma'lumotlarga o'tkazadi.
+
+01:37.393 --> 01:42.461
+Keyingi darsda kuzatuv natijalarini kiritamiz va A tur standart noaniqlikni ko'ramiz.

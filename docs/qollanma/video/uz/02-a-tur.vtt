@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00.431 --> 00:05.185
+Ikkinchi dars. Oldingi darsda zichlik modelini — ρ = m / V — yozgan edik.
+
+00:05.185 --> 00:10.070
+Endi kuzatuv natijalarini kiritamiz va A tur standart noaniqlikni ko'ramiz.
+
+00:10.316 --> 00:13.763
+Pastdagi ko'k tugma bilan «Ma'lumotlar» qadamiga o'tamiz.
+
+00:13.763 --> 00:19.145
+Bu jadvalda har bir qator — bitta o'lchash, ustunlar esa formuladagi parametrlar: m va V.
+
+00:19.745 --> 00:25.708
+Birinchi o'lchashni kiritamiz: m = 99,8312 g, V = 100,02 cm³.
+
+00:25.708 --> 00:31.866
+O'nlik ajratgich sifatida nuqta ham, vergul ham qabul qilinadi.
+
+00:32.466 --> 00:34.840
+Qolgan to'rtta o'lchashni ham kiritamiz.
+
+00:34.840 --> 00:39.232
+Yangi qator o'zi qo'shiladi — jadval doim bitta bo'sh qator bilan tugaydi.
+
+00:39.832 --> 00:49.550
+Ma'lumot ko'p bo'lsa, uni Excel dan nusxalab, Ctrl+V bilan qo'yish yoki «Fayldan import» tugmasi bilan xlsx yoki csv fayldan yuklash mumkin.
+
+00:50.149 --> 00:57.349
+Jadval ostida dastur har bir parametr uchun x̄, s va u_A = s / √n ni hisoblaydi.
+
+00:57.349 --> 01:04.098
+Alohida «hisoblash» tugmasi yo'q — qiymatlar kiritilishi bilan yangilanadi.
+
+01:04.706 --> 01:12.897
+Misolimizda u_A(m) = 0,012323 g, u_A(V) = 0,014142 cm³.
+
+01:12.897 --> 01:19.152
+Beshta o'lchashda erkinlik darajasi ν = 4.
+
+01:19.763 --> 01:21.701
+«O'lchashlar juftlangan» belgisi:
+
+01:21.701 --> 01:26.046
+massa va hajm har qatorda bir vaqtda o'lchangan bo'lsa, belgini qoldiring.
+
+01:26.046 --> 01:31.684
+Dastur ular orasidagi korrelyatsiyani kuzatuvlardan hisoblaydi va yig'indi noaniqlikka qo'shadi.
+
+01:31.684 --> 01:34.679
+Kuzatuvlar bog'liq bo'lmasa, belgini olib tashlang.
+
+01:35.285 --> 01:40.372
+«A tur baholash usuli» bo'limida maxsus holatlar uchun boshqa usul tanlash mumkin:
+
+01:40.372 --> 01:46.204
+kichik tanlama yoki yuqoriga va pastga yo'nalishli o'qishlar. Oddiy hisobda uni o'zgartirmang.
+
+01:46.812 --> 01:47.578
+Muhim qoida:
+
+01:47.578 --> 01:56.765
+takrorlanuvchanlik A tur sifatida jadvaldan olingan bo'lsa, uni B tur manbasi sifatida qayta kiritmang — aks holda u ikki marta hisobga olinadi.
+
+01:57.765 --> 02:03.643
+Keyingi darsda B tur manbalarini — sertifikat, tolerans va formula bilan berilgan chegarani kiritamiz.

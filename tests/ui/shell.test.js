@@ -62,7 +62,11 @@ test('NAV (P22-2): menyuda AYNAN 9 band, 3 guruh; eski kalitlar `menu: false` bi
   assert.ok(manual.hidden && manual.tagName === 'A' && /^manual\/(uz|ru|en)\.html$/.test(manual.getAttribute('href')));
   const shellApp = read('src/ui/shell/app.js');
   assert.match(shellApp, /b && b\.shortSha \? window\.fetch\(href, \{ method: 'HEAD', cache: 'no-store', credentials: 'same-origin' \}\) : null/);
-  assert.match(shellApp, /a\.hidden = !\(r && r\.ok\)/, 'fayl yo\'q yoki build\'siz sayt — band yashirin');
+  assert.match(shellApp, /const show = v => \{ a\.hidden = !v; if \(g\) g\.hidden = !v; \};/);
+  assert.match(shellApp, /show\(r && r\.ok\)/, 'fayl yo\'q yoki build\'siz sayt — band yashirin');
+  // "Video darslar va metodichka" (Bosh sahifa) — qo'llanma bilan bir xil shartda; standart holatda yashirin
+  const guide = doc.getElementById('home-guide');
+  assert.ok(guide.hidden && guide.tagName === 'A' && /^qollanma\/(uz|ru|en)\.html$/.test(guide.getAttribute('href')));
   assert.match(shellApp, /const href = 'manual\/' \+ lang \+ '\.html';/);
   // #sidebar* qayta qo'shilmagan (P22-1)
   assert.equal(doc.querySelector('[id^="sidebar"]'), null);

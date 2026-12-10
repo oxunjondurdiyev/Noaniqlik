@@ -211,12 +211,16 @@ function renderManual() {
   const href = 'manual/' + lang + '.html';
   const seq = ++manualSeq;
   a.setAttribute('href', href);
-  if (typeof window.fetch !== 'function' || !window.UCBuild) { a.hidden = true; return; }
+  // Bosh sahifadagi "Video darslar va metodichka" havolasi (qollanma/<til>.html) — qo'llanma bilan bir xil build'da yaratiladi
+  const g = $('home-guide');
+  if (g) g.setAttribute('href', 'qollanma/' + lang + '.html');
+  const show = v => { a.hidden = !v; if (g) g.hidden = !v; };
+  if (typeof window.fetch !== 'function' || !window.UCBuild) { show(false); return; }
   // Avval build.json (window.UCBuild — mavjud so'rov): build'siz saytda qo'llanma yo'q — ortiqcha so'rov (va konsoldagi 404) yo'q.
   window.UCBuild.info()
     .then(b => (b && b.shortSha ? window.fetch(href, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }) : null))
-    .then(r => { if (seq === manualSeq) a.hidden = !(r && r.ok); })
-    .catch(() => { if (seq === manualSeq) a.hidden = true; });
+    .then(r => { if (seq === manualSeq) show(r && r.ok); })
+    .catch(() => { if (seq === manualSeq) show(false); });
 }
 function renderAll() { renderNav(); renderStepper(); renderFab(); }
 

@@ -83,7 +83,7 @@ test('Bosh sahifa: ikkita asosiy karta, so\'nggi sessiyalar, tezkor havolalar, p
   const links = [...dash.querySelectorAll('.home-links .home-link')];
   assert.deepEqual(links.map(l => l.dataset.homeLab || (l.hasAttribute('data-open-lab') ? 'settings' : l.hasAttribute('data-tour-open') ? 'tour' : l.getAttribute('href'))),
     // P22-6b: + 'tour' — "Qisqa yo'riqnoma" (yo'riqnomani qayta ko'rsatish; chap menyuga band qo'shilmagan)
-    ['settings', 'lab-standards', 'lab-qc', 'validation/validation-report.html', 'tour']);
+    ['settings', 'lab-standards', 'lab-qc', 'validation/validation-report.html', 'tour', 'qollanma/en.html']);
   assert.equal((dash.outerHTML.match(/\sstyle="/g) || []).length, 0);
   for (const k of keysIn(dash)) for (const lang of ['uz', 'ru', 'en']) assert.ok(DICT[lang][k], `${lang}: ${k}`);
   const app = read('src/ui/home/app.js');

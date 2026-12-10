@@ -180,7 +180,7 @@ test('HAQIQIY repo: sayt yig\'iladi — versiyasiz mahalliy havola yo\'q, taqiql
   const r = B.buildSite({ out, commit: COMMIT, builtAt: '2026-11-19T12:00:00.000Z', validation: null });
   const all = fs.readdirSync(out, { recursive: true }).map(f => String(f).split(path.sep).join('/'));
   assert.ok(r.refs > 300, `versiyalangan havolalar: ${r.refs}`);
-  for (const f of all) assert.ok(!B.FORBIDDEN.some(re => re.test(f)), f);
+  for (const f of all) assert.ok(!B.FORBIDDEN.some(re => re.test(f)) || B.isAllowedMedia(f), f);
   // devDependency lar va test / hujjat manbalari saytga chiqmagan
   for (const bad of ['node_modules', 'tests', 'docs', 'scripts', 'package.json', '.github']) assert.ok(!fs.existsSync(path.join(out, bad)), bad);
   for (const must of ['index.html', 'admin.html', 'superadmin.html', 'validation.html', '.nojekyll', 'build.json', 'LICENSE', 'src/engine/index.js', 'src/ui/mc/worker.js',
@@ -206,6 +206,17 @@ test('HAQIQIY repo: sayt yig\'iladi — versiyasiz mahalliy havola yo\'q, taqiql
   const csp = s => /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(s)[1];
   assert.equal(csp(fs.readFileSync(path.join(out, 'index.html'), 'utf8')), csp(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
   assert.equal(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'src/js/calc.js'), 'utf8'), before, 'manba fayllari o\'zgarmagan');
+  // Video darslar va metodichka (egasi qarori 2026-12-10): qollanma/<til>.html + media; istisno faqat shu aniq yo'llar
+  for (const l of ['uz', 'ru', 'en']) {
+    const html = fs.readFileSync(path.join(out, `qollanma/${l}.html`), 'utf8');
+    assert.ok(!/<script\b/i.test(html) && !/\son[a-z]+=/i.test(html), l);
+    assert.match(html, /content="default-src 'none'; media-src 'self'; style-src 'unsafe-inline'/, l);
+    for (const m of html.matchAll(/\s(?:src|href)="([^"]+\.(?:mp4|vtt|pdf))"/g)) assert.ok(fs.existsSync(path.join(out, 'qollanma', m[1])), `${l}: ${m[1]}`);
+    assert.equal((html.match(/<video /g) || []).length, 14, `${l}: 7 dars × 2 til`);
+    assert.ok(fs.readFileSync(path.join(out, `manual/${l}.html`), 'utf8').includes(`href="../qollanma/${l}.html"`), `manual/${l}: havola`);
+  }
+  for (const f of all.filter(x => /\.(pdf|mp4|vtt)$/.test(x))) assert.ok(f.startsWith('qollanma/') && B.isAllowedMedia(f), f);
+  assert.ok(!B.isAllowedMedia('qollanma/boshqa.pdf') && !B.isAllowedMedia('docs/metodika/UncertaintyCalc_metodika_uz.pdf'));
   fs.rmSync(out, { recursive: true, force: true });
 });
 

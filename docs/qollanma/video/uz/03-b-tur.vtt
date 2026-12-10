@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.426 --> 00:03.014
+Uchinchi dars. Model va kuzatuvlar tayyor.
+
+00:03.014 --> 00:09.177
+Endi sertifikat, tolerans va boshqa ma'lumotlardan olinadigan B tur noaniqlik manbalarini kiritamiz.
+
+00:09.409 --> 00:12.496
+Bu — «B tur» qadami. Misolimizda oltita manba bor:
+
+00:12.496 --> 00:18.238
+uchtasi tarozi bilan, uchtasi o'lchov idishi bilan bog'liq. Har bir manba alohida qo'shiladi.
+
+00:18.839 --> 00:25.381
+«Manba qo'shish» ni bosamiz — o'ng tomonda manba varag'i ochiladi. Nomini yozamiz:
+
+00:25.381 --> 00:32.083
+tarozi kalibrlovi. Taqsimot — normal, parametr — m, ya'ni bu manba massaga tegishli.
+
+00:32.683 --> 00:44.807
+Sertifikatdan: U = 0,0006 g, k = 2. Dastur darhol standart noaniqlikni ko'rsatadi:
+
+00:44.807 --> 00:47.912
+u = U / 2 = 0,0003 g.
+
+00:48.513 --> 00:53.859
+«Tayyor» ni bosamiz. Tarozining diskretligi va nochiziqliligini ham qo'shamiz.
+
+00:53.859 --> 01:00.712
+Diskretlik uchun «bo'linma qiymati d» ni tanlab, d ni to'liq kiritasiz — dastur o'zi 2√3 ga bo'ladi.
+
+01:01.313 --> 01:13.268
+O'lchov idishining toleransi ±0,1 cm³ — faqat chegara ma'lum. To'rtburchak taqsimot, a = 0,1.
+
+01:13.268 --> 01:19.181
+Dastur u = a / √3 = 0,05774 cm³ ni hisoblaydi.
+
+01:19.780 --> 01:31.610
+Yarim kenglik o'rniga ifoda ham yozish mumkin: a = 0.00021 * 2 * V (γ · ΔT · V).
+
+01:31.610 --> 01:44.622
+Dastur V o'rniga o'rtacha qiymatni qo'yib, a = 0,04201 va u = 0,02425 cm³ ni hisoblaydi.
+
+01:45.222 --> 01:47.769
+Barcha manbalar ixcham jadvalda turadi:
+
+01:47.769 --> 01:52.275
+manba, parametr, taqsimot, kiritilgan qiymat, bo'luvchi, u va birlik.
+
+01:52.275 --> 01:57.108
+Qatorni o'zgartirish uchun «Tahrirlash» ni, o'chirish uchun xochni bosing.
+
+01:57.708 --> 02:00.477
+«Ko'proq» menyusida qo'shimcha imkoniyatlar bor:
+
+02:00.477 --> 02:07.112
+laboratoriya etalonlari reestridan sertifikat tanlash, regressiyadan olish va o'xshash shablonlardan manba taklifi.
+
+02:07.712 --> 02:15.835
+Sozlamalarda: juftlangan kuzatuvlardan r = 0,9726; qamrov ehtimoli P = 95,45 %;
+
+02:15.835 --> 02:19.228
+k ni tanlash usuli va yaxlitlash.
+
+02:19.228 --> 02:27.043
+Muvofiqlik bayonoti kerak bo'lmasa, muvofiqlik maydonlarini bo'sh qoldiring.
+
+02:27.643 --> 02:28.171
+Eslatma:
+
+02:28.171 --> 02:36.881
+kalibrlanayotgan asbobning ruxsat etilgan xatosi, MPE, noaniqlik manbai sifatida kiritilmaydi — u faqat muvofiqlikni baholash uchun.
+
+02:36.881 --> 02:40.312
+Hammasi tayyor bo'lsa, «Hisoblash» tugmasini bosing.
+
+02:41.322 --> 02:46.573
+Keyingi darsda natijani, tekshiruv natijalarini va noaniqlik byudjetini ko'rib chiqamiz.
