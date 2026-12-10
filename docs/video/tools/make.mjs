@@ -97,13 +97,23 @@ async function record(lang, plan, dir) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, bypassCSP: true,
     locale: lang === 'ru' ? 'ru-RU' : 'uz-UZ', recordVideo: { dir, size: { width: W, height: H } } });
-  await ctx.addInitScript(l => { try { if (!sessionStorage.getItem('vd_init')) { localStorage.clear(); sessionStorage.setItem('vd_init', '1'); } localStorage.setItem('uc_theme', 'light'); localStorage.setItem('uc_lang', l); } catch (_) { /* */ } }, lang);
+  await ctx.addInitScript(l => { try { if (!sessionStorage.getItem('vd_init') && !localStorage.getItem('vd_keep')) { localStorage.clear(); sessionStorage.setItem('vd_init', '1'); } localStorage.setItem('uc_theme', 'light'); localStorage.setItem('uc_lang', l); } catch (_) { /* */ } }, lang);
   await ctx.addInitScript(CURSOR);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  const errors = [];
+  // Tayyorlash (oldingi darslar qadamlari) — alohida sahifada, yozuvga kirmaydi; holat brauzer xotirasida qoladi
+  if (lesson.prep) {
+    const pp = await ctx.newPage();
+    pp.on('pageerror', e => errors.push('prep: ' + e.message));
+    await lesson.prep(makeH(pp));
+    await pp.evaluate(() => localStorage.setItem('vd_keep', '1'));
+    await pp.close();
+  }
   const t0 = Date.now();
   const page = await ctx.newPage();
-  const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  const h = makeH(page);
+  function makeH(page) {
   let mouse = { x: W / 2, y: H / 2 };
   const moveTo = async loc => {
     const el = page.locator(loc).filter({ visible: true }).first();
@@ -126,9 +136,12 @@ async function record(lang, plan, dir) {
     card: async (data) => {
       const q = new URLSearchParams({ ...data, lang });
       await page.goto(server.url + '/docs/video/tools/card.html?' + q, { waitUntil: 'load' });
+      if (!h.firstCard) h.firstCard = Date.now();
       await page.waitForTimeout(300);
     },
   };
+  return h;
+  }
   const marks = [];
   let tEnd = 0;
   try {
@@ -150,10 +163,18 @@ async function record(lang, plan, dir) {
     await browser.close(); await server.close();
   }
   if (errors.length) throw new Error(lang + ': ' + errors.join('; '));
-  const webm = fs.readdirSync(dir).filter(f => f.endsWith('.webm')).map(f => path.join(dir, f))[0];
-  // Video yozuvi sahifa yaratilishidan biroz oldin boshlanadi: siljish = video uzunligi − o'lchangan vaqt
-  const shift = Math.max(0, duration(webm) - (tEnd - t0) / 1000);
+  const webm = await page.video().path();
+  // Siljish: videodagi birinchi qorong'i kadr (sarlavha kartasi) vaqti − o'lchangan karta vaqti.
+  // (webm sarlavhasidagi uzunlik ishonchsiz — Playwright kadrlarni faqat ekran o'zgarganda yozadi.)
+  const shift = Math.max(0, darkAt(webm) - (h.firstCard - t0) / 1000);
   return { webm, marks: marks.map(m => ({ ...m, start: m.start + shift })), shift };
+}
+
+function darkAt(file) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-t', '30', '-i', file, '-vf', 'fps=50,crop=40:40:40:40,scale=1:1,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 20 });
+  const i = [...r.stdout].findIndex(v => v < 60);
+  if (i < 0) throw new Error('sarlavha kartasi videoda topilmadi');
+  return i / 50;
 }
 
 /* ---------- 3. Subtitr va yig'ish ---------- */

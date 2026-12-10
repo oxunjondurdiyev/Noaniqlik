@@ -26,7 +26,9 @@ node docs/video/tools/make.mjs --lesson=01-kirish [--lang=uz,ru] [--tts=none|edg
 
 | Fayl | Mazmuni |
 |---|---|
-| `lessons/<dars>.mjs` | Dars ssenariysi: har qadamda ovoz matni (`say`), subtitr (`sub`) va ekrandagi harakat (`do`). |
+| `lessons/<dars>.mjs` | Dars ssenariysi: har qadamda ovoz matni (`say`), subtitr (`sub`) va ekrandagi harakat (`do`); `prep` — yozilmaydigan alohida sahifada oldingi darslar holatini tez tayyorlash. |
+| `lessons/common.mjs` | Umumiy misol ma'lumotlari va tayyorlash yordamchilari; `resume()` — sarlavha kartasi ostida kerakli qadamni ochadi, `uncover()` — kartani olib tashlaydi. |
+| `lessons/talaffuz.mjs` | Faqat ovoz matniga talaffuz almashtirishlari (GUM → "Gam", ISO/IEC 17025 → "Iso Iek oʻn yetti nol yigirma besh" …); subtitr asl yozuvda qoladi. |
 | `tools/make.mjs` | Ovoz (TTS) → ekran yozuvi (Playwright) → yig'ish (ffmpeg). |
 | `tools/card.*` | Sarlavha va yakun kartasi. |
 | `out/`, `.cache/` | Natija va ovoz keshi — repoga qo'shilmaydi. |
@@ -35,6 +37,11 @@ Ovoz (`--tts`):
 
 - `none` — ovozsiz, subtitr bilan (qadam davomiyligi matn uzunligidan).
 - `edge` — Microsoft neyron ovozlari (`pip install edge-tts`; uz-UZ-SardorNeural, ru-RU-DmitryNeural), bepul, internet kerak.
-- `elevenlabs` — ElevenLabs (`ELEVENLABS_API_KEY`; standart ovoz "Farruh", o'zbek va rus tillarida). Pullik: 1 belgi ≈ 1 kredit. Kesh bor — o'zgarmagan matn qayta pullik yaratilmaydi.
+- `elevenlabs` — ElevenLabs (`ELEVENLABS_API_KEY`; model eleven_v3; o'zbekcha ovoz — "Davronbek" (egasi tanlovi, 2026-12-10), ruscha — "Farruh"). Pullik: 1 belgi ≈ 1 kredit. Kesh bor — o'zgarmagan matn qayta pullik yaratilmaydi.
+  Tayyor ovoz fayllari bo'lsa: `--audio=<papka>` (`s01.mp3`, `s02.mp3` … — qadamlar tartibida) — keshga ko'chiriladi, API chaqirilmaydi.
+
+Videodagi kechikish: yozuv boshlanishi sarlavha kartasining birinchi qorong'i kadri bo'yicha aniqlanadi (`darkAt`), subtitr va ovoz shunga moslanadi.
+
+Umumiy (barcha darslar) video: darslar bir xil parametrlarda yig'iladi, so'ng `ffmpeg -f concat -c copy` bilan qayta kodlashsiz birlashtiriladi; `.srt` lar vaqt siljishi bilan qo'shiladi.
 
 Qoidalar: ovoz matni va subtitr — `docs/GLOSSARY.md` atamalari bilan; standartlarga faqat shifr va band raqami; yozuv kontekstida sahifa CSP si faqat ko'rinadigan kursor uchun chetlab o'tiladi (`bypassCSP`) — saytning o'ziga ta'sir qilmaydi. Videolar ommaviy xizmatga (YouTube va b.) faqat egasi qarori bilan joylanadi.
