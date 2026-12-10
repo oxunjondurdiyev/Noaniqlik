@@ -1,0 +1,56 @@
+/* ═══════════════════════════════════════════════════════════════
+   FEEDBACK.CSS — "Fikr bildirish" oynasi (<dialog id="feedback">) va yuqori paneldagi "TEST" belgisi.
+   Faqat tokenlar (src/css/tokens.css) — qattiq yozilgan rang yo'q; soya, gradient, emoji va animatsiya yo'q.
+═══════════════════════════════════════════════════════════════ */
+
+/* Test belgisidagi "Fikr bildirish" — tugma (havola ko'rinishida) */
+button.access-note-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Yuqori panel: "TEST" belgisi (ochiq test rejimida ko'rinadi; telefonda — profil menyusidagi band) */
+.fb-chip {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); padding: 0 var(--s-3);
+  border: 1px solid var(--c-amber-line); border-radius: var(--r-control); background: var(--c-amber-soft);
+  color: var(--c-text); font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .06em; cursor: pointer;
+}
+.fb-chip .ic { width: 16px; height: 16px; }
+.fb-chip:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.fb-chip[hidden] { display: none; }
+@media (max-width: 719px) { .fb-chip { display: none; } }
+
+/* Oyna */
+.fb-dialog {
+  width: calc(100% - 2 * var(--s-4)); max-width: 38rem; max-height: calc(100% - 2 * var(--s-4)); margin: auto; padding: 0;
+  color: var(--c-text); background: var(--c-surface-solid);
+  border: 1px solid var(--c-border-strong); border-radius: var(--r-hero);
+}
+.fb-dialog:not([open]) { display: none; }
+.fb-dialog::backdrop { background: var(--c-overlay); }
+.fb-body { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-6); }
+.fb-h { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.25; }
+.fb-lead { margin: 0 0 var(--s-2); color: var(--c-text-2); line-height: 1.5; }
+.fb-label { font-weight: 600; font-size: .9rem; }
+.fb-kinds { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-2); padding: 0; border: 0; }
+.fb-kinds legend { padding: 0; margin-bottom: var(--s-1); }
+.fb-kind, .fb-check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); cursor: pointer; }
+.fb-input { width: 100%; box-sizing: border-box; }
+.fb-text { resize: vertical; min-height: 7rem; }
+.fb-count { align-self: flex-end; font-size: .78rem; color: var(--c-text-2); }
+.fb-privacy { margin: 0; font-size: .85rem; color: var(--c-text-2); line-height: 1.45; }
+.fb-flag { margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--c-red); border-radius: var(--r-control); background: var(--c-red-soft); color: var(--c-text); font-size: .88rem; }
+.fb-flag[hidden] { display: none; }
+.fb-info {
+  margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--c-border-strong); border-radius: var(--r-control);
+  font-size: .78rem; color: var(--c-text-2); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.fb-status { margin: 0; min-height: 1.2em; font-size: .88rem; color: var(--c-text-2); }
+.fb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.fb-actions .btn { min-height: var(--tap); }
+.fb-actions .btn:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.fb-actions a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.fb-actions a[aria-disabled="true"], .fb-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.fb-spacer { flex: 1 1 auto; }
+.fb-hint { margin: 0; font-size: .8rem; color: var(--c-text-2); }
+@media (max-width: 719px) {
+  .fb-body { padding: var(--s-4); }
+  .fb-spacer { display: none; }
+}

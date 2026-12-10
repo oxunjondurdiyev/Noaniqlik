@@ -13,7 +13,7 @@
   // tugmalari ko'rsatilmaydi, test belgisi chiqadi. Mavjud hisob egalari "Kirish" orqali avvalgidek kiradi.
   const ACCESS = window.UCAccess.policy();
   if (!ACCESS.registration) document.querySelectorAll('[data-reg-only]').forEach(el => { el.hidden = true; });
-  if (ACCESS.testNotice) document.querySelectorAll('[data-access-note]').forEach(el => { el.hidden = false; });
+  if (ACCESS.testNotice) document.querySelectorAll('[data-access-note], [data-access-note-chip]').forEach(el => { el.hidden = false; });   // + yuqori paneldagi "TEST" belgisi (fikr bildirish)
 
   function showErr(id, msg) {
     const el = $(id);

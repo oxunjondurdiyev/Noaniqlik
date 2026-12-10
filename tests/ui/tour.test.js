@@ -86,7 +86,8 @@ test('matnlar: uch tilda, har qadam ≤ 2 jumla, qisqa; atamalar docs/GLOSSARY.m
 test('dialog: bitta <dialog id="tour"> — qadam raqami, sarlavha, matn, "Orqaga", "Keyingi", "O\'tkazib yuborish"; "Keyingi" data-primary emas', () => {
   const d = doc.getElementById('tour');
   assert.equal(d.tagName, 'DIALOG');
-  assert.equal(doc.querySelectorAll('dialog').length, 1);
+  // sahifadagi <dialog> lar: yo'riqnoma va "Fikr bildirish" (src/ui/feedback/, 2026-12-10) — boshqasi qo'shilmagan
+  assert.deepEqual([...doc.querySelectorAll('dialog')].map(d => d.id), ['tour', 'feedback']);
   assert.ok(!d.hasAttribute('open'), 'standart holatda yopiq');
   assert.ok(!d.closest('#dash-screen') && !d.closest('#app') && !d.closest('#home-screen'), 'ekranlardan tashqarida (yashirin ekran ichida qolmaydi)');
   assert.equal(d.getAttribute('aria-labelledby'), 'tour-title');

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="src/css/home.css" />
   <link rel="stylesheet" href="src/css/tour.css" />
   <link rel="stylesheet" href="src/css/saved.css" />
+  <link rel="stylesheet" href="src/css/feedback.css" />
   <link rel="stylesheet" href="src/css/print.css" />
   <link rel="stylesheet" href="src/css/motion.css" />
 </head>
@@ -267,7 +268,7 @@
         <!-- Ochiq test rejimi (src/js/access-mode.js; egasi qarori 2026-11-24) -->
         <p class="access-note" data-access-note="1" hidden>
           <span data-i18n="acc_test_note">Test mode: no registration is required. Calculations are stored only in this browser.</span>
-          <a class="access-note-link" href="https://t.me/oxunjon_durdiyev" target="_blank" rel="noopener" data-i18n="acc_test_feedback">Send feedback</a>
+          <button type="button" class="access-note-link" data-feedback-open="1" aria-haspopup="dialog" aria-controls="feedback" data-i18n="acc_test_feedback">Send feedback</button>
         </p>
       </div>
       <div class="landing-hero-formula">
@@ -436,7 +437,7 @@
       <p class="home-lead text-muted" data-i18n="hm_lead"></p>
       <p class="access-note" data-access-note="1" hidden>
         <span data-i18n="acc_test_note">Test mode: no registration is required. Calculations are stored only in this browser.</span>
-        <a class="access-note-link" href="https://t.me/oxunjon_durdiyev" target="_blank" rel="noopener" data-i18n="acc_test_feedback">Send feedback</a>
+        <button type="button" class="access-note-link" data-feedback-open="1" aria-haspopup="dialog" aria-controls="feedback" data-i18n="acc_test_feedback">Send feedback</button>
       </p>
 
       <div class="home-start">
@@ -500,6 +501,40 @@
   </div>
 </dialog>
 
+<!-- Fikr bildirish (src/ui/feedback/; egasi qarori 2026-12-10 — sayt test rejimida tarqatiladi). Hech narsa avtomatik
+     yuborilmaydi va saqlanmaydi: foydalanuvchi GitHub Issue sahifasini o'zi ochadi (maydonlar oldindan to'ldirilgan) yoki
+     matnni nusxalab Telegram orqali yuboradi. Texnik ma'lumot — faqat versiyalar, brauzer qisqa nomi, bo'lim, til.
+     Asosiy amal — btn-outline (yangi btn-primary qo'shilmaydi). -->
+<dialog id="feedback" class="fb-dialog" aria-labelledby="fb-title-h" aria-describedby="fb-lead">
+  <div class="fb-body">
+    <h2 class="fb-h" id="fb-title-h" data-i18n="fb_title">Send feedback</h2>
+    <p class="fb-lead" id="fb-lead" data-i18n="fb_lead">This is a test version. Report a bug or suggest an improvement.</p>
+    <fieldset class="fb-kinds">
+      <legend class="fb-label" data-i18n="fb_kind">Type</legend>
+      <label class="fb-kind"><input type="radio" name="fb-kind" value="bug" checked /><span data-i18n="fb_kind_bug">Bug</span></label>
+      <label class="fb-kind"><input type="radio" name="fb-kind" value="suggestion" /><span data-i18n="fb_kind_suggestion">Suggestion</span></label>
+    </fieldset>
+    <label class="fb-label" for="fb-title" data-i18n="fb_title_label">Short title</label>
+    <input type="text" class="input fb-input" id="fb-title" autocomplete="off" placeholder="Example" data-i18n-ph="fb_title_ph" />
+    <label class="fb-label" for="fb-text" data-i18n="fb_text_label">What happened / what do you suggest?</label>
+    <textarea class="input fb-input fb-text" id="fb-text" rows="5" aria-describedby="fb-privacy fb-count" placeholder="Steps" data-i18n-ph="fb_text_ph"></textarea>
+    <div class="fb-count mono" id="fb-count" aria-live="polite"></div>
+    <p class="fb-privacy" id="fb-privacy" data-i18n="fb_privacy">Do not write measurement data, client data or personal data. A GitHub report is public.</p>
+    <p class="fb-flag" id="fb-privacy-flag" role="alert" hidden></p>
+    <label class="fb-check"><input type="checkbox" id="fb-include-info" checked /><span data-i18n="fb_include_info">Attach technical information</span></label>
+    <pre class="fb-info mono" id="fb-info-preview" aria-live="polite"></pre>
+    <p class="fb-status" id="fb-status" role="status" aria-live="polite"></p>
+    <div class="fb-actions">
+      <a class="btn btn-outline" id="fb-github" target="_blank" rel="noopener noreferrer" aria-disabled="true" data-i18n="fb_github">Open on GitHub</a>
+      <button type="button" class="btn btn-outline" id="fb-copy" disabled data-i18n="fb_copy">Copy text</button>
+      <a class="btn btn-ghost" id="fb-telegram" target="_blank" rel="noopener noreferrer" data-i18n="fb_telegram">Telegram</a>
+      <span class="fb-spacer"></span>
+      <button type="button" class="btn btn-ghost" id="fb-close" data-feedback-close="1" data-i18n="fb_close">Close</button>
+    </div>
+    <p class="fb-hint" data-i18n="fb_hint">GitHub requires an account. Without one, copy the text and send it via Telegram.</p>
+  </div>
+</dialog>
+
 <!-- P04: muharrir, laboratoriya sozlamalari, ma'lumotlar oynasi -->
 <div id="tpl-modal" class="tpl-modal">
   <div class="tpl-modal-panel">
@@ -539,6 +574,7 @@
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.790A9 9 0 1 1 11.210 3 7 7 0 0 0 21 12.790z"/></symbol>
       <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
       <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+      <symbol id="ic-feedback" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
       <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
       <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
       <symbol id="ic-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -565,6 +601,10 @@
       <svg class="ic" aria-hidden="true"><use href="#ic-search"/></svg><span class="cmdk-trigger-text" data-i18n="sh_search_ph">Search</span><kbd class="cmdk-kbd" aria-hidden="true" data-i18n="sh_kbd_ctrlk"></kbd>
     </button>
     <div class="topbar-right">
+      <!-- Test versiyasi belgisi + "Fikr bildirish" (src/ui/feedback/; ochiq test rejimida — src/ui/index-auth.js ochadi) -->
+      <button type="button" class="fb-chip" id="btn-feedback" data-feedback-open="1" data-access-note-chip="1" hidden aria-haspopup="dialog" aria-controls="feedback" title="Test version: results are not for official reports. Send feedback" data-i18n-title="fb_chip_title" aria-label="Test version: results are not for official reports. Send feedback" data-i18n-aria="fb_chip_title">
+        <svg class="ic" aria-hidden="true"><use href="#ic-feedback"/></svg><span class="fb-chip-text" data-i18n="fb_chip">TEST</span>
+      </button>
       <div class="lang-switcher" role="group" aria-label="Language" data-i18n-aria="sh_lang">
         <button class="lang-btn" data-lang="uz">UZ</button>
         <button class="lang-btn" data-lang="ru">RU</button>
@@ -589,6 +629,7 @@
             </div>
           </div>
           <a href="validation.html" class="menu-item" id="btn-validation-link" data-i18n="val_nav">Validation</a>
+          <button type="button" class="menu-item" id="btn-feedback-menu" data-feedback-open="1" aria-haspopup="dialog" aria-controls="feedback" data-i18n="fb_open">Send feedback</button>
           <a href="admin.html" class="menu-item" id="btn-admin-link" hidden data-i18n="c_admin_panel">Admin panel</a>
           <button type="button" class="menu-item" id="btn-reset" data-i18n="btn_new">New Session</button>
           <button type="button" class="menu-item" id="btn-topbar-logout" hidden data-i18n="c_logout">Log out</button>
@@ -1111,6 +1152,7 @@
 <script type="module" src="src/ui/home/app.js"></script>
 <script type="module" src="src/ui/saved/app.js"></script>
 <script type="module" src="src/ui/tour/app.js"></script>
+<script type="module" src="src/ui/feedback/app.js"></script>
 <script src="src/ui/index-auth.js"></script>
 
 </body>
