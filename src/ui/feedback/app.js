@@ -3,9 +3,9 @@
    Bitta <dialog id="feedback"> (showModal: fokus dialog ichida, Esc yopadi, yopilgach fokus ochgan elementga qaytadi).
    Ochish: har qanday [data-feedback-open] (kirish sahifasi va Bosh sahifadagi test belgisi, yuqori paneldagi "TEST"
    belgisi, profil menyusi). Hech narsa avtomatik yuborilmaydi va hech narsa saqlanmaydi: foydalanuvchi o'zi
-   GitHub havolasini bosadi yoki matnni nusxalab Telegram'ga yuboradi. Matn DOM ga faqat textContent / value orqali.
+   GitHub havolasini bosadi, pochta dasturida xat ochadi yoki matnni nusxalab Telegram'ga yuboradi. Matn DOM ga faqat textContent / value orqali.
 ═══════════════════════════════════════════════════════════════ */
-import { FEEDBACK_TELEGRAM, TITLE_MAX, TEXT_MAX, issueUrl, plainText, readiness, infoText } from './model.js';
+import { FEEDBACK_TELEGRAM, TITLE_MAX, TEXT_MAX, issueUrl, mailtoUrl, plainText, readiness, infoText } from './model.js';
 
 const $ = id => document.getElementById(id);
 const t = k => (window.i18n ? window.i18n.t(k) : k);
@@ -54,6 +54,9 @@ function render() {
   const gh = $('fb-github');
   if (r.ok) { gh.setAttribute('href', issueUrl(inp)); gh.removeAttribute('aria-disabled'); }
   else { gh.removeAttribute('href'); gh.setAttribute('aria-disabled', 'true'); }
+  const em = $('fb-email');
+  if (r.ok) { em.setAttribute('href', mailtoUrl(inp, t)); em.removeAttribute('aria-disabled'); }
+  else { em.removeAttribute('href'); em.setAttribute('aria-disabled', 'true'); }
   $('fb-copy').disabled = !r.ok;
   $('fb-count').textContent = `${$('fb-text').value.length} / ${TEXT_MAX}`;
 }
@@ -118,7 +121,7 @@ function bind() {
   d.addEventListener('click', e => {
     if (e.target === d || e.target.closest('[data-feedback-close]')) { close(); return; }
     if (e.target.closest('#fb-copy')) { copy(); return; }
-    const gh = e.target.closest('#fb-github');
+    const gh = e.target.closest('#fb-github, #fb-email');
     if (gh && gh.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
     if (gh) setStatus('fb_opened');
   });

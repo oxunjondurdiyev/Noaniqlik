@@ -88,6 +88,24 @@ test('plainText: nusxa uchun matn — tur, sarlavha, matn, texnik ma\'lumot (yor
   assert.equal(s, '[Taklif] Grafik\n\nEksport PNG\n\nTexnik ma\'lumot:\napp: abc123def456\nengine: 2.24.1\nbrowser: Chrome 157.0 (V8)\nsection: app/results\nlang: uz\nviewport: 1440x900');
 });
 
+test('mailtoUrl: egasi manzili, mavzu va matn oldindan to\'ldirilgan; uzun matn qisqartiriladi; Telegram kanali', async () => {
+  const M = await model();
+  assert.equal(M.FEEDBACK_EMAIL, 'oxunjon.durdiyev@mail.ru');
+  assert.equal(M.FEEDBACK_TELEGRAM, 'https://t.me/kiberintellekt');
+  const t = k => DICT.uz[k];
+  const inp = { kind: 'bug', title: 'Grafik', text: 'Eksport PNG', info: INFO };
+  const u = M.mailtoUrl(inp, t);
+  assert.ok(u.startsWith('mailto:oxunjon.durdiyev@mail.ru?subject='));
+  const q = new URLSearchParams(u.split('?')[1]);
+  assert.equal(q.get('subject'), '[UncertaintyCalc] [' + DICT.uz.fb_kind_bug + '] Grafik');
+  assert.equal(q.get('body'), M.plainText(inp, t));
+  const long = M.mailtoUrl({ kind: 'bug', text: 'Ж'.repeat(1999), info: INFO }, t);
+  assert.ok(long.length <= M.MAILTO_MAX, String(long.length));
+  assert.match(decodeURIComponent(long.split('body=')[1]), /Ж+…/);
+  const yml = read('.github/ISSUE_TEMPLATE/config.yml');
+  assert.ok(yml.includes('https://t.me/kiberintellekt') && yml.includes('mailto:oxunjon.durdiyev@mail.ru'));
+});
+
 test('model va ko\'prik: tarmoq chaqiruvi, brauzer xotirasi, Firebase, innerHTML yo\'q (hech narsa avtomatik yuborilmaydi va saqlanmaydi)', () => {
   const m = strip(read('src/ui/feedback/model.js'));
   assert.ok(!/document|window|navigator|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|firebase/i.test(m));
@@ -111,6 +129,8 @@ test('index.html: bitta <dialog id="feedback">, btn-primary yo\'q, inline uslub 
   assert.equal(d.querySelector('#fb-telegram').getAttribute('rel'), 'noopener noreferrer');
   assert.equal(d.querySelector('#fb-github').getAttribute('aria-disabled'), 'true');
   assert.equal(d.querySelector('#fb-github').getAttribute('href'), null);
+  assert.equal(d.querySelector('#fb-email').getAttribute('aria-disabled'), 'true');
+  assert.equal(d.querySelector('#fb-email').getAttribute('href'), null);
   assert.ok(d.querySelector('#fb-include-info').checked);
   assert.deepEqual([...d.querySelectorAll('input[name="fb-kind"]')].map(i => i.value), ['bug', 'suggestion']);
   // ochuvchilar

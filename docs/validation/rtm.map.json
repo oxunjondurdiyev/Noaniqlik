@@ -5860,6 +5860,7 @@
  "REQ-UIX-020": {
   "code": [
    "src/ui/feedback/model.js::issueUrl",
+   "src/ui/feedback/model.js::mailtoUrl",
    "src/ui/feedback/model.js::privacyFlags",
    "src/ui/feedback/model.js::cleanInfo",
    "src/ui/feedback/app.js",

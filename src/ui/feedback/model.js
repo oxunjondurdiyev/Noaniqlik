@@ -3,7 +3,8 @@
    ─────────────────────────────────────────────────────────────
    Egasi qarori (2026-12-10): sayt test rejimida GitHub Pages havolasi orqali tarqatiladi; sinovchi xato yoki
    taklifni oson yubora olishi kerak. YANGI SERVER YO'Q: hech narsa avtomatik yuborilmaydi — foydalanuvchi o'zi
-   GitHub Issue sahifasini ochadi (maydonlar oldindan to'ldirilgan) yoki matnni nusxalab Telegram orqali yuboradi.
+   GitHub Issue sahifasini ochadi (maydonlar oldindan to'ldirilgan), o'z pochta dasturida xat ochadi (mailto:) yoki
+   matnni nusxalab Telegram orqali yuboradi.
    Maxfiylik (ISO/IEC 17025 §4.2; CLAUDE.md "Shaxsiy ma'lumotlar"): xabarga FAQAT foydalanuvchining o'z matni va
    (ixtiyoriy) texnik ma'lumot kiradi — dastur versiyasi, dvigatel versiyasi, brauzerning qisqa nomi, bo'lim, til.
    O'lchash ma'lumotlari, hisob, mijoz hisobotlari, to'liq userAgent, URL so'rov qismi — KIRMAYDI.
@@ -11,7 +12,9 @@
 ═══════════════════════════════════════════════════════════════ */
 
 export const FEEDBACK_REPO = 'oxunjondurdiyev/Noaniqlik';
-export const FEEDBACK_TELEGRAM = 'https://t.me/oxunjon_durdiyev';
+export const FEEDBACK_TELEGRAM = 'https://t.me/kiberintellekt';   // egasi kanali (2026-12-10)
+export const FEEDBACK_EMAIL = 'oxunjon.durdiyev@mail.ru';          // egasi manzili (2026-12-10)
+export const MAILTO_MAX = 1800;     // mailto: havolasi — pochta dasturlari uzun URL ni kesadi; loyiha tanlovi
 
 /* Issue shablonlari — .github/ISSUE_TEMPLATE/<template>; maydon ID lari shablondagi `id:` bilan bir xil (test) */
 export const FEEDBACK_KINDS = Object.freeze({
@@ -108,4 +111,18 @@ export function plainText(input, t) {
   const lines = [`[${tr('fb_kind_' + n.kind)}] ${n.title}`.trim(), '', n.text];
   if (n.info) lines.push('', tr('fb_info_label') + ':', n.info);
   return lines.join('\n');
+}
+
+/** O'z pochta dasturida xat (mailto:) — mavzu va matn oldindan to'ldirilgan; uzun bo'lsa matn qisqartiriladi. */
+export function mailtoUrl(input, t, to = FEEDBACK_EMAIL) {
+  const n = normalize(input);
+  const tr = typeof t === 'function' ? t : (x => x);
+  const subject = `[UncertaintyCalc] [${tr('fb_kind_' + n.kind)}] ${n.title}`.trim();
+  const build = text => `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainText({ ...input, text }, t))}`;
+  let text = n.text, url = build(text);
+  while (url.length > MAILTO_MAX && text.length > 1) {
+    text = clip(text, Math.max(1, Math.floor(text.length * 0.8)));
+    url = build(text);
+  }
+  return url;
 }
