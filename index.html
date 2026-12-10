@@ -270,6 +270,8 @@
           <span data-i18n="acc_test_note">Test mode: no registration is required. Calculations are stored only in this browser.</span>
           <button type="button" class="access-note-link" data-feedback-open="1" aria-haspopup="dialog" aria-controls="feedback" data-i18n="acc_test_feedback">Send feedback</button>
         </p>
+        <!-- Tashrif hisoblagichi (src/ui/visits/; egasi qarori 2026-12-10): faqat test rejimida va son SHOW_MIN dan oshganda -->
+        <p class="visit-stat" data-visit-stat="1" hidden><svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-visit-text="1"></span></p>
       </div>
       <div class="landing-hero-formula">
         <p class="formula-cycling-label" data-i18n="home_formula_label">Core formula (GUM 5.1):</p>
@@ -439,6 +441,7 @@
         <span data-i18n="acc_test_note">Test mode: no registration is required. Calculations are stored only in this browser.</span>
         <button type="button" class="access-note-link" data-feedback-open="1" aria-haspopup="dialog" aria-controls="feedback" data-i18n="acc_test_feedback">Send feedback</button>
       </p>
+      <p class="visit-stat" data-visit-stat="1" hidden><svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-visit-text="1"></span></p>
 
       <div class="home-start">
         <!-- Saqlangan (tugallanmagan) hisob bo'lsa — birinchi karta: "Davom ettirish: <model>, <sana>" va "O'chirish" (src/ui/home/app.js) -->
@@ -577,6 +580,7 @@
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.790A9 9 0 1 1 11.210 3 7 7 0 0 0 21 12.790z"/></symbol>
       <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
       <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+      <symbol id="ic-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
       <symbol id="ic-feedback" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
       <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
       <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
@@ -1156,6 +1160,7 @@
 <script type="module" src="src/ui/saved/app.js"></script>
 <script type="module" src="src/ui/tour/app.js"></script>
 <script type="module" src="src/ui/feedback/app.js"></script>
+<script type="module" src="src/ui/visits/app.js"></script>
 <script src="src/ui/index-auth.js"></script>
 
 </body>

@@ -159,6 +159,31 @@ service cloud.firestore {
       allow delete: if isSuperadmin() || isOrgOwner(resource.data.orgId);
     }
 
+    // ─── stats (tashrif hisoblagichi; egasi qarori 2026-12-10) ──
+    // Faqat bitta hujjat `stats/site` va faqat ikkita butun son: visitors (noyob), views (ko'rishlar).
+    // Shaxsiy ma'lumot yo'q. O'qish — hammaga; yozish — har bir maydon o'zgarmaydi yoki +1 (src/ui/visits/).
+    // Cloud Functions'siz (Spark) ataylab ko'paytirishni to'liq to'sib bo'lmaydi — test rejimi uchun qabul qilingan.
+    function countStep(field) {
+      return request.resource.data[field] is int
+        && request.resource.data[field] >= resource.data[field]
+        && request.resource.data[field] <= resource.data[field] + 1;
+    }
+
+    match /stats/{docId} {
+      allow get: if docId == 'site';
+      allow list: if false;
+      allow create: if docId == 'site'
+        && request.resource.data.keys().hasOnly(['visitors', 'views'])
+        && request.resource.data.keys().hasAll(['visitors', 'views'])
+        && request.resource.data.visitors in [0, 1]
+        && request.resource.data.views in [0, 1];
+      allow update: if docId == 'site'
+        && request.resource.data.keys().hasOnly(['visitors', 'views'])
+        && request.resource.data.keys().hasAll(['visitors', 'views'])
+        && countStep('visitors') && countStep('views');
+      allow delete: if isSuperadmin();
+    }
+
     // ─── authCleanup ─────────────────────────────────────────
     // Xodim o'chirilganda (yoki paroli "tiklanganda") uning eski Auth
     // hisobi shu yerda qayd etiladi. Spark tarifida mijoz boshqa

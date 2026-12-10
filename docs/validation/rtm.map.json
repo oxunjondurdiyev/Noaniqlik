@@ -5872,5 +5872,21 @@
   ],
   "status": "verified",
   "note": "sof model — Node; oyna markup'i, issue shablonlari — statik; haqiqiy brauzerda (dialog, bufer) — qo'lda ko'rilmagan"
+ },
+ "REQ-UIX-021": {
+  "code": [
+   "src/ui/visits/model.js::countPlan",
+   "src/ui/visits/model.js::sanitize",
+   "src/ui/visits/model.js::shouldShow",
+   "src/ui/visits/model.js::formatCount",
+   "src/ui/visits/app.js",
+   "firestore.rules"
+  ],
+  "tests": [
+   "tests/ui/visits.test.js",
+   "tests/security/firestore-rules.test.js"
+  ],
+  "status": "verified",
+  "note": "sof model — Node; qoida — Emulator (`npm run test:rules`); jonli Firestore'da — qoida egasi tomonidan joylangach ko'riladi"
  }
 }

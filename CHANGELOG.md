@@ -4,6 +4,17 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Tashrif hisoblagichi (2026-12-10)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
+
+- **Egasi qarori (2026-12-10):** test rejimida tashrif buyuruvchilar soni ochiq ko'rsatiladi; saqlash — mavjud Firebase loyihasidagi Firestore (GoatCounter va boshqa uchinchi tomon xizmati emas).
+- `src/ui/visits/` — `model.js` (sof: `countPlan`, `sanitize`, `shouldShow`, `formatCount`), `app.js` (Firestore `stats/site` ga `increment(1)`, so'ng o'qish). Faqat `visitors` va `views`; shaxsiy ma'lumot yo'q. Faqat ochiq test rejimida, faqat `COUNT_HOSTS` (jonli sayt) da, `navigator.webdriver` bo'lmaganda; ichki sahifalar sanalmaydi.
+- Ko'rinish: kirish sahifasi va Bosh sahifada test belgisi ostida (`[data-visit-stat]`, `vs_stat` — uch tilda), son `SHOW_MIN` = 50 dan oshgandagina.
+- `firestore.rules`: `match /stats/{docId}` — faqat `site`, o'qish hammaga, yozish — ikkala maydon butun son va har biri o'zgarmaydi yoki +1; ro'yxat yo'q, o'chirish — super-admin. **Konsolga joylash — egasi.** Testlar: `tests/security/firestore-rules.test.js` (+3), `tests/ui/visits.test.js`.
+- CSP o'zgarmagan (`firestore.googleapis.com` allaqachon ruxsat etilgan). Maxfiylik siyosati: `lg_pv_local_4` (uch tilda); hujjat versiyasi (`2026-11-21`, rozilik versiyasi) o'zgartirilmagan — egasi qarori kutiladi.
+- REQ-UIX-021.
+
 ## [ilova] — Video darslar va metodichka saytda (2026-12-10)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
