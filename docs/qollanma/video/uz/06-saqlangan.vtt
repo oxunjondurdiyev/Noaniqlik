@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00.440 --> 00:04.240
+Oltinchi dars. Oldingi darsda zichlik hisobini saqlagan edik.
+
+00:04.240 --> 00:09.348
+Endi saqlangan hisoblar ro'yxati va tayyor metodika shablonlarini ko'rib chiqamiz.
+
+00:09.581 --> 00:15.503
+Chap menyudagi «Saqlangan hisoblar» barcha rejimlardagi saqlangan ishlarni ko'rsatadi.
+
+00:15.503 --> 00:22.250
+Ro'yxatda natija raqamlari yo'q — faqat nom yoki formula, rejim, shablon, sana va versiyalar soni.
+
+00:22.852 --> 00:27.810
+«Ochish» hisobni o'z ekraniga yuklaydi va joriy dvigatelda qayta hisoblaydi.
+
+00:27.810 --> 00:35.051
+«Versiyalar» tugmasi har bir saqlangan versiyani alohida ochish, eksport qilish yoki o'chirish imkonini beradi.
+
+00:35.656 --> 00:40.246
+«Ko'proq» menyusida nusxa olish, nomini o'zgartirish, JSON ga eksport va o'chirish bor.
+
+00:40.246 --> 00:43.780
+O'chirish tasdiq bilan bajariladi va o'chirilgan hisob tiklanmaydi.
+
+00:44.381 --> 00:47.946
+Muhim: sinov rejimida hisoblar faqat shu brauzerda saqlanadi.
+
+00:47.946 --> 00:57.939
+Muhim hisobni JSON faylga eksport qiling va kerak bo'lganda «Hisob faylini ochish» bilan qayta yuklang — dastur xeshni tekshiradi va natija bir xil chiqishini tasdiqlaydi.
+
+00:58.549 --> 01:02.423
+Chap menyudagi «Shablonlar» — metodika shablonlari katalogi.
+
+01:02.423 --> 01:07.523
+Shablonda model, kirish kattaliklari va B tur manbalari ro'yxati tayyor turadi;
+
+01:07.523 --> 01:12.107
+laboratoriya faqat o'z kuzatuvlari va sertifikat qiymatlarini kiritadi.
+
+01:12.708 --> 01:19.485
+Qidiruv maydoniga standart shifri, shablon identifikatori yoki nomini yozing, yoki filtrlardan foydalaning:
+
+01:19.485 --> 01:21.955
+soha, laboratoriya turi, holat va usul.
+
+01:22.557 --> 01:28.224
+Kartochkada formula, standartlar va holat ko'rinadi: qoralama, tekshirilgan yoki tasdiqlangan.
+
+01:28.224 --> 01:36.846
+Ko'pchilik shablon hozir qoralama holatida va ularda raqamli qiymatlar yo'q — ularni laboratoriya o'z sertifikatlari va metodikasidan kiritadi.
+
+01:37.446 --> 01:42.313
+«Hisoblash» shablonni hisobga yuklaydi — keyingi qadamlar biz ko'rgan tartibda davom etadi.
+
+01:42.313 --> 01:46.432
+Shablonni ishlatishdan oldin u sizning metodikangizga mos ekanini tekshiring.
+
+01:47.434 --> 01:52.345
+Oxirgi darsda fikr bildirish oynasini va tez-tez uchraydigan xatolarni ko'rib chiqamiz.

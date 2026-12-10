@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00.435 --> 00:04.526
+To'rtinchi dars. Model, kuzatuvlar va oltita B tur manbasi kiritilgan.
+
+00:04.526 --> 00:08.324
+Endi natijani hisoblaymiz va uni qanday o'qishni ko'rib chiqamiz.
+
+00:08.559 --> 00:29.561
+«Hisoblash» ni bosamiz. Natija: ρ = 0,9982 ± 0,0013 g/cm³; k = 2,00; P ≈ 95,45 %; ν_eff = 996.
+
+00:30.162 --> 00:36.341
+Kartadagi tasma y ± U oralig'ini ko'rsatadi. Oraliq hisoblar yaxlitlanmaydi:
+
+00:36.341 --> 00:42.440
+U — ko'pi bilan 2 qiymatli raqam (yuqoriga), y — U ning oxirgi xonasigacha.
+
+00:43.041 --> 00:48.696
+Karta ostida tekshiruv natijalari. Dastur har bir hisobni qoidalar bo'yicha tekshiradi;
+
+00:48.696 --> 00:52.402
+topilmalar uch darajada: xato, ogohlantirish va ma'lumot.
+
+00:52.402 --> 00:57.147
+Har birida «Nima uchun» va «Qanday tuzatish» izohi hamda manba bandi bor.
+
+00:57.751 --> 01:06.244
+Misolimizda idish toleransining hissasi 92 % — normal bo'lmagan manba ustun, shuning uchun MCM talab qilinadi.
+
+01:06.244 --> 01:13.657
+Kuzatuvlar juftlangan va korrelyatsiyalangan — JCGM 101:2008 da bu holat uchun tayyor usul yo'q.
+
+01:13.657 --> 01:16.977
+MCM bajarilmaydi, LPU natijasi amal qiladi.
+
+01:17.593 --> 01:24.885
+Topilmani tuzatib bo'lmasa, «Asoslangan holda qabul qilish» tugmasi bilan kamida o'n belgili asos yozib qabul qilish mumkin.
+
+01:24.885 --> 01:28.826
+Asos rol va vaqt bilan audit iziga yoziladi va hisobotda ko'rinadi.
+
+01:29.437 --> 01:33.826
+Pastda asosiy ko'rsatkichlar va noaniqlik byudjeti. Har bir manba uchun:
+
+01:33.826 --> 01:40.043
+tur, taqsimot, standart noaniqlik, sezgirlik koeffitsiyenti, hissa, erkinlik darajasi va ulush foizda.
+
+01:40.043 --> 01:42.603
+Korrelyatsiya hadi alohida qatorda turadi.
+
+01:43.211 --> 01:47.014
+Pareto ko'rinishi manbalarni hissasi bo'yicha saralaydi:
+
+01:47.014 --> 01:52.855
+idish toleransi 84 foiz va harorat ta'siri 15 foiz natijani deyarli to'liq belgilaydi.
+
+01:52.855 --> 01:57.813
+O'lchashni yaxshilash kerak bo'lsa — avvalo aniqroq o'lchov idishi kerak.
+
+01:58.413 --> 02:02.578
+Kragten — QUAM qo'llanmasidagi usul bilan solishtirish jadvali.
+
+02:02.578 --> 02:05.884
+U faqat tekshirish uchun, natijani o'zgartirmaydi.
+
+02:06.489 --> 02:09.394
+Natija sarlavhasidagi «Ko'proq» menyusida:
+
+02:09.394 --> 02:17.487
+saqlash, JSON, Excel va CSV eksport, hisob faylini ochish, kalibrlash nuqtalari, hisobot shakli va hisob sozlamalari.
+
+02:18.487 --> 02:22.040
+Keyingi darsda hisobni saqlaymiz va hisobotni tayyorlab, chop etamiz.

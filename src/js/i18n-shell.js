@@ -207,6 +207,7 @@
       sh_kbd_esc: "Esc",
       /* P22-6b (UX-16): birinchi kirish yo'riqnomasi — har qadam ≤ 2 jumla; atamalar docs/GLOSSARY.md shaklida */
       hm_tour: "Qisqa yo'riqnoma",
+      hm_guide: "Video darslar va metodichka",
       tour_s1_title: "Bosh sahifa",
       tour_s1_text: "Hisobni \"Yangi hisob\" kartasidan yoki \"Shablonlar\" katalogidagi tayyor shablondan boshlang. Saqlangan hisoblaringiz ham shu sahifada turadi.",
       tour_s2_title: "Model",
@@ -448,6 +449,7 @@
       sh_kbd_ctrlk: "Ctrl K",
       sh_kbd_esc: "Esc",
       hm_tour: "Краткое руководство",
+      hm_guide: "Видеоуроки и методичка",
       tour_s1_title: "Главная страница",
       tour_s1_text: "Начните расчёт с карточки «Новый расчёт» или с готового шаблона из каталога «Шаблоны». Сохранённые расчёты находятся на этой же странице.",
       tour_s2_title: "Модель",
@@ -688,6 +690,7 @@
       sh_kbd_ctrlk: "Ctrl K",
       sh_kbd_esc: "Esc",
       hm_tour: "Quick guide",
+      hm_guide: "Video lessons and guide",
       tour_s1_title: "Home",
       tour_s1_text: "Start a calculation from the \"New calculation\" card or from a ready template in the \"Templates\" catalogue. Your saved calculations are on this page too.",
       tour_s2_title: "Model",

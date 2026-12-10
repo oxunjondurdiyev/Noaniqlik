@@ -176,16 +176,16 @@ const PAGE_STYLE = `
 `;
 
 /** O'zi yetarli, SKRIPTSIZ HTML sahifa (o'z CSP si bilan). nav — [{ href, text }]; footer — oddiy matn. */
-function page({ lang, title, body, nav, footer }) {
+function page({ lang, title, body, nav, footer, csp, extraStyle }) {
   return `<!DOCTYPE html>
 <html lang="${esc(lang || 'uz')}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${PAGE_CSP}">
+<meta http-equiv="Content-Security-Policy" content="${csp || PAGE_CSP}">
 <meta name="referrer" content="no-referrer">
 <title>${esc(title)}</title>
-<style>${PAGE_STYLE}</style>
+<style>${PAGE_STYLE}${extraStyle || ''}</style>
 </head>
 <body>
 <main>

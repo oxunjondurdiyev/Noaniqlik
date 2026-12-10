@@ -4,6 +4,17 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Video darslar va metodichka saytda (2026-12-10)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
+
+- **Egasi qarori (2026-12-10):** video darslar (uz, ru — 7 tadan) va metodichka (PDF) saytning o'zida — repo + GitHub Pages (Releases / YouTube emas).
+- **Sahifa** `qollanma/{uz,ru,en}.html` — build paytida yaratiladi (`scripts/lib/qollanma.js`; skriptsiz, `manual/*.html` kabi; o'z CSP si — umumiy hujjat CSP siga faqat `media-src 'self'` qo'shilgan); `<video controls>` + subtitr (`<track>`, WebVTT), yuklab olish havolalari, metodichka PDF (uz, ru). en sahifada — uz va ru videolar.
+- **Manba:** `docs/qollanma/lessons.json` (sarlavhalar — `docs/video/lessons/*.mjs` bilan bir xil; en — tarjima), `docs/qollanma/video/{uz,ru}/*.{mp4,vtt}` (~110 MB; asl yozuvdan audio 64 kbit/s mono ga siqilgan, video nusxa; subtitr — `.srt` dan), PDF — `docs/metodika/`.
+- **Build:** `FORBIDDEN` (`.pdf`, `docs/`) o'zgarmagan; istisno faqat aniq yo'llar — `qollanma.ALLOWED` (`build-site.js::isAllowedMedia`); `verifySite` qollanma sahifalaridagi media havolalarini tekshiradi.
+- **Havolalar:** Bosh sahifa "Tezkor havolalar" — "Video darslar va metodichka" (`#home-guide`, `hm_guide`; "Qo'llanma" bandi bilan bir xil shartda ko'rinadi — `shell/app.js::renderManual`); foydalanuvchi qo'llanmasi sahifalarining yuqori menyusida. **Chap menyu o'zgarmagan (9 band).**
+- Test: `tests/build/build-site.test.js`.
+
 ## [ilova] — Metodichka (uz, ru) va undagi ikki kuzatuv tuzatildi (2026-12-10)
 
 **Hisob o'zgarmagan, faqat ko'rinish** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` ga tegilmagan; `src/report/` — faqat topilma matni (`engine-hash --write`). Nuqta rejimidagi hisobot snapshoti bayt darajasida o'zgarmagan (97 / 97).
