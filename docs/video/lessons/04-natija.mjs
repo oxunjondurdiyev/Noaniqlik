@@ -56,11 +56,11 @@ export default {
       do: async h => { await h.hover('#results-content .findings li, #results-content [data-findings] li, #results-content .findings'); },
       say: {
         uz: "Misolimizda idish toleransining hissasi 92 foiz — normal bo'lmagan manba ustun, shuning uchun dastur Monte-Karlo tekshiruvini talab qiladi. Lekin kuzatuvlar juftlangan va korrelyatsiyalangan; bu holat uchun Gam qo'shimchasida tayyor usul yo'q. Shuning uchun Monte-Karlo bajarilmaydi, LPU natijasi amal qiladi.",
-        ru: 'В нашем примере вклад допуска посуды — 92 процента: преобладает ненормальный источник, поэтому программа требует проверку методом Монте-Карло. Но наблюдения парные и коррелированы; для этого случая в дополнении к ГУМ нет готового способа. Поэтому Монте-Карло не выполняется, действует результат LPU.',
+        ru: 'В нашем примере вклад допуска посуды — 92 процента: преобладает источник с ненормальным распределением, поэтому программа требует проверку методом Монте-Карло. Но наблюдения парные и коррелированы; для этого случая в дополнении к ГУМ нет готового способа. Поэтому Монте-Карло не выполняется, действует результат LPU.',
       },
       sub: {
         uz: "Misolimizda idish toleransining hissasi 92 % — normal bo'lmagan manba ustun, shuning uchun MCM talab qilinadi. Kuzatuvlar juftlangan va korrelyatsiyalangan — JCGM 101:2008 da bu holat uchun tayyor usul yo'q. MCM bajarilmaydi, LPU natijasi amal qiladi.",
-        ru: 'В нашем примере вклад допуска посуды — 92 %: преобладает ненормальный источник, поэтому требуется MCM. Наблюдения парные и коррелированы — в JCGM 101:2008 нет готового способа для этого случая. MCM не выполняется, действует результат LPU.',
+        ru: 'В нашем примере вклад допуска посуды — 92 %: преобладает источник с ненормальным распределением, поэтому требуется MCM. Наблюдения парные и коррелированы — в JCGM 101:2008 нет готового способа для этого случая. MCM не выполняется, действует результат LPU.',
       },
     },
     {
