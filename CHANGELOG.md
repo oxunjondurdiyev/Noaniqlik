@@ -4,6 +4,12 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Tashrif hisoblagichi: son har doim ko'rsatiladi (2026-12-11)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
+
+- **Egasi qarori (2026-12-11):** tashrif soni 50 dan kam bo'lsa ham ko'rsatiladi — `src/ui/visits/model.js::SHOW_MIN` 50 → 1 (hujjat hali yaratilmagan / o'qib bo'lmasa — ko'rinmaydi, avvalgidek). REQ-UIX-021 matni yangilandi.
+
 ## [ilova] — Tashrif hisoblagichi (2026-12-10)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
