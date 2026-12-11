@@ -18,8 +18,8 @@ export const FIELDS = Object.freeze(['visitors', 'views']);
    P15 (domen) dan keyin yangi xost shu ro'yxatga qo'shiladi. */
 export const COUNT_HOSTS = Object.freeze(['oxunjondurdiyev.github.io']);
 
-/* Kichik son teskari ta'sir qiladi — shu chegaradan kam bo'lsa ko'rsatilmaydi (loyiha tanlovi, egasi o'zgartira oladi). */
-export const SHOW_MIN = 50;
+/* Egasi qarori (2026-12-11): son kichik bo'lsa ham ko'rsatiladi — faqat kamida bitta tashrif bo'lsa (avval 50 edi). */
+export const SHOW_MIN = 1;
 
 export const SEEN_KEY = 'uc_visit_seen';
 export const SESSION_KEY = 'uc_visit_session';
