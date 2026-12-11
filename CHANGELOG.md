@@ -15,6 +15,13 @@ Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (
 - CSP o'zgarmagan (`firestore.googleapis.com` allaqachon ruxsat etilgan). Maxfiylik siyosati: `lg_pv_local_4` (uch tilda); hujjat versiyasi (`2026-11-21`, rozilik versiyasi) o'zgartirilmagan — egasi qarori kutiladi.
 - REQ-UIX-021.
 
+## [ilova] — "Video darslar va metodichka" sahifasi yangi ko'rinishda (2026-12-10)
+
+Hisob o'zgarmagan (ENGINE 2.24.1; `src/engine/`, `src/report/` ga tegilmagan). Egasi: avvalgi ko'rinish yoqmadi.
+- `qollanma/<til>.html` — platforma uslubida: `src/css/tokens.css` + yangi `src/css/qollanma.css` (qorong'i mavzu, Inter / Space Grotesk, kartalar), yuqori panel (logotip, qo'llanma, ilovani ochish, UZ / RU / EN), sarlavha bloki, metodichka kartasi (ochish + yuklab olish), video tili yorliqlari (CSS, skriptsiz), dars kartalari — muqova, raqam, davomiylik, mobil ko'rinish.
+- CSP: `style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'` — inline uslub yo'q (avval `'unsafe-inline'`).
+- Muqova va davomiylik — `docs/qollanma/tools/posters.mjs` (ffmpeg); `video/<til>/<id>.jpg` saytga ruxsat etilgan media ro'yxatida.
+
 ## [ilova] — Video darslar va metodichka saytda (2026-12-10)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.

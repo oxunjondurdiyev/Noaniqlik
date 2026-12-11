@@ -210,12 +210,18 @@ test('HAQIQIY repo: sayt yig\'iladi — versiyasiz mahalliy havola yo\'q, taqiql
   for (const l of ['uz', 'ru', 'en']) {
     const html = fs.readFileSync(path.join(out, `qollanma/${l}.html`), 'utf8');
     assert.ok(!/<script\b/i.test(html) && !/\son[a-z]+=/i.test(html), l);
-    assert.match(html, /content="default-src 'none'; media-src 'self'; style-src 'unsafe-inline'/, l);
-    for (const m of html.matchAll(/\s(?:src|href)="([^"]+\.(?:mp4|vtt|pdf))"/g)) assert.ok(fs.existsSync(path.join(out, 'qollanma', m[1])), `${l}: ${m[1]}`);
+    // Platforma uslubi (tokens.css + qollanma.css), inline uslub yo'q (egasi 2026-12-10: ko'rinish yangilandi)
+    assert.match(html, /content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"/, l);
+    assert.ok(!/<style\b/i.test(html) && !/\sstyle=/i.test(html), `${l}: inline uslub`);
+    for (const css of ['tokens', 'qollanma']) assert.ok(html.includes(`href="../src/css/${css}.css?v=${SHA}"`), `${l}: ${css}.css versiyali`);
+    for (const m of html.matchAll(/\s(?:src|href|poster)="([^"]+\.(?:mp4|vtt|pdf|jpg))"/g)) assert.ok(fs.existsSync(path.join(out, 'qollanma', m[1])), `${l}: ${m[1]}`);
     assert.equal((html.match(/<video /g) || []).length, 14, `${l}: 7 dars × 2 til`);
+    assert.equal((html.match(/ poster="video\/(uz|ru)\/[0-9a-z-]+\.jpg"/g) || []).length, 14, `${l}: har darsda muqova`);
+    assert.equal((html.match(/<input class="q-tab-input" type="radio"[^>]* checked>/g) || []).length, 1, `${l}: bitta til tanlangan`);
+    assert.ok(html.includes(`<input class="q-tab-input" type="radio" name="q-vlang" id="q-vl-${l === 'ru' ? 'ru' : 'uz'}" checked>`), `${l}: sahifa tilidagi video birinchi`);
     assert.ok(fs.readFileSync(path.join(out, `manual/${l}.html`), 'utf8').includes(`href="../qollanma/${l}.html"`), `manual/${l}: havola`);
   }
-  for (const f of all.filter(x => /\.(pdf|mp4|vtt)$/.test(x))) assert.ok(f.startsWith('qollanma/') && B.isAllowedMedia(f), f);
+  for (const f of all.filter(x => /\.(pdf|mp4|vtt)$/.test(x) || (/\.jpg$/.test(x) && x.startsWith('qollanma/')))) assert.ok(f.startsWith('qollanma/') && B.isAllowedMedia(f), f);
   assert.ok(!B.isAllowedMedia('qollanma/boshqa.pdf') && !B.isAllowedMedia('docs/metodika/UncertaintyCalc_metodika_uz.pdf'));
   fs.rmSync(out, { recursive: true, force: true });
 });
