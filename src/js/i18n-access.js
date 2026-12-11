@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   I18N-ACCESS.JS — kirish rejimi (src/js/access-mode.js) matnlari: ochiq test rejimi belgisi va "Fikr bildirish" oynasi (src/ui/feedback/, fb_*).
+   I18N-ACCESS.JS — kirish rejimi (src/js/access-mode.js) matnlari: ochiq test rejimi belgisi, "Fikr bildirish" oynasi (src/ui/feedback/, fb_*) va tashrif hisoblagichi (src/ui/visits/, vs_*).
    TRANSLATIONS ga qo'shiladi; har bir kalit uch tilda (tests/i18n.test.js). Matn HTML ga textContent orqali.
    Litsenziya yopiq — "bepul" / "ochiq kod" yozilmaydi (tests/ui/p20-pages.test.js, tests/ui/access.test.js).
 ═══════════════════════════════════════════════════════════════ */
@@ -12,6 +12,7 @@
       fb_chip: "TEST",
       fb_chip_title: "Test versiyasi: natijalar rasmiy hisobotlar uchun emas. Fikr bildirish",
       fb_open: "Fikr bildirish",
+      vs_stat: "{visitors} ta tashrif buyuruvchi · {views} ko'rish",
       fb_title: "Fikr bildirish",
       fb_lead: "Bu test versiyasi. Topgan xatoingiz yoki taklifingiz haqida yozing — dasturni yaxshilashga yordam beradi.",
       fb_kind: "Turi",
@@ -45,6 +46,7 @@
       fb_chip: "ТЕСТ",
       fb_chip_title: "Тестовая версия: результаты не для официальных отчётов. Оставить отзыв",
       fb_open: "Оставить отзыв",
+      vs_stat: "Посетителей: {visitors} · просмотров: {views}",
       fb_title: "Оставить отзыв",
       fb_lead: "Это тестовая версия. Сообщите о найденной ошибке или предложите улучшение — это поможет доработать программу.",
       fb_kind: "Тип",
@@ -78,6 +80,7 @@
       fb_chip: "TEST",
       fb_chip_title: "Test version: results are not for official reports. Send feedback",
       fb_open: "Send feedback",
+      vs_stat: "{visitors} visitors · {views} views",
       fb_title: "Send feedback",
       fb_lead: "This is a test version. Tell us about a bug you found or suggest an improvement — it helps improve the program.",
       fb_kind: "Type",

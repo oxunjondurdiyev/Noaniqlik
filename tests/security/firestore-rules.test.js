@@ -4,6 +4,7 @@
    Ref: docs/PLAN.md P02 "Qanday tekshiriladi"; docs/RISKS.md R-S1…R-S4. */
 'use strict';
 const { test, describe, before, after, beforeEach } = require('node:test');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -198,6 +199,50 @@ describe('firestore.rules', { skip }, () => {
     await rut.assertFails(dbB.doc(`authCleanup/${EMP_A}`).set({ orgId: ORG_B, login: 'e.a', reason: 'deleted', at: 'x' }));
     await rut.assertFails(as(ORG_A).doc(`authCleanup/${EMP_A}`).set({ orgId: ORG_A, login: 'e.a', reason: 'deleted', at: 'x' }));
     await rut.assertFails(as(ORG_A).collection('authCleanup').get());
+  });
+
+  /* ── stats/site — tashrif hisoblagichi (egasi qarori 2026-12-10; src/ui/visits/) ── */
+  const inc = n => { const fb = require('firebase/compat/app'); require('firebase/compat/firestore'); return (fb.default || fb).firestore.FieldValue.increment(n); };
+  test('stats/site: anonim foydalanuvchi o\'qiydi va faqat +1 qo\'shadi (birinchi yozuv hujjatni yaratadi)', async () => {
+    const db = anon();
+    await rut.assertSucceeds(db.doc('stats/site').set({ visitors: inc(1), views: inc(1) }, { merge: true }));
+    await rut.assertSucceeds(db.doc('stats/site').set({ visitors: inc(0), views: inc(1) }, { merge: true }));
+    await rut.assertSucceeds(db.doc('stats/site').set({ visitors: inc(1), views: inc(1) }, { merge: true }));
+    const snap = await db.doc('stats/site').get();
+    assert.deepEqual(snap.data(), { visitors: 2, views: 3 });
+  });
+  test('stats: +2, kamaytirish, ixtiyoriy qiymat, yangi maydon, boshqa hujjat, ro\'yxat va o\'chirish rad etiladi', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await ctx.firestore().doc('stats/site').set({ visitors: 10, views: 20 }); });
+    const db = anon();
+    await rut.assertFails(db.doc('stats/site').set({ visitors: inc(2), views: inc(1) }, { merge: true }));
+    await rut.assertFails(db.doc('stats/site').set({ visitors: inc(-1), views: inc(1) }, { merge: true }));
+    await rut.assertFails(db.doc('stats/site').set({ visitors: 1000000, views: 1000000 }));
+    await rut.assertFails(db.doc('stats/site').set({ visitors: inc(1), views: inc(1), ip: '1.2.3.4' }, { merge: true }));
+    await rut.assertFails(db.doc('stats/site').set({ visitors: 10.5, views: 20 }));
+    await rut.assertFails(db.doc('stats/other').set({ visitors: 1, views: 1 }));
+    await rut.assertFails(db.doc('stats/other').get());
+    await rut.assertFails(db.collection('stats').get());
+    await rut.assertFails(db.doc('stats/site').delete());
+    await rut.assertFails(as(ORG_A).doc('stats/site').delete());
+    await rut.assertSucceeds(superDb().doc('stats/site').delete());
+  });
+  test('stats/site: src/ui/visits REST so\'rovi (documents:commit, increment) qoidadan o\'tadi; +2 rad etiladi', async () => {
+    const M = await import(path.join(__dirname, '..', '..', 'src/ui/visits/model.js'));
+    const base = `http://${EMU}`;
+    const url = u => u.replace(M.REST_ORIGIN, base);
+    const post = body => fetch(url(M.commitUrl('demo-noaniqlik')), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await post(M.commitBody('demo-noaniqlik', { visitor: true, view: true }))).status, 200);
+    assert.equal((await post(M.commitBody('demo-noaniqlik', { visitor: false, view: true }))).status, 200);
+    const bad = M.commitBody('demo-noaniqlik', { visitor: true, view: true });
+    bad.writes[0].transform.fieldTransforms[0].increment.integerValue = '2';
+    assert.equal((await post(bad)).status, 403);
+    const r = await fetch(url(M.docUrl('demo-noaniqlik')));
+    assert.equal(r.status, 200);
+    assert.deepEqual(M.fromRest(await r.json()), { visitors: 1, views: 2 });
+  });
+  test('stats/site: yaratishda faqat 0 yoki 1', async () => {
+    await rut.assertFails(anon().doc('stats/site').set({ visitors: 500, views: 900 }));
+    await rut.assertFails(anon().doc('stats/site').set({ views: 1 }));
   });
 
   /* ── Super-admin (custom claim) ─────────────────────── */
