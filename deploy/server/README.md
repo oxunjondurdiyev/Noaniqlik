@@ -1,0 +1,80 @@
+# O'z serverga joylash — noaniqlik.ilmstandart.com
+
+Server: Ubuntu 24.04, Docker + Compose, 80/443 da mavjud Caddy (avtomatik HTTPS). UncertaintyCalc — alohida nginx konteyneri,
+Caddy unga `reverse_proxy` qiladi. Sayt to'liq statik: server hech qanday foydalanuvchi ma'lumotini qabul qilmaydi va saqlamaydi
+(laboratoriya ma'lumotlari faqat brauzerda — CLAUDE.md "Shaxsiy ma'lumotlar"). nginx jurnaliga mijoz IP manzili yozilmaydi.
+
+```
+GitHub Actions (deploy.yml)                  Server
+ test → build (_site, ?v=<commit>) ──rsync/SSH──▶ /srv/noaniqlik/releases/<commit>/
+                                   └─ ssh: current → releases/<commit> (atomar), oxirgi 5 reliz qoladi
+                                                  noaniqlik-web (nginx, read-only) ◀── Caddy :443 ◀── brauzer
+ server-smoke: tests/crossbrowser/live.js https://noaniqlik.ilmstandart.com/ (3 brauzer, commit tekshiruvi)
+```
+
+Saytga chiqadigan narsa — `scripts/build-site.js` oq ro'yxati (GitHub Pages bilan aynan bir xil): ilova sahifalari, `src/`, `vendor/`,
+shablonlar, validatsiya hisoboti, qo'llanma, video darslar (`qollanma/video/{uz,ru}`, 14 ta mp4 + vtt + muqova) va metodika PDF lari.
+Hajm ≈ 126 MB, 459 fayl.
+
+## 1. Server — bir marta (administrator)
+
+```bash
+# 1) Faqat deploy uchun foydalanuvchi: docker guruhiga KIRMAYDI, sudo yo'q, faqat /srv/noaniqlik ga yozadi
+sudo adduser --disabled-password --gecos '' noaniqlik-deploy
+sudo install -d -o noaniqlik-deploy -g noaniqlik-deploy -m 755 /srv/noaniqlik /srv/noaniqlik/releases
+sudo install -d -o noaniqlik-deploy -g noaniqlik-deploy -m 700 /home/noaniqlik-deploy/.ssh
+# "restrict" — port yo'naltirish, agent, pty taqiqlanadi (rsync va oddiy buyruq ishlaydi)
+echo 'restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPCFsvVcmd5RSwq4rh8Hp6WHCmswbv2mEmak+YGh+GDj noaniqlik-deploy@github-actions' \
+  | sudo tee /home/noaniqlik-deploy/.ssh/authorized_keys >/dev/null
+sudo chown noaniqlik-deploy: /home/noaniqlik-deploy/.ssh/authorized_keys && sudo chmod 600 /home/noaniqlik-deploy/.ssh/authorized_keys
+command -v rsync || sudo apt-get install -y rsync
+
+# 2) Konteyner (repo'dagi deploy/server/ dan docker-compose.yml va nginx.conf)
+sudo mkdir -p /opt/noaniqlik && cd /opt/noaniqlik
+sudo curl -fsSLO https://raw.githubusercontent.com/oxunjondurdiyev/Noaniqlik/claude/create-uncertainty-platform-y5EVM/deploy/server/docker-compose.yml
+sudo curl -fsSLO https://raw.githubusercontent.com/oxunjondurdiyev/Noaniqlik/claude/create-uncertainty-platform-y5EVM/deploy/server/nginx.conf
+sudo docker compose up -d && curl -s http://127.0.0.1:8081/healthz   # → ok
+
+# 3) Caddy: Caddyfile.snippet dagi blokni mavjud Caddyfile'ga qo'shing, so'ng
+sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#    (Caddy Docker'da bo'lsa: docker-compose.yml dagi "networks: caddy" izohini oching, snippet b) varianti, caddy reload)
+
+# 4) Server kaliti — GitHub sirining (SERVER_KNOWN_HOSTS) qiymati:
+ssh-keyscan -t ed25519 185.196.219.85 2>/dev/null
+cat /etc/ssh/ssh_host_ed25519_key.pub      # ← shu ikkisidagi kalit bir xil ekanini ko'z bilan solishtiring
+```
+
+DNS: `noaniqlik.ilmstandart.com` → A `185.196.219.85` (Caddy sertifikatni birinchi so'rovda oladi).
+
+## 2. GitHub — bir marta (repo egasi)
+
+Settings → Secrets and variables → Actions:
+
+| Turi | Nomi | Qiymati |
+|---|---|---|
+| Secret | `SERVER_SSH_KEY` | deploy kalitining yopiq qismi (yuqoridagi ochiq kalitning jufti) |
+| Secret | `SERVER_KNOWN_HOSTS` | 1-bo'lim 4-qadamdagi `ssh-keyscan` qatori |
+| Variable | `SERVER_HOST` | `185.196.219.85` |
+| Variable | `SERVER_USER` | `noaniqlik-deploy` |
+| Variable | `SITE_URL` | `https://noaniqlik.ilmstandart.com/` |
+| Variable | `SERVER_DEPLOY` | `on` (yoqish tugmasi; boshqa qiymat — server deploy'i o'chiq) |
+
+Keyin: Actions → deploy → Run workflow (yoki asosiy branch'ga istalgan push). `server` job — yuklash, `server-smoke` — jonli tekshiruv.
+
+## 3. Firebase — bir marta (tashrif hisoblagichi va admin kirishi uchun)
+
+- Authentication → Settings → **Authorized domains**: `noaniqlik.ilmstandart.com` qo'shiladi.
+- Google Cloud → Credentials → Browser key → **Websites**: `https://noaniqlik.ilmstandart.com/*` qo'shiladi (docs/SECURITY_SETUP.md).
+- Tashrif hisoblagichi yangi xostni allaqachon taniydi (`src/ui/visits/model.js::COUNT_HOSTS`). Firestore qoidalari o'zgarmaydi.
+
+## 4. Qaytarish (rollback)
+
+- Tez (serverda, soniyalar): `cd /srv/noaniqlik && ls -1t releases/` → `ln -sfn releases/<oldingi> current.new && mv -Tf current.new current`.
+- Odatiy: Actions → deploy → Run workflow → `ref` = teg yoki commit (docs/DEPLOY.md §7) — shu ref tekshiriladi, yig'iladi va serverga ham chiqadi.
+- Butunlay to'xtatish: `SERVER_DEPLOY` ni o'chiring; `cd /opt/noaniqlik && sudo docker compose down` — asosiy saytga ta'sir qilmaydi.
+
+## 5. Lokal tekshiruv (2026-12-16)
+
+`docker compose` (shu fayllar) + `node tests/crossbrowser/live.js --url=http://127.0.0.1:8081/ --expect-sha=<commit> --browsers=chromium` — barcha
+sahifalar 200, CSP buzilishi yo'q, `?v=` versiyalash, etalon hisob, yozuvchi so'rov yo'q. Sarlavhalar: HTML — `no-cache`,
+`?v=` fayllar — 1 yil immutable, `build.json` — `no-store`, video/PDF — 1 kun, mp4 da Range (206) ishlaydi, `.vtt` — `text/vtt`.

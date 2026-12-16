@@ -32,6 +32,8 @@ test('countPlan: test rejimidan tashqari, lokal / boshqa xost va avtomat brauzer
   for (const host of ['localhost', '127.0.0.1', 'example.test', '', 'evil.github.io']) assert.equal(M.countPlan({ ...LIVE, host }), null, host);
   assert.equal(M.countPlan({ ...LIVE, webdriver: true }), null);
   assert.deepEqual(M.countPlan({ ...LIVE, host: 'OxunjonDurdiyev.github.io' }), { visitor: true, view: true });
+  assert.deepEqual(M.countPlan({ ...LIVE, host: 'noaniqlik.ilmstandart.com' }), { visitor: true, view: true });
+  assert.equal(M.countPlan({ ...LIVE, host: 'evil.ilmstandart.com' }), null);
   assert.equal(M.countPlan(undefined), null);
   assert.equal(M.active({ ...LIVE, host: 'localhost' }), false);
   assert.equal(M.active({ ...LIVE, session: true }), true);

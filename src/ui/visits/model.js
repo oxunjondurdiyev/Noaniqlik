@@ -15,8 +15,8 @@ export const STATS_DOC_ID = 'site';
 export const FIELDS = Object.freeze(['visitors', 'views']);
 
 /* Faqat jonli sayt sanaladi: lokal ishlab chiqish, testlar (Playwright, jsdom) va nusxalar sonni buzmasin.
-   P15 (domen) dan keyin yangi xost shu ro'yxatga qo'shiladi. */
-export const COUNT_HOSTS = Object.freeze(['oxunjondurdiyev.github.io']);
+   O'z server (2026-12-16): noaniqlik.ilmstandart.com qo'shildi (deploy/server/README.md). */
+export const COUNT_HOSTS = Object.freeze(['oxunjondurdiyev.github.io', 'noaniqlik.ilmstandart.com']);
 
 /* Egasi qarori (2026-12-11): son kichik bo'lsa ham ko'rsatiladi — faqat kamida bitta tashrif bo'lsa (avval 50 edi). */
 export const SHOW_MIN = 1;

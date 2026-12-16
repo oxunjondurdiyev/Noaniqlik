@@ -1,0 +1,9 @@
+# Mavjud Caddyfile'ga qo'shiladi (asosiy saytga tegmaydi). Sertifikat — Caddy avtomatik (Let's Encrypt / ZeroSSL).
+# a) Caddy xostda (systemd) ishlasa:
+noaniqlik.ilmstandart.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8081
+}
+
+# b) Caddy Docker konteynerida ishlasa — reverse_proxy noaniqlik-web:80 (ikkalasi bitta "caddy" tarmog'ida; docker-compose.yml dagi izoh).
