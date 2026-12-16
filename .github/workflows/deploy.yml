@@ -116,3 +116,69 @@ jobs:
           path: live-smoke.json
           if-no-files-found: warn
           retention-days: 90
+
+  # ─── O'z server (noaniqlik.ilmstandart.com): rsync → releases/<commit>, current symlink almashtiriladi. deploy/server/README.md ───
+  # Egasi bir marta: repo o'zgaruvchilari SERVER_DEPLOY = on, SERVER_HOST, SERVER_USER, SITE_URL;
+  # sirlar SERVER_SSH_KEY (faqat shu deploy uchun kalit) va SERVER_KNOWN_HOSTS (ssh-keyscan natijasi, tekshirilgan).
+  # Ungacha bu job'lar o'tkazib yuboriladi. GitHub Pages bilan parallel ishlay oladi (o'tish davri).
+  server:
+    name: O'z server (rsync, atomar almashtirish)
+    if: vars.SERVER_DEPLOY == 'on'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: server
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - name: Yig'ilgan saytni olish (github-pages artifact)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: _artifact
+      - name: Ochish
+        run: mkdir -p _site && tar -xf _artifact/artifact.tar -C _site && test -f _site/build.json
+      - name: SSH sozlash (faqat oldindan tekshirilgan known_hosts — StrictHostKeyChecking yes)
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          KNOWN: ${{ secrets.SERVER_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host srv\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' \
+            "${{ vars.SERVER_HOST }}" "${{ vars.SERVER_USER }}" > ~/.ssh/config
+      - name: Yuklash va almashtirish
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          R=/srv/noaniqlik
+          # Videolar o'zgarmasa qayta yuklanmaydi va diskda ikki marta turmaydi (--link-dest = joriy reliz, hard link)
+          rsync -a --delete --chmod=D755,F644 --link-dest="$R/current/" _site/ "srv:$R/releases/$SHA/"
+          ssh srv "set -e; cd $R; ln -sfn releases/$SHA current.new; mv -Tf current.new current; \
+            ls -1dt releases/*/ | tail -n +6 | xargs -r rm -rf; readlink current"
+
+  server-smoke:
+    name: O'z server tutun-testi (Chromium, Firefox, WebKit)
+    needs: [build, server]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Tutun-testi
+        env:
+          PAGE_URL: ${{ vars.SITE_URL }}
+          EXPECT_SHA: ${{ needs.build.outputs.sha }}
+        run: node tests/crossbrowser/live.js --url="$PAGE_URL" --expect-sha="$EXPECT_SHA" --out=server-smoke.json --summary="$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-smoke
+          path: server-smoke.json
+          if-no-files-found: warn
+          retention-days: 90

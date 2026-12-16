@@ -167,3 +167,8 @@ Reliz — testlar o'tgan commit'ga qo'yilgan `v<version>` tegi va GitHub Release
 5. Yozish ruxsati (`contents: write`) faqat shu workflow'ning `release` job'ida; boshqa workflow'larda — `contents: read`.
 
 Teg nomi sayt versiyasi (reliz), `ENGINE_VERSION` esa hisoblash dvigateli versiyasi — ular mustaqil; ikkalasi ham reliz matnida yoziladi. Agar `release` qadami "Resource not accessible" xatosi bilan to'xtasa (repozitoriy sozlamasida Actions ga yozish taqiqlangan bo'lishi mumkin: Settings → Actions → General → Workflow permissions) — hech narsa yaratilmagan bo'ladi; sozlamani tekshirib, workflow'ni qayta ishga tushiring.
+
+## 10. O'z server — noaniqlik.ilmstandart.com (2026-12-16)
+
+Docker (nginx) + mavjud Caddy; `deploy.yml` dagi `server` va `server-smoke` job'lari (`vars.SERVER_DEPLOY == 'on'` bo'lgandagina).
+To'liq ko'rsatma, egasi bajaradigan qadamlar va qaytarish — [`deploy/server/README.md`](../deploy/server/README.md).
