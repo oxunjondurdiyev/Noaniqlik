@@ -115,8 +115,54 @@
   // firestore.rules: consentVersion — 'YYYY-MM-DD' ko'rinishidagi satr, consentAt == request.time.
   const CONSENT_VERSION = '2026-11-21';
 
+  /* ─── NARXLAR VA CLICK TO'LOVI (egasi qarori 2026-12-20) ─── */
+  // Narxlar egasining boshqaruv panelida o'rnatiladi va Firestore `config/plans` hujjatida turadi
+  // ({ basic: { priceMonthly, maxUsers }, standard: …, pro: … }). Hujjat yo'q yoki noto'g'ri bo'lsa — yuqoridagi PLANS.
+  // Chegaralar panel tekshiruvi bilan bir xil (apps/boshqaruv/src/connectors/noaniqlik-orgs.ts::checkPlans).
+  const PRICE_MIN = 1000, PRICE_MAX = 100000000, USERS_MAX = 10000;
+  function validPlanRow(r) {
+    return !!r && Number.isInteger(r.priceMonthly) && r.priceMonthly >= PRICE_MIN && r.priceMonthly <= PRICE_MAX
+      && Number.isInteger(r.maxUsers) && (r.maxUsers === -1 || (r.maxUsers >= 1 && r.maxUsers <= USERS_MAX));
+  }
+  // Hujjat to'liq to'g'ri bo'lsagina qo'llanadi (qisman emas). Qaytaradi: qo'llandimi.
+  function applyRemotePlans(plans, doc) {
+    if (!doc || typeof doc !== 'object') return false;
+    const keys = Object.keys(plans);
+    if (!keys.every(k => validPlanRow(doc[k]))) return false;
+    for (const k of keys) {
+      plans[k].priceMonthly = doc[k].priceMonthly;
+      plans[k].maxUsers = doc[k].maxUsers;
+    }
+    return true;
+  }
+
+  // Click: bir to'lovda necha oy. Panel (/api/click/noaniqlik) shu ro'yxatni qabul qiladi.
+  const PAY_MONTHS = [1, 3, 6, 12];
+  // merchant_trans_id = "<tashkilot UID>.<tarif>.<oy>" — summani panel narxdan qayta hisoblaydi.
+  function clickOrderId(orgId, plan, months) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(orgId || '')) || !PLANS[plan] || !PAY_MONTHS.includes(months)) return null;
+    return `${orgId}.${plan}.${months}`;
+  }
+  // /pay-config.json (sayt serveri beradi; faqat ochiq ID lar, maxfiy kalit YO'Q).
+  function parsePayConfig(j) {
+    const c = j && j.click;
+    const ok = v => typeof v === 'string' && /^\d{1,12}$/.test(v);
+    return c && ok(c.serviceId) && ok(c.merchantId) ? { serviceId: c.serviceId, merchantId: c.merchantId } : null;
+  }
+  function clickPayUrl(cfg, orgId, plan, months, returnUrl) {
+    const tx = clickOrderId(orgId, plan, months);
+    if (!cfg || !tx) return null;
+    const q = new URLSearchParams({
+      service_id: cfg.serviceId, merchant_id: cfg.merchantId,
+      amount: String(PLANS[plan].priceMonthly * months), transaction_param: tx,
+    });
+    if (returnUrl) q.set('return_url', returnUrl);
+    return 'https://my.click.uz/services/pay?' + q.toString();
+  }
+
   const api = {
     CONSENT_VERSION,
+    applyRemotePlans, PAY_MONTHS, clickOrderId, parsePayConfig, clickPayUrl,
     PLANS, LOGIN_RE, normalizeLogin, isValidLogin, loginToEmail,
     translit, suggestLogin, loginCandidate, genPassword, orgDisplayName, isoDatePlusDays,
   };

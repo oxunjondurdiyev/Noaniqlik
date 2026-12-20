@@ -111,16 +111,20 @@
     $('auth-tabs-row').hidden = true;
     $('auth-panel-pending').classList.add('active');
     $('pending-org-info').innerHTML = T.pendingOrgInfoHTML(org, PLANS);
+    $('pending-btn-click').disabled = true;
+    Promise.all([AuthManager.loadPlans(), AuthManager.loadPayConfig()]).then(([, cfg]) => {
+      if (_pendingOrg !== org) return;
+      $('pending-org-info').innerHTML = T.pendingOrgInfoHTML(org, PLANS);
+      $('pending-btn-click').disabled = !cfg;
+      $('pending-btn-click').title = cfg ? '' : t('adm_pay_click_off');
+    });
   }
 
-  function pendingTx() { return 'ORG_' + _pendingOrg.id + '_' + Date.now(); }
-  function pendingPrice() { return (PLANS[_pendingOrg.plan] || PLANS.basic).priceMonthly; }
-
+  // Click: ro'yxatdan o'tishda tanlangan tarif, 1 oy. Tasdiqlangach tashkilot avtomatik faollashadi (boshqaruv paneli).
   $('pending-btn-click').addEventListener('click', () => {
-    if (_pendingOrg) window.open(AuthManager.getClickUrl(pendingPrice(), pendingTx()), '_blank', 'noopener');
-  });
-  $('pending-btn-payme').addEventListener('click', () => {
-    if (_pendingOrg) window.open(AuthManager.getPaymeUrl(pendingPrice(), pendingTx()), '_blank', 'noopener');
+    if (!_pendingOrg) return;
+    const url = AuthManager.getClickUrl(_pendingOrg.id, PLANS[_pendingOrg.plan] ? _pendingOrg.plan : 'basic', 1);
+    if (url) window.open(url, '_blank', 'noopener');
   });
   $('pending-btn-bank').addEventListener('click', () => {
     if (!_pendingOrg) return;

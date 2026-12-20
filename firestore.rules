@@ -184,6 +184,14 @@ service cloud.firestore {
       allow delete: if isSuperadmin();
     }
 
+    // ─── config/plans — tarif narxlari ───────────────────────
+    // Narxni boshqaruv paneli (service account — qoidalardan tashqarida) yozadi;
+    // sayt faqat o'qiydi. Shaxsiy ma'lumot yo'q.
+    match /config/{docId} {
+      allow get: if docId == 'plans';
+      allow list, create, update, delete: if false;
+    }
+
     // ─── authCleanup ─────────────────────────────────────────
     // Xodim o'chirilganda (yoki paroli "tiklanganda") uning eski Auth
     // hisobi shu yerda qayd etiladi. Spark tarifida mijoz boshqa
