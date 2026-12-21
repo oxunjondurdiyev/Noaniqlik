@@ -201,6 +201,17 @@ describe('firestore.rules', { skip }, () => {
     await rut.assertFails(as(ORG_A).collection('authCleanup').get());
   });
 
+  /* ── config/plans — narxlar (boshqaruv paneli yozadi, sayt o'qiydi) ── */
+  test('config/plans: hamma o\'qiydi, hech kim yozmaydi; boshqa config hujjati yopiq', async () => {
+    await env.withSecurityRulesDisabled(async ctx => { await ctx.firestore().doc('config/plans').set({ basic: { priceMonthly: 99000, maxUsers: 5 } }); });
+    await rut.assertSucceeds(anon().doc('config/plans').get());
+    await rut.assertFails(anon().doc('config/plans').set({ basic: { priceMonthly: 1, maxUsers: 5 } }));
+    await rut.assertFails(as(ORG_A).doc('config/plans').set({ basic: { priceMonthly: 1, maxUsers: 5 } }));
+    await rut.assertFails(superDb().doc('config/plans').delete());
+    await rut.assertFails(anon().doc('config/other').get());
+    await rut.assertFails(anon().collection('config').get());
+  });
+
   /* ── stats/site — tashrif hisoblagichi (egasi qarori 2026-12-10; src/ui/visits/) ── */
   const inc = n => { const fb = require('firebase/compat/app'); require('firebase/compat/firestore'); return (fb.default || fb).firestore.FieldValue.increment(n); };
   test('stats/site: anonim foydalanuvchi o\'qiydi va faqat +1 qo\'shadi (birinchi yozuv hujjatni yaratadi)', async () => {

@@ -811,3 +811,13 @@
   .plan-upgrade-grid { grid-template-columns: 1fr; }
   .payment-row { flex-direction: column; }
 }
+
+/* To'lov muddati (Click) — admin.html */
+.adm-pay-term {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: .75rem;
+}
+.adm-pay-term select { min-height: 44px; }

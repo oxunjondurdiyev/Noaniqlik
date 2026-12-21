@@ -38,7 +38,8 @@
     if (!s || s.role !== 'admin') { location.href = 'index.html'; return; }
     session = s;
     $('topbar-name').textContent = s.name || s.login;
-    render();
+    // Narxlar (config/plans) va Click sozlamasi birinchi chizishdan oldin; o'qilmasa — koddagi narxlar.
+    Promise.all([AuthManager.loadPlans(), AuthManager.loadPayConfig()]).then(render);
   });
   AuthManager.onChange(s => {
     if (!s || s.role !== 'admin') location.href = 'index.html';
@@ -65,6 +66,7 @@
     renderStats(org, emps);
     renderOrgInfo(org);
     renderSubscription(org);
+    renderPay(org);
     renderEmployees(org, emps);
   }
 
@@ -74,6 +76,7 @@
     renderStats(_lastOrg, _lastEmps);
     renderOrgInfo(_lastOrg);
     renderSubscription(_lastOrg);
+    renderPay(_lastOrg);
     renderEmployees(_lastOrg, _lastEmps);
     if ($('invoice-modal').style.display === 'flex') $('invoice-content').innerHTML = T.invoiceHTML(_lastOrg, _lastEmps || [], PLANS);
   });
@@ -154,16 +157,37 @@
   });
 
   /* ─── TO'LOV ─────────────────────────────────────────── */
-  function currentPrice() {
-    return (PLANS[_lastOrg && _lastOrg.plan] || PLANS.basic).priceMonthly;
+  // To'lanadigan tarif: so'ralgan tarif (bo'lsa), aks holda joriy. Click summasi = oylik narx × oy (panel ham shunday tekshiradi).
+  function payPlan(org) {
+    if (org.requestedPlan && PLANS[org.requestedPlan]) return org.requestedPlan;
+    return PLANS[org.plan] ? org.plan : 'basic';
   }
+  function payMonths() {
+    const n = Number($('pay-months').value);
+    return AuthManager.PAY_MONTHS.includes(n) ? n : 1;
+  }
+  function renderPay(org) {
+    const sel = $('pay-months');
+    const cur = payMonths();
+    sel.replaceChildren(...AuthManager.PAY_MONTHS.map(n => {
+      const o = document.createElement('option');
+      o.value = String(n);
+      o.textContent = t('adm_pay_months_n', { n });
+      o.selected = n === cur;
+      return o;
+    }));
+    const key = payPlan(org);
+    const sum = PLANS[key].priceMonthly * payMonths();
+    $('pay-summary').textContent = t('adm_pay_summary', { plan: PLANS[key].name, sum: sum.toLocaleString('ru-RU') });
+    const url = AuthManager.getClickUrl(org.id, key, payMonths());
+    $('btn-pay-click').disabled = !url;
+    $('btn-pay-click').title = url ? '' : t('adm_pay_click_off');
+  }
+  $('pay-months').addEventListener('change', () => { if (_lastOrg) renderPay(_lastOrg); });
   $('btn-pay-click').addEventListener('click', () => {
     if (!_lastOrg) return;
-    window.open(AuthManager.getClickUrl(currentPrice(), 'ORG_' + _lastOrg.id + '_' + Date.now()), '_blank', 'noopener');
-  });
-  $('btn-pay-payme').addEventListener('click', () => {
-    if (!_lastOrg) return;
-    window.open(AuthManager.getPaymeUrl(currentPrice(), 'ORG_' + _lastOrg.id + '_' + Date.now()), '_blank', 'noopener');
+    const url = AuthManager.getClickUrl(_lastOrg.id, payPlan(_lastOrg), payMonths());
+    if (url) window.open(url, '_blank', 'noopener');
   });
   $('btn-pay-bank').addEventListener('click', () => {
     if (!_lastOrg) return;

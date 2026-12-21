@@ -48,3 +48,33 @@ test('orgDisplayName: fullName o\'rniga firstName + lastName', () => {
   assert.equal(C.orgDisplayName({ firstName: 'Ali', lastName: 'Valiyev' }), 'Ali Valiyev');
   assert.equal(C.orgDisplayName({ fullName: 'Legacy Name' }), 'Legacy Name');
 });
+
+/* ── Click va narxlar (boshqaruv paneli bilan bir xil shartnoma) ── */
+test('applyRemotePlans: hamma qator to\'g\'ri bo\'lsa narx / limit yangilanadi, aks holda o\'zgarmaydi', () => {
+  const plans = JSON.parse(JSON.stringify(C.PLANS));
+  assert.equal(C.applyRemotePlans(plans, { basic: { priceMonthly: 120000, maxUsers: 6 }, standard: { priceMonthly: 299000, maxUsers: 20 }, pro: { priceMonthly: 599000, maxUsers: -1 } }), true);
+  assert.equal(plans.basic.priceMonthly, 120000);
+  assert.equal(plans.basic.maxUsers, 6);
+  const before = JSON.stringify(plans);
+  assert.equal(C.applyRemotePlans(plans, { basic: { priceMonthly: -5, maxUsers: 5 } }), false);
+  assert.equal(C.applyRemotePlans(plans, { basic: { priceMonthly: '99000', maxUsers: 5 } }), false);
+  assert.equal(C.applyRemotePlans(plans, null), false);
+  assert.equal(JSON.stringify(plans), before);
+});
+
+test('clickOrderId / parsePayConfig / clickPayUrl', () => {
+  assert.equal(C.clickOrderId('uidA', 'standard', 3), 'uidA.standard.3');
+  assert.equal(C.clickOrderId('uidA', 'gold', 3), null);
+  assert.equal(C.clickOrderId('uidA', 'basic', 2), null);
+  assert.equal(C.parsePayConfig({ click: { serviceId: '123', merchantId: '456' } }).serviceId, '123');
+  assert.equal(C.parsePayConfig({ click: { serviceId: '', merchantId: '456' } }), null);
+  assert.equal(C.parsePayConfig({ click: { serviceId: '12a', merchantId: '456' } }), null);
+  assert.equal(C.parsePayConfig(null), null);
+  const url = new URL(C.clickPayUrl({ serviceId: '123', merchantId: '456' }, 'uidA', 'basic', 3, 'https://x/admin.html'));
+  assert.equal(url.origin + url.pathname, 'https://my.click.uz/services/pay');
+  assert.equal(url.searchParams.get('service_id'), '123');
+  assert.equal(url.searchParams.get('merchant_id'), '456');
+  assert.equal(url.searchParams.get('transaction_param'), 'uidA.basic.3');
+  assert.equal(Number(url.searchParams.get('amount')), C.PLANS.basic.priceMonthly * 3);
+  assert.equal(C.clickPayUrl(null, 'uidA', 'basic', 3, ''), null);
+});

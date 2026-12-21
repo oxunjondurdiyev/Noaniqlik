@@ -85,21 +85,22 @@
 
         <div class="adm-pay">
           <p class="text-muted text-sm" data-i18n="adm_pay_intro">To'lov tizimi orqali obunani yangilash:</p>
+          <div class="adm-pay-term">
+            <label for="pay-months" class="text-sm" data-i18n="adm_pay_months">To'lov muddati</label>
+            <select id="pay-months"></select>
+            <span class="text-sm" id="pay-summary"></span>
+          </div>
           <div class="payment-row">
             <button class="btn btn-click" id="btn-pay-click">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
               <span data-i18n="adm_pay_click">Click orqali to'lash</span>
-            </button>
-            <button class="btn btn-payme" id="btn-pay-payme">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              <span data-i18n="adm_pay_payme">Payme orqali to'lash</span>
             </button>
             <button class="btn btn-bank" id="btn-pay-bank">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/><path d="M5 15h2M11 15h2"/></svg>
               <span data-i18n="adm_pay_bank">Bank o'tkazmasi (Hisob-faktura)</span>
             </button>
           </div>
-          <p class="text-muted text-xs adm-pay-note" data-i18n="adm_pay_note">* Click/Payme uchun Merchant ID ni auth.js da sozlang. Bank to'lovida hisob-fakturani yuklab oling yoki chop eting. Tarifni o'zgartirish so'rovi yuboriladi — tarif to'lovdan keyin super-admin tomonidan qo'llanadi.</p>
+          <p class="text-muted text-xs adm-pay-note" data-i18n="adm_pay_note">* Click orqali to'lov tasdiqlangach tashkilot avtomatik faollashadi va muddat to'langan oylarga uzayadi. Bank o'tkazmasida hisob-fakturani yuklab oling yoki chop eting — to'lov tushgach, administrator tasdiqlaydi.</p>
         </div>
       </div>
     </div>

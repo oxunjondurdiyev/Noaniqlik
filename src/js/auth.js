@@ -402,18 +402,32 @@ const AuthManager = (() => {
     await DB.update('organizations', orgId, { requestedPlan: plan });
   }
 
-  /* ─── TO'LOV HAVOLALARI ──────────────────────────── */
-  // Produksiyada o'z merchant ID larini qo'ying (Click / Payme shaxsiy kabinet)
-  function getClickUrl(amount, txId) {
-    const SVC = 'CLICK_SERVICE_ID';
-    const MER = 'CLICK_MERCHANT_ID';
-    return `https://my.click.uz/services/pay?service_id=${SVC}&merchant_id=${MER}&amount=${encodeURIComponent(amount)}&transaction_param=${encodeURIComponent(txId)}&return_url=${encodeURIComponent(location.origin + '/admin.html')}`;
+  /* ─── NARXLAR (config/plans) VA CLICK ────────────── */
+  // Narxlarni egasi boshqaruv panelida o'rnatadi; hujjat bo'lmasa yoki o'qilmasa — koddagi PLANS (auth-core.js).
+  async function loadPlans() {
+    try {
+      return Core.applyRemotePlans(PLANS, await DB.get('config', 'plans'));
+    } catch {
+      return false;
+    }
   }
 
-  function getPaymeUrl(amount, txId) {
-    const MER = 'PAYME_MERCHANT_ID';
-    const p   = btoa(JSON.stringify({ m: MER, ac: { order_id: txId }, a: amount * 100 }));
-    return `https://checkout.paycom.uz/${p}`;
+  // Click xizmati ID lari sayt serveridagi /pay-config.json dan (maxfiy kalit YO'Q — u faqat panelda).
+  // Fayl bo'lmasa (masalan, GitHub Pages) — Click tugmasi o'chiq, hisob-faktura qoladi.
+  let _payCfg;
+  async function loadPayConfig() {
+    if (_payCfg !== undefined) return _payCfg;
+    try {
+      const r = await fetch('pay-config.json', { cache: 'no-store' });
+      _payCfg = r.ok ? Core.parsePayConfig(await r.json()) : null;
+    } catch {
+      _payCfg = null;
+    }
+    return _payCfg;
+  }
+
+  function getClickUrl(orgId, plan, months) {
+    return Core.clickPayUrl(_payCfg, orgId, plan, months, new URL('admin.html', location.href).href);
   }
 
   return {
@@ -425,7 +439,8 @@ const AuthManager = (() => {
     login, loginSuperadmin, register,
     getOrgEmployees, addEmployee, resetEmployeePassword, deactivateEmployee, deleteEmployee,
     requestPlan,
-    getClickUrl, getPaymeUrl,
+    loadPlans, loadPayConfig, getClickUrl,
+    PAY_MONTHS: Core.PAY_MONTHS,
   };
 
 })();
