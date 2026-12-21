@@ -1,10 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════
    VISITS/APP.JS — tashrif hisoblagichi: Firestore `stats/site` ga +1 va Bosh sahifalarda ko'rsatish.
-   Firestore REST (v1, `fetch`) — SDK siz (WebChannel / cleardot.gif yo'q). Sof qoidalar — ./model.js. Faqat ochiq test rejimida (src/js/access-mode.js `testNotice`) va faqat jonli saytda.
+   O'z serverda (model.js `API_HOSTS`) — o'sha saytning `/api/v1/stats/site` (server/http.js); qolgan xostlarda — Firestore REST (v1, `fetch`) — SDK siz (WebChannel / cleardot.gif yo'q). Sof qoidalar — ./model.js. Faqat ochiq test rejimida (src/js/access-mode.js `testNotice`) va faqat jonli saytda.
    Xato bo'lsa (tarmoq yo'q, qoida joylanmagan, kvota) — jim: hisob-kitobga hech qanday ta'sir yo'q, son ko'rinmaydi.
    Son DOM ga faqat textContent orqali.
 ═══════════════════════════════════════════════════════════════ */
-import { SEEN_KEY, SESSION_KEY, active, countPlan, shouldShow, formatCount, docUrl, commitUrl, commitBody, fromRest } from './model.js';
+import {
+  SEEN_KEY, SESSION_KEY, active, countPlan, shouldShow, formatCount, docUrl, commitUrl, commitBody, fromRest,
+  backend, API_STATS, API_HIT, apiBody, fromApi,
+} from './model.js';
 
 const t = k => window.i18n.t(k);
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k]));
@@ -35,32 +38,55 @@ function render() {
   });
 }
 
+/* Saqlash joyiga qarab: yozish (+1) va o'qish. Muvaffaqiyatli yozilsa true. */
+const STORES = {
+  api: {
+    write: plan => fetch(API_HIT, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(apiBody(plan)), credentials: 'omit', cache: 'no-store',
+    }),
+    read: async () => {
+      const r = await fetch(API_STATS, { credentials: 'omit', cache: 'no-store' });
+      return r.ok ? fromApi(await r.json()) : null;
+    },
+  },
+  firestore: {
+    write: (plan, projectId) => fetch(commitUrl(projectId), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(commitBody(projectId, plan)), credentials: 'omit', cache: 'no-store',
+    }),
+    read: async projectId => {
+      const r = await fetch(docUrl(projectId), { credentials: 'omit', cache: 'no-store' });
+      return r.ok ? fromRest(await r.json()) : null;
+    },
+  },
+};
+
 async function run() {
   const access = window.UCAccess && window.UCAccess.policy();
+  const host = window.location.hostname;
+  const kind = backend(host);
   const projectId = window.firebase && window.firebase.apps && window.firebase.apps[0] && window.firebase.apps[0].options.projectId;
-  if (!access || !projectId || typeof fetch !== 'function') return;
+  if (!access || (kind === 'firestore' && !projectId) || typeof fetch !== 'function') return;
   const ctx = {
     testMode: !!access.testNotice,
-    host: window.location.hostname,
+    host,
     webdriver: !!(window.navigator && window.navigator.webdriver),
     seen: flag('local', SEEN_KEY),
     session: flag('session', SESSION_KEY),
   };
   if (!active(ctx)) return;                          // lokal nusxa, testlar, obuna rejimi — tarmoq so'rovi yo'q
   const plan = countPlan(ctx);
+  const st = STORES[kind];
   try {
     if (plan) {
-      const w = await fetch(commitUrl(projectId), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(commitBody(projectId, plan)), credentials: 'omit', cache: 'no-store',
-      });
+      const w = await st.write(plan, projectId);
       if (w.ok) {
         setFlag('session', SESSION_KEY);
         if (plan.visitor) setFlag('local', SEEN_KEY);
       }
     }
-    const r = await fetch(docUrl(projectId), { credentials: 'omit', cache: 'no-store' });
-    stats = r.ok ? fromRest(await r.json()) : null;
+    stats = await st.read(projectId);
   } catch (_) {
     stats = null;
   }

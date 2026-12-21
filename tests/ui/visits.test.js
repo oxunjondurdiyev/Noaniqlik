@@ -82,7 +82,10 @@ test('app.js: SDK siz (WebChannel yo\'q), faqat active() da tarmoq; son textCont
   const src = strip(read('src/ui/visits/app.js'));
   assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|userAgent|firebaseDb|firestore\(\)|\.collection\(/);
   assert.match(src, /if \(!active\(ctx\)\) return;/);
-  assert.ok(src.indexOf('if (!active(ctx)) return;') < src.indexOf('fetch('), 'fetch faqat active() tekshiruvidan keyin');
+  const run = src.slice(src.indexOf('async function run()'));
+  assert.ok(run.indexOf('if (!active(ctx)) return;') < run.indexOf('st.write('), 'yozish faqat active() tekshiruvidan keyin');
+  assert.ok(run.indexOf('if (!active(ctx)) return;') < run.indexOf('st.read('), 'o\'qish faqat active() tekshiruvidan keyin');
+  assert.doesNotMatch(run, /fetch\(/, 'fetch faqat STORES ichida');
   assert.match(src, /credentials: 'omit'/);
   assert.match(src, /\.textContent = /);
 });
@@ -104,4 +107,22 @@ test('firestore.rules: stats/site — faqat ikkita butun son va +1 qadami', () =
   assert.match(r, /hasOnly\(\['visitors', 'views'\]\)/);
   assert.match(r, /<= resource\.data\[field\] \+ 1/);
   assert.match(r, /allow list: if false;/);
+});
+
+test('o\'z server (2026-12-21): API_HOSTS da — nisbiy /api/v1, tana faqat { visitor }; qolgan xostlar — Firestore', async () => {
+  const M = await model();
+  assert.deepEqual([...M.API_HOSTS], ['noaniqlik.ilmstandart.com']);
+  for (const h of M.API_HOSTS) assert.ok(M.COUNT_HOSTS.includes(h));
+  assert.equal(M.backend('noaniqlik.ilmstandart.com'), 'api');
+  assert.equal(M.backend('NOANIQLIK.ILMSTANDART.COM'), 'api');
+  assert.equal(M.backend('oxunjondurdiyev.github.io'), 'firestore');
+  assert.equal(M.backend(''), 'firestore');
+  assert.equal(M.API_STATS, '/api/v1/stats/site');
+  assert.equal(M.API_HIT, '/api/v1/stats/site/hit');
+  assert.deepEqual(M.apiBody({ visitor: true, view: true }), { visitor: true });
+  assert.deepEqual(M.apiBody({ visitor: false, view: true }), { visitor: false });
+  assert.deepEqual(M.fromApi({ visitors: 3, views: 5, x: 1 }), { visitors: 3, views: 5 });
+  for (const bad of [null, {}, { visitors: '3', views: 5 }, { visitors: -1, views: 5 }]) assert.equal(M.fromApi(bad), null);
+  const { parseHit } = await import(path.join(ROOT, 'server/http.js'));
+  assert.deepEqual(parseHit(JSON.stringify(M.apiBody({ visitor: true }))), { visitor: true }, 'mijoz tanasini server qabul qiladi');
 });

@@ -113,7 +113,7 @@
   // Maxfiylik siyosati (privacy.html) va Foydalanish shartlari (terms.html) versiyasi — hujjat matni o'zgarsa yangilanadi.
   // Ro'yxatdan o'tishda organizations/{uid} ga faqat shu versiya va server vaqti yoziladi (consentVersion, consentAt).
   // firestore.rules: consentVersion — 'YYYY-MM-DD' ko'rinishidagi satr, consentAt == request.time.
-  const CONSENT_VERSION = '2026-11-21';
+  const CONSENT_VERSION = '2026-12-21';   // 2026-12-21: hisoblagich o'z serverda (lg_pv_local_4)
 
   /* ─── NARXLAR VA CLICK TO'LOVI (egasi qarori 2026-12-20) ─── */
   // Narxlar egasining boshqaruv panelida o'rnatiladi va Firestore `config/plans` hujjatida turadi

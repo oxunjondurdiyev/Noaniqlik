@@ -1,8 +1,12 @@
 # O'z serverga joylash — noaniqlik.ilmstandart.com
 
 Server: Ubuntu 24.04, Docker + Compose, 80/443 da mavjud Caddy (avtomatik HTTPS). UncertaintyCalc — alohida nginx konteyneri,
-Caddy unga `reverse_proxy` qiladi. Sayt to'liq statik: server hech qanday foydalanuvchi ma'lumotini qabul qilmaydi va saqlamaydi
-(laboratoriya ma'lumotlari faqat brauzerda — CLAUDE.md "Shaxsiy ma'lumotlar"). nginx jurnaliga mijoz IP manzili yozilmaydi.
+Caddy unga `reverse_proxy` qiladi. Laboratoriya ma'lumotlari serverga kelmaydi (faqat brauzerda — CLAUDE.md "Shaxsiy ma'lumotlar").
+nginx jurnaliga mijoz IP manzili yozilmaydi.
+
+**O'z API (2026-12-21, Firebase → o'z server, 1-qadam):** `api` konteyneri (`server/`, Node.js, tashqi bog'liqliksiz, SQLite) —
+hozircha faqat tashrif hisoblagichi (`/api/v1/stats/site`: ikkita son, IP / shaxsiy ma'lumot yo'q). Kirish, tashkilotlar, narxlar
+hali Firebase'da — keyingi bosqichlar egasi qaroridan keyin.
 
 ```
 GitHub Actions (deploy.yml)                  Server
@@ -29,7 +33,11 @@ echo 'restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPCFsvVcmd5RSwq4rh8Hp6WHCmswb
 sudo chown noaniqlik-deploy: /home/noaniqlik-deploy/.ssh/authorized_keys && sudo chmod 600 /home/noaniqlik-deploy/.ssh/authorized_keys
 command -v rsync || sudo apt-get install -y rsync
 
-# 2) Konteyner (repo'dagi deploy/server/ dan docker-compose.yml va nginx.conf)
+# 1b) API bazasi uchun papka (konteyner `node` foydalanuvchisi, uid 1000); deploy foydalanuvchisi unga kira olmaydi
+sudo install -d -o 1000 -g 1000 -m 700 /srv/noaniqlik-data
+
+# 2) Konteyner (repo'dagi deploy/server/ dan docker-compose.yml va nginx.conf).
+#    `api` birinchi deploy'dan keyin (/srv/noaniqlik/api-current paydo bo'lgach) ishlaydi — ungacha qayta urinib turadi, `web` ga ta'sir qilmaydi.
 sudo mkdir -p /opt/noaniqlik && cd /opt/noaniqlik
 sudo curl -fsSLO https://raw.githubusercontent.com/oxunjondurdiyev/Noaniqlik/claude/create-uncertainty-platform-y5EVM/deploy/server/docker-compose.yml
 sudo curl -fsSLO https://raw.githubusercontent.com/oxunjondurdiyev/Noaniqlik/claude/create-uncertainty-platform-y5EVM/deploy/server/nginx.conf
@@ -67,13 +75,32 @@ Keyin: Actions → deploy → Run workflow (yoki asosiy branch'ga istalgan push)
 - Google Cloud → Credentials → Browser key → **Websites**: `https://noaniqlik.ilmstandart.com/*` qo'shiladi (docs/SECURITY_SETUP.md).
 - Tashrif hisoblagichi yangi xostni allaqachon taniydi (`src/ui/visits/model.js::COUNT_HOSTS`). Firestore qoidalari o'zgarmaydi.
 
-## 4. Qaytarish (rollback)
+## 4. Firestore'dan ko'chirish (tashrif hisoblagichi) — bir marta
+
+```bash
+# Egasining kompyuterida (service account kaliti — docs/SECURITY_SETUP.md, 4-qadam):
+npm ci && node scripts/firestore-export.mjs --key ./serviceAccount.json     # → firestore-export-YYYY-MM-DD.json (faqat 2 son)
+scp firestore-export-*.json <admin>@185.196.219.85:/tmp/
+# Serverda (birinchi deploy va `docker compose up -d` dan keyin):
+sudo docker exec -i noaniqlik-api node /srv/noaniqlik/api-current/import-firestore.js < /tmp/firestore-export-*.json
+curl -s https://noaniqlik.ilmstandart.com/api/v1/stats/site            # → {"visitors":…,"views":…}
+```
+
+Import Firestore sonlarini serverdagi songa **qo'shadi** (server o'zi sanaganlari yo'qolmaydi); bitta fayl ikkinchi marta qo'shilmaydi
+(xeshi `imports` jadvalida). GitHub Pages nusxasi Firestore'ga yozishda davom etadi — o'tish davrida ikki son alohida o'sadi;
+Pages yopilgach yakuniy eksportni yana bir marta qo'shing.
+
+Zaxira: `sudo docker exec noaniqlik-api node -e "new (require('node:sqlite').DatabaseSync)('/data/noaniqlik.db').exec(\"VACUUM INTO '/data/backup.db'\")"`
+→ `/srv/noaniqlik-data/backup.db` ni boshqa joyga nusxalang (cron bilan kuniga bir marta).
+
+## 5. Qaytarish (rollback)
 
 - Tez (serverda, soniyalar): `cd /srv/noaniqlik && ls -1t releases/` → `ln -sfn releases/<oldingi> current.new && mv -Tf current.new current`.
 - Odatiy: Actions → deploy → Run workflow → `ref` = teg yoki commit (docs/DEPLOY.md §7) — shu ref tekshiriladi, yig'iladi va serverga ham chiqadi.
 - Butunlay to'xtatish: `SERVER_DEPLOY` ni o'chiring; `cd /opt/noaniqlik && sudo docker compose down` — asosiy saytga ta'sir qilmaydi.
+- API kodini qaytarish: `ln -sfn api/releases/<oldingi> api-current.new && mv -Tf api-current.new api-current` (15 s ichida API o'zi qayta ishga tushadi; baza o'zgarmaydi).
 
-## 5. Lokal tekshiruv (2026-12-16)
+## 6. Lokal tekshiruv (2026-12-16)
 
 `docker compose` (shu fayllar) + `node tests/crossbrowser/live.js --url=http://127.0.0.1:8081/ --expect-sha=<commit> --browsers=chromium` — barcha
 sahifalar 200, CSP buzilishi yo'q, `?v=` versiyalash, etalon hisob, yozuvchi so'rov yo'q. Sarlavhalar: HTML — `no-cache`,
