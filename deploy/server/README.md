@@ -5,8 +5,9 @@ Caddy unga `reverse_proxy` qiladi. Laboratoriya ma'lumotlari serverga kelmaydi (
 nginx jurnaliga mijoz IP manzili yozilmaydi.
 
 **O'z API (2026-12-21, Firebase → o'z server, 1-qadam):** `api` konteyneri (`server/`, Node.js, tashqi bog'liqliksiz, SQLite) —
-hozircha faqat tashrif hisoblagichi (`/api/v1/stats/site`: ikkita son, IP / shaxsiy ma'lumot yo'q). Kirish, tashkilotlar, narxlar
-hali Firebase'da — keyingi bosqichlar egasi qaroridan keyin.
+tashrif hisoblagichi (`/api/v1/stats/site`: ikkita son, IP / shaxsiy ma'lumot yo'q). **2-bosqich (2026-12-22):** shu domenda kirish,
+ro'yxatdan o'tish, tashkilot / xodimlar, admin va super-admin panellari, narxlar ham o'z API orqali (`src/js/backend.js::API_HOSTS`);
+GitHub Pages nusxasi Firebase'da qoladi (Pages yopilgach Firebase o'chiriladi). Tafsilot — §4b.
 
 ```
 GitHub Actions (deploy.yml)                  Server
@@ -92,6 +93,48 @@ Pages yopilgach yakuniy eksportni yana bir marta qo'shing.
 
 Zaxira: `sudo docker exec noaniqlik-api node -e "new (require('node:sqlite').DatabaseSync)('/data/noaniqlik.db').exec(\"VACUUM INTO '/data/backup.db'\")"`
 → `/srv/noaniqlik-data/backup.db` ni boshqa joyga nusxalang (cron bilan kuniga bir marta).
+
+## 4b. Hisoblarni Firebase'dan ko'chirish (2-bosqich) — o'tish kuni bir marta
+
+Nima ko'chadi: tashkilotlar va xodimlar (Firestore'dagi maydonlar — yangi maydon qo'shilmaydi), loginlar, **parol xeshlari**
+(Firebase scrypt — foydalanuvchilar eski paroli bilan kiradi, birinchi kirishda server o'z xeshiga o'tkazadi), `config/plans`.
+Ko'chmaydi: email (sun'iy `login@users.…` — kerak emas), super-admin (pastda yangidan yaratiladi), `authCleanup` (serverda
+xodimning hisobi darhol o'chiriladi).
+
+```bash
+# Egasining kompyuterida:
+# 1) Firebase konsoli → Authentication → Users → ⋮ → "Password hash parameters" — matnni hash-config.txt ga saqlang (repoga QO'SHILMAYDI)
+node scripts/firestore-export.mjs --key ./serviceAccount.json --accounts --hash-config ./hash-config.txt
+#    → firestore-accounts-YYYY-MM-DD.json (0600; shaxsiy ma'lumot + parol xeshlari — faqat shifrlangan kanal orqali)
+scp firestore-accounts-*.json <admin>@185.196.219.85:/tmp/
+
+# Serverda (baza BO'SH bo'lishi kerak — import ikkinchi marta ishlamaydi):
+sudo docker exec -i noaniqlik-api node /srv/noaniqlik/api-current/import-accounts.js < /tmp/firestore-accounts-*.json
+shred -u /tmp/firestore-accounts-*.json            # ikkala kompyuterda ham o'chiring (hash-config.txt ham)
+
+# Super-admin (parol stdin dan, kamida 12 belgi; buyruqlar tarixiga tushmaydi):
+read -rs P && printf '%s' "$P" | sudo docker exec -i noaniqlik-api node /srv/noaniqlik/api-current/admin-cli.js create-superadmin <login>; unset P
+#   parolni almashtirish: ... admin-cli.js set-password <login>
+```
+
+**Tashqi boshqaruv paneli (Click to'lovi)** endi Firestore'ga emas, panel API ga yozadi:
+
+```bash
+sudo sh -c 'openssl rand -hex 32 > /srv/noaniqlik-data/panel-token && chown 1000:1000 /srv/noaniqlik-data/panel-token && chmod 600 /srv/noaniqlik-data/panel-token'
+cd /opt/noaniqlik && sudo docker compose restart api
+```
+
+| So'rov | Vazifa |
+|---|---|
+| `GET /api/v1/panel/orgs/<id>` | tashkilot holati (shaxsiy maydonlarsiz) |
+| `PATCH /api/v1/panel/orgs/<id>` | faqat `active`, `paymentStatus`, `plan`, `requestedPlan` (`null` — o'chirish), `planExpiry`, `paidAt`, `activatedAt` |
+| `PUT /api/v1/panel/plans` | `{ "plans": { basic: { price, maxUsers, … }, … } }` — `config/plans` o'rnida |
+
+Sarlavha `Authorization: Bearer <panel-token>`, `Content-Type: application/json`. Token fayli yo'q bo'lsa panel API o'chiq (404).
+
+Xavfsizlik: sessiya — `uc_sid` cookie (HttpOnly, Secure, SameSite=Strict, `/api/`, 8 soat; bazada faqat SHA-256); kirish urinishlari
+login bo'yicha 15 daqiqada 10 ta, IP bo'yicha daqiqasiga 10 ta (faqat xotirada — IP saqlanmaydi, jurnalga yozilmaydi);
+yozuvchi so'rovlar faqat shu saytdan (`Origin` tekshiruvi) va faqat JSON.
 
 ## 5. Qaytarish (rollback)
 

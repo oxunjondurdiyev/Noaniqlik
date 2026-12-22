@@ -34,9 +34,9 @@ test('db: sxema, faqat +1, import qo\'shadi va bir fayl bir marta', async () => 
   assert.deepEqual(importStats(db, rec), { imported: false, stats: { visitors: 121, views: 342 } });
   for (const bad of [{ visitors: -1 }, { views: 1.5 }, { sha256: 'x' }]) assert.throws(() => importStats(db, { ...rec, sha256: 'b'.repeat(64), ...bad }));
   assert.deepEqual(getStats(db), { visitors: 121, views: 342 });
-  // jadvallar — faqat sxema, stats, imports (shaxsiy ma'lumot ustuni yo'q)
+  // jadvallar — 1-qadam: sxema, stats, imports; 2-bosqich: hisoblar (tests/server/auth.test.js — ustunlar ro'yxati qotirilgan)
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(r => r.name);
-  assert.deepEqual(tables, ['imports', 'schema_version', 'stats']);
+  assert.deepEqual(tables, ['config', 'employees', 'fb_hash_config', 'imports', 'organizations', 'schema_version', 'sessions', 'stats', 'users']);
   const cols = db.prepare("SELECT name FROM pragma_table_info('stats')").all().map(r => r.name);
   assert.deepEqual(cols, ['id', 'visitors', 'views']);
 });
@@ -44,9 +44,10 @@ test('db: sxema, faqat +1, import qo\'shadi va bir fayl bir marta', async () => 
 test('http: oq ro\'yxatdagi yo\'llar, qat\'iy tana, 404 / 405 / 415 / 413 / 429', async () => {
   const { createLimiter } = await mod('server/http.js');
   let t = 0;
+  const { SCHEMA_VERSION } = await mod('server/db.js');
   const api = await startApi({ limiter: createLimiter({ windowMs: 1000, max: 2 }, () => t) });
   try {
-    assert.deepEqual(await api.req('/api/v1/health'), { status: 200, body: { ok: true, schema: 1 } });
+    assert.deepEqual(await api.req('/api/v1/health'), { status: 200, body: { ok: true, schema: SCHEMA_VERSION } });
     assert.deepEqual(await api.req('/api/v1/stats/site'), { status: 200, body: { visitors: 0, views: 0 } });
     assert.deepEqual(await api.post('/api/v1/stats/site/hit', '{"visitor":true}'), { status: 200, body: { visitors: 1, views: 1 } });
     assert.equal((await api.post('/api/v1/stats/site/hit', '{"visitor":false}')).status, 200);

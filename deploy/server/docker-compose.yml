@@ -50,6 +50,7 @@ services:
       PORT: "8080"
       DB_PATH: /data/noaniqlik.db
       APP_LINK: /srv/noaniqlik/api-current
+      PANEL_TOKEN_FILE: /data/panel-token
       NODE_OPTIONS: --disable-warning=ExperimentalWarning
     tmpfs:
       - /tmp

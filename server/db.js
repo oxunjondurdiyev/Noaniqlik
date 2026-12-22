@@ -1,13 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════
    SERVER/DB.JS — o'z serverdagi baza (SQLite, node:sqlite — tashqi bog'liqliksiz).
    ─────────────────────────────────────────────────────────────
-   1-qadam (Firebase → o'z server, 2026-12-21): faqat tashrif hisoblagichi — `stats` jadvalida BITTA qator `site`:
+   2-sxema (2-bosqich): users / organizations / employees / sessions / config — server/accounts.js.
+   1-qadam (Firebase → o'z server, 2026-12-21): tashrif hisoblagichi — `stats` jadvalida BITTA qator `site`:
    ikkita butun son (visitors, views). IP, userAgent, sahifa manzili, shaxsiy ma'lumot YOZILMAYDI (CLAUDE.md).
    Firestore'dan ko'chirish — `importStats` (bir marta: eksport fayli xeshi `imports` jadvalida).
 ═══════════════════════════════════════════════════════════════ */
 import { DatabaseSync } from 'node:sqlite';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const MIGRATIONS = [
   // 1 — tashrif hisoblagichi va import izi
@@ -21,6 +22,49 @@ const MIGRATIONS = [
      sha256 TEXT PRIMARY KEY,
      source TEXT NOT NULL,
      at TEXT NOT NULL
+   );`,
+  // 2 — kirish, tashkilotlar, xodimlar (Firebase Auth + Firestore organizations/employees/config o'rniga).
+  // Maydonlar Firestore'dagilar bilan AYNAN bir xil (firestore.rules) — yangi shaxsiy maydon YO'Q; email saqlanmaydi.
+  `CREATE TABLE users (
+     id TEXT PRIMARY KEY,
+     login TEXT NOT NULL UNIQUE,
+     pass TEXT,
+     role TEXT NOT NULL CHECK (role IN ('superadmin', 'admin', 'employee')),
+     org_id TEXT,
+     created_at TEXT NOT NULL
+   );
+   CREATE TABLE organizations (
+     id TEXT PRIMARY KEY,
+     inn TEXT NOT NULL, phone TEXT NOT NULL, first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+     login TEXT NOT NULL,
+     employee_count INTEGER,
+     plan TEXT NOT NULL,
+     active INTEGER NOT NULL CHECK (active IN (0, 1)),
+     payment_status TEXT NOT NULL,
+     registered_at TEXT, consent_version TEXT, consent_at TEXT,
+     requested_plan TEXT, plan_expiry TEXT, paid_at TEXT, activated_at TEXT
+   );
+   CREATE TABLE employees (
+     id TEXT PRIMARY KEY,
+     org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+     name TEXT NOT NULL, role TEXT, phone TEXT,
+     login TEXT NOT NULL,
+     created_at TEXT,
+     active INTEGER NOT NULL CHECK (active IN (0, 1))
+   );
+   CREATE INDEX employees_org ON employees (org_id);
+   CREATE TABLE sessions (
+     token_hash TEXT PRIMARY KEY,
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     created_at INTEGER NOT NULL,
+     expires_at INTEGER NOT NULL
+   );
+   CREATE INDEX sessions_user ON sessions (user_id);
+   CREATE TABLE config (key TEXT PRIMARY KEY, json TEXT NOT NULL);
+   CREATE TABLE fb_hash_config (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     signer_key TEXT NOT NULL, salt_separator TEXT NOT NULL,
+     rounds INTEGER NOT NULL, mem_cost INTEGER NOT NULL
    );`,
 ];
 

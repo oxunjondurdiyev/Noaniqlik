@@ -113,7 +113,7 @@
   // Maxfiylik siyosati (privacy.html) va Foydalanish shartlari (terms.html) versiyasi — hujjat matni o'zgarsa yangilanadi.
   // Ro'yxatdan o'tishda organizations/{uid} ga faqat shu versiya va server vaqti yoziladi (consentVersion, consentAt).
   // firestore.rules: consentVersion — 'YYYY-MM-DD' ko'rinishidagi satr, consentAt == request.time.
-  const CONSENT_VERSION = '2026-12-21';   // 2026-12-21: hisoblagich o'z serverda (lg_pv_local_4)
+  const CONSENT_VERSION = '2026-12-22';   // 2026-12-21: hisoblagich o'z serverda (lg_pv_local_4); 2026-12-22: hisob ma'lumotlari o'z serverda (lg_pv_where_1)
 
   /* ─── NARXLAR VA CLICK TO'LOVI (egasi qarori 2026-12-20) ─── */
   // Narxlar egasining boshqaruv panelida o'rnatiladi va Firestore `config/plans` hujjatida turadi
@@ -160,8 +160,29 @@
     return 'https://my.click.uz/services/pay?' + q.toString();
   }
 
+  /* ─── SUPER-ADMIN AMALLARI → O'ZGARADIGAN MAYDONLAR ─── */
+  // Firestore (superadmin-page.js) va o'z server (server/accounts.js::orgActionFields — AYNAN shu qoida, test) uchun bitta ta'rif.
+  // requestedPlan: null — maydonni o'chirish. Noma'lum amal / tarif — null.
+  function orgActionFields(org, action, plan, now) {
+    const t = now === undefined ? Date.now() : now;
+    const day = new Date(t).toISOString().slice(0, 10);
+    const extended = o => isoDatePlusDays(30, o && o.planExpiry && Date.parse(o.planExpiry) > t ? Date.parse(o.planExpiry) : t);
+    switch (action) {
+      case 'confirm-payment': return { paymentStatus: 'paid', paidAt: day };
+      case 'activate': {
+        const f = { active: true, activatedAt: day };
+        if (!org.planExpiry || Date.parse(org.planExpiry) <= t) f.planExpiry = extended(org);
+        return f;
+      }
+      case 'deactivate': return { active: false };
+      case 'apply-plan': return PLANS[plan] ? { plan, requestedPlan: null, planExpiry: extended(null) } : null;
+      case 'extend': return { planExpiry: extended(org) };
+      default: return null;
+    }
+  }
+
   const api = {
-    CONSENT_VERSION,
+    CONSENT_VERSION, orgActionFields,
     applyRemotePlans, PAY_MONTHS, clickOrderId, parsePayConfig, clickPayUrl,
     PLANS, LOGIN_RE, normalizeLogin, isValidLogin, loginToEmail,
     translit, suggestLogin, loginCandidate, genPassword, orgDisplayName, isoDatePlusDays,

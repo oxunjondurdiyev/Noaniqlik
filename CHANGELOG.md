@@ -4,6 +4,17 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Firebase → o'z server, 2-bosqich: kirish, tashkilotlar, panellar (2026-12-22)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
+
+- **Egasi buyrug'i ("Davom et", 2026-12-22).** `noaniqlik.ilmstandart.com` da (`src/js/backend.js::API_HOSTS` — `visits/model.js` bilan bitta ro'yxat, test) kirish, ro'yxatdan o'tish, tashkilot / xodimlar, admin va super-admin panellari, narxlar — o'z API (`src/js/auth-api.js`, `AuthManager` bilan aynan bir xil interfeys, test); boshqa xostlarda — Firebase, avvalgidek. Sahifalar `DB` ga endi to'g'ridan-to'g'ri murojaat qilmaydi (`getOrg`, `watchOrgs`, `watchCleanup`, `removeCleanup`, `orgAction`); super-admin amallarining maydonlari — `AuthCore.orgActionFields` (serverda ham aynan shu qoida, test).
+- `server/`: baza sxemasi 2 (`users`, `organizations`, `employees`, `sessions`, `config`, `fb_hash_config` — Firestore maydonlari, yangi shaxsiy maydon yo'q, email saqlanmaydi); parollar — scrypt (`server/passwords.js`), Firebase scrypt xeshi tekshiriladi va birinchi kirishda almashtiriladi (rasmiy test vektori bilan tekshirilgan); sessiya — HttpOnly cookie; kirish urinishlari chegarasi (IP saqlanmaydi); panel API (Bearer token) — tashqi boshqaruv paneli uchun.
+- `scripts/firestore-export.mjs --accounts` → `server/import-accounts.js` (faqat bo'sh bazaga, bitta tranzaksiya); `server/admin-cli.js` — super-admin.
+- Xodim parolini tiklash o'z serverda loginni o'zgartirmaydi (yangi matn `adm_new_pwd_note`); xato kodi `auth_err_bad_field` (uch tilda).
+- Maxfiylik siyosati `lg_pv_where_1` (uch tilda) — shu domenda ma'lumotlar O'zbekistondagi o'z serverda; `CONSENT_VERSION` va hujjat versiyasi 2026-12-21 → 2026-12-22. "Loyiha — yurist tasdig'ini kutmoqda" belgisi o'zgarmagan.
+- Testlar: `tests/server/auth.test.js`, `tests/ui/auth-api.test.js` (mijoz ↔ haqiqiy server, cookie bilan).
+
 ## [ilova] — Firebase → o'z server, 1-qadam: API, baza, tashrif hisoblagichi (2026-12-21)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
