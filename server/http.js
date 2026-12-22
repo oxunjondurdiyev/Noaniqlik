@@ -30,7 +30,7 @@ export const RATE_AUTH = Object.freeze({ windowMs: 60_000, max: 10 });       // 
 export const RATE_LOGIN_FAIL = Object.freeze({ windowMs: 15 * 60_000, max: 10 });   // bitta login: 15 daqiqada 10 xato
 export const RATE_WRITE = Object.freeze({ windowMs: 60_000, max: 60 });      // boshqa o'zgartirishlar
 export const COOKIE = 'uc_sid';
-export const CONSENT_VERSION = '2026-12-21';   // src/js/auth-core.js::CONSENT_VERSION bilan bir xil (test)
+export const CONSENT_VERSION = '2026-12-22';   // src/js/auth-core.js::CONSENT_VERSION bilan bir xil (test)
 
 function send(res, status, obj, headers = {}) {
   const body = JSON.stringify(obj);
