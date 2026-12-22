@@ -1,0 +1,36 @@
+/* ═══════════════════════════════════════════════════════════════
+   SERVER/MAIN.JS — API jarayoni (Docker konteyner `noaniqlik-api`, deploy/server/docker-compose.yml).
+   Muhit: PORT (8080), DB_PATH (/data/noaniqlik.db), APP_LINK (/srv/noaniqlik/api-current).
+   Yangilanish: deploy APP_LINK simvolik havolasini yangi relizga almashtiradi; jarayon buni sezadi va to'xtaydi,
+   Docker (`restart: unless-stopped`) yangi kod bilan qayta ishga tushiradi — deploy foydalanuvchisiga docker huquqi kerak emas.
+═══════════════════════════════════════════════════════════════ */
+import { createServer } from 'node:http';
+import { realpathSync } from 'node:fs';
+import { openDb } from './db.js';
+import { createHandler } from './http.js';
+
+const PORT = Number(process.env.PORT || 8080);
+const DB_PATH = process.env.DB_PATH || '/data/noaniqlik.db';
+const APP_LINK = process.env.APP_LINK || '';
+
+const db = openDb(DB_PATH);
+const server = createServer(createHandler(db));
+server.requestTimeout = 10_000;
+server.headersTimeout = 10_000;
+server.listen(PORT, () => console.log(`[api] :${PORT}`));
+
+function stop() {
+  server.close(() => { db.close(); process.exit(0); });
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+process.on('SIGTERM', stop);
+process.on('SIGINT', stop);
+
+if (APP_LINK) {
+  const real = () => { try { return realpathSync(APP_LINK); } catch (_) { return null; } };
+  const start = real();
+  setInterval(() => {
+    const now = real();
+    if (now && now !== start) { console.log(`[api] yangi reliz: ${now}`); stop(); }
+  }, 15_000).unref();
+}

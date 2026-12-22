@@ -137,6 +137,13 @@ jobs:
           path: _artifact
       - name: Ochish
         run: mkdir -p _site && tar -xf _artifact/artifact.tar -C _site && test -f _site/build.json
+      - name: API kodi (server/ — yig'ilgan commit'dan)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          path: _src
+          sparse-checkout: server
+          persist-credentials: false
       - name: SSH sozlash (faqat oldindan tekshirilgan known_hosts — StrictHostKeyChecking yes)
         env:
           SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
@@ -154,8 +161,13 @@ jobs:
           R=/srv/noaniqlik
           # Videolar o'zgarmasa qayta yuklanmaydi va diskda ikki marta turmaydi (--link-dest = joriy reliz, hard link)
           rsync -a --delete --chmod=D755,F644 --link-dest="$R/current/" _site/ "srv:$R/releases/$SHA/"
+          # O'z API kodi (server/ — saytga chiqmaydi, faqat konteyner o'qiydi); api-current almashsa API o'zi qayta ishga tushadi
+          ssh srv "mkdir -p $R/api/releases"
+          rsync -a --delete --chmod=D755,F644 _src/server/ "srv:$R/api/releases/$SHA/"
           ssh srv "set -e; cd $R; ln -sfn releases/$SHA current.new; mv -Tf current.new current; \
-            ls -1dt releases/*/ | tail -n +6 | xargs -r rm -rf; readlink current"
+            ls -1dt releases/*/ | tail -n +6 | xargs -r rm -rf; readlink current; \
+            ln -sfn api/releases/$SHA api-current.new; mv -Tf api-current.new api-current; \
+            ls -1dt api/releases/*/ | tail -n +6 | xargs -r rm -rf; readlink api-current"
 
   server-smoke:
     name: O'z server tutun-testi (Chromium, Firefox, WebKit)

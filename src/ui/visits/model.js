@@ -7,6 +7,8 @@
    IP, F.I.Sh., userAgent, sahifa manzili va boshqa hech narsa YOZILMAYDI (CLAUDE.md "Shaxsiy ma'lumotlar").
    Qoida — firestore.rules `match /stats/{docId}`: faqat +1 (tests/security/firestore-rules.test.js).
    Tarmoq — Firestore REST v1 (`fetch`, SDK siz), faqat `active()` bo'lganda.
+   O'z server (2026-12-21, Firebase → server 1-qadam): `API_HOSTS` dagi xostda son Firestore'dan emas, o'sha saytning
+   o'z API sidan (`server/http.js`, `/api/v1/stats/site`) — so'rov faqat o'sha manzilga (CSP connect-src 'self').
    Belgilar: localStorage `uc_visit_seen` (sana yo'q, faqat '1'), sessionStorage `uc_visit_session`.
 ═══════════════════════════════════════════════════════════════ */
 
@@ -65,6 +67,26 @@ export function formatCount(n, lang) {
   const v = Math.max(0, Math.trunc(Number(n) || 0));
   if (lang === 'en') return v.toLocaleString(LOCALE.en);
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/* ── O'z server API (server/http.js) — nisbiy manzil, cookie yo'q; tana faqat { visitor: boolean }. */
+export const API_HOSTS = Object.freeze(['noaniqlik.ilmstandart.com']);
+export const API_STATS = '/api/v1/stats/site';
+export const API_HIT = '/api/v1/stats/site/hit';
+
+/** Qaysi saqlash joyi: 'api' (o'z server) yoki 'firestore'. */
+export function backend(host) {
+  return API_HOSTS.includes(String(host || '').toLowerCase()) ? 'api' : 'firestore';
+}
+
+export function apiBody(plan) {
+  return { visitor: !!(plan && plan.visitor) };
+}
+
+/** API javobidan { visitors, views } — faqat shu ikki kalit; boshqasi bo'lsa ham e'tiborga olinmaydi. */
+export function fromApi(json) {
+  if (!json || typeof json !== 'object') return null;
+  return sanitize({ visitors: json.visitors, views: json.views });
 }
 
 /* ── Firestore REST (v1) — SDK siz: WebChannel (Listen kanali, cleardot.gif — CSP img-src) ishlatilmaydi;

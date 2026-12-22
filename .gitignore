@@ -21,3 +21,6 @@ _site/
 _validation/
 crossbrowser-results.json
 _screens/
+
+# Firestore → o'z server eksporti (scripts/firestore-export.mjs) — serverga qo'lda olib boriladi
+firestore-export-*.json

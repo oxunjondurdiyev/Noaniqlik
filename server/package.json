@@ -1,0 +1,7 @@
+{
+  "name": "uncertaintycalc-api",
+  "private": true,
+  "type": "module",
+  "description": "UncertaintyCalc o'z server API (Firebase o'rniga, 1-qadam: tashrif hisoblagichi). Tashqi bog'liqlik yo'q.",
+  "engines": { "node": ">=22.13" }
+}

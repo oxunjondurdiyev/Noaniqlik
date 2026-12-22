@@ -1,6 +1,7 @@
 # UncertaintyCalc — o'z serverda statik sayt (Ubuntu 24.04 + Docker + mavjud Caddy).
 # Konteyner faqat o'qiydi: /srv/noaniqlik/current -> releases/<commit> (GitHub Actions rsync qiladi, deploy/server/README.md).
-# Server tomonida hech qanday ma'lumot saqlanmaydi va qabul qilinmaydi (CLAUDE.md "Shaxsiy ma'lumotlar"; laboratoriya ma'lumotlari — faqat brauzerda).
+# Laboratoriya ma'lumotlari serverga kelmaydi (faqat brauzerda — CLAUDE.md "Shaxsiy ma'lumotlar").
+# `api` (2026-12-21, Firebase → o'z server, 1-qadam): faqat tashrif hisoblagichi — /srv/noaniqlik-data/noaniqlik.db da ikkita son.
 name: noaniqlik
 
 services:
@@ -27,6 +28,41 @@ services:
     # networks: [caddy]
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # O'z API (server/, Node.js, tashqi bog'liqliksiz). Kod — deploy rsync qilgan /srv/noaniqlik/api-current (faqat o'qish);
+  # reliz almashsa jarayon o'zi to'xtaydi va Docker uni yangi kod bilan qayta ishga tushiradi (server/main.js).
+  # Tashqariga port ochilmaydi — faqat nginx (`web`) /api/ ni shu yerga yo'naltiradi.
+  api:
+    image: node:22-alpine
+    container_name: noaniqlik-api
+    restart: unless-stopped
+    read_only: true
+    user: "node"
+    working_dir: /srv/noaniqlik/api-current
+    command: ["node", "/srv/noaniqlik/api-current/main.js"]
+    environment:
+      PORT: "8080"
+      DB_PATH: /data/noaniqlik.db
+      APP_LINK: /srv/noaniqlik/api-current
+      NODE_OPTIONS: --disable-warning=ExperimentalWarning
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /srv/noaniqlik:/srv/noaniqlik:ro
+      - /srv/noaniqlik-data:/data          # baza (egasi: uid 1000 = node; README §1)
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
       interval: 30s
       timeout: 5s
       retries: 3

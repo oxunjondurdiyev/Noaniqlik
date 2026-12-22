@@ -4,6 +4,18 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Firebase → o'z server, 1-qadam: API, baza, tashrif hisoblagichi (2026-12-21)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
+
+- **Egasi qarori (2026-12-21):** Firebase butunlay o'z serverga (noaniqlik.ilmstandart.com) ko'chiriladi, bosqichma-bosqich (P15). 1-qadam — faqat tashrif hisoblagichi; kirish, tashkilotlar, narxlar hali Firebase'da.
+- `server/` — o'z API (Node.js, `node:sqlite`, tashqi bog'liqliksiz): `GET /api/v1/health`, `GET /api/v1/stats/site`, `POST /api/v1/stats/site/hit` (tana faqat `{ visitor: boolean }`, ≤ 256 bayt, IP bo'yicha daqiqasiga 20 — faqat xotirada, saqlanmaydi). Baza: `stats` (ikkita son), `imports` (eksport fayli xeshi).
+- `scripts/firestore-export.mjs` (egasi kompyuterida, service account bilan; faqat `stats/site`) → `server/import-firestore.js` (sonlarni QO'SHADI, bir fayl bir marta).
+- `deploy/server/`: `api` konteyneri (read-only, `node` foydalanuvchisi, port ochilmaydi), nginx `/api/` → `api:8080` (haqiqiy IP — Caddy X-Forwarded-For dan, jurnalga yozilmaydi; `no-store`); `deploy.yml` `server/` ni `/srv/noaniqlik/api/releases/<commit>` ga yuklaydi va `api-current` ni almashtiradi — API o'zi qayta ishga tushadi.
+- `src/ui/visits/`: `API_HOSTS` (noaniqlik.ilmstandart.com) da son o'z API dan, boshqa xostlarda Firestore'dan (avvalgidek). CSP o'zgarmagan (`connect-src 'self'`).
+- Maxfiylik siyosati `lg_pv_local_4` (uch tilda) — hisoblagich qayerda turishi; `CONSENT_VERSION` va hujjat versiyasi 2026-11-21 → 2026-12-21.
+- Testlar: `tests/server/api.test.js`, `tests/ui/visits.test.js`. Lokal Docker'da tekshirildi (nginx → api, import, IP bo'yicha chegara, reliz almashganda qayta ishga tushish).
+
 ## [ilova] — Tashrif hisoblagichi: son har doim ko'rsatiladi (2026-12-11)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
