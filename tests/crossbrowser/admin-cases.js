@@ -24,7 +24,7 @@ const CLEANUP = [{ id: 'uid-000', login: 'demo-old', reason: 'password-reset', a
 
 /* Soxta AuthManager / DB (sahifa skriptlari ishlatadigan interfeysning o'zi; tarmoq yo'q) */
 const mockAuth = session => `(function () {
-  var S = ${JSON.stringify(session)}, EMPS = ${JSON.stringify(EMPS)};
+  var S = ${JSON.stringify(session)}, EMPS = ${JSON.stringify(EMPS)}, ORGS = ${JSON.stringify(ORGS)}, CLEANUP = ${JSON.stringify(CLEANUP)};
   var ok = function (v) { return Promise.resolve(v); };
   window.AuthManager = {
     PLANS: window.AuthCore.PLANS,
@@ -36,6 +36,11 @@ const mockAuth = session => `(function () {
     deleteEmployee: function () { return ok(); },
     resetEmployeePassword: function () { return ok({ login: 'demo-lab.x1', password: 'Namuna-parol-000' }); },
     addEmployee: function () { return Promise.reject(new Error('mock: qo\\'shilmadi')); },
+    backend: 'firebase', hasCleanup: true,
+    getOrg: function (id) { return ok(ORGS.filter(function (o) { return o.id === id; })[0] || null); },
+    watchOrgs: function (cb) { setTimeout(function () { cb(ORGS); }, 0); return function () {}; },
+    watchCleanup: function (cb) { setTimeout(function () { cb(CLEANUP); }, 0); return function () {}; },
+    removeCleanup: function () { return ok(); }, orgAction: function () { return ok(null); },
   };
 })();`;
 const mockDb = `(function () {
