@@ -15,7 +15,22 @@
      konsolda qo'lda o'chiradi (docs/SECURITY_SETUP.md, AUTH_MIGRATION.md).
 ═══════════════════════════════════════════════════════════════ */
 
-const AuthManager = (() => {
+// O'z serverdagi domenda (src/js/backend.js) — o'z API varianti (src/js/auth-api.js), interfeysi bir xil.
+function createApiAuthManager() {
+  const t = (key, vars) => {
+    const i = window.i18n;
+    if (!i) return key;
+    return vars ? i.tf(key, vars) : i.t(key);
+  };
+  const Core = window.AuthCore;
+  return window.UCAuthApi.create({
+    Core, t, location: window.location,
+    fetchFn: (...a) => window.fetch(...a),
+    planName: k => (Core.PLANS[k] ? Core.PLANS[k].name : k),
+  });
+}
+
+const AuthManager = (window.UCBackend === 'api' && window.UCAuthApi) ? createApiAuthManager() : (() => {
 
   const Core  = window.AuthCore;
   const PLANS = Core.PLANS;
@@ -430,7 +445,23 @@ const AuthManager = (() => {
     return Core.clickPayUrl(_payCfg, orgId, plan, months, new URL('admin.html', location.href).href);
   }
 
+  /* ─── TASHKILOT, SUPER-ADMIN (sahifalar DB ga to'g'ridan-to'g'ri murojaat qilmaydi — auth-api.js bilan bir xil interfeys) ─── */
+  const getOrg = orgId => DB.get('organizations', orgId);
+  const watchOrgs = (cb, onError) => DB.onOrgsSnapshot(cb, onError);
+  const watchCleanup = cb => DB.onCollectionSnapshot('authCleanup', list => {
+    list.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    cb(list);
+  });
+  const removeCleanup = id => DB.remove('authCleanup', id);
+  async function orgAction(org, action, plan) {
+    const f = Core.orgActionFields(org, action, plan);
+    if (!f) throw new Error(t('auth_err_unknown'));
+    if (f.requestedPlan === null) f.requestedPlan = DB.deleteField();
+    await DB.update('organizations', org.id, f);
+  }
+
   return {
+    backend: 'firebase', hasCleanup: true,
     PLANS,
     suggestLogin: Core.suggestLogin,
     genPassword: Core.genPassword,
@@ -439,6 +470,7 @@ const AuthManager = (() => {
     login, loginSuperadmin, register,
     getOrgEmployees, addEmployee, resetEmployeePassword, deactivateEmployee, deleteEmployee,
     requestPlan,
+    getOrg, watchOrgs, watchCleanup, removeCleanup, orgAction,
     loadPlans, loadPayConfig, getClickUrl,
     PAY_MONTHS: Core.PAY_MONTHS,
   };

@@ -54,7 +54,7 @@
   async function render() {
     let org, emps;
     try {
-      org  = await DB.get('organizations', session.orgId);
+      org  = await AuthManager.getOrg(session.orgId);
       if (!org) { location.href = 'index.html'; return; }
       emps = await AuthManager.getOrgEmployees(session.orgId);
     } catch (e) {
@@ -250,8 +250,9 @@
       btn.disabled = true;
       try {
         const r = await AuthManager.resetEmployeePassword(session.orgId, id);
-        showCredentials(t('adm_new_cred_title'), r.login, r.password,
-          t('adm_new_cred_note', { login: r.previousLogin }));
+        // Firebase: yangi login (eski hisob o'chiriladi); o'z server: o'sha login, faqat parol yangi.
+        showCredentials(t('adm_new_cred_title'), r.login, r.password, r.login === r.previousLogin
+          ? t('adm_new_pwd_note') : t('adm_new_cred_note', { login: r.previousLogin }));
         render();
       } catch (e) {
         showToast(t('c_error', { msg: e.message }), 'error');

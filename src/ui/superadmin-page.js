@@ -127,7 +127,7 @@
 
   function startRealtime() {
     stopRealtime();
-    unsubscribers.push(DB.onOrgsSnapshot(orgs => {
+    unsubscribers.push(AuthManager.watchOrgs(orgs => {
       allOrgs = orgs;
       updateStats(orgs);
       renderTable();
@@ -137,8 +137,8 @@
       lastUpdate = { error: err.code || err.message };
       renderUpdateLabel();
     }));
-    unsubscribers.push(DB.onCollectionSnapshot('authCleanup', list => {
-      list.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    $('sa-cleanup-card').hidden = !AuthManager.hasCleanup;
+    unsubscribers.push(AuthManager.watchCleanup(list => {
       cleanupList = list;
       renderCleanup();
     }));
@@ -190,56 +190,31 @@
   /* ──────────────────────────────────────────────────────
      AMALLAR (delegatsiya; inline onclick yo'q)
   ────────────────────────────────────────────────────── */
-  const today = () => new Date().toISOString().slice(0, 10);
-
-  function extendedExpiry(org) {
-    // Joriy muddat hali tugamagan bo'lsa — undan, aks holda bugundan +30 kun
-    const base = org && org.planExpiry && Date.parse(org.planExpiry) > Date.now()
-      ? Date.parse(org.planExpiry) : Date.now();
-    return Core.isoDatePlusDays(30, base);
-  }
-
+  // O'zgaradigan maydonlar — AuthCore.orgActionFields (o'z serverda ham aynan shu qoida: server/accounts.js).
   const ACTIONS = {
-    'confirm-payment': {
-      ask: 'sa_ask_confirm_payment',
-      fields: () => ({ paymentStatus: 'paid', paidAt: today() }),
-    },
-    activate: {
-      ask: 'sa_ask_activate',
-      fields: org => {
-        const f = { active: true, activatedAt: today() };
-        if (!org.planExpiry || Date.parse(org.planExpiry) <= Date.now()) f.planExpiry = extendedExpiry(org);
-        return f;
-      },
-    },
-    deactivate: {
-      ask: 'sa_ask_deactivate',
-      fields: () => ({ active: false }),
-    },
-    'apply-plan': {
-      ask: 'sa_ask_apply_plan',
-      fields: (org, btn) => PLANS[btn.dataset.plan]
-        ? { plan: btn.dataset.plan, requestedPlan: DB.deleteField(), planExpiry: extendedExpiry(null) }
-        : null,
-    },
-    extend: {
-      ask: 'sa_ask_extend',
-      fields: org => ({ planExpiry: extendedExpiry(org) }),
-    },
+    'confirm-payment': 'sa_ask_confirm_payment',
+    activate: 'sa_ask_activate',
+    deactivate: 'sa_ask_deactivate',
+    'apply-plan': 'sa_ask_apply_plan',
+    extend: 'sa_ask_extend',
   };
 
   $('sa-org-tbody').addEventListener('click', async ev => {
     const btn = ev.target.closest('button[data-action]');
     if (!btn) return;
-    const act = ACTIONS[btn.dataset.action];
+    const ask = ACTIONS[btn.dataset.action];
     const org = allOrgs.find(o => o.id === btn.dataset.id);
-    if (!act || !org) return;
-    if (!confirm(t(act.ask))) return;
-    const fields = act.fields(org, btn);
-    if (!fields) return;
+    if (!ask || !org) return;
+    if (btn.dataset.action === 'apply-plan' && !PLANS[btn.dataset.plan]) return;
+    if (!confirm(t(ask))) return;
     btn.disabled = true;
     try {
-      await DB.update('organizations', org.id, fields);
+      const updated = await AuthManager.orgAction(org, btn.dataset.action, btn.dataset.plan);
+      if (updated) {   // o'z server: javobdagi yozuv (Firestore'da — real vaqt obunasi o'zi yangilaydi)
+        allOrgs = allOrgs.map(o => (o.id === updated.id ? updated : o));
+        updateStats(allOrgs);
+        renderTable();
+      }
       flashRow(org.id);
     } catch (e) {
       showToast(t('c_error', { msg: e.code || e.message }), 'error');
@@ -253,7 +228,7 @@
     if (!btn) return;
     if (!confirm(t('sa_ask_cleanup'))) return;
     try {
-      await DB.remove('authCleanup', btn.dataset.id);
+      await AuthManager.removeCleanup(btn.dataset.id);
     } catch (e) {
       showToast(t('c_error', { msg: e.code || e.message }), 'error');
     }

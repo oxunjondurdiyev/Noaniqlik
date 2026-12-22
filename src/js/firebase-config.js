@@ -28,6 +28,8 @@ const LOGIN_EMAIL_DOMAIN = 'noaniqlikbazasi.firebaseapp.com';
 
 /* ─── FIREBASE ISHGA TUSHIRISH ─────────────────────────── */
 (function initFirebase() {
+  // O'z serverdagi domenda Firebase ishlatilmaydi (src/js/backend.js; Firebase → o'z server, 2-bosqich).
+  if (window.UCBackend === 'api') return;
   if (typeof firebase === 'undefined') {
     console.error('[Firebase] SDK yuklanmagan! vendor/firebase/ ni tekshiring.');
     return;
