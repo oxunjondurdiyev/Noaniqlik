@@ -24,3 +24,5 @@ _screens/
 
 # Firestore → o'z server eksporti (scripts/firestore-export.mjs) — serverga qo'lda olib boriladi
 firestore-export-*.json
+firestore-accounts-*.json
+hash-config*.txt
