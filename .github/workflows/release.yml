@@ -31,7 +31,7 @@ jobs:
       sha: ${{ steps.ref.outputs.sha }}
       prev: ${{ steps.ref.outputs.prev }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -69,7 +69,7 @@ jobs:
       contents: write
     steps:
       # Skriptlar chaqiruvchi commit'dan; reliz qilinadigan holat (CHANGELOG, ENGINE_VERSION) — `git show <commit>:…` orqali
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
