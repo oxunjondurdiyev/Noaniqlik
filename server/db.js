@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    SERVER/DB.JS — o'z serverdagi baza (SQLite, node:sqlite — tashqi bog'liqliksiz).
    ─────────────────────────────────────────────────────────────
+   3-sxema (2026-12-23): organizations.name — tashkilot nomi (ixtiyoriy, panel kiritadi).
    2-sxema (2-bosqich): users / organizations / employees / sessions / config — server/accounts.js.
    1-qadam (Firebase → o'z server, 2026-12-21): tashrif hisoblagichi — `stats` jadvalida BITTA qator `site`:
    ikkita butun son (visitors, views). IP, userAgent, sahifa manzili, shaxsiy ma'lumot YOZILMAYDI (CLAUDE.md).
@@ -8,7 +9,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import { DatabaseSync } from 'node:sqlite';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const MIGRATIONS = [
   // 1 — tashrif hisoblagichi va import izi
@@ -66,6 +67,9 @@ const MIGRATIONS = [
      signer_key TEXT NOT NULL, salt_separator TEXT NOT NULL,
      rounds INTEGER NOT NULL, mem_cost INTEGER NOT NULL
    );`,
+  // 3 — tashkilot nomi (egasi so'rovi, 2026-12-23). Faqat ustun qo'shiladi: mavjud qatorlar o'zgarmaydi, qiymati NULL
+  // (nom avval hech qayerda yig'ilmagan); boshqaruv paneli kiritadi. Shaxsiy ma'lumot emas.
+  `ALTER TABLE organizations ADD COLUMN name TEXT;`,
 ];
 
 /** @param {string} file — fayl yo'li yoki ':memory:' */

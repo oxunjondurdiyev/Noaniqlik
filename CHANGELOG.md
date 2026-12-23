@@ -8,7 +8,9 @@ Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.
 
-- **Egasi so'rovi (2026-12-23).** Boshqaruv paneli uchun faqat o'qiladigan ikki yo'l (Bearer token, avvalgi panel himoyasi): `GET /api/v1/panel/orgs` — tashkilotlar rekvizitlari bilan (`server/accounts.js::panelOrgs`; super-admin ko'radigan maydonlarning o'zi), `GET /api/v1/panel/orgs/:id/employees` — xodimlar (`panelEmployees`). Yangi maydon yoki jadval yo'q; parol / xesh javobga kirmaydi (test).
+- **Egasi so'rovi (2026-12-23).** Boshqaruv paneli uchun faqat o'qiladigan ikki yo'l (Bearer token, avvalgi panel himoyasi): `GET /api/v1/panel/orgs` — tashkilotlar rekvizitlari bilan (`server/accounts.js::panelOrgs`; super-admin ko'radigan maydonlar + `name`, `status`), `GET /api/v1/panel/orgs/:id/employees` — xodimlar (`panelEmployees`; telefonsiz). `GET` / `PATCH /panel/orgs/:id` ham shu ko'rinishda javob beradi (avval — faqat tarif / holat). Parol / xesh javobga kirmaydi (test).
+- **Tashkilot nomi** — avval hech qayerda yig'ilmagan: `organizations.name` (3-sxema, faqat `ADD COLUMN`, mavjud qatorlarda `null`; migratsiya testi). Panel `PATCH` orqali kiritadi; ro'yxatdan o'tish shakli va Firestore o'zgarmagan.
+- **Token** — `PANEL_TOKEN` (`.env` dan) yoki avvalgidek `PANEL_TOKEN_FILE` (`server/panel-token.js`).
 - `deploy/server/README.md` — egasi qarori: deploy `ilmstandart` reposidagi `deploy/` orqali (DevOps loyihasi); bu repodagi GitHub Actions + rsync yo'li ishlatilmaydi, `SERVER_DEPLOY` yoqilmaydi, Firebase o'chirilmaydi.
 - Test: `tests/server/auth.test.js`.
 
