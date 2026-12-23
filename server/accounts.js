@@ -375,6 +375,9 @@ const ORG_FIELDS = {
   planExpiry: ['plan_expiry', v => v === null || (typeof v === 'string' && DATE_RE.test(v))],
   paidAt: ['paid_at', v => v === null || (typeof v === 'string' && DATE_RE.test(v))],
   activatedAt: ['activated_at', v => v === null || (typeof v === 'string' && DATE_RE.test(v))],
+  // tashkilot nomi (3-sxema): bitta satr, 1–200 belgi; null — o'chirish
+  name: ['name', v => v === null || (typeof v === 'string' && v.trim() !== '' && v.length <= 200 && !/[\u0000-\u001f\u007f]/.test(v)),
+    v => (v === null ? null : v.trim())],
 };
 /** Super-admin / boshqaruv paneli: faqat ORG_FIELDS dagi maydonlar (shaxsiy maydonlar bu yo'l bilan o'zgarmaydi). */
 export function patchOrg(db, orgId, fields) {
@@ -406,11 +409,30 @@ export function orgAction(db, info, orgId, action, plan, now) {
   return patchOrg(db, orgId, f);
 }
 
-/** Panel uchun: tashkilotning faqat to'lov / tarif maydonlari (shaxsiy maydonlar qaytmaydi). */
+/**
+ * Panel ko'rinishi (egasi so'rovi, 2026-12-23): rekvizitlar (`orgJson` — super-admin ko'radigan maydonlar), tashkilot nomi
+ * (`name`, kiritilmagan bo'lsa null) va hisoblangan holat (`status`). Parol / xesh yo'q.
+ * Holat qoidasi superadmin-page.js bilan bir xil: faol — active; to'langan, lekin nofaol — inactive; qolgani — pending.
+ */
+const panelOrgJson = r => {
+  const o = orgJson(r);
+  const status = o.active ? 'active' : o.paymentStatus === 'paid' ? 'inactive' : 'pending';
+  return { ...o, name: r.name ?? null, status };
+};
+
 export function panelOrg(db, orgId) {
-  const o = orgJson(ID_RE.test(String(orgId)) ? getOrgRow(db, orgId) : null);
-  if (!o) fail(404, 'org_not_found');
-  const out = { id: o.id, plan: o.plan, active: o.active, paymentStatus: o.paymentStatus };
-  for (const k of ['requestedPlan', 'planExpiry', 'paidAt', 'activatedAt']) if (k in o) out[k] = o[k];
-  return out;
+  const r = ID_RE.test(String(orgId)) ? getOrgRow(db, orgId) : null;
+  if (!r) fail(404, 'org_not_found');
+  return panelOrgJson(r);
+}
+
+export function panelOrgs(db) {
+  return db.prepare('SELECT * FROM organizations ORDER BY registered_at DESC, id').all().map(panelOrgJson);
+}
+
+/** Panel: bitta tashkilot xodimlari; faqat o'qish. Telefon berilmaydi (panelga kerak emas — minimallashtirish). */
+export function panelEmployees(db, orgId) {
+  if (!ID_RE.test(String(orgId)) || !getOrgRow(db, orgId)) fail(404, 'org_not_found');
+  return db.prepare('SELECT * FROM employees WHERE org_id = ? ORDER BY created_at, login').all(String(orgId))
+    .map(r => { const { phone, ...e } = empJson(r); return e; });
 }

@@ -9,6 +9,12 @@ tashrif hisoblagichi (`/api/v1/stats/site`: ikkita son, IP / shaxsiy ma'lumot yo
 ro'yxatdan o'tish, tashkilot / xodimlar, admin va super-admin panellari, narxlar ham o'z API orqali (`src/js/backend.js::API_HOSTS`);
 GitHub Pages nusxasi Firebase'da qoladi (Pages yopilgach Firebase o'chiriladi). Tafsilot — §4b.
 
+> **Egasi qarori (2026-12-23) — ushbu hujjatdagi usul hozir ISHLATILMAYDI.** `noaniqlik.ilmstandart.com` ServerPlus serverida
+> `ilmstandart` reposining `deploy/` papkasi (Docker Compose + Caddy) orqali ishlaydi; API konteyneri — o'sha repoda (PR 54).
+> Deploy, `.env` va Firebase'dan import — DevOps loyihasi boshqaradi. Bu yerdagi GitHub Actions + rsync + nginx yo'li yoqilmaydi:
+> `SERVER_DEPLOY` o'zgaruvchisi yoqilmaydi, deploy kaliti yaratilmaydi. Firebase o'chirilmaydi. Quyidagi bo'limlar — API ning
+> qanday ishlashi va panel API tavsifi sifatida (ma'lumot) qoladi.
+
 ```
 GitHub Actions (deploy.yml)                  Server
  test → build (_site, ?v=<commit>) ──rsync/SSH──▶ /srv/noaniqlik/releases/<commit>/
@@ -117,7 +123,10 @@ read -rs P && printf '%s' "$P" | sudo docker exec -i noaniqlik-api node /srv/noa
 #   parolni almashtirish: ... admin-cli.js set-password <login>
 ```
 
-**Tashqi boshqaruv paneli (Click to'lovi)** endi Firestore'ga emas, panel API ga yozadi:
+**Tashqi boshqaruv paneli (Click to'lovi)** endi Firestore'ga emas, panel API ga murojaat qiladi. Token (kamida 32 belgi) — ikki yo'ldan biri:
+
+- `PANEL_TOKEN` muhit o'zgaruvchisi (`.env` dan; ustun). `ilmstandart` deploy'ida `.env` dagi nomi — `NOANIQLIK_PANEL_TOKEN`, konteynerga `PANEL_TOKEN` bo'lib uzatiladi. Berilgan, lekin qisqa bo'lsa — panel API o'chiq;
+- `PANEL_TOKEN_FILE` — token fayli (`PANEL_TOKEN` bo'sh bo'lsa):
 
 ```bash
 sudo sh -c 'openssl rand -hex 32 > /srv/noaniqlik-data/panel-token && chown 1000:1000 /srv/noaniqlik-data/panel-token && chmod 600 /srv/noaniqlik-data/panel-token'
@@ -126,11 +135,13 @@ cd /opt/noaniqlik && sudo docker compose restart api
 
 | So'rov | Vazifa |
 |---|---|
-| `GET /api/v1/panel/orgs/<id>` | tashkilot holati (shaxsiy maydonlarsiz) |
-| `PATCH /api/v1/panel/orgs/<id>` | faqat `active`, `paymentStatus`, `plan`, `requestedPlan` (`null` — o'chirish), `planExpiry`, `paidAt`, `activatedAt` |
-| `PUT /api/v1/panel/plans` | `{ "plans": { basic: { price, maxUsers, … }, … } }` — `config/plans` o'rnida |
+| `GET /api/v1/panel/orgs` | barcha tashkilotlar: nomi (`name`, kiritilmagan — `null`), ism, familiya, STIR, telefon, login, tarif, holat (`status`: `active` / `inactive` / `pending`), sanalar; parol / xesh yo'q |
+| `GET /api/v1/panel/orgs/<id>` | bitta tashkilot — shu maydonlarning o'zi |
+| `GET /api/v1/panel/orgs/<id>/employees` | tashkilot xodimlari (ism, lavozim, login, holat, sana; telefon, parol / xesh yo'q) |
+| `PATCH /api/v1/panel/orgs/<id>` | faqat `active`, `paymentStatus`, `plan`, `requestedPlan` (`null` — o'chirish), `planExpiry`, `paidAt`, `activatedAt`, `name` (tashkilot nomi, 1–200 belgi; `null` — o'chirish) |
+| `PUT /api/v1/panel/plans` | `{ basic: { priceMonthly, maxUsers }, standard: { … }, pro: { … } }` — `config/plans` o'rnida |
 
-Sarlavha `Authorization: Bearer <panel-token>`, `Content-Type: application/json`. Token fayli yo'q bo'lsa panel API o'chiq (404).
+Sarlavha `Authorization: Bearer <panel-token>`, `Content-Type: application/json`. Token sozlanmagan bo'lsa panel API o'chiq (404); foydalanuvchi sessiyasi (cookie) bu yo'llarni ochmaydi (401).
 
 Xavfsizlik: sessiya — `uc_sid` cookie (HttpOnly, Secure, SameSite=Strict, `/api/`, 8 soat; bazada faqat SHA-256); kirish urinishlari
 login bo'yicha 15 daqiqada 10 ta, IP bo'yicha daqiqasiga 10 ta (faqat xotirada — IP saqlanmaydi, jurnalga yozilmaydi);

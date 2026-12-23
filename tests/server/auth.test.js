@@ -2,6 +2,8 @@
    (Firebase → o'z server, 2-bosqich, egasi qarori 2026-12-21). Baza xotirada, API 127.0.0.1 dagi tasodifiy portda. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 
@@ -78,12 +80,13 @@ test('server va mijoz bir xil qoidada: tariflar, login tavsiyasi, rozilik versiy
   assert.deepEqual(A.orgActionFields({ planExpiry: '2027-01-10' }, 'extend', undefined, now), { planExpiry: '2027-02-09' });
 });
 
-test('bazada faqat Firestore\'dagi maydonlar (yangi shaxsiy maydon yo\'q, email yo\'q)', async () => {
+test('bazada faqat Firestore\'dagi maydonlar + tashkilot nomi (yangi shaxsiy maydon yo\'q, email yo\'q)', async () => {
   const { openDb } = await mod('server/db.js');
   const db = openDb(':memory:');
   const cols = t => db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map(r => r.name);
   assert.deepEqual(cols('organizations'), ['id', 'inn', 'phone', 'first_name', 'last_name', 'login', 'employee_count', 'plan', 'active',
-    'payment_status', 'registered_at', 'consent_version', 'consent_at', 'requested_plan', 'plan_expiry', 'paid_at', 'activated_at']);
+    'payment_status', 'registered_at', 'consent_version', 'consent_at', 'requested_plan', 'plan_expiry', 'paid_at', 'activated_at',
+    'name']);   // 3-sxema: tashkilot nomi (egasi so'rovi, 2026-12-23) — shaxsiy ma'lumot emas
   assert.deepEqual(cols('employees'), ['id', 'org_id', 'name', 'role', 'phone', 'login', 'created_at', 'active']);
   assert.deepEqual(cols('users'), ['id', 'login', 'pass', 'role', 'org_id', 'created_at']);
   assert.deepEqual(cols('sessions'), ['token_hash', 'user_id', 'created_at', 'expires_at']);
@@ -222,19 +225,29 @@ test('tezlik chegarasi: bitta loginga ko\'p xato urinish — 429', async () => {
   } finally { await api.close(); }
 });
 
-test('boshqaruv paneli: token bilan faqat to\'lov / tarif maydonlari; token sozlanmagan — 404', async () => {
+test('boshqaruv paneli: token bilan faqat to\'lov / tarif maydonlari va tashkilot nomi o\'zgaradi; token sozlanmagan — 404', async () => {
   const token = 'p'.repeat(40);
   const off = await startApi();
   try { assert.equal((await off.call('GET', '/api/v1/panel/orgs/x')).status, 404); } finally { await off.close(); }
   const api = await startApi({ panelToken: token });
   const auth = { headers: { Authorization: 'Bearer ' + token } };
   try {
-    const id = (await api.call('POST', '/api/v1/auth/register', REG)).body.org.id;
+    const reg = (await api.call('POST', '/api/v1/auth/register', REG)).body.org;
+    const id = reg.id;
     assert.equal((await api.call('GET', `/api/v1/panel/orgs/${id}`, undefined, { headers: { Authorization: 'Bearer ' + 'q'.repeat(40) } })).status, 401);
     const g = await api.call('GET', `/api/v1/panel/orgs/${id}`, undefined, auth);
-    assert.deepEqual(g.body.org, { id, plan: 'basic', active: false, paymentStatus: 'pending' });
+    assert.deepEqual(g.body.org, { ...reg, name: null, status: 'pending' });
     const p = await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { active: true, paymentStatus: 'paid', plan: 'standard', planExpiry: '2027-03-01', paidAt: '2026-12-22', requestedPlan: null }, auth);
-    assert.deepEqual(p.body.org, { id, plan: 'standard', active: true, paymentStatus: 'paid', planExpiry: '2027-03-01', paidAt: '2026-12-22' });
+    assert.deepEqual(p.body.org, { ...reg, name: null, status: 'active', plan: 'standard', active: true, paymentStatus: 'paid', planExpiry: '2027-03-01', paidAt: '2026-12-22' });
+    // tashkilot nomi: panel kiritadi / o'chiradi; bo'sh, uzun, ko'p satrli — rad
+    const nm = async name => api.call('PATCH', `/api/v1/panel/orgs/${id}`, { name }, auth);
+    assert.equal((await nm('  "Namuna" MChJ ')).body.org.name, '"Namuna" MChJ');
+    for (const bad of ['', '   ', 'x'.repeat(201), 'a\nb', 5]) assert.equal((await nm(bad)).status, 400, JSON.stringify(bad));
+    assert.equal((await api.call('GET', `/api/v1/panel/orgs/${id}`, undefined, auth)).body.org.name, '"Namuna" MChJ');
+    assert.equal((await nm(null)).body.org.name, null);
+    // nofaol, lekin to'langan — inactive
+    assert.equal((await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { active: false }, auth)).body.org.status, 'inactive');
+    await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { active: true }, auth);
     assert.equal((await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { phone: '+1' }, auth)).status, 400, 'shaxsiy maydon panel orqali o\'zgarmaydi');
     assert.equal((await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { planExpiry: '1 mart' }, auth)).status, 400);
     assert.equal((await api.call('PATCH', '/api/v1/panel/orgs/yoq', { active: true }, auth)).status, 404);
@@ -251,6 +264,109 @@ test('boshqaruv paneli: token bilan faqat to\'lov / tarif maydonlari; token sozl
     for (let i = 0; i < 3; i++) assert.equal((await api.call('POST', `/api/v1/orgs/${id}/employees`, { name: 'Ali Valiyev' }, { cookie: ad.cookie })).status, 200);
     assert.equal((await api.call('POST', `/api/v1/orgs/${id}/employees`, { name: 'Ali Valiyev' }, { cookie: ad.cookie })).body.error, 'plan_limit');
   } finally { await api.close(); }
+});
+
+test('boshqaruv paneli: tashkilotlar ro\'yxati rekvizitlari bilan va xodimlar — faqat o\'qish, token bilan', async () => {
+  const token = 'p'.repeat(40);
+  const off = await startApi();
+  try {
+    assert.equal((await off.call('GET', '/api/v1/panel/orgs')).status, 404);
+  } finally { await off.close(); }
+  const api = await startApi({ panelToken: token });
+  const auth = { headers: { Authorization: 'Bearer ' + token } };
+  try {
+    const reg = (await api.call('POST', '/api/v1/auth/register', REG)).body.org;
+    const id = reg.id;
+    assert.equal((await api.call('GET', '/api/v1/panel/orgs')).status, 401);
+    assert.equal((await api.call('GET', `/api/v1/panel/orgs/${id}/employees`)).status, 401);
+    await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { active: true, paymentStatus: 'paid' }, auth);
+    const ad = await api.call('POST', '/api/v1/auth/login', { login: 'a.karimov', password: 'parol1234' });
+    assert.equal((await api.call('POST', `/api/v1/orgs/${id}/employees`, { name: 'Ali Valiyev', role: 'muhandis' }, { cookie: ad.cookie })).status, 200);
+    const list = await api.call('GET', '/api/v1/panel/orgs', undefined, auth);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.orgs.length, 1);
+    const sa = list.body.orgs[0];
+    // super-admin ko'radigan maydonlar + tashkilot nomi va hisoblangan holat
+    assert.deepEqual(Object.keys(sa).sort(), [...Object.keys(reg), 'name', 'status'].sort());
+    assert.deepEqual([sa.name, sa.status], [null, 'active']);
+    for (const k of ['inn', 'phone', 'firstName', 'lastName', 'login']) assert.equal(sa[k], reg[k], k);
+    const em = await api.call('GET', `/api/v1/panel/orgs/${id}/employees`, undefined, auth);
+    assert.equal(em.status, 200);
+    assert.equal(em.body.employees.length, 1);
+    assert.deepEqual(Object.keys(em.body.employees[0]).sort(), ['active', 'createdAt', 'id', 'login', 'name', 'orgId', 'role'], 'xodim telefoni berilmaydi');
+    assert.equal(em.body.employees[0].name, 'Ali Valiyev');
+    assert.ok(!JSON.stringify(em.body).includes('pass'), 'parol / xesh chiqmaydi');
+    assert.ok(!JSON.stringify(list.body).includes('pass'));
+    assert.equal((await api.call('GET', '/api/v1/panel/orgs/yoq/employees', undefined, auth)).status, 404);
+    assert.equal((await api.call('POST', '/api/v1/panel/orgs', {}, auth)).status, 405);
+    assert.equal((await api.call('DELETE', `/api/v1/panel/orgs/${id}/employees`, undefined, auth)).status, 405);
+  } finally { await api.close(); }
+});
+
+test('boshqaruv paneli: kirgan foydalanuvchilar (admin, xodim, super-admin) sessiyasi bilan yopiq', async () => {
+  const { createSuperadmin } = await mod('server/admin-cli.js');
+  const { createLimiter } = await mod('server/http.js');
+  const api = await startApi({ panelToken: 'p'.repeat(40), authLimiter: createLimiter({ windowMs: 60_000, max: 1000 }) });
+  try {
+    await createSuperadmin(api.db, 'boss', 'juda-uzun-parol-1');
+    const sa = await api.call('POST', '/api/v1/auth/login', { login: 'boss', password: 'juda-uzun-parol-1', page: 'superadmin' });
+    const id = (await api.call('POST', '/api/v1/auth/register', REG)).body.org.id;
+    assert.equal((await api.call('POST', `/api/v1/admin/orgs/${id}/action`, { action: 'activate' }, { cookie: sa.cookie })).status, 200);
+    const ad = await api.call('POST', '/api/v1/auth/login', { login: REG.login, password: REG.password });
+    const e = (await api.call('POST', `/api/v1/orgs/${id}/employees`, { name: 'Ali Valiyev' }, { cookie: ad.cookie })).body.employee;
+    const em = await api.call('POST', '/api/v1/auth/login', { login: e.login, password: e.password || e.pwd });
+    for (const [who, s] of [['super-admin', sa], ['admin', ad], ['xodim', em]]) {
+      assert.ok(s.cookie, who);
+      for (const [m, p, b] of [['GET', 'orgs'], ['GET', `orgs/${id}`], ['GET', `orgs/${id}/employees`], ['PATCH', `orgs/${id}`, { plan: 'pro' }], ['PUT', 'plans', {}]]) {
+        const r = await api.call(m, '/api/v1/panel/' + p, b, { cookie: s.cookie });
+        assert.deepEqual([r.status, r.body], [401, { error: 'panel_auth' }], `${who}: ${m} ${p}`);
+      }
+    }
+  } finally { await api.close(); }
+});
+
+test('panel tokeni: PANEL_TOKEN (.env) ustun, keyin fayl; qisqa — o\'chiq, qiymati jurnalga chiqmaydi', async () => {
+  const { readPanelToken } = await mod('server/panel-token.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-token-'));
+  try {
+    const f = path.join(dir, 't');
+    fs.writeFileSync(f, 'f'.repeat(64) + '\n');
+    const env = { PANEL_TOKEN: 'e'.repeat(64), PANEL_TOKEN_FILE: f };
+    assert.equal(readPanelToken(env), 'e'.repeat(64));
+    assert.equal('PANEL_TOKEN' in env, false, 'o\'qilgach muhitdan olib tashlanadi');
+    assert.equal(readPanelToken({ PANEL_TOKEN: '', PANEL_TOKEN_FILE: f }), 'f'.repeat(64));
+    assert.equal(readPanelToken({ PANEL_TOKEN_FILE: path.join(dir, 'yoq') }), null);
+    assert.equal(readPanelToken({}), null);
+    const logs = [];
+    assert.equal(readPanelToken({ PANEL_TOKEN: 'qisqa-token', PANEL_TOKEN_FILE: f }, m => logs.push(m)), null, 'faylga jimgina o\'tilmaydi');
+    assert.equal(logs.length, 1);
+    assert.ok(!logs[0].includes('qisqa-token'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('migratsiya 2 → 3: mavjud tashkilot, xodim va hisoblar o\'zgarmaydi, nom — null', async () => {
+  const { openDb, SCHEMA_VERSION } = await mod('server/db.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-mig-'));
+  const file = path.join(dir, 'a.db');
+  const TABLES = ['organizations', 'employees', 'users', 'stats'];
+  const dump = db => TABLES.map(t => db.prepare(`SELECT * FROM ${t} ORDER BY id`).all().map(r => ({ ...r })));
+  try {
+    let db = openDb(file);
+    db.exec('ALTER TABLE organizations DROP COLUMN name; UPDATE schema_version SET v = 2');   // 2-sxema holati
+    db.exec(`INSERT INTO organizations (id, inn, phone, first_name, last_name, login, plan, active, payment_status)
+      VALUES ('org1', '123456789', '+998901234567', 'Ahmad', 'Karimov', 'a.karimov', 'pro', 1, 'paid');
+      INSERT INTO employees (id, org_id, name, login, active) VALUES ('e1', 'org1', 'Ali Valiyev', 'x.1', 1);
+      INSERT INTO users (id, login, pass, role, org_id, created_at) VALUES ('org1', 'a.karimov', 'h', 'admin', 'org1', '2026-12-22');
+      UPDATE stats SET visitors = 7, views = 9`);
+    const before = dump(db);
+    db.close();
+    db = openDb(file);
+    assert.equal(db.prepare('SELECT v FROM schema_version').get().v, SCHEMA_VERSION);
+    before[0][0].name = null;
+    assert.deepEqual(dump(db), before);
+    db.close();
+    openDb(file).close();   // qayta ochish — migratsiya takrorlanmaydi
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('Firebase hisoblari → import: ID, rollar, parol (Firebase xeshi bilan kiradi va qayta xeshlanadi)', async () => {
