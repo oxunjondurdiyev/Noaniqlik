@@ -414,3 +414,17 @@ export function panelOrg(db, orgId) {
   for (const k of ['requestedPlan', 'planExpiry', 'paidAt', 'activatedAt']) if (k in o) out[k] = o[k];
   return out;
 }
+
+/**
+ * Panel: tashkilotlar ro'yxati rekvizitlari bilan (egasi so'rovi, 2026-12-23) — super-admin ko'radigan maydonlarning
+ * o'zi (`orgJson`), yangi maydon yo'q; faqat o'qish.
+ */
+export function panelOrgs(db) {
+  return db.prepare('SELECT * FROM organizations ORDER BY registered_at DESC, id').all().map(orgJson);
+}
+
+/** Panel: bitta tashkilot xodimlari (`empJson` — tashkilot admini ko'radigan maydonlar); faqat o'qish. */
+export function panelEmployees(db, orgId) {
+  if (!ID_RE.test(String(orgId)) || !getOrgRow(db, orgId)) fail(404, 'org_not_found');
+  return db.prepare('SELECT * FROM employees WHERE org_id = ? ORDER BY created_at, login').all(String(orgId)).map(empJson);
+}

@@ -9,6 +9,12 @@ tashrif hisoblagichi (`/api/v1/stats/site`: ikkita son, IP / shaxsiy ma'lumot yo
 ro'yxatdan o'tish, tashkilot / xodimlar, admin va super-admin panellari, narxlar ham o'z API orqali (`src/js/backend.js::API_HOSTS`);
 GitHub Pages nusxasi Firebase'da qoladi (Pages yopilgach Firebase o'chiriladi). Tafsilot — §4b.
 
+> **Egasi qarori (2026-12-23) — ushbu hujjatdagi usul hozir ISHLATILMAYDI.** `noaniqlik.ilmstandart.com` ServerPlus serverida
+> `ilmstandart` reposining `deploy/` papkasi (Docker Compose + Caddy) orqali ishlaydi; API konteyneri — o'sha repoda (PR 54).
+> Deploy, `.env` va Firebase'dan import — DevOps loyihasi boshqaradi. Bu yerdagi GitHub Actions + rsync + nginx yo'li yoqilmaydi:
+> `SERVER_DEPLOY` o'zgaruvchisi yoqilmaydi, deploy kaliti yaratilmaydi. Firebase o'chirilmaydi. Quyidagi bo'limlar — API ning
+> qanday ishlashi va panel API tavsifi sifatida (ma'lumot) qoladi.
+
 ```
 GitHub Actions (deploy.yml)                  Server
  test → build (_site, ?v=<commit>) ──rsync/SSH──▶ /srv/noaniqlik/releases/<commit>/
@@ -126,7 +132,9 @@ cd /opt/noaniqlik && sudo docker compose restart api
 
 | So'rov | Vazifa |
 |---|---|
+| `GET /api/v1/panel/orgs` | barcha tashkilotlar rekvizitlari bilan (super-admin ko'radigan maydonlar: STIR, telefon, ism, familiya, login, tarif, holat, sanalar; parol / xesh yo'q) |
 | `GET /api/v1/panel/orgs/<id>` | tashkilot holati (shaxsiy maydonlarsiz) |
+| `GET /api/v1/panel/orgs/<id>/employees` | tashkilot xodimlari (ism, lavozim, telefon, login, holat, sana; parol / xesh yo'q) |
 | `PATCH /api/v1/panel/orgs/<id>` | faqat `active`, `paymentStatus`, `plan`, `requestedPlan` (`null` — o'chirish), `planExpiry`, `paidAt`, `activatedAt` |
 | `PUT /api/v1/panel/plans` | `{ "plans": { basic: { price, maxUsers, … }, … } }` — `config/plans` o'rnida |
 

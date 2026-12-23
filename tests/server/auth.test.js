@@ -253,6 +253,42 @@ test('boshqaruv paneli: token bilan faqat to\'lov / tarif maydonlari; token sozl
   } finally { await api.close(); }
 });
 
+test('boshqaruv paneli: tashkilotlar ro\'yxati rekvizitlari bilan va xodimlar — faqat o\'qish, token bilan', async () => {
+  const token = 'p'.repeat(40);
+  const off = await startApi();
+  try {
+    assert.equal((await off.call('GET', '/api/v1/panel/orgs')).status, 404);
+  } finally { await off.close(); }
+  const api = await startApi({ panelToken: token });
+  const auth = { headers: { Authorization: 'Bearer ' + token } };
+  try {
+    const reg = (await api.call('POST', '/api/v1/auth/register', REG)).body.org;
+    const id = reg.id;
+    assert.equal((await api.call('GET', '/api/v1/panel/orgs')).status, 401);
+    assert.equal((await api.call('GET', `/api/v1/panel/orgs/${id}/employees`)).status, 401);
+    await api.call('PATCH', `/api/v1/panel/orgs/${id}`, { active: true, paymentStatus: 'paid' }, auth);
+    const ad = await api.call('POST', '/api/v1/auth/login', { login: 'a.karimov', password: 'parol1234' });
+    assert.equal((await api.call('POST', `/api/v1/orgs/${id}/employees`, { name: 'Ali Valiyev', role: 'muhandis' }, { cookie: ad.cookie })).status, 200);
+    const list = await api.call('GET', '/api/v1/panel/orgs', undefined, auth);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.orgs.length, 1);
+    const sa = list.body.orgs[0];
+    // super-admin ko'radigan maydonlarning o'zi — yangi maydon yo'q
+    assert.deepEqual(Object.keys(sa).sort(), Object.keys(reg).sort());
+    for (const k of ['inn', 'phone', 'firstName', 'lastName', 'login']) assert.equal(sa[k], reg[k], k);
+    const em = await api.call('GET', `/api/v1/panel/orgs/${id}/employees`, undefined, auth);
+    assert.equal(em.status, 200);
+    assert.equal(em.body.employees.length, 1);
+    assert.deepEqual(Object.keys(em.body.employees[0]).sort(), ['active', 'createdAt', 'id', 'login', 'name', 'orgId', 'phone', 'role']);
+    assert.equal(em.body.employees[0].name, 'Ali Valiyev');
+    assert.ok(!JSON.stringify(em.body).includes('pass'), 'parol / xesh chiqmaydi');
+    assert.ok(!JSON.stringify(list.body).includes('pass'));
+    assert.equal((await api.call('GET', '/api/v1/panel/orgs/yoq/employees', undefined, auth)).status, 404);
+    assert.equal((await api.call('POST', '/api/v1/panel/orgs', {}, auth)).status, 405);
+    assert.equal((await api.call('DELETE', `/api/v1/panel/orgs/${id}/employees`, undefined, auth)).status, 405);
+  } finally { await api.close(); }
+});
+
 test('Firebase hisoblari → import: ID, rollar, parol (Firebase xeshi bilan kiradi va qayta xeshlanadi)', async () => {
   const { buildAccountsExport } = await mod('scripts/firestore-export.mjs');
   const { parseAccounts, importAccounts } = await mod('server/import-accounts.js');

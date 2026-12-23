@@ -15,7 +15,8 @@
      POST /api/v1/orgs/:id/employees/:eid/reset-password · POST …/:eid/active · DELETE …/:eid
    Super-admin:  GET /api/v1/admin/orgs · POST /api/v1/admin/orgs/:id/action  ← { action, plan? }
    Boshqaruv paneli (Click; `Authorization: Bearer <PANEL_TOKEN>`; token sozlanmagan bo'lsa — 404):
-     GET|PATCH /api/v1/panel/orgs/:id · PUT /api/v1/panel/plans
+     GET /api/v1/panel/orgs (rekvizitlar bilan) · GET|PATCH /api/v1/panel/orgs/:id (to'lov / tarif)
+     GET /api/v1/panel/orgs/:id/employees · PUT /api/v1/panel/plans
    Himoya: o'zgartiruvchi so'rov — faqat application/json (boshqa sayt preflight'siz yubora olmaydi), Origin bo'lsa —
    shu xost; tanada faqat ma'lum kalitlar; tezlik chegarasi xotirada (IP saqlanmaydi, jurnalga yozilmaydi).
 ═══════════════════════════════════════════════════════════════ */
@@ -267,6 +268,14 @@ export function createHandler(db, opts = {}) {
           only('PUT');
           const b = await body(['basic', 'standard', 'pro']);
           return send(res, 200, { plans: A.putPlans(db, b) });
+        }
+        if (seg[1] === 'orgs' && seg.length === 2) {
+          only('GET');
+          return send(res, 200, { orgs: A.panelOrgs(db) });
+        }
+        if (seg[1] === 'orgs' && seg.length === 4 && seg[3] === 'employees') {
+          only('GET');
+          return send(res, 200, { employees: A.panelEmployees(db, decodeURIComponent(seg[2])) });
         }
         if (seg[1] === 'orgs' && seg.length === 3) {
           only('GET', 'PATCH');
