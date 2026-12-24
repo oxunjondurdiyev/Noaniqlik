@@ -4,6 +4,14 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Panel API: super-admin amallari va tashkilot paroli (2026-12-24)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan. **Baza sxemasi o'zgarmagan (3).**
+
+- **Egasi so'rovi (2026-12-24):** super-admin boshqaruvi tashqi panelga o'tadi. Ikki yangi yo'l (faqat panel tokeni bilan): `POST /api/v1/panel/orgs/:id/action` — `superadmin.html` amallarining aynan o'zi (bitta qoida — `orgActionFields`), `POST /api/v1/panel/orgs/:id/reset-password` — tashkilot adminiga yangi parol (`panelResetPassword`; server yaratadi, javobda bir marta, bazada faqat xesh; adminning ochiq sessiyalari yopiladi).
+- `superadmin.html` va uning API si o'zgarmagan.
+- Test: `tests/server/auth.test.js`.
+
 ## [ilova] — Panel API: tashkilotlar ro'yxati va xodimlar (2026-12-23)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan.

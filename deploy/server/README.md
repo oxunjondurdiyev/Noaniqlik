@@ -139,6 +139,8 @@ cd /opt/noaniqlik && sudo docker compose restart api
 | `GET /api/v1/panel/orgs/<id>` | bitta tashkilot — shu maydonlarning o'zi |
 | `GET /api/v1/panel/orgs/<id>/employees` | tashkilot xodimlari (ism, lavozim, login, holat, sana; telefon, parol / xesh yo'q) |
 | `PATCH /api/v1/panel/orgs/<id>` | faqat `active`, `paymentStatus`, `plan`, `requestedPlan` (`null` — o'chirish), `planExpiry`, `paidAt`, `activatedAt`, `name` (tashkilot nomi, 1–200 belgi; `null` — o'chirish) |
+| `POST /api/v1/panel/orgs/<id>/action` | `{ action, plan? }` — super-admin sahifasidagi amallar: `confirm-payment`, `activate`, `deactivate`, `apply-plan` (`plan` bilan), `extend` (+30 kun); sanalarni server hisoblaydi |
+| `POST /api/v1/panel/orgs/<id>/reset-password` | tashkilot adminiga yangi parol (tana `{}`): server yaratadi, faqat shu javobda qaytadi — `{ login, password }`. Adminning ochiq sessiyalari yopiladi, xodimlarga tegilmaydi; tashkilot yo'q — 404 `org_not_found` |
 | `PUT /api/v1/panel/plans` | `{ basic: { priceMonthly, maxUsers }, standard: { … }, pro: { … } }` — `config/plans` o'rnida |
 
 Sarlavha `Authorization: Bearer <panel-token>`, `Content-Type: application/json`. Token sozlanmagan bo'lsa panel API o'chiq (404); foydalanuvchi sessiyasi (cookie) bu yo'llarni ochmaydi (401).
