@@ -317,11 +317,92 @@ test('boshqaruv paneli: kirgan foydalanuvchilar (admin, xodim, super-admin) sess
     const em = await api.call('POST', '/api/v1/auth/login', { login: e.login, password: e.password || e.pwd });
     for (const [who, s] of [['super-admin', sa], ['admin', ad], ['xodim', em]]) {
       assert.ok(s.cookie, who);
-      for (const [m, p, b] of [['GET', 'orgs'], ['GET', `orgs/${id}`], ['GET', `orgs/${id}/employees`], ['PATCH', `orgs/${id}`, { plan: 'pro' }], ['PUT', 'plans', {}]]) {
+      for (const [m, p, b] of [['GET', 'orgs'], ['GET', `orgs/${id}`], ['GET', `orgs/${id}/employees`], ['PATCH', `orgs/${id}`, { plan: 'pro' }], ['PUT', 'plans', {}],
+        ['POST', `orgs/${id}/action`, { action: 'extend' }], ['POST', `orgs/${id}/reset-password`, {}]]) {
         const r = await api.call(m, '/api/v1/panel/' + p, b, { cookie: s.cookie });
         assert.deepEqual([r.status, r.body], [401, { error: 'panel_auth' }], `${who}: ${m} ${p}`);
       }
     }
+  } finally { await api.close(); }
+});
+
+test('boshqaruv paneli: super-admin amallari — super-admin API si bilan aynan bir xil natija', async () => {
+  const { createSuperadmin } = await mod('server/admin-cli.js');
+  const { createLimiter } = await mod('server/http.js');
+  let t = Date.parse('2026-12-24T09:00:00Z');
+  const big = () => createLimiter({ windowMs: 60_000, max: 1000 });
+  const auth = { headers: { Authorization: 'Bearer ' + 'p'.repeat(40) } };
+  const api = await startApi({ panelToken: 'p'.repeat(40), now: () => t, authLimiter: big(), writeLimiter: big() });
+  try {
+    await createSuperadmin(api.db, 'boss', 'juda-uzun-parol-1', t);
+    const sa = await api.call('POST', '/api/v1/auth/login', { login: 'boss', password: 'juda-uzun-parol-1', page: 'superadmin' });
+    const a = (await api.call('POST', '/api/v1/auth/register', REG)).body.org.id;
+    const b = (await api.call('POST', '/api/v1/auth/register', { ...REG, login: 'b.karimov' })).body.org.id;
+    const cut = ({ id, login, name, status, ...o }) => o;
+    for (const [action, plan] of [['confirm-payment'], ['activate'], ['extend'], ['apply-plan', 'pro'], ['deactivate'], ['activate']]) {
+      const body = plan ? { action, plan } : { action };
+      const s = await api.call('POST', `/api/v1/admin/orgs/${a}/action`, body, { cookie: sa.cookie });
+      const p = await api.call('POST', `/api/v1/panel/orgs/${b}/action`, body, auth);
+      assert.deepEqual([s.status, p.status], [200, 200], action);
+      assert.deepEqual(cut(p.body.org), cut(s.body.org), action);
+      assert.equal(p.body.org.status, action === 'deactivate' ? 'inactive' : action === 'confirm-payment' ? 'inactive' : 'active', action);
+      t += 86400000 / 8;
+      if (sa.cookie) sa.cookie = (await api.call('POST', '/api/v1/auth/login', { login: 'boss', password: 'juda-uzun-parol-1', page: 'superadmin' })).cookie;
+    }
+    const act = (id, body) => api.call('POST', `/api/v1/panel/orgs/${id}/action`, body, auth);
+    assert.equal((await act(b, { action: 'delete' })).body.error, 'bad_action');
+    assert.equal((await act(b, { action: 'apply-plan', plan: 'vip' })).body.error, 'bad_action');
+    assert.equal((await act(b, { action: 'extend', phone: '1' })).status, 400);
+    assert.equal((await act('yoq', { action: 'extend' })).status, 404);
+    assert.equal((await api.call('GET', `/api/v1/panel/orgs/${b}/action`, undefined, auth)).status, 405);
+  } finally { await api.close(); }
+});
+
+test('boshqaruv paneli: tashkilot adminiga yangi parol', async () => {
+  const { createLimiter } = await mod('server/http.js');
+  const auth = { headers: { Authorization: 'Bearer ' + 'p'.repeat(40) } };
+  const api = await startApi({ panelToken: 'p'.repeat(40), authLimiter: createLimiter({ windowMs: 60_000, max: 1000 }) });
+  try {
+    const id = (await api.call('POST', '/api/v1/auth/register', REG)).body.org.id;
+    const other = (await api.call('POST', '/api/v1/auth/register', { ...REG, login: 'b.karimov' })).body.org.id;
+    for (const o of [id, other]) await api.call('PATCH', `/api/v1/panel/orgs/${o}`, { active: true }, auth);
+    const login = (password, l = REG.login) => api.call('POST', '/api/v1/auth/login', { login: l, password });
+    const me = async c => (await api.call('GET', '/api/v1/auth/me', undefined, { cookie: c })).body.session;
+    const set = (o, body) => api.call('POST', `/api/v1/panel/orgs/${o}/reset-password`, body, auth);
+    const s1 = await login(REG.password), s2 = await login(REG.password, 'b.karimov');
+    const emp = (await api.call('POST', `/api/v1/orgs/${id}/employees`, { name: 'Ali Valiyev' }, { cookie: s1.cookie })).body.employee;
+    const se = await login(emp.password, emp.login);
+    const before = (await api.call('GET', `/api/v1/panel/orgs/${id}`, undefined, auth)).body.org;
+
+    // server yaratadi: javobda bir marta; eski parol va eski sessiya ishlamaydi, bazada — faqat xesh
+    const g = await set(id, {});
+    assert.equal(g.status, 200);
+    assert.deepEqual(Object.keys(g.body), ['login', 'password']);
+    assert.equal(g.body.login, REG.login);
+    assert.match(g.body.password, /^[a-z2-9]{12}$/);
+    assert.equal(await me(s1.cookie), null, 'admin sessiyasi yopildi');
+    assert.equal((await login(REG.password)).body.error, 'bad_credentials');
+    assert.equal((await login(g.body.password)).status, 200);
+    assert.ok(!JSON.stringify(api.db.prepare('SELECT * FROM users').all()).includes(g.body.password));
+    // xodim va boshqa tashkilotga ta'sir yo'q, tashkilot yozuvi o'zgarmaydi
+    assert.ok(await me(se.cookie));
+    assert.ok(await me(s2.cookie));
+    assert.deepEqual((await api.call('GET', `/api/v1/panel/orgs/${id}`, undefined, auth)).body.org, before);
+
+    // tanada boshqa kalit — rad, parol o'zgarmaydi
+    assert.equal((await set(id, { password: 'yangi-parol-77' })).status, 400);
+    assert.equal((await login(g.body.password)).status, 200);
+    assert.equal((await api.call('GET', `/api/v1/panel/orgs/${id}/reset-password`, undefined, auth)).status, 405);
+    // xodim ID si bilan ishlamaydi
+    assert.equal((await set(emp.id, {})).status, 404);
+    const none = await set('yoq', {});
+    assert.deepEqual([none.status, none.body], [404, { error: 'org_not_found' }]);
+
+    // ko'p xato urinishdan bloklangan login yangi paroldan keyin darhol kiradi
+    for (let i = 0; i < 11; i++) await login('xato-parol-0');
+    assert.equal((await login(g.body.password)).status, 429);
+    const u = (await set(id, {})).body.password;
+    assert.equal((await login(u)).status, 200);
   } finally { await api.close(); }
 });
 

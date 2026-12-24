@@ -400,13 +400,16 @@ export function patchOrg(db, orgId, fields) {
   });
 }
 
-export function orgAction(db, info, orgId, action, plan, now) {
-  requireSuperadmin(info);
-  const org = orgJson(getOrgRow(db, orgId));
+function applyOrgAction(db, orgId, action, plan, now) {
+  const org = ID_RE.test(String(orgId)) ? orgJson(getOrgRow(db, orgId)) : null;
   if (!org) fail(404, 'org_not_found');
   const f = orgActionFields(org, action, plan, now);
   if (!f) fail(400, 'bad_action');
   return patchOrg(db, orgId, f);
+}
+export function orgAction(db, info, orgId, action, plan, now) {
+  requireSuperadmin(info);
+  return applyOrgAction(db, orgId, action, plan, now);
 }
 
 /**
@@ -428,6 +431,29 @@ export function panelOrg(db, orgId) {
 
 export function panelOrgs(db) {
   return db.prepare('SELECT * FROM organizations ORDER BY registered_at DESC, id').all().map(panelOrgJson);
+}
+
+/** Panel: super-admin sahifasidagi amallarning o'zi (bitta qoida — orgActionFields; sanalarni server hisoblaydi). */
+export function panelOrgAction(db, orgId, action, plan, now) {
+  applyOrgAction(db, orgId, action, plan, now);
+  return panelOrg(db, orgId);
+}
+
+/**
+ * Panel: tashkilot adminiga yangi parol (egasi so'rovi, 2026-12-24) — resetEmployeePassword bilan bir xil qoida: parolni server
+ * yaratadi, u FAQAT shu javobda qaytadi (bazada faqat xesh). Login o'zgarmaydi, adminning ochiq sessiyalari yopiladi;
+ * tashkilot holati va xodimlar hisoblariga tegilmaydi.
+ */
+export async function panelResetPassword(db, orgId) {
+  const u = getUser(db, panelOrg(db, orgId).id);
+  if (!u || u.role !== 'admin') fail(404, 'org_not_found');
+  const password = genPassword(12);
+  const pass = await hashPassword(password);
+  tx(db, () => {
+    db.prepare('UPDATE users SET pass = ? WHERE id = ?').run(pass, u.id);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+  });
+  return { login: u.login, password };
 }
 
 /** Panel: bitta tashkilot xodimlari; faqat o'qish. Telefon berilmaydi (panelga kerak emas — minimallashtirish). */

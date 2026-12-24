@@ -16,6 +16,7 @@
    Super-admin:  GET /api/v1/admin/orgs · POST /api/v1/admin/orgs/:id/action  ← { action, plan? }
    Boshqaruv paneli (Click; `Authorization: Bearer <PANEL_TOKEN>`; token sozlanmagan bo'lsa — 404):
      GET /api/v1/panel/orgs · GET /api/v1/panel/orgs/:id (rekvizitlar bilan) · PATCH …/:id (to'lov / tarif, tashkilot nomi)
+     POST /api/v1/panel/orgs/:id/action  ← { action, plan? } · POST /api/v1/panel/orgs/:id/reset-password
      GET /api/v1/panel/orgs/:id/employees · PUT /api/v1/panel/plans
    Himoya: o'zgartiruvchi so'rov — faqat application/json (boshqa sayt preflight'siz yubora olmaydi), Origin bo'lsa —
    shu xost; tanada faqat ma'lum kalitlar; tezlik chegarasi xotirada (IP saqlanmaydi, jurnalga yozilmaydi).
@@ -276,6 +277,18 @@ export function createHandler(db, opts = {}) {
         if (seg[1] === 'orgs' && seg.length === 4 && seg[3] === 'employees') {
           only('GET');
           return send(res, 200, { employees: A.panelEmployees(db, decodeURIComponent(seg[2])) });
+        }
+        if (seg[1] === 'orgs' && seg.length === 4 && seg[3] === 'action') {
+          only('POST');
+          const b = await body(['action', 'plan']);
+          return send(res, 200, { org: A.panelOrgAction(db, decodeURIComponent(seg[2]), b.action, b.plan, now()) });
+        }
+        if (seg[1] === 'orgs' && seg.length === 4 && seg[3] === 'reset-password') {
+          only('POST');
+          await body([]);
+          const account = await A.panelResetPassword(db, decodeURIComponent(seg[2]));
+          loginFail.reset('L:' + A.normalizeLogin(account.login));          // eski parol bilan ko'p xato qilgan admin yangi parol bilan darhol kira olsin
+          return send(res, 200, account);
         }
         if (seg[1] === 'orgs' && seg.length === 3) {
           only('GET', 'PATCH');
