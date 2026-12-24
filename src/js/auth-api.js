@@ -15,7 +15,7 @@
   const ERR_KEYS = {
     enter_both: 'auth_err_enter_both', bad_credentials: 'auth_err_bad_credentials', use_sa_page: 'auth_err_use_sa_page',
     not_superadmin: 'auth_err_not_superadmin', account_gone: 'auth_err_account_gone', org_inactive: 'auth_err_org_inactive',
-    emp_inactive: 'auth_err_emp_inactive', fill_all: 'auth_err_fill_all', inn: 'auth_err_inn', login_format: 'auth_err_login_format',
+    emp_inactive: 'auth_err_emp_inactive', account_blocked: 'auth_err_account_blocked', fill_all: 'auth_err_fill_all', inn: 'auth_err_inn', login_format: 'auth_err_login_format',
     login_taken: 'auth_err_login_taken', pwd_short: 'auth_err_pwd_short', consent: 'auth_err_consent', bad_field: 'auth_err_bad_field',
     admin_only: 'auth_err_admin_only', org_not_found: 'auth_err_org_not_found', org_not_active: 'auth_err_org_not_active',
     plan_limit: 'auth_err_plan_limit', no_free_login: 'auth_err_no_free_login', emp_not_found: 'auth_err_emp_not_found',

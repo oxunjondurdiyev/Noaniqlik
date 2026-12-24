@@ -4,6 +4,16 @@ Format: har bir yozuvda dvigatel versiyasi (`ENGINE_VERSION`, semver) va hisobla
 Hisoblash natijasiga ta'sir qiladigan har qanday o'zgarish `ENGINE_VERSION` ni oshiradi (CLAUDE.md).
 Etalon nuqtalar ko'rinishi faqat egasi qabul qilgan ikki yaxlitlash qoidasi va (P22-6a dan, egasi qarori 2026-12-01) o'nlik ajratgich tufayli o'zgarishi mumkin. Har bir bunday o'zgarish shu yerda alohida yoziladi.
 
+## [ilova] — Panel API: hisoblarni bloklash, qaytarish, butunlay o'chirish (2026-12-24)
+
+**Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan. **Baza sxemasi 3 → 4** (faqat `ADD COLUMN` va yangi jadval; mavjud qatorlar o'zgarmaydi).
+
+- **Egasi qarori (2026-12-24): "Avval bloklash, keyin o'chirish".** `GET /api/v1/panel/accounts`, `POST /api/v1/panel/accounts/:id/{block,restore,delete}` (`server/panel-accounts.js`; tavsif — `deploy/server/README.md` §4b). Bloklash kirishni darhol yopadi, 30 kundan keyin API o'zi o'chiradi (`server/main.js` — ishga tushganda va har soatda).
+- Blok `active` dan alohida (`blocked_at`): to'lov, faollashtirish yoki tashkilot admini uni ochmaydi; bloklangan hisobda faollashtirish va parol tiklash — 409.
+- Tashkilot o'chsa — xodimlar, kirish hisoblari va sessiyalar bitta tranzaksiyada birga o'chadi; `secure_delete` yoqilgan. Jurnalda shaxsiy ma'lumot yo'q (90 kun).
+- Kirish sahifasida yangi xabar `auth_err_account_blocked` (uch tilda).
+- Test: `tests/server/panel-accounts.test.js`, `tests/server/auth.test.js`.
+
 ## [ilova] — Panel API: super-admin amallari va tashkilot paroli (2026-12-24)
 
 **Hisob o'zgarmagan** — `ENGINE_VERSION` 2.24.1 (o'zgarmagan); `src/engine/` va `src/report/` ga tegilmagan. **Baza sxemasi o'zgarmagan (3).**

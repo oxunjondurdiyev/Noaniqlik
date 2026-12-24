@@ -141,9 +141,24 @@ cd /opt/noaniqlik && sudo docker compose restart api
 | `PATCH /api/v1/panel/orgs/<id>` | faqat `active`, `paymentStatus`, `plan`, `requestedPlan` (`null` — o'chirish), `planExpiry`, `paidAt`, `activatedAt`, `name` (tashkilot nomi, 1–200 belgi; `null` — o'chirish) |
 | `POST /api/v1/panel/orgs/<id>/action` | `{ action, plan? }` — super-admin sahifasidagi amallar: `confirm-payment`, `activate`, `deactivate`, `apply-plan` (`plan` bilan), `extend` (+30 kun); sanalarni server hisoblaydi |
 | `POST /api/v1/panel/orgs/<id>/reset-password` | tashkilot adminiga yangi parol (tana `{}`): server yaratadi, faqat shu javobda qaytadi — `{ login, password }`. Adminning ochiq sessiyalari yopiladi, xodimlarga tegilmaydi; tashkilot yo'q — 404 `org_not_found` |
+| `GET /api/v1/panel/accounts?state=&q=&page=&size=` | tashkilot va xodimlar bitta ro'yxatda. `state`: `active` / `blocked` / `deleted` (berilmasa — active + blocked); `q` — ism, login, tashkilot (≤ 100 belgi); `size` 1–100 (25). Javob `{ version: 1, found, counts: { active, blocked, deleted }, accounts: [{ id, name, hint, role, org, state, createdAt, blockedAt, deleteAt, deletedAt, affects, protected }] }` |
+| `POST /api/v1/panel/accounts/<id>/block` | tana `{}` → `{ account }`. Sessiyalar darhol yopiladi (tashkilotda — xodimlarniki ham), kirish — 403, parol tiklash — 409; 30 kundan keyin (`deleteAt`) butunlay o'chadi. Takror so'rov muddatni yangilamaydi |
+| `POST /api/v1/panel/accounts/<id>/restore` | tana `{}` → `{ account }`. Avvalgi holat, tarif, muddat va parol qaytadi; eski sessiyalar — yo'q |
+| `POST /api/v1/panel/accounts/<id>/delete` | tana `{ confirm: "<id>" }` → `{ deleted: true, id }`. **Darhol, qaytarib bo'lmaydi**; `confirm` mos kelmasa 400. Takror so'rov — xato emas |
 | `PUT /api/v1/panel/plans` | `{ basic: { priceMonthly, maxUsers }, standard: { … }, pro: { … } }` — `config/plans` o'rnida |
 
 Sarlavha `Authorization: Bearer <panel-token>`, `Content-Type: application/json`. Token sozlanmagan bo'lsa panel API o'chiq (404); foydalanuvchi sessiyasi (cookie) bu yo'llarni ochmaydi (401).
+
+`/panel/accounts` qoidalari (egasi qarori, 2026-12-24):
+
+- Blok `active` dan alohida belgi: `PATCH { active: true }` (to'lov) uni ochmaydi va `deleteAt` ni o'zgartirmaydi — qiymat saqlanadi, qaytarilgach
+  amal qiladi; `action: activate` — 409 `account_blocked`. `state: active` — "bloklanmagan" degani (to'lov qilmagan tashkilot ham shu yerda).
+- Bloklangan tashkilot xodimlari ham `blocked`, `protected` to'ldirilgan; ularga alohida amal — 409 `{ error: "refused", message }`.
+- 30 kunlik o'chirishni API o'zi bajaradi (ishga tushganda va har soatda) — faqat hali bloklangan va muddati o'tgan hisoblar.
+- `deleted` qatorida faqat `id`, `role`, `deletedAt`; iz va jurnal (`account_log`: amal, ID, vaqt, `X-Panel-Actor` UUID) 90 kun saqlanadi.
+- Xatolar: 401 `panel_auth`, 404 `account_not_found`, 400 `bad_field` / `confirm`, 429 `too_many`.
+- "Faqat egasi" sharti va tasdiq — panel tomonida. To'lov tranzaksiyalari bu bazada yo'q (faqat `paidAt` va tarif, tashkilot bilan o'chadi).
+- Zaxira nusxalar va Firebase'dagi eski nusxaga tegilmaydi. `q` jurnalga yozilmaydi; oldidagi proksi ham so'rov satrini yozmasligi kerak.
 
 Xavfsizlik: sessiya — `uc_sid` cookie (HttpOnly, Secure, SameSite=Strict, `/api/`, 8 soat; bazada faqat SHA-256); kirish urinishlari
 login bo'yicha 15 daqiqada 10 ta, IP bo'yicha daqiqasiga 10 ta (faqat xotirada — IP saqlanmaydi, jurnalga yozilmaydi);

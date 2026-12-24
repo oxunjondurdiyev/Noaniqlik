@@ -36,7 +36,7 @@ test('db: sxema, faqat +1, import qo\'shadi va bir fayl bir marta', async () => 
   assert.deepEqual(getStats(db), { visitors: 121, views: 342 });
   // jadvallar — 1-qadam: sxema, stats, imports; 2-bosqich: hisoblar (tests/server/auth.test.js — ustunlar ro'yxati qotirilgan)
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(r => r.name);
-  assert.deepEqual(tables, ['config', 'employees', 'fb_hash_config', 'imports', 'organizations', 'schema_version', 'sessions', 'stats', 'users']);
+  assert.deepEqual(tables, ['account_log', 'config', 'employees', 'fb_hash_config', 'imports', 'organizations', 'schema_version', 'sessions', 'stats', 'users']);
   const cols = db.prepare("SELECT name FROM pragma_table_info('stats')").all().map(r => r.name);
   assert.deepEqual(cols, ['id', 'visitors', 'views']);
 });

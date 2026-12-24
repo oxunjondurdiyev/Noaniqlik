@@ -18,12 +18,15 @@
      GET /api/v1/panel/orgs · GET /api/v1/panel/orgs/:id (rekvizitlar bilan) · PATCH …/:id (to'lov / tarif, tashkilot nomi)
      POST /api/v1/panel/orgs/:id/action  ← { action, plan? } · POST /api/v1/panel/orgs/:id/reset-password
      GET /api/v1/panel/orgs/:id/employees · PUT /api/v1/panel/plans
+     GET /api/v1/panel/accounts?state=&q=&page=&size= · POST /api/v1/panel/accounts/:id/{block,restore} ← {}
+     POST /api/v1/panel/accounts/:id/delete ← { confirm: id }  (darhol, qaytarib bo'lmaydi; server/panel-accounts.js)
    Himoya: o'zgartiruvchi so'rov — faqat application/json (boshqa sayt preflight'siz yubora olmaydi), Origin bo'lsa —
    shu xost; tanada faqat ma'lum kalitlar; tezlik chegarasi xotirada (IP saqlanmaydi, jurnalga yozilmaydi).
 ═══════════════════════════════════════════════════════════════ */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { getStats, hit, SCHEMA_VERSION } from './db.js';
 import * as A from './accounts.js';
+import * as P from './panel-accounts.js';
 
 export const MAX_BODY = 256;          // tashrif hisoblagichi
 export const MAX_BODY_AUTH = 2048;    // kirish / tashkilot / panel
@@ -270,6 +273,20 @@ export function createHandler(db, opts = {}) {
           const b = await body(['basic', 'standard', 'pro']);
           return send(res, 200, { plans: A.putPlans(db, b) });
         }
+        if (seg[1] === 'accounts' && seg.length === 2) {
+          only('GET');
+          return send(res, 200, P.listAccounts(db, url.searchParams, now()));
+        }
+        if (seg[1] === 'accounts' && seg.length === 4 && ['block', 'restore', 'delete'].includes(seg[3])) {
+          only('POST');
+          const actor = req.headers['x-panel-actor'];
+          if (seg[3] === 'delete') {
+            const b = await body(['confirm']);
+            return send(res, 200, P.deleteAccount(db, seg[2], b.confirm, actor, now()));
+          }
+          await body([]);
+          return send(res, 200, (seg[3] === 'block' ? P.blockAccount : P.restoreAccount)(db, seg[2], actor, now()));
+        }
         if (seg[1] === 'orgs' && seg.length === 2) {
           only('GET');
           return send(res, 200, { orgs: A.panelOrgs(db) });
@@ -304,7 +321,7 @@ export function createHandler(db, opts = {}) {
       return send(res, 404, { error: 'not_found' });
     } catch (e) {
       if (e instanceof A.ApiError || (e && e.status === 413)) {
-        return send(res, e.status, { error: e.code || 'body', ...(e.extra ? { detail: e.extra } : {}) });
+        return send(res, e.status, { error: e.code || 'body', ...(e.extra && e.extra.message ? e.extra : e.extra ? { detail: e.extra } : {}) });
       }
       console.error('[api]', e && e.message);
       return send(res, 500, { error: 'internal' });
