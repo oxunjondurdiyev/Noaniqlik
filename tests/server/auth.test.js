@@ -86,8 +86,9 @@ test('bazada faqat Firestore\'dagi maydonlar + tashkilot nomi (yangi shaxsiy may
   const cols = t => db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map(r => r.name);
   assert.deepEqual(cols('organizations'), ['id', 'inn', 'phone', 'first_name', 'last_name', 'login', 'employee_count', 'plan', 'active',
     'payment_status', 'registered_at', 'consent_version', 'consent_at', 'requested_plan', 'plan_expiry', 'paid_at', 'activated_at',
-    'name']);   // 3-sxema: tashkilot nomi (egasi so'rovi, 2026-12-23) — shaxsiy ma'lumot emas
-  assert.deepEqual(cols('employees'), ['id', 'org_id', 'name', 'role', 'phone', 'login', 'created_at', 'active']);
+    'name', 'blocked_at', 'delete_at']);   // 4-sxema: bloklash vaqtlari; 3-sxema: tashkilot nomi (egasi so'rovi, 2026-12-23) — shaxsiy ma'lumot emas
+  assert.deepEqual(cols('employees'), ['id', 'org_id', 'name', 'role', 'phone', 'login', 'created_at', 'active', 'blocked_at', 'delete_at']);
+  assert.deepEqual(cols('account_log'), ['id', 'at', 'action', 'role', 'account_id', 'actor'], 'jurnalda shaxsiy ma\'lumot yo\'q');
   assert.deepEqual(cols('users'), ['id', 'login', 'pass', 'role', 'org_id', 'created_at']);
   assert.deepEqual(cols('sessions'), ['token_hash', 'user_id', 'created_at', 'expires_at']);
 });
@@ -318,7 +319,8 @@ test('boshqaruv paneli: kirgan foydalanuvchilar (admin, xodim, super-admin) sess
     for (const [who, s] of [['super-admin', sa], ['admin', ad], ['xodim', em]]) {
       assert.ok(s.cookie, who);
       for (const [m, p, b] of [['GET', 'orgs'], ['GET', `orgs/${id}`], ['GET', `orgs/${id}/employees`], ['PATCH', `orgs/${id}`, { plan: 'pro' }], ['PUT', 'plans', {}],
-        ['POST', `orgs/${id}/action`, { action: 'extend' }], ['POST', `orgs/${id}/reset-password`, {}]]) {
+        ['POST', `orgs/${id}/action`, { action: 'extend' }], ['POST', `orgs/${id}/reset-password`, {}],
+        ['GET', 'accounts'], ['POST', `accounts/${id}/block`, {}], ['POST', `accounts/${id}/restore`, {}], ['POST', `accounts/${id}/delete`, { confirm: id }]]) {
         const r = await api.call(m, '/api/v1/panel/' + p, b, { cookie: s.cookie });
         assert.deepEqual([r.status, r.body], [401, { error: 'panel_auth' }], `${who}: ${m} ${p}`);
       }
@@ -425,7 +427,7 @@ test('panel tokeni: PANEL_TOKEN (.env) ustun, keyin fayl; qisqa — o\'chiq, qiy
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('migratsiya 2 → 3: mavjud tashkilot, xodim va hisoblar o\'zgarmaydi, nom — null', async () => {
+test('migratsiya 2 → 4: mavjud tashkilot, xodim va hisoblar o\'zgarmaydi, nom va blok — null', async () => {
   const { openDb, SCHEMA_VERSION } = await mod('server/db.js');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uc-mig-'));
   const file = path.join(dir, 'a.db');
@@ -433,6 +435,8 @@ test('migratsiya 2 → 3: mavjud tashkilot, xodim va hisoblar o\'zgarmaydi, nom 
   const dump = db => TABLES.map(t => db.prepare(`SELECT * FROM ${t} ORDER BY id`).all().map(r => ({ ...r })));
   try {
     let db = openDb(file);
+    db.exec(`DROP TABLE account_log; ALTER TABLE organizations DROP COLUMN blocked_at; ALTER TABLE organizations DROP COLUMN delete_at;
+      ALTER TABLE employees DROP COLUMN blocked_at; ALTER TABLE employees DROP COLUMN delete_at`);
     db.exec('ALTER TABLE organizations DROP COLUMN name; UPDATE schema_version SET v = 2');   // 2-sxema holati
     db.exec(`INSERT INTO organizations (id, inn, phone, first_name, last_name, login, plan, active, payment_status)
       VALUES ('org1', '123456789', '+998901234567', 'Ahmad', 'Karimov', 'a.karimov', 'pro', 1, 'paid');
@@ -443,7 +447,8 @@ test('migratsiya 2 → 3: mavjud tashkilot, xodim va hisoblar o\'zgarmaydi, nom 
     db.close();
     db = openDb(file);
     assert.equal(db.prepare('SELECT v FROM schema_version').get().v, SCHEMA_VERSION);
-    before[0][0].name = null;
+    Object.assign(before[0][0], { name: null, blocked_at: null, delete_at: null });
+    Object.assign(before[1][0], { blocked_at: null, delete_at: null });
     assert.deepEqual(dump(db), before);
     db.close();
     openDb(file).close();   // qayta ochish — migratsiya takrorlanmaydi

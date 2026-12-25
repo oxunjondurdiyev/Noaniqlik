@@ -8,6 +8,8 @@
      • Xodim parolini tiklash — o'sha login, yangi parol (avval: yangi login, eski hisob authCleanup ga).
      • Xodimni o'chirish — hisob ham darhol o'chadi (authCleanup kerak emas).
      • Tarif limiti (maxUsers) serverda tekshiriladi.
+     • Bloklash (server/panel-accounts.js) — `active` dan alohida belgi (blocked_at); JSON dagi `active` — amaldagi holat
+       (faol VA bloklanmagan).
    Hammasi sof: tashqi holat faqat `db` va `now` (sinovda almashtiriladi).
 ═══════════════════════════════════════════════════════════════ */
 import { randomBytes, createHash } from 'node:crypto';
@@ -48,12 +50,15 @@ function str(v, max, { required = false, field } = {}) {
   return v;
 }
 
+const isOn = r => r.active === 1 && !r.blocked_at;
+const notBlocked = r => { if (r.blocked_at) fail(409, 'account_blocked', { message: 'Hisob bloklangan. Avval blokdan qaytaring.' }); };
+
 /* ─── Qatorlar → JSON (Firestore hujjati ko'rinishida; mijoz shablonlari o'zgarmaydi) ─── */
 function orgJson(r) {
   if (!r) return null;
   const o = {
     id: r.id, inn: r.inn, phone: r.phone, firstName: r.first_name, lastName: r.last_name, login: r.login,
-    employeeCount: r.employee_count, plan: r.plan, active: r.active === 1, paymentStatus: r.payment_status,
+    employeeCount: r.employee_count, plan: r.plan, active: isOn(r), paymentStatus: r.payment_status,
     registeredAt: r.registered_at, consentVersion: r.consent_version, consentAt: r.consent_at,
   };
   for (const [k, c] of [['requestedPlan', 'requested_plan'], ['planExpiry', 'plan_expiry'], ['paidAt', 'paid_at'], ['activatedAt', 'activated_at']]) {
@@ -64,7 +69,7 @@ function orgJson(r) {
 }
 const empJson = r => r && ({
   id: r.id, orgId: r.org_id, name: r.name, role: r.role || '', phone: r.phone || '', login: r.login,
-  createdAt: r.created_at, active: r.active === 1,
+  createdAt: r.created_at, active: isOn(r),
 });
 
 const getOrgRow = (db, id) => db.prepare('SELECT * FROM organizations WHERE id = ?').get(String(id));
@@ -72,7 +77,7 @@ const getEmpRow = (db, id) => db.prepare('SELECT * FROM employees WHERE id = ?')
 const getUser = (db, id) => db.prepare('SELECT * FROM users WHERE id = ?').get(String(id));
 const getUserByLogin = (db, login) => db.prepare('SELECT * FROM users WHERE login = ?').get(login);
 
-function tx(db, fn) {
+export function tx(db, fn) {
   db.exec('BEGIN IMMEDIATE');
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
@@ -143,13 +148,20 @@ export function sessionInfo(db, u) {
     const org = getOrgRow(db, u.id);
     if (!org) return null;
     return { role: 'admin', uid: u.id, orgId: u.id, login: org.login,
-      name: [org.first_name, org.last_name].filter(Boolean).join(' ').trim() || org.login, active: org.active === 1 };
+      name: [org.first_name, org.last_name].filter(Boolean).join(' ').trim() || org.login, active: isOn(org) };
   }
   const emp = getEmpRow(db, u.id);
   if (!emp) return null;
   const org = getOrgRow(db, emp.org_id);
   return { role: 'employee', uid: u.id, orgId: emp.org_id, empId: u.id, login: emp.login, name: emp.name,
-    active: emp.active === 1 && !!org && org.active === 1 };
+    active: isOn(emp) && !!org && isOn(org) };
+}
+
+/** Hisobning o'zi yoki (xodimda) tashkiloti bloklanganmi. */
+function isBlocked(db, u) {
+  const emp = u.role === 'employee' ? getEmpRow(db, u.id) : null;
+  const org = getOrgRow(db, emp ? emp.org_id : u.id);
+  return !!((emp && emp.blocked_at) || (org && org.blocked_at));
 }
 
 /* ─── Kirish ─── */
@@ -169,6 +181,7 @@ export async function login(db, body, page, now) {
   if (page !== 'superadmin' && u.role === 'superadmin') fail(403, 'use_sa_page');
   const info = sessionInfo(db, u);
   if (!info) fail(403, 'account_gone');
+  if (info.active === false && isBlocked(db, u)) fail(403, 'account_blocked');
   if (info.active === false) fail(403, info.role === 'admin' ? 'org_inactive' : 'emp_inactive');
   if (needsRehash(u.pass)) db.prepare('UPDATE users SET pass = ? WHERE id = ?').run(await hashPassword(pwd), u.id);
   return { token: createSession(db, u.id, now), session: info };
@@ -278,7 +291,7 @@ export async function addEmployee(db, info, orgId, body, now) {
   const day = today(now);
   const login = tx(db, () => {
     const org = requireOrgAdmin(db, info, orgId);
-    if (org.active !== 1) fail(403, 'org_not_active');
+    if (!isOn(org)) fail(403, 'org_not_active');
     const plans = effectivePlans(db);
     const plan = plans[org.plan] || plans.basic;
     const n = db.prepare('SELECT COUNT(*) AS n FROM employees WHERE org_id = ? AND active = 1').get(orgId).n;
@@ -303,6 +316,7 @@ function ownEmployee(db, info, orgId, empId) {
 
 export async function resetEmployeePassword(db, info, orgId, empId) {
   const e = ownEmployee(db, info, orgId, empId);
+  notBlocked(e);
   const password = genPassword(12);
   const pass = await hashPassword(password);
   tx(db, () => {
@@ -403,6 +417,7 @@ export function patchOrg(db, orgId, fields) {
 function applyOrgAction(db, orgId, action, plan, now) {
   const org = ID_RE.test(String(orgId)) ? orgJson(getOrgRow(db, orgId)) : null;
   if (!org) fail(404, 'org_not_found');
+  if (action === 'activate') notBlocked(getOrgRow(db, orgId));          // blokni faqat panel-accounts.js::restoreAccount ochadi
   const f = orgActionFields(org, action, plan, now);
   if (!f) fail(400, 'bad_action');
   return patchOrg(db, orgId, f);
@@ -415,11 +430,11 @@ export function orgAction(db, info, orgId, action, plan, now) {
 /**
  * Panel ko'rinishi (egasi so'rovi, 2026-12-23): rekvizitlar (`orgJson` — super-admin ko'radigan maydonlar), tashkilot nomi
  * (`name`, kiritilmagan bo'lsa null) va hisoblangan holat (`status`). Parol / xesh yo'q.
- * Holat qoidasi superadmin-page.js bilan bir xil: faol — active; to'langan, lekin nofaol — inactive; qolgani — pending.
+ * Holat qoidasi superadmin-page.js bilan bir xil: faol — active; to'langan, lekin nofaol (yoki bloklangan) — inactive; qolgani — pending.
  */
 const panelOrgJson = r => {
   const o = orgJson(r);
-  const status = o.active ? 'active' : o.paymentStatus === 'paid' ? 'inactive' : 'pending';
+  const status = o.active ? 'active' : o.paymentStatus === 'paid' || r.blocked_at ? 'inactive' : 'pending';
   return { ...o, name: r.name ?? null, status };
 };
 
@@ -446,6 +461,7 @@ export function panelOrgAction(db, orgId, action, plan, now) {
  */
 export async function panelResetPassword(db, orgId) {
   const u = getUser(db, panelOrg(db, orgId).id);
+  notBlocked(getOrgRow(db, orgId));
   if (!u || u.role !== 'admin') fail(404, 'org_not_found');
   const password = genPassword(12);
   const pass = await hashPassword(password);

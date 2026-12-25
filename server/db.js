@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    SERVER/DB.JS — o'z serverdagi baza (SQLite, node:sqlite — tashqi bog'liqliksiz).
    ─────────────────────────────────────────────────────────────
+   4-sxema (2026-12-24): bloklash (blocked_at / delete_at) va amallar jurnali (account_log) — server/panel-accounts.js.
    3-sxema (2026-12-23): organizations.name — tashkilot nomi (ixtiyoriy, panel kiritadi).
    2-sxema (2-bosqich): users / organizations / employees / sessions / config — server/accounts.js.
    1-qadam (Firebase → o'z server, 2026-12-21): tashrif hisoblagichi — `stats` jadvalida BITTA qator `site`:
@@ -9,7 +10,7 @@
 ═══════════════════════════════════════════════════════════════ */
 import { DatabaseSync } from 'node:sqlite';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const MIGRATIONS = [
   // 1 — tashrif hisoblagichi va import izi
@@ -70,12 +71,26 @@ const MIGRATIONS = [
   // 3 — tashkilot nomi (egasi so'rovi, 2026-12-23). Faqat ustun qo'shiladi: mavjud qatorlar o'zgarmaydi, qiymati NULL
   // (nom avval hech qayerda yig'ilmagan); boshqaruv paneli kiritadi. Shaxsiy ma'lumot emas.
   `ALTER TABLE organizations ADD COLUMN name TEXT;`,
+  // 4 — bloklash va o'chirish (egasi qarori, 2026-12-24). Faqat qo'shiladi: mavjud qatorlarda NULL — bloklanmagan.
+  // delete_at — butunlay o'chadigan vaqt (ISO, UTC). Jurnalda shaxsiy ma'lumot YO'Q (actor — panel foydalanuvchisi UUID si).
+  `ALTER TABLE organizations ADD COLUMN blocked_at TEXT;
+   ALTER TABLE organizations ADD COLUMN delete_at TEXT;
+   ALTER TABLE employees ADD COLUMN blocked_at TEXT;
+   ALTER TABLE employees ADD COLUMN delete_at TEXT;
+   CREATE TABLE account_log (
+     id INTEGER PRIMARY KEY,
+     at TEXT NOT NULL,
+     action TEXT NOT NULL CHECK (action IN ('block', 'restore', 'delete', 'auto-delete')),
+     role TEXT NOT NULL,
+     account_id TEXT NOT NULL,
+     actor TEXT
+   );`,
 ];
 
 /** @param {string} file — fayl yo'li yoki ':memory:' */
 export function openDb(file) {
   const db = new DatabaseSync(file);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;');
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000; PRAGMA secure_delete = ON;');
   db.exec('CREATE TABLE IF NOT EXISTS schema_version (v INTEGER NOT NULL)');
   const row = db.prepare('SELECT v FROM schema_version').get();
   let v = row ? row.v : 0;
